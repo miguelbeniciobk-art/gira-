@@ -1,0 +1,8 @@
+{
+  "name": "Remix:  Gira Controle de estoque",
+  "description": "Sistema de controle e monitoramento de estoque e movimentações físicas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
