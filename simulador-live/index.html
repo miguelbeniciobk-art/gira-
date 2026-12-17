@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Live — Laboratório de Estudo</title>
+
+<!--
+  ============================================================
+  SIMULADOR DE LIVE (100% LOCAL)
+  ------------------------------------------------------------
+  - Não acessa nenhuma rede, API ou site de terceiros.
+  - Não usa login, senha nem conta real.
+  - Os "espectadores" são objetos JavaScript criados aqui mesmo.
+  Abra este arquivo direto no navegador (duplo clique).
+  ============================================================
+-->
+
+<style>
+  /* ---------- Estilos gerais ---------- */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #111418;
+    color: #e8eaed;
+  }
+  header {
+    padding: 12px 20px;
+    border-bottom: 1px solid #2a2f36;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+
+  /* ---------- Botões de controle ---------- */
+  button {
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    color: #fff;
+  }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  #btnIniciar   { background: #1e8e3e; }
+  #btnPausar    { background: #b06000; }
+  #btnReiniciar { background: #5f6368; }
+
+  /* ---------- Layout principal: vídeo + chat lado a lado ---------- */
+  main {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+    padding: 16px 20px;
+  }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+
+  /* ---------- "Vídeo" (apenas um retângulo) ---------- */
+  #video {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, #202a44, #3a1c48);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(24px, 5vw, 48px);
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  /* Selo "AO VIVO" / "PAUSADO" / "OFFLINE" no canto */
+  #selo {
+    position: absolute; top: 12px; left: 12px;
+    font-size: 12px; padding: 4px 8px; border-radius: 4px;
+    background: #5f6368; letter-spacing: 1px;
+  }
+  #selo.aovivo  { background: #d93025; }
+  #selo.pausado { background: #b06000; }
+
+  /* Contador de espectadores no canto superior direito */
+  #contador {
+    position: absolute; top: 12px; right: 12px;
+    font-size: 14px; padding: 4px 10px; border-radius: 4px;
+    background: rgba(0,0,0,.55);
+  }
+
+  /* ---------- Lista de quem está assistindo ---------- */
+  #presentes { margin-top: 10px; font-size: 13px; color: #9aa0a6; }
+
+  /* ---------- Chat ---------- */
+  #chatBox {
+    background: #1b1f24;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 300px;
+    max-height: 60vh;
+  }
+  #chatBox h2 { font-size: 14px; margin: 0; padding: 10px 12px; border-bottom: 1px solid #2a2f36; }
+  #chat { flex: 1; overflow-y: auto; padding: 8px 12px; font-size: 14px; }
+  .msg { margin: 4px 0; line-height: 1.35; }
+  .msg .autor { font-weight: 600; margin-right: 4px; }
+  .msg.sistema { color: #9aa0a6; font-style: italic; font-size: 12px; }
+
+  /* ---------- Log de eventos ---------- */
+  #logBox { padding: 0 20px 20px; }
+  #logBox h2 { font-size: 14px; margin: 0 0 6px; }
+  #log {
+    background: #0b0d10;
+    border: 1px solid #2a2f36;
+    border-radius: 8px;
+    height: 200px;
+    overflow-y: auto;
+    padding: 8px 12px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px;
+  }
+  .log-entrou   { color: #81c995; }
+  .log-saiu     { color: #f28b82; }
+  .log-mensagem { color: #8ab4f8; }
+  .log-sistema  { color: #fdd663; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎓 Simulador de Live — Laboratório local</h1>
+  <button id="btnIniciar">Iniciar simulação</button>
+  <button id="btnPausar" disabled>Pausar</button>
+  <button id="btnReiniciar">Reiniciar</button>
+</header>
+
+<main>
+  <section>
+    <div id="video">
+      <span id="selo">OFFLINE</span>
+      <span id="contador">👁 0 espectadores</span>
+      LIVE DE ESTUDO
+    </div>
+    <div id="presentes">Ninguém assistindo.</div>
+  </section>
+
+  <aside id="chatBox">
+    <h2>💬 Chat da live</h2>
+    <div id="chat"></div>
+  </aside>
+</main>
+
+<section id="logBox">
+  <h2>📋 Log de eventos</h2>
+  <div id="log"></div>
+</section>
+
+<script>
+/* =================================================================
+   1) CONFIGURAÇÃO — usuários virtuais e frases de exemplo
+   -----------------------------------------------------------------
+   Tudo aqui é inventado. Nenhum desses usuários existe fora do código.
+   ================================================================= */
+
+// Cada usuário de teste tem: nome, uma cor para o chat e um "perfil"
+// de comportamento (quando entra, quanto tempo fica, quão falante é).
+// Tempos em milissegundos. Os valores variam para gerar momentos diferentes.
+const USUARIOS_TESTE = [
+  { nome: "espectador_teste_1", cor: "#f6aea9", entraApos: 1000, intervaloMsg: [3000, 6000] },
+  { nome: "espectador_teste_2", cor: "#a8dab5", entraApos: 4000, intervaloMsg: [4000, 9000] },
+  { nome: "espectador_teste_3", cor: "#aecbfa", entraApos: 8000, intervaloMsg: [5000, 12000] },
+];
+
+// Lista de frases que os usuários de teste podem enviar.
+const FRASES = [
+  "Oi, cheguei agora!",
+  "Que legal essa live",
+  "Alguém mais estudando JavaScript?",
+  "Esse contador é em tempo real mesmo?",
+  "Boa noite a todos 👋",
+  "Como funciona o setTimeout?",
+  "Testando o chat 1, 2, 3",
+  "Muito interessante!",
+  "Vou pegar um café e já volto ☕",
+  "Os eventos estão chegando certinho",
+];
+
+// Quanto tempo (min/máx) um usuário fica na live antes de sair,
+// e quanto tempo fica fora antes de voltar.
+const TEMPO_NA_LIVE = [15000, 30000];
+const TEMPO_FORA    = [5000, 12000];
+
+
+/* =================================================================
+   2) ESTADO DA SIMULAÇÃO
+   -----------------------------------------------------------------
+   "Estado" é a fonte da verdade. A tela é apenas um reflexo dele.
+   ================================================================= */
+
+// Conjunto (Set) com os nomes de quem está assistindo AGORA.
+// O contador de espectadores é simplesmente o tamanho deste conjunto.
+// Um Set não aceita duplicatas: o mesmo usuário não conta duas vezes.
+const espectadores = new Set();
+
+// "rodando" indica se a simulação está ativa (true) ou pausada/parada (false).
+let rodando = false;
+
+// Fila de eventos agendados. Cada item: { quando, tipo, usuario }.
+// "quando" é o tempo (em ms de simulação) em que o evento deve acontecer.
+// Usamos uma fila própria (em vez de vários setTimeout soltos) para
+// conseguir PAUSAR de verdade: quando pausado, o relógio não anda.
+let filaEventos = [];
+
+// Relógio da simulação (ms). Só avança enquanto "rodando" for true.
+let relogioSim = 0;
+
+// Referência do setInterval do "motor" (o laço principal).
+let motor = null;
+
+// Passo do motor: a cada 100 ms reais, o relógio avança 100 ms.
+const TICK = 100;
+
+
+/* =================================================================
+   3) FUNÇÕES AUXILIARES
+   ================================================================= */
+
+// Número inteiro aleatório entre min e max (inclusive).
+function aleatorio(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// Escolhe um item aleatório de uma lista.
+function escolher(lista) {
+  return lista[Math.floor(Math.random() * lista.length)];
+}
+
+// Horário atual formatado (HH:MM:SS) para o log.
+function horario() {
+  return new Date().toLocaleTimeString("pt-BR");
+}
+
+// Busca o objeto de configuração de um usuário pelo nome.
+function buscarUsuario(nome) {
+  return USUARIOS_TESTE.find(u => u.nome === nome);
+}
+
+// Agenda um evento para daqui a "atraso" ms (no tempo da simulação).
+function agendar(atraso, tipo, usuario) {
+  filaEventos.push({ quando: relogioSim + atraso, tipo, usuario });
+}
+
+
+/* =================================================================
+   4) ATUALIZAÇÃO DA TELA (renderização)
+   -----------------------------------------------------------------
+   Estas funções só LEEM o estado e desenham. Não mudam o estado.
+   ================================================================= */
+
+const elContador  = document.getElementById("contador");
+const elPresentes = document.getElementById("presentes");
+const elChat      = document.getElementById("chat");
+const elLog       = document.getElementById("log");
+const elSelo      = document.getElementById("selo");
+const btnIniciar  = document.getElementById("btnIniciar");
+const btnPausar   = document.getElementById("btnPausar");
+
+// Redesenha contador e lista de presentes a partir do Set.
+function atualizarContador() {
+  const n = espectadores.size;
+  elContador.textContent = `👁 ${n} espectador${n === 1 ? "" : "es"}`;
+  elPresentes.textContent = n
+    ? "Assistindo agora: " + [...espectadores].join(", ")
+    : "Ninguém assistindo.";
+}
+
+// Adiciona uma linha ao log, com horário e uma classe de cor.
+function registrarLog(texto, classe) {
+  const linha = document.createElement("div");
+  linha.className = classe;
+  linha.textContent = `[${horario()}] ${texto}`;
+  elLog.appendChild(linha);
+  elLog.scrollTop = elLog.scrollHeight; // rola para o fim automaticamente
+}
+
+// Adiciona uma mensagem ao chat. Usamos textContent (e não innerHTML)
+// para evitar que texto seja interpretado como HTML — boa prática de segurança.
+function adicionarAoChat(autor, texto, cor) {
+  const div = document.createElement("div");
+  if (autor) {
+    div.className = "msg";
+    const span = document.createElement("span");
+    span.className = "autor";
+    span.style.color = cor;
+    span.textContent = autor + ":";
+    div.appendChild(span);
+    div.appendChild(document.createTextNode(texto));
+  } else {
+    div.className = "msg sistema";
+    div.textContent = texto;
+  }
+  elChat.appendChild(div);
+  elChat.scrollTop = elChat.scrollHeight;
+}
+
+// Atualiza o selo e o estado dos botões conforme a simulação.
+function atualizarControles(estado) {
+  elSelo.className = estado === "aovivo" ? "aovivo" : estado === "pausado" ? "pausado" : "";
+  elSelo.textContent = { aovivo: "● AO VIVO", pausado: "❚❚ PAUSADO", offline: "OFFLINE" }[estado];
+  btnIniciar.disabled = estado === "aovivo";
+  btnPausar.disabled  = estado !== "aovivo";
+  btnIniciar.textContent = estado === "pausado" ? "Continuar simulação" : "Iniciar simulação";
+}
+
+
+/* =================================================================
+   5) TRATADORES DE EVENTOS (o que acontece em cada tipo de evento)
+   -----------------------------------------------------------------
+   Em uma live real, o servidor recebe eventos como "join", "leave"
+   e "message", atualiza o estado e avisa todo mundo. Aqui é igual,
+   só que tudo acontece dentro do navegador.
+   ================================================================= */
+
+function aoEntrar(nome) {
+  if (espectadores.has(nome)) return;  // já está dentro: ignora
+  espectadores.add(nome);              // muda o ESTADO
+  atualizarContador();                 // reflete na TELA
+  registrarLog(`${nome} entrou na live`, "log-entrou");
+  adicionarAoChat(null, `${nome} entrou`);
+
+  const u = buscarUsuario(nome);
+  // Ao entrar, o usuário agenda sua primeira mensagem e sua saída.
+  agendar(aleatorio(...u.intervaloMsg), "mensagem", nome);
+  agendar(aleatorio(...TEMPO_NA_LIVE), "sair", nome);
+}
+
+function aoSair(nome) {
+  if (!espectadores.has(nome)) return;
+  espectadores.delete(nome);
+  atualizarContador();
+  registrarLog(`${nome} saiu da live`, "log-saiu");
+  adicionarAoChat(null, `${nome} saiu`);
+
+  // Remove mensagens pendentes desse usuário (quem saiu não fala mais).
+  filaEventos = filaEventos.filter(e => !(e.usuario === nome && e.tipo === "mensagem"));
+  // Agenda a volta dele depois de um tempo, para a audiência oscilar.
+  agendar(aleatorio(...TEMPO_FORA), "entrar", nome);
+}
+
+function aoMensagem(nome) {
+  if (!espectadores.has(nome)) return; // só quem está na live pode falar
+  const u = buscarUsuario(nome);
+  const frase = escolher(FRASES);
+  adicionarAoChat(nome, frase, u.cor);
+  registrarLog(`${nome} disse: "${frase}"`, "log-mensagem");
+  // Reagenda a próxima mensagem com intervalo variado.
+  agendar(aleatorio(...u.intervaloMsg), "mensagem", nome);
+}
+
+// Tabela que liga o tipo do evento à função que o trata.
+const TRATADORES = { entrar: aoEntrar, sair: aoSair, mensagem: aoMensagem };
+
+
+/* =================================================================
+   6) O MOTOR (laço de eventos da simulação)
+   -----------------------------------------------------------------
+   A cada TICK: avança o relógio e executa todos os eventos cujo
+   horário já chegou. É um mini "event loop".
+   ================================================================= */
+
+function passo() {
+  relogioSim += TICK;
+
+  // Separa os eventos que já venceram dos que ainda vão acontecer.
+  const prontos = filaEventos.filter(e => e.quando <= relogioSim);
+  filaEventos   = filaEventos.filter(e => e.quando >  relogioSim);
+
+  // Executa em ordem cronológica.
+  prontos.sort((a, b) => a.quando - b.quando);
+  for (const ev of prontos) TRATADORES[ev.tipo](ev.usuario);
+}
+
+
+/* =================================================================
+   7) BOTÕES: Iniciar / Pausar / Reiniciar
+   ================================================================= */
+
+function iniciar() {
+  if (rodando) return;
+  const primeiraVez = relogioSim === 0 && filaEventos.length === 0;
+  if (primeiraVez) {
+    // Agenda a entrada inicial de cada usuário em momentos diferentes.
+    for (const u of USUARIOS_TESTE) agendar(u.entraApos, "entrar", u.nome);
+    registrarLog("Simulação iniciada", "log-sistema");
+    adicionarAoChat(null, "A live começou!");
+  } else {
+    registrarLog("Simulação retomada", "log-sistema");
+  }
+  rodando = true;
+  motor = setInterval(passo, TICK);
+  atualizarControles("aovivo");
+}
+
+function pausar() {
+  if (!rodando) return;
+  rodando = false;
+  clearInterval(motor); // o relógio da simulação para; a fila fica guardada
+  motor = null;
+  registrarLog("Simulação pausada", "log-sistema");
+  atualizarControles("pausado");
+}
+
+function reiniciar() {
+  clearInterval(motor);
+  motor = null;
+  rodando = false;
+  espectadores.clear();
+  filaEventos = [];
+  relogioSim = 0;
+  elChat.innerHTML = "";
+  elLog.innerHTML = "";
+  atualizarContador();
+  atualizarControles("offline");
+  registrarLog("Simulação reiniciada (estado zerado)", "log-sistema");
+}
+
+btnIniciar.addEventListener("click", iniciar);
+btnPausar.addEventListener("click", pausar);
+document.getElementById("btnReiniciar").addEventListener("click", reiniciar);
+
+// Estado inicial da tela.
+atualizarContador();
+atualizarControles("offline");
+</script>
+</body>
+</html>
