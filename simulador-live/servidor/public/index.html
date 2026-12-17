@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live local (WebSocket) — Laboratório</title>
+<!--
+  CLIENTE DA LIVE LOCAL
+  Esta página é servida pelo server.js e conversa com ele por WebSocket.
+  Ela NÃO calcula o número de espectadores: só mostra o que o servidor manda.
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #111418; color: #e8eaed; }
+  header { padding: 12px 20px; border-bottom: 1px solid #2a2f36; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  #conexao { font-size: 12px; padding: 4px 8px; border-radius: 4px; background: #5f6368; }
+  #conexao.on { background: #1e8e3e; }
+  button { border: none; padding: 8px 14px; border-radius: 6px; font-size: 14px; cursor: pointer; color: #fff; background: #5f6368; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  #btnBots.ligado { background: #b06000; }
+
+  main { display: grid; grid-template-columns: 1fr 340px; gap: 16px; padding: 16px 20px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+
+  #video { position: relative; aspect-ratio: 16/9; background: linear-gradient(135deg, #202a44, #3a1c48); border-radius: 10px;
+           display: flex; align-items: center; justify-content: center; font-size: clamp(24px, 5vw, 48px); font-weight: 700; letter-spacing: 2px; }
+  #selo { position: absolute; top: 12px; left: 12px; font-size: 12px; padding: 4px 8px; border-radius: 4px; background: #d93025; letter-spacing: 1px; }
+  #contador { position: absolute; top: 12px; right: 12px; font-size: 14px; padding: 4px 10px; border-radius: 4px; background: rgba(0,0,0,.55); }
+  #presentes { margin-top: 10px; font-size: 13px; color: #9aa0a6; }
+  #eu { margin-top: 4px; font-size: 13px; color: #fdd663; }
+
+  #chatBox { background: #1b1f24; border-radius: 10px; display: flex; flex-direction: column; min-height: 300px; max-height: 60vh; }
+  #chatBox h2 { font-size: 14px; margin: 0; padding: 10px 12px; border-bottom: 1px solid #2a2f36; }
+  #chat { flex: 1; overflow-y: auto; padding: 8px 12px; font-size: 14px; }
+  .msg { margin: 4px 0; line-height: 1.35; word-wrap: break-word; }
+  .msg .autor { font-weight: 600; margin-right: 4px; }
+  .msg.sistema { color: #9aa0a6; font-style: italic; font-size: 12px; }
+  #formChat { display: flex; gap: 6px; padding: 8px; border-top: 1px solid #2a2f36; }
+  input { flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #3c4043; background: #0b0d10; color: #e8eaed; font-size: 14px; }
+
+  #logBox { padding: 0 20px 20px; }
+  #logBox h2 { font-size: 14px; margin: 0 0 6px; }
+  #log { background: #0b0d10; border: 1px solid #2a2f36; border-radius: 8px; height: 180px; overflow-y: auto; padding: 8px 12px;
+         font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .log-entrou { color: #81c995; } .log-saiu { color: #f28b82; } .log-chat { color: #8ab4f8; } .log-sistema { color: #fdd663; }
+
+  /* Tela inicial para escolher o apelido */
+  #entrada { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.8); display: flex; align-items: center; justify-content: center; }
+  #entrada form { background: #1b1f24; padding: 24px; border-radius: 10px; display: flex; flex-direction: column; gap: 10px; width: 300px; }
+  #entrada h2 { margin: 0; font-size: 16px; }
+  #entrada p { margin: 0; font-size: 13px; color: #9aa0a6; }
+  #entrada button { background: #1e8e3e; }
+</style>
+</head>
+<body>
+
+<!-- Tela de entrada: cada aba escolhe um apelido local (sem login, sem senha). -->
+<div id="entrada">
+  <form id="formEntrada">
+    <h2>Entrar na live de estudo</h2>
+    <p>Escolha um apelido qualquer. Ele só existe enquanto esta aba estiver aberta.</p>
+    <input id="campoNome" maxlength="24" placeholder="ex.: aba_1" required autofocus>
+    <button type="submit">Entrar</button>
+  </form>
+</div>
+
+<header>
+  <h1>🎓 Live local com WebSocket</h1>
+  <span id="conexao">desconectado</span>
+  <button id="btnBots" disabled>Ligar bots de teste</button>
+</header>
+
+<main>
+  <section>
+    <div id="video">
+      <span id="selo">● AO VIVO</span>
+      <span id="contador">👁 0 espectadores</span>
+      LIVE DE ESTUDO
+    </div>
+    <div id="presentes">Ninguém assistindo.</div>
+    <div id="eu"></div>
+  </section>
+
+  <aside id="chatBox">
+    <h2>💬 Chat da live</h2>
+    <div id="chat"></div>
+    <form id="formChat">
+      <input id="campoMsg" maxlength="200" placeholder="Escreva uma mensagem..." autocomplete="off" disabled>
+      <button type="submit" id="btnEnviar" disabled>Enviar</button>
+    </form>
+  </aside>
+</main>
+
+<section id="logBox">
+  <h2>📋 Log de eventos (recebidos do servidor)</h2>
+  <div id="log"></div>
+</section>
+
+<script>
+/* =================================================================
+   1) REFERÊNCIAS DA TELA
+   ================================================================= */
+const $ = (id) => document.getElementById(id);
+const elContador = $("contador"), elPresentes = $("presentes"), elEu = $("eu");
+const elChat = $("chat"), elLog = $("log"), elConexao = $("conexao");
+const btnBots = $("btnBots"), campoMsg = $("campoMsg"), btnEnviar = $("btnEnviar");
+
+let ws = null;          // a conexão WebSocket
+let meuNome = null;     // apelido confirmado pelo servidor
+let botsLigados = false;
+
+// Gera uma cor estável a partir do nome (mesmo nome = mesma cor em todas as abas).
+function corDoNome(nome) {
+  let h = 0;
+  for (const c of nome) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `hsl(${h}, 70%, 75%)`;
+}
+
+
+/* =================================================================
+   2) FUNÇÕES DE DESENHO (só leem dados e mostram)
+   ================================================================= */
+function registrarLog(hora, texto, classe) {
+  const linha = document.createElement("div");
+  linha.className = classe;
+  linha.textContent = `[${hora}] ${texto}`;
+  elLog.appendChild(linha);
+  elLog.scrollTop = elLog.scrollHeight;
+}
+
+// textContent (e não innerHTML): o texto de outros usuários nunca vira HTML.
+function adicionarAoChat(autor, texto) {
+  const div = document.createElement("div");
+  if (autor) {
+    div.className = "msg";
+    const span = document.createElement("span");
+    span.className = "autor";
+    span.style.color = corDoNome(autor);
+    span.textContent = autor + (autor === meuNome ? " (você):" : ":");
+    div.append(span, document.createTextNode(texto));
+  } else {
+    div.className = "msg sistema";
+    div.textContent = texto;
+  }
+  elChat.appendChild(div);
+  elChat.scrollTop = elChat.scrollHeight;
+}
+
+function mostrarEstado(total, presentes) {
+  elContador.textContent = `👁 ${total} espectador${total === 1 ? "" : "es"}`;
+  elPresentes.textContent = total ? "Assistindo agora: " + presentes.join(", ") : "Ninguém assistindo.";
+}
+
+function marcarConectado(on) {
+  elConexao.className = on ? "on" : "";
+  elConexao.textContent = on ? "conectado" : "desconectado";
+  [btnBots, campoMsg, btnEnviar].forEach(el => el.disabled = !on);
+}
+
+
+/* =================================================================
+   3) CONEXÃO WEBSOCKET
+   -----------------------------------------------------------------
+   new WebSocket(...) faz o "handshake" com o servidor. Depois disso,
+   os eventos chegam sozinhos em ws.onmessage — não precisamos ficar
+   perguntando ao servidor (isso seria "polling").
+   ================================================================= */
+function conectar(nomeDesejado) {
+  ws = new WebSocket(`ws://${location.host}`);
+
+  ws.onopen = () => {
+    marcarConectado(true);
+    // Primeira mensagem: pedir para entrar na sala com um apelido.
+    ws.send(JSON.stringify({ tipo: "entrar", nome: nomeDesejado }));
+  };
+
+  ws.onmessage = (evento) => {
+    const msg = JSON.parse(evento.data);
+    tratarMensagem(msg);
+  };
+
+  ws.onclose = () => {
+    marcarConectado(false);
+    registrarLog(new Date().toLocaleTimeString("pt-BR"), "Conexão com o servidor encerrada", "log-sistema");
+    adicionarAoChat(null, "Você foi desconectado. Recarregue a página para entrar de novo.");
+  };
+}
+
+// Cada tipo de mensagem do servidor tem seu tratamento.
+function tratarMensagem(msg) {
+  switch (msg.tipo) {
+    case "boas_vindas":
+      meuNome = msg.nome;
+      elEu.textContent = `Você entrou como: ${meuNome}`;
+      break;
+
+    case "estado":   // contador oficial, calculado no servidor
+      mostrarEstado(msg.total, msg.presentes);
+      atualizarBotaoBots(msg.bots); // o servidor diz se os bots estão ligados
+      break;
+
+    case "evento":
+      if (msg.evento === "entrou") {
+        registrarLog(msg.hora, `${msg.nome} entrou na live`, "log-entrou");
+        adicionarAoChat(null, `${msg.nome} entrou`);
+      } else if (msg.evento === "saiu") {
+        registrarLog(msg.hora, `${msg.nome} saiu da live`, "log-saiu");
+        adicionarAoChat(null, `${msg.nome} saiu`);
+      } else if (msg.evento === "chat") {
+        registrarLog(msg.hora, `${msg.nome} disse: "${msg.texto}"`, "log-chat");
+        adicionarAoChat(msg.nome, msg.texto);
+      }
+      break;
+
+    case "erro":
+      registrarLog(new Date().toLocaleTimeString("pt-BR"), "Erro: " + msg.texto, "log-sistema");
+      break;
+  }
+}
+
+
+/* =================================================================
+   4) AÇÕES DO USUÁRIO
+   ================================================================= */
+$("formEntrada").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const nome = $("campoNome").value; // lê o apelido ANTES de remover a tela
+  $("entrada").remove();
+  conectar(nome);
+});
+
+$("formChat").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const texto = campoMsg.value.trim();
+  if (!texto || ws?.readyState !== WebSocket.OPEN) return;
+  ws.send(JSON.stringify({ tipo: "chat", texto }));
+  campoMsg.value = "";
+  // Repare: NÃO adicionamos a mensagem ao chat aqui. Ela só aparece
+  // quando volta do servidor — igual para todas as abas.
+});
+
+function atualizarBotaoBots(ligado) {
+  botsLigados = ligado;
+  btnBots.classList.toggle("ligado", ligado);
+  btnBots.textContent = ligado ? "Desligar bots de teste" : "Ligar bots de teste";
+}
+
+btnBots.addEventListener("click", () => {
+  // Só pede; o botão muda quando o servidor confirmar (mensagem "estado").
+  ws.send(JSON.stringify({ tipo: "bots", ligar: !botsLigados }));
+});
+</script>
+</body>
+</html>
