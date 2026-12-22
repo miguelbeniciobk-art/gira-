@@ -1,0 +1,89 @@
+# As 21 Linhagens – GDD
+
+Jogo de cartas para navegador, 1 jogador contra IA. Une a mana, as reações e as palavras-chave de *Magic* com os 6 turnos, 3 locais e a soma de força de *Marvel Snap*. Nomes, regras e mundo são próprios. Entrega: um único arquivo HTML, em `jogo/as-21-linhagens.html`.
+
+**História.** O Coração do Clima se partiu, e 21 linhagens disputam os fragmentos. Cada vitória rende fragmentos ao jogador.
+
+## 1. Objetivo
+Ao fim do turno 6, vence quem tiver mais força em mais locais. Se houver empate em locais, vence a maior soma total de força. Se ela também empatar, a partida termina empatada.
+
+## 2. Fluxo do turno
+1. **Início:** a mana passa a ser igual ao número do turno, mais os bônus. Cada jogador compra 1 carta. Nos turnos 1, 2 e 3, um local é revelado. Nos turnos 3 e 5, o clima previsto entra.
+2. **Ação:** os dois jogam cartas ao mesmo tempo, sem ver a jogada do outro. Reações não podem ser jogadas aqui.
+3. **Revelação:** quem está ganhando revela primeiro (sorteio, se empatado). Cartas com Ímpeto dos dois lados vêm antes de todas as outras.
+4. **Janela de reação:** se sobrou mana e há na mão uma Reação que possa pagar e que tenha alvo, o jogo pergunta se o jogador quer usá-la e em qual local. É no máximo 1 por turno. A IA segue a mesma regra e decide depois do jogador.
+5. **Fim:** resolvem os efeitos de fim de turno, de clima e de local. No turno 6, o resultado sai sozinho.
+
+A mana que sobra não passa para o turno seguinte. Mão inicial: 3 cartas, mais 1 no turno 1. Mão máxima: 8. Cabem 4 cartas por lado em cada local.
+
+## 3. Cartas
+Toda carta mostra custo (azul), força (laranja), nome, tipo, palavras-chave e texto.
+
+| Tipo | Regra |
+|---|---|
+| Criatura | Fica no local e soma força. Lendária é uma criatura única, de custo alto |
+| Feitiço | Faz efeito no local ao revelar e sai de jogo. Inclui os combos, que exigem uma criatura específica em jogo |
+| Clima / Campo | Feitiços que mudam o clima geral ou transformam o local |
+| Reação | Só na janela de reação, em um local onde o oponente revelou uma carta neste turno |
+
+| Palavra-chave | Regra |
+|---|---|
+| Ao Revelar | Acontece uma vez, quando a carta é revelada |
+| Constante | Vale enquanto a carta estiver em jogo |
+| Ímpeto | É revelada antes das cartas sem Ímpeto |
+| Escudo | Ignora a primeira vez que seria destruída, movida, tomada, devolvida ou perderia força por um efeito. Depois, o Escudo quebra |
+| Indestrutível | Não pode ser destruída, movida, tomada, devolvida nem perder força |
+
+## 4. As 21 classes
+São 7 famílias de 3 classes. Cada classe tem vantagem sobre 10 e desvantagem contra 10. A vantagem vale +1 em cada local.
+
+| Família | Classes | Vence |
+|---|---|---|
+| Raiz | Elfos, Fadas, Silvanos | Maré, Estrela, Véu |
+| Maré | Tritões, Krakens, Nagas | Estrela, Reino, Chama |
+| Estrela | Alienígenas, Autômatos, Cronomantes | Reino, Véu, Presa |
+| Reino | Humanos, Anões, Gigantes | Véu, Chama, Raiz |
+| Véu | Anjos, Demônios, Mortos-Vivos | Chama, Presa, Maré |
+| Chama | Dragões, Elementais, Gênios | Presa, Raiz, Estrela |
+| Presa | Animalescos, Híbridos, Insetoides | Raiz, Maré, Reino |
+
+Dentro da família, a primeira vence a segunda, a segunda vence a terceira e a terceira vence a primeira. Cada classe tem um **traço** próprio, um clima favorável (+1 em suas cartas) e um hostil (-1).
+
+**Cada classe tem 21 cartas:** 14 criaturas, 1 feitiço, 2 reações, 2 combos, 1 clima e 1 campo. A lista completa está em `docs/cartas.md`.
+
+## 5. Clima e locais
+- **7 climas**, cada um com um efeito geral. A previsão dos turnos 3 e 5 aparece desde o começo.
+- **14 locais:** 7 campos de família (+1 para cartas da família) e 7 neutros. São sorteados 3 por partida.
+- **Fenômeno:** campo de família com o clima certo dá mais +3 no local para quem é da família.
+
+## 6. Modos de jogo e construtor de decks
+A tela inicial oferece dois modos:
+
+- **Partida aleatória:** um toque, e o jogo sorteia o deck do jogador e o da IA. Os dois decks sorteados aparecem antes do turno 1. "Jogar de novo" sorteia outros.
+- **Escolher meu deck:** o jogador escolhe a classe, usa o deck pronto ou edita o seu no construtor. O oponente é sorteado, a menos que o jogador o escolha.
+
+Todas as cartas podem ser vistas em uma **galeria**, com ilustração, custo, força, tipo, palavras-chave e texto, e filtro por classe e tipo.
+
+**Construtor:**
+- Escolha uma classe principal, que define traço, clima e vantagem, e, se quiser, uma aliada.
+- O deck tem **exatamente 21 cartas**, sem repetição, tiradas das cartas das duas classes. O deck padrão da classe já vem pronto.
+- A tela mostra a contagem e a **curva de mana** em barras. Jogar só funciona com 21 cartas.
+- O deck fica salvo no navegador.
+
+**Arquétipos de referência**, que o jogador pode carregar e a IA pode usar:
+
+| Arquétipo | Classes | Plano |
+|---|---|---|
+| Controle | Elfos + Nagas | Feitiços e reações que enfraquecem e destroem; vence com poucas cartas grandes |
+| Invocação rápida | Insetoides + Humanos | Cartas baratas, fichas e bônus para o grupo |
+
+A IA sorteia entre os 21 decks de classe e os 2 arquétipos, a menos que o jogador escolha o oponente.
+
+## 7. Aposta
+A partida vale 1 fragmento. Cada jogador pode dobrar uma vez, e o turno 6 dobra de novo. Fugir custa o valor atual da aposta.
+
+## 8. Interface
+Modo escuro. Três colunas com força do jogador e da IA, efeito do local e turno em que ele aparece. Clique ou arraste para jogar. Ganho de força aparece em verde e perda em vermelho. O histórico da partida fica em um painel lateral no computador e em um painel que abre por botão no celular.
+
+## 9. Metas de equilíbrio
+Medidas por simulação IA contra IA: cada classe entre 44% e 56% de vitórias; quem tem vantagem de classe vence até 62%; toda carta é usada em alguma partida.

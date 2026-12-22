@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>As 21 Linhagens</title>
+<meta name="claude:search" content="Jogo de cartas rápido em português, no estilo de Marvel Snap: três locais, seis turnos e jogadas simultâneas contra o computador. A pessoa escolhe uma de 21 classes de fantasia, cada uma com um deck de 21 cartas, e disputa campos e climas. Visual ilustrado, com cartas coloridas sobre fundo vinho.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#3a0d22;--fundo2:#57142f;--ink:#fff4ea;--suave:#f0c2c0;--ac:#4fe0cf;--ouro:#ffd23f;--mal:#ff7a5c;--t:'Grenze Gotisch','Cormorant',Georgia,serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 'Alegreya Sans','Trebuchet MS',sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--t);font-weight:700;line-height:1.05;margin:0}h1{font-size:clamp(34px,6vw,52px)}h2{font-size:34px}h3{font-size:24px}p{margin:0}
+button{font:800 17px/1.1 'Alegreya Sans',sans-serif;color:#2a0716;background:var(--ac);border:0;border-radius:12px;min-height:44px;padding:8px 16px;cursor:pointer}
+button.sec{background:#ffffff1f;color:var(--ink)}button.ouro{background:var(--ouro)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}svg{display:block;width:100%;height:100%}
+/* escolha de classe */
+.topo{max-width:1240px;margin:auto;padding:22px 16px 14px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+.topo p{color:var(--suave)}.frag{font-weight:800;color:var(--ouro)}
+.sel{max-width:1240px;margin:auto;padding:0 16px 32px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.classes button{padding:0;aspect-ratio:5/6;border-radius:14px;overflow:hidden;position:relative;background:none;color:#fff}
+.classes b{position:absolute;inset:auto 0 0;padding:14px 2px 5px;font-size:15px;background:linear-gradient(#0000,#1d0410e0)}
+.classes [aria-pressed=true]{box-shadow:0 0 0 4px var(--ouro)}
+.ficha{background:var(--fundo2);border-radius:20px;padding:18px}
+.ficha header{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:center}.ficha .ret{border-radius:14px;overflow:hidden;aspect-ratio:5/6}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0}dt{color:var(--suave)}dd{margin:0;font-weight:700}
+.jogar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:4px 0 16px}label{display:grid;gap:4px;color:var(--suave)}
+select{font:700 16px 'Alegreya Sans',sans-serif;min-height:44px;border-radius:12px;border:0;padding:0 12px;background:#ffffff1f;color:var(--ink)}option{color:#2a0716;background:#fff}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px;margin-top:12px}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.monta{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}.monta span{align-self:center;color:var(--suave)}.monta small{font-weight:500}
+.resumo{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:4;background:var(--fundo2);padding:8px 0}
+.conta b{font:700 34px/1 var(--t);display:block}.conta{color:#8ff06a;font-weight:700}.conta.falta{color:var(--mal)}
+.curva{display:flex;gap:8px;height:84px;flex:1;max-width:320px}.curva div{flex:1;display:grid;grid-template-rows:18px minmax(0,1fr) 20px;text-align:center;font-size:14px;line-height:18px}.curva i{align-self:end;background:#3f94f5;border-radius:4px 4px 0 0;min-height:2px}.curva b{color:var(--suave)}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px;margin-top:8px}
+.lista button{display:grid;grid-template-columns:46px 28px minmax(0,1fr) 28px;gap:8px;align-items:center;text-align:left;background:#ffffff12;color:var(--ink);padding:6px 8px;border:2px solid #0000;font-weight:500;font-size:15px;line-height:1.2;opacity:.72}
+.lista [aria-pressed=true]{background:#ffffff26;border-color:var(--ac);opacity:1}.lista .mini{height:55px;border-radius:7px;overflow:hidden}.lista .txt>*{display:block}.lista b{font-size:16px}.lista small{color:var(--suave);font-size:14px}
+.lista .custo,.lista .forca{width:28px;height:28px;border-radius:50%;text-align:center;font:800 17px/28px 'Alegreya Sans','Trebuchet MS',sans-serif;background:#1f6fd0;color:#fff}.lista .forca{background:#ff8a1f;color:#2a0716}
+.inicio{overflow-x:clip;max-width:1000px;margin:auto;padding:10px 16px 40px;display:grid;gap:34px}.leque{display:flex;justify-content:center;height:min(clamp(190px,40vh,330px),44vw);padding-top:26px;margin-bottom:clamp(20px,5vw,56px)}.leque>div{height:100%;aspect-ratio:5/6;margin:0 -5.5%;pointer-events:none}
+.leque>:nth-child(1){transform:translateY(16%) rotate(-14deg)}.leque>:nth-child(2){transform:translateY(4%) rotate(-7deg)}.leque>:nth-child(3){z-index:2}.leque>:nth-child(4){transform:translateY(4%) rotate(7deg)}.leque>:nth-child(5){transform:translateY(16%) rotate(14deg)}.leque .n{font-size:16px}
+.modos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.modos button{padding:16px 18px;text-align:left}.modos b{display:block;font:700 26px/1.05 var(--t)}.modos span{font-weight:500;font-size:16px}
+.gal,.sorteio,.acsort{max-width:1240px;margin:auto;padding:0 16px 32px}.acsort{padding-bottom:16px;display:flex;flex-wrap:wrap;gap:10px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin-top:14px}.grade article{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;background:var(--fundo2);border-radius:14px;padding:12px;content-visibility:auto;contain-intrinsic-size:auto 150px;align-items:start}.grade b{font-size:18px;line-height:1.1;display:block}.grade small{color:var(--suave);font-size:15px}.grade p{font-size:15px;line-height:1.25;margin-top:4px}
+.sorteio{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.sorteio section{background:var(--fundo2);border-radius:20px;padding:18px}.sorteio .ret{width:120px;aspect-ratio:5/6;border-radius:14px;overflow:hidden;margin:12px 0}
+@media(min-width:960px){.sel{grid-template-columns:5fr 6fr;align-items:start}.classes{grid-template-columns:repeat(4,1fr)}}
+/* carta */
+.carta{position:relative;aspect-ratio:5/6;border-radius:9px;background:#1d0410;padding:0;min-height:0;display:block;width:100%;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.carta .im{position:absolute;inset:0;border-radius:9px;overflow:hidden;border:2px solid #ffffffd0;pointer-events:none}
+.carta.lendária .im{border-color:var(--ouro)}.carta.combo .im{border-color:var(--ac)}
+.carta .c,.carta .f{position:absolute;top:-5px;min-width:22px;height:22px;border-radius:11px;padding:0 4px;font:800 16px/22px 'Alegreya Sans',sans-serif;text-align:center;pointer-events:none}
+.carta .c{left:-4px;background:#1f6fd0;color:#fff}.carta .f{right:-4px;background:#ff8a1f;color:#2a0716}.carta .f.mais{background:#8ff06a}.carta .f.menos{background:#ff5a5a;color:#fff}
+.carta .n{position:absolute;inset:auto 2px 2px;border-radius:0 0 7px 7px;padding:10px 2px 2px;font:800 13px/1 'Alegreya Sans',sans-serif;text-align:center;background:linear-gradient(#0000,#1d0410ee 45%);overflow:hidden;max-height:62%;pointer-events:none;hyphens:auto;overflow-wrap:anywhere}
+.carta.sel1{box-shadow:0 0 0 4px var(--ouro)}.carta.nao{filter:saturate(.35) brightness(.65)}.carta.plano{opacity:.72;outline:2px dashed var(--ac);outline-offset:1px}
+.carta.novo{animation:cai .4s}.carta.muda .f{animation:pulsa .5s}
+@keyframes cai{from{transform:translateY(-14px) scale(1.35)}}@keyframes pulsa{40%{transform:scale(1.7)}}
+.carta.reação .im{border-color:#c79bff}.carta.esc .im{border-color:#8fdcff;box-shadow:0 0 0 3px #8fdcff}
+.dif{position:absolute;left:50%;top:30%;translate:-50% 0;font:800 26px/1 'Alegreya Sans',sans-serif;text-shadow:0 0 4px #000,0 1px 3px #000;pointer-events:none;opacity:0;z-index:3;animation:sobe 1.1s ease-out}.dif.mais{color:#8ff06a}.dif.menos{color:#ff6a6a}
+@keyframes sobe{0%{opacity:0;transform:translateY(10px) scale(.6)}20%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-16px)}}
+/* partida */
+.mesa{height:100%;height:100dvh;overflow:hidden}.hist{display:none;background:#2a0819;padding:12px}.hist header{display:flex;justify-content:space-between;align-items:center}.rola{overflow:auto;font-size:15px;line-height:1.3}.rola h4{margin:12px 0 4px;color:var(--ouro);font-size:16px}.rola p{margin:3px 0}.eu b{color:var(--ac)}.ele b{color:var(--mal)}
+.comhist .hist{display:grid;grid-template-rows:auto minmax(0,1fr);position:fixed;inset:0 0 0 auto;width:min(320px,86vw);z-index:12}
+.reagindo .info{box-shadow:0 0 0 3px var(--ouro)}
+@media(min-width:1040px){.mesa{display:grid;grid-template-columns:minmax(0,1fr) 300px}.hist,.comhist .hist{display:grid;grid-template-rows:auto minmax(0,1fr);position:static;width:auto;min-height:0}.hist header button,.bhist{display:none}}
+.jogo{height:100%;width:100%;max-width:760px;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:6px;padding:8px 10px;position:relative}
+.ceu{position:fixed;inset:0;z-index:-1;opacity:.5}
+.barra{display:flex;gap:8px;align-items:center;justify-content:space-between}.barra .quem{display:flex;gap:8px;align-items:center;font-weight:800;line-height:1.1}
+.barra .av{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none}.barra small{display:block;color:var(--suave);font-size:14px;font-weight:500}
+.aposta{background:var(--ouro);color:#2a0716;border-radius:14px;text-align:center;padding:4px 14px;font-size:22px;min-height:48px}.aposta small{display:block;font-size:13px;color:inherit;font-weight:700}
+.locais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
+.local{display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);gap:5px;border-radius:16px;padding:5px;background:#1d041070;position:relative}
+.local.alvo{box-shadow:0 0 0 3px var(--ac);cursor:pointer}.local.tranc{background:#8fdcff55}
+.lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:9px 7px;padding:5px 3px;justify-items:center;min-height:0}
+.lado .carta{height:100%;width:auto;max-width:100%}.lado .n{display:none}.lado.ini{align-content:end}
+.lugar{position:relative;border-radius:12px;overflow:hidden;height:clamp(92px,16vh,128px);display:grid;align-content:center;justify-items:center;text-align:center;padding:10px 4px;color:#fff;background:none;width:100%;min-height:0}
+.lugar>svg{position:absolute;inset:0}.lugar::after{content:'';position:absolute;inset:0;background:#1d04107a}
+.lugar>*{z-index:1;position:relative}.lugar>svg{z-index:0;position:absolute}.lugar b{font:700 19px/1 var(--t)}.lugar span{font:700 13px/1.1 'Alegreya Sans',sans-serif}
+.lugar span.tx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pt{position:absolute;left:50%;transform:translateX(-50%);z-index:2;min-width:40px;height:26px;border-radius:13px;font:800 19px/26px 'Alegreya Sans',sans-serif;text-align:center;background:#1d0410;color:#fff;pointer-events:none}
+.pt.g{background:var(--ouro);color:#2a0716}.meio{position:relative;margin:9px 0}.pt.a{top:-13px}.pt.b{bottom:-13px}
+.info{min-height:64px;background:var(--fundo2);border-radius:14px;padding:8px 12px;font-size:16px;line-height:1.25}.info b{font-weight:800}.info .x{color:var(--mal);font-weight:700}
+.mao{display:flex;justify-content:center;gap:6px;padding:6px 4px 0;height:clamp(84px,14vh,112px)}.mao .carta{height:100%;width:auto;flex:0 1 auto;touch-action:none}
+.pe{display:flex;gap:8px;align-items:center}.pe .en{flex:none;width:52px;height:52px;border-radius:50%;background:#1f6fd0;font:800 26px/52px 'Alegreya Sans',sans-serif;text-align:center}.pe .fim{flex:1;min-height:52px;font-size:20px}
+.fant{position:fixed;z-index:20;width:74px;pointer-events:none;transform:translate(-50%,-60%) rotate(-4deg)}
+#aviso{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:15;background:var(--ouro);color:#2a0716;font:700 26px/1.1 var(--t);padding:12px 22px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center;max-width:88vw}#aviso.on{opacity:1}
+dialog{border:0;border-radius:20px;background:var(--fundo2);color:var(--ink);padding:22px;width:min(460px,92vw);max-height:88vh;overflow:auto}dialog::backdrop{background:#1d0410b0}
+dialog .gr{width:150px;margin:0 auto 14px}dialog .gr .n{font-size:17px}dialog p{margin:8px 0}dialog .ac{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}dialog ol{padding-left:20px;margin:10px 0}dialog li{margin:6px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.dif{opacity:1}}
+</style></head><body>
+<main id="app"><h1>As 21 Linhagens</h1></main>
+<div id="aviso" role="status"></div>
+<dialog id="dlg"></dialog>
+<script>
+// As 21 classes. Cada deck tem 21 cartas: 14 criaturas, 1 feitiço, 2 reações, 2 combos, 1 clima e 1 campo.
+// Linha de carta: nome|custo|força|efeitos  (força "-" = feitiço, "r" = reação; 5º item = criatura exigida pelo combo)
+// Efeitos: "R" ao revelar, "C" contínuo, "F" fim de turno, "D" ao ser destruída, "K" palavra-chave. O texto da carta é gerado a partir do código em regras.js.
+const FAMILIAS = [
+  { n: 'Raiz', campo: 'Floresta Ancestral', clima: 'Névoa', fen: 'Labirinto Verde', cor: ['#2f7d3b', '#a8d65c'] },
+  { n: 'Maré', campo: 'Fossa Abissal', clima: 'Tempestade', fen: 'Maremoto', cor: ['#0b5f8a', '#4fd0d6'] },
+  { n: 'Estrela', campo: 'Cratera Estelar', clima: 'Chuva de Meteoros', fen: 'Portal Estelar', cor: ['#3b3fa8', '#b9a8ff'] },
+  { n: 'Reino', campo: 'Cidadela de Ferro', clima: 'Sol Pleno', fen: 'Era de Ouro', cor: ['#a8702a', '#ffd98a'] },
+  { n: 'Véu', campo: 'Catedral do Crepúsculo', clima: 'Lua de Sangue', fen: 'Eclipse do Juízo', cor: ['#6b2a6e', '#f0b3d9'] },
+  { n: 'Chama', campo: 'Vulcão Desperto', clima: 'Calor Abrasador', fen: 'Erupção', cor: ['#b8321f', '#ffb03a'] },
+  { n: 'Presa', campo: 'Savana Selvagem', clima: 'Lua de Sangue', fen: 'Noite da Caçada', cor: ['#8a4a22', '#f2c24b'] },
+];
+const CLIMAS = {
+  'Sol Pleno': 'No fim do turno, a carta mais fraca de cada jogador recebe +1.',
+  'Tempestade': 'No fim do turno, um raio tira 1 da carta mais forte em jogo.',
+  'Nevasca': 'Cartas de custo 1 têm -1 de força.',
+  'Névoa': 'Cartas não podem ser destruídas.',
+  'Lua de Sangue': 'Quando uma carta é destruída, a mais forte do dono dela recebe +2.',
+  'Calor Abrasador': 'Efeitos que tiram força tiram 1 a mais.',
+  'Chuva de Meteoros': 'No fim do turno, um meteoro tira 2 de uma carta sorteada.',
+};
+const CAMPOS = {
+  'Floresta Ancestral': 'No fim do turno, a carta mais fraca de cada lado aqui recebe +1.',
+  'Fossa Abissal': 'Cartas de custo 5 ou mais têm +2 aqui.',
+  'Cratera Estelar': 'A primeira carta que cada jogador revela aqui compra 1 carta.',
+  'Cidadela de Ferro': 'Cartas de custo 2 ou menos têm +1 aqui.',
+  'Catedral do Crepúsculo': 'Quando uma carta é destruída aqui, as outras do mesmo lado recebem +2.',
+  'Vulcão Desperto': 'No fim do turno 5, destrói a carta mais fraca de cada lado aqui.',
+  'Savana Selvagem': 'Uma carta sozinha no seu lado tem +3.',
+  'Ruínas Silenciosas': 'Sem efeito.',
+  'Olho do Furacão': 'O clima vale em dobro aqui.',
+  'Torre dos Ecos': 'Efeitos "Ao Revelar" de cartas acontecem duas vezes aqui.',
+  'Pântano Esquecido': 'Cartas têm -1 aqui.',
+  'Trono Vazio': 'Quem tiver mais cartas aqui recebe +3.',
+  'Abrigo de Pedra': 'Cartas aqui não podem ser destruídas nem afetadas pelo clima.',
+  'Ponte Quebrada': 'Só cabem 2 cartas por lado.',
+};
+const DECKS = [
+{ n: 'Elfos', f: 0, fav: 'Névoa', hos: 'Calor Abrasador', estilo: 'Precisão à distância', traco: 'Mira', tt: 'O primeiro efeito seu que tira força em cada turno tira 1 a mais.', ficha: 'Broto', c: `
+Vigia do Orvalho|1|1|
+Batedora do Musgo|1|1|K Ímpeto;R fere 1
+Aprendiz de Arqueira|1|1|R eu 2 ini
+Guarda da Copa|2|3|R fere 1
+Tecelã de Folhas|2|2|R fraca 2
+Corredor do Vento|2|3|K Ímpeto
+Cantor da Lua Verde|3|2|C aqui 1
+Duelista de Marfim|3|4|R fere 2
+Cavaleira do Cervo|3|4|K Escudo
+Mestra dos Arcos|4|5|R chuva 1
+Sábio Milenar|4|5|R compra 1
+Guardião do Bosque|5|7|R fere 2
+Sentinelas Gêmeas|5|5|R criaL 1
+Ilyra, a Última Flecha|6|8|R praga 1
+Flecha Sussurrante|1|r|R fereU 2
+Canto da Seiva|2|-|R compra 2
+Emboscada Verde|2|r|R espinho 2
+Chuva de Mil Flechas|3|-|R praga 1|Guarda da Copa
+Tiro Perfeito|4|-|R abate|Mestra dos Arcos` },
+{ n: 'Fadas', f: 0, fav: 'Névoa', hos: 'Tempestade', estilo: 'Truques e feitiços baratos', traco: 'Travessura', tt: 'Seus feitiços e reações custam 1 a menos.', ficha: 'Fagulha', c: `
+Fada Ladina|1|1|K Ímpeto;R caro 1
+Pirilampo Curioso|1|3|
+Colecionadora de Dentes|1|2|R barato 1
+Tecelã de Sonhos|2|3|R fere 1
+Duende Trapaceiro|2|3|R empurra
+Dama das Pétalas|2|3|R fraca 2
+Cavaleiro de Libélula|3|4|K Ímpeto;R tranca
+Alquimista do Orvalho|3|4|R mao 1
+Gêmeas do Espelho|3|3|R cria 2
+Bruxa do Cogumelo|4|4|R devolve
+Bailarina da Aurora|4|4|C viz 1
+Guardiã do Anel|5|6|K Escudo;C aqui 1
+Príncipe da Meia-Noite|5|6|R clona
+Titânea, Rainha dos Enganos|6|8|R rouba 4
+Pó de Sono|2|r|R fereU 1;R tranca
+Troca de Rostos|3|r|R devolveU
+Pó de Estrelas|2|-|R aqui 1
+Baile das Ilusões|3|-|R empurra;R todos 1|Dama das Pétalas
+Pegadinha Real|4|-|R rouba 6|Duende Trapaceiro` },
+{ n: 'Silvanos', f: 0, fav: 'Tempestade', hos: 'Calor Abrasador', estilo: 'Crescer turno a turno', traco: 'Raízes', tt: 'No fim do turno, sua carta mais fraca recebe +1.', ficha: 'Mudinha', c: `
+Broto Teimoso|1|1|F cresce 1
+Semente Errante|1|1|K Ímpeto;R criaL 1
+Musgo Andante|1|1|
+Flor Carnívora|2|2|R mata 2
+Espinheiro|2|2|K Escudo
+Cogumelo Gigante|2|1|F cresce 1
+Dríade Paciente|3|3|R fraca 2
+Trepadeira Faminta|3|1|C por inimigo 1
+Urso de Casca|3|4|
+Ent do Pântano|4|5|
+Mãe das Vinhas|4|2|F cresce 2
+Sequoia Desperta|5|6|
+Jardim Ambulante|5|6|R cria 3
+Carvalho-Avô|6|8|C imune
+Adubo Vivo|1|r|R escudo;R fraca 1
+Prisão de Cipós|2|r|R fereU 2;R tranca
+Primavera Súbita|3|-|R todos 1
+Floresta em Marcha|4|-|R todos 2|Broto Teimoso
+Raízes Profundas|4|-|R dobra|Ent do Pântano` },
+{ n: 'Tritões', f: 1, fav: 'Tempestade', hos: 'Chuva de Meteoros', estilo: 'Surfar as mudanças de clima', traco: 'Correnteza', tt: 'Sempre que o clima muda, sua carta mais fraca recebe +2.', ficha: 'Peixinho', c: `
+Mensageiro das Ondas|1|1|K Ímpeto
+Coletora de Pérolas|1|1|R compra 1
+Cavalo-Marinho|1|1|R eu 2 clima
+Guardiã do Recife|2|1|C imune
+Lanceiro da Maré|2|1|R empurra
+Cantora de Conchas|2|1|R eu 3 clima
+Domador de Arraias|3|3|R fraca 1
+Sacerdotisa da Espuma|3|2|C aqui 1
+Mergulhador de Elite|3|3|
+Capitão do Coral|4|3|R todos 1
+Tubarão de Guerra|4|5|K Ímpeto;R fere 2
+Profeta da Chuva|5|5|R favoravel
+Guarda Real do Abismo|5|8|K Escudo
+Nerissa, Voz do Oceano|6|7|R empurra;R todos 1
+Onda de Retorno|3|r|R devolveU
+Bênção do Coral|1|-|R fraca 2
+Correnteza Fria|2|r|R moveU
+Maré Viva|4|-|R chuva 2|Lanceiro da Maré
+Coro dos Mares|3|-|R todos 1;R compra 1|Cantora de Conchas` },
+{ n: 'Krakens', f: 1, fav: 'Tempestade', hos: 'Sol Pleno', estilo: 'Poucas cartas, todas enormes', traco: 'Profundezas', tt: 'Suas cartas de custo 5 ou mais custam 1 a menos e têm +1 de força.', ficha: 'Tentáculo', c: `
+Lula Vampira|1|1|K Ímpeto;R fere 1
+Polvo Espião|1|2|R barato 1
+Ovo das Profundezas|1|0|R energia 1
+Tentáculo Errante|2|3|R fere 1
+Água-Viva Gigante|2|3|
+Peixe-Lanterna|2|2|R energia 1
+Caranguejo Titã|3|5|K Escudo
+Moreia Ancestral|3|3|R mata 3
+Devorador de Navios|4|4|R sac 4
+Lula das Fendas|4|6|
+Baleia Fantasma|5|8|
+Hidra dos Mares|5|7|R chuva 1
+Serpente do Mundo|6|11|
+Ghorruum, o Fundo do Mar|6|9|C imune;C inis 1
+Abraço Esmagador|2|r|R fereU 3
+Tinta Negra|1|r|R escudos
+Pressão Abissal|3|-|R chuva 1
+O Mar se Abre|4|-|R abate|Tentáculo Errante
+Banquete Submerso|3|-|R energia 3|Peixe-Lanterna` },
+{ n: 'Nagas', f: 1, fav: 'Calor Abrasador', hos: 'Névoa', estilo: 'Veneno que não para', traco: 'Peçonha', tt: 'No fim do turno, a carta inimiga mais forte em jogo perde 1.', ficha: 'Filhote de Víbora', c: `
+Víbora do Templo|1|1|K Ímpeto;R fere 1
+Encantadora de Serpentes|1|2|
+Ladrão de Escamas|1|1|R caro 1
+Dançarina Venenosa|2|1|R fere 1
+Coletor de Peçonha|2|2|
+Áspide Dourada|2|1|C inis 1
+Sacerdote da Muda|3|3|R limpa;R fraca 1
+Naja de Guerra|3|3|K Ímpeto;R fere 2
+Lutador de Quatro Braços|3|5|
+Medusa Exilada|4|4|R tranca
+Basilisco|4|4|R mata 4
+Rainha das Areias|5|5|R chuva 1
+Constritora Imperial|5|7|K Escudo;R fere 2
+Vashtra, Mãe das Presas|6|8|C inis 2
+Cuspe Ácido|1|r|R fereU 2
+Troca de Pele|2|r|R limpa;R aqui 1
+Nuvem Tóxica|3|-|R chuva 1
+Ninho de Víboras|4|-|R cria 2;R chuva 1|Encantadora de Serpentes
+Mordida Fatal|3|-|R mata 7|Naja de Guerra` },
+{ n: 'Alienígenas', f: 2, fav: 'Chuva de Meteoros', hos: 'Tempestade', estilo: 'Copiar e abduzir', traco: 'Estranheza', tt: 'No início do turno 4, copia para sua mão a carta mais forte da mão inimiga, com custo 1 a menos.', ficha: 'Clone', c: `
+Sonda Curiosa|1|1|R compra 1
+Drone de Coleta|1|1|K Ímpeto
+Larva Estelar|1|1|F cresce 1
+Batedor de Zeta|2|1|R clona
+Tradutor Universal|2|1|R barato 1
+Parasita Mental|2|1|R fere 2
+Cientista de Órion|3|3|R mao 1
+Metamorfo|3|2|R espelho
+Guarda da Nave|3|2|K Escudo
+Hipnotizador Cinzento|4|3|R rouba 3
+Ceifador de Mundos|4|4|R fere 2
+Nave-Mãe|5|5|R criaL 2
+Titã Biomecânico|5|8|
+O Observador|6|7|R rouba 6
+Raio de Abdução|3|r|R devolveU
+Sinal Cósmico|1|-|R compra 1
+Campo de Gravidade|2|r|R moveU
+Invasão Silenciosa|4|-|R rouba 7|Batedor de Zeta
+Colheita Planetária|3|-|R mao 2;R fere 2|Cientista de Órion` },
+{ n: 'Autômatos', f: 2, fav: 'Nevasca', hos: 'Tempestade', estilo: 'Peças que se encaixam', traco: 'Montagem', tt: 'Uma carta revelada onde você já tem outra recebe +1.', ficha: 'Engrenagem', c: `
+Parafuso Vivo|1|1|C por aliado 1
+Aranha de Engrenagens|1|2|R compra 1
+Pombo-Correio de Lata|1|3|K Ímpeto
+Sentinela de Latão|2|3|C imune
+Mecânico-Chefe|2|2|R fraca 2
+Lampião Ambulante|2|3|
+Montador Duplo|3|3|R cria 1
+Cão de Guarda a Vapor|3|4|
+Antena Central|3|2|C viz 1
+Balista Automática|4|5|R fere 2
+Forno Móvel|4|4|C aqui 1
+Trem Blindado|5|7|K Escudo
+Fábrica Viva|5|4|R cria 3
+Colosso MK-VII|6|9|C cheio 3
+Sobrecarga|2|r|R fereU 3
+Peças de Reposição|1|r|R escudo;R fraca 1
+Atualização Geral|3|-|R todos 1
+Linha de Produção|3|-|R cria 2;R aqui 1|Montador Duplo
+Fusão de Núcleos|4|-|R dobra|Sentinela de Latão` },
+{ n: 'Cronomantes', f: 2, fav: 'Chuva de Meteoros', hos: 'Lua de Sangue', estilo: 'Mana e cartas adiantadas', traco: 'Ampulheta', tt: 'Você tem 1 de mana extra a partir do turno 3.', ficha: 'Eco', c: `
+Aprendiz do Relógio|1|1|R barato 1
+Grão de Areia|1|1|F cresce 1
+Mensageira do Ontem|1|1|K Ímpeto
+Relojoeiro Cego|2|2|R energia 1
+Duelista do Amanhã|2|2|K Ímpeto
+Gato de Sete Eras|2|3|D volta 2
+Colecionador de Minutos|3|3|R compra 1
+Viajante Perdida|3|4|R barato 2
+Guarda do Pêndulo|3|4|K Escudo
+Astrônoma do Fim|4|4|R favoravel
+Eco do Futuro|4|4|R clona
+Paradoxo Vivo|5|4|F cresce 3
+Juiz das Eras|5|7|
+Aeon, Guardião das Horas|6|8|R revive
+Rebobinar|3|r|R devolveU
+Instante Congelado|2|r|R fereU 2;R tranca
+Envelhecer|2|-|R fere 3
+Laço Temporal|3|-|R todos 1;R energia 1|Relojoeiro Cego
+Paradoxo|4|-|R dobra|Duelista do Amanhã` },
+{ n: 'Humanos', f: 3, fav: 'Sol Pleno', hos: 'Nevasca', estilo: 'Número e união', traco: 'União', tt: 'Cada local com 4 cartas suas vale +3.', ficha: 'Soldado', c: `
+Recruta da Muralha|1|2|
+Camponesa Corajosa|1|1|R cria 1
+Escudeiro|1|1|C por aliado 1
+Capitã da Guarda|2|1|K Escudo;R fraca 2
+Arqueiro da Torre|2|2|R fere 1
+Ferreira da Vila|2|2|
+Estandarte Real|3|2|C aqui 1
+Cavaleiro Errante|3|4|K Ímpeto
+Médica de Campo|3|3|R limpa;R fraca 1
+General Veterano|4|4|R todos 1
+Milícia Popular|4|3|R cria 2
+Paladina da Alvorada|5|7|C imune
+Batalhão de Ferro|5|5|R criaL 2
+Rainha Helena, a Unificadora|6|7|R todos 1
+Grito de Guerra|2|r|R escudo;R aqui 1
+Convocação|2|r|R cria 2
+Alistamento Geral|3|-|R criaL 2
+Muralha Humana|3|-|R cria 1;R aqui 1|Recruta da Muralha
+Carga Final|4|-|R todos 2|Cavaleiro Errante` },
+{ n: 'Anões', f: 3, fav: 'Nevasca', hos: 'Lua de Sangue', estilo: 'Melhorar as mesmas cartas', traco: 'Forja', tt: 'A primeira vez que uma carta sua recebe força em cada turno, recebe 1 a mais.', ficha: 'Lingote', c: `
+Mineiro Teimoso|1|3|
+Aprendiz de Forja|1|1|R fraca 1
+Bode de Carga|1|1|K Ímpeto;R mao 1
+Ferreiro das Profundezas|2|3|R fraca 2
+Escudeiro de Pedra|2|2|C imune
+Cervejeira|2|3|
+Joalheiro de Runas|3|4|R forte 2
+Guarda do Portão|3|5|K Escudo
+Caçadora de Trolls|3|3|R fere 2
+Mestre Armeiro|4|5|R mao 2
+Aríete de Ferro|4|5|R mata 3
+Golem de Runas|5|8|
+Ancião da Montanha|5|6|C aqui 1
+Borin Punho-de-Runa|6|8|R todos 1
+Martelo Rúnico|1|-|R forte 2
+Cota de Mithar|2|r|R escudo;R fraca 2
+Brasa Eterna|2|r|R espinho 2
+Obra-Prima|3|-|R forte 5|Ferreiro das Profundezas
+Arsenal Completo|4|-|R todos 2|Mestre Armeiro` },
+{ n: 'Gigantes', f: 3, fav: 'Nevasca', hos: 'Calor Abrasador', estilo: 'Força bruta e direta', traco: 'Passo Pesado', tt: 'Suas cartas de custo 4 ou mais têm +1 de força.', ficha: 'Pedregulho', c: `
+Gigante Bebê|1|1|
+Cabra-Montesa|1|1|R energia 1
+Eremita da Gruta|1|1|C so 3
+Atirador de Pedras|2|3|K Ímpeto;R fere 1
+Ogro Desajeitado|2|3|
+Tamboreira das Alturas|2|2|R mao 1
+Troll da Ponte|3|4|K Escudo
+Guardião do Passo|3|4|C so 2
+Pastor de Montanhas|4|6|
+Ciclope Caçador|4|5|R fere 2
+Ogro do Desfiladeiro|5|7|
+Gêmeos Trovão|5|5|R criaL 2
+Titã de Gelo|6|10|
+Ymra, a Avalanche|6|9|R chuva 2
+Arremesso de Rocha|2|r|R fereU 3
+Rugido do Pico|2|r|R espinho 2
+Refeição Farta|2|-|R forte 3
+Terremoto|4|-|R praga 1|Pastor de Montanhas
+Pisão|4|-|R abate|Troll da Ponte` },
+{ n: 'Anjos', f: 4, fav: 'Sol Pleno', hos: 'Lua de Sangue', estilo: 'Proteger e fortalecer', traco: 'Graça', tt: 'No fim do turno, sua carta mais enfraquecida volta à força normal.', ficha: 'Pena de Luz', c: `
+Querubim|1|2|R fraca 1
+Mensageira Alada|1|1|K Ímpeto
+Guardião da Vela|1|1|C imune
+Sentinela Alada|2|3|C imune
+Cantora do Coro|2|2|C aqui 1
+Portador da Lança|2|3|K Escudo
+Curandeira Celeste|3|3|R limpa;R fraca 2
+Anjo da Guarda|3|4|C aqui 1
+Vingador Dourado|3|4|R eu 3 perde
+Arauto da Aurora|4|5|R favoravel
+Trono de Asas|4|5|C viz 1
+Arcanjo da Balança|5|7|R fere 2
+Hoste Celestial|5|6|R criaL 2
+Serafiel, Lâmina da Aurora|6|9|C imune;C aqui 1
+Luz Restauradora|1|r|R limpa;R escudo
+Escudo Sagrado|2|r|R escudos;R fraca 2
+Bênção Geral|3|-|R todos 1
+Julgamento Final|4|-|R abate|Sentinela Alada
+Coro da Alvorada|4|-|R todos 2|Cantora do Coro` },
+{ n: 'Demônios', f: 4, fav: 'Lua de Sangue', hos: 'Sol Pleno', estilo: 'Sacrificar para ganhar poder', traco: 'Pacto', tt: 'A primeira carta sua destruída em cada turno faz você comprar 1 carta.', ficha: 'Diabinho', c: `
+Diabrete Cobrador|1|3|
+Alma Penhorada|1|1|D dor 2
+Imp Gêmeo|1|2|R cria 1
+Carrasco das Brasas|2|3|R sac 3
+Tentadora|2|2|R empurra
+Cão do Inferno|2|4|K Ímpeto
+Colecionador de Dívidas|3|4|R caro 2
+Cultista Fiel|3|4|D dor 2
+Devorador de Almas|3|3|C por morta 1
+Cavaleiro do Flagelo|4|5|R sac 5
+Duquesa da Ruína|4|5|R mata 4
+Barão das Chamas|5|8|K Escudo;R fere 2
+Besta do Abismo|5|7|R sac 5
+Azhkar, Senhor dos Contratos|6|9|C por morta 2
+Contrato de Sangue|1|-|R sac 0;R compra 2
+Fogo Infernal|2|r|R fereU 3
+Oferenda|2|r|R sac 0;R mataU 6
+Portão do Inferno|3|-|R cria 3|Diabrete Cobrador
+Pacto Selado|4|-|R abate|Tentadora` },
+{ n: 'Mortos-Vivos', f: 4, fav: 'Névoa', hos: 'Sol Pleno', estilo: 'Morrer e voltar mais forte', traco: 'Insistência', tt: 'A primeira carta sua destruída em cada turno volta para sua mão com +2 de força e custando 1 a menos.', ficha: 'Ossinhos', c: `
+Esqueleto Insone|1|2|
+Coveiro|1|1|R sac 2
+Mão Rastejante|1|2|D volta 2
+Zumbi Faminto|2|4|R sac 3
+Corvo do Cemitério|2|3|K Ímpeto;R fere 1
+Noiva Pálida|2|3|D dor 2
+Múmia Guardiã|3|5|K Escudo
+Fantasma Inquieto|3|4|D volta 3
+Ladra de Túmulos|3|4|C por morta 1
+Cavaleiro da Cripta|4|7|R mata 3
+Abominação Costurada|4|4|R sac 5
+Lorde Vampiro|5|8|R rouba 3
+Procissão Fúnebre|5|5|R criaL 2
+Morgath, o Rei sem Túmulo|6|9|R revive;C por morta 1
+Reanimar|3|-|R revive
+Toque Gélido|1|r|R fereU 2
+Sussurro da Tumba|2|r|R mataU 3
+Noite dos Mortos|4|-|R criaL 2;R todos 1|Esqueleto Insone
+Colheita Sombria|3|-|R mata 6|Corvo do Cemitério` },
+{ n: 'Dragões', f: 5, fav: 'Calor Abrasador', hos: 'Chuva de Meteoros', estilo: 'Guardar mana e devastar', traco: 'Sopro', tt: 'Ao revelar uma carta de custo 4 ou mais, a carta inimiga mais fraca ali perde 2.', ficha: 'Ovo de Dragão', c: `
+Ovo Fumegante|1|0|F cresce 1
+Kobold Tesoureiro|1|1|R energia 1
+Salamandra|1|1|
+Filhote de Brasa|2|2|R fere 1
+Guardiã do Ninho|2|2|K Escudo
+Cultista do Dragão|2|2|R barato 2
+Draco Veloz|3|4|K Ímpeto
+Serpe Flamejante|3|2|R fere 2
+Wyrm da Montanha|4|6|
+Dragão de Cobre|4|5|R energia 1
+Dragoa Matriarca|5|6|R chuva 1
+Dragão Ancião|5|8|
+Devorador do Sol|6|11|
+Vermithrax, o Céu em Chamas|6|9|R chuva 2
+Sopro de Fogo|2|r|R espinho 2
+Tesouro Escondido|1|-|R energia 2
+Escamas de Aço|2|r|R escudo;R forte 2
+Fúria Ancestral|4|-|R chuva 3|Filhote de Brasa
+Revoada|4|-|R todos 2|Guardiã do Ninho` },
+{ n: 'Elementais', f: 5, fav: 'Chuva de Meteoros', hos: 'Névoa', estilo: 'Tirar força de qualquer clima', traco: 'Sintonia', tt: 'Com qualquer clima ativo, cada local com cartas suas vale +1.', ficha: 'Faísca', c: `
+Centelha Viva|1|1|K Ímpeto;C clima 2
+Gota Primordial|1|2|
+Sopro de Vento|1|1|K Ímpeto;R empurra
+Pedra Rolante|2|1|
+Dançarina das Chamas|2|1|C clima 2
+Espírito da Geada|2|1|R tranca
+Golem de Tempestade|3|3|C clima 2
+Onda Consciente|3|3|R empurra
+Coração de Magma|3|3|R fere 2
+Ciclone|4|4|R chuva 1
+Guardião de Cristal|4|4|C clima 3
+Avatar da Tormenta|5|5|C clima 3
+Montanha Viva|5|7|K Escudo
+Primórdio, os Quatro em Um|6|7|R favoravel;C aqui 1
+Explosão Elemental|2|r|R fereU 3
+Fundir Essências|2|-|R sac 0;R forte 5
+Mudança de Ares|1|r|R favoravel;R escudo
+Convergência|4|-|R praga 1;R fraca 2|Centelha Viva
+Dança dos Quatro|4|-|R todos 2|Dançarina das Chamas` },
+{ n: 'Gênios', f: 5, fav: 'Sol Pleno', hos: 'Névoa', estilo: 'Mão cheia de opções', traco: 'Três Desejos', tt: 'Compra 1 carta extra nos turnos 2, 4 e 6.', ficha: 'Fumaça', c: `
+Lamparina Velha|1|2|R compra 1
+Vendedor de Areia|1|2|
+Fumacinha|1|1|R barato 1
+Tapete Voador|2|1|K Ímpeto;R empurra
+Espírito da Lâmpada|2|2|R compra 1
+Odalisca de Vento|2|2|
+Mercador de Desejos|3|3|R barato 2
+Djinn das Dunas|3|4|
+Contadora de Histórias|3|2|C por mao 1
+Ifrit do Deserto|4|5|R fere 3
+Vizir Astuto|4|3|R clona
+Marid das Mil Noites|5|5|C por mao 1
+Guardião do Oásis|5|7|K Escudo
+Zahir, o Desejo Proibido|6|8|R mao 1;R fere 3
+Primeiro Desejo|1|-|R compra 1
+Miragem|2|r|R moveU
+Segundo Desejo|3|r|R copiaU;R fereU 2
+O Terceiro Desejo|4|-|R todos 1;R compra 1;R fere 3|Espírito da Lâmpada
+Palácio Instantâneo|4|-|R cria 3;R aqui 1|Mercador de Desejos` },
+{ n: 'Animalescos', f: 6, fav: 'Lua de Sangue', hos: 'Chuva de Meteoros', estilo: 'Atacar onde está perdendo', traco: 'Caçada', tt: 'No fim do turno, em cada local que você está perdendo, sua carta mais forte recebe +1.', ficha: 'Lobinho', c: `
+Raposa Astuta|1|1|R eu 2 ini
+Javali Furioso|1|2|
+Corvo Vigia|1|1|R compra 1
+Caçador da Matilha|2|3|K Ímpeto;R eu 2 ini
+Loba Prateada|2|2|C por aliado 1
+Pantera Sombria|2|4|K Ímpeto
+Urso Guerreiro|3|4|R eu 1 perde
+Tigre Emboscador|3|3|K Ímpeto;R fere 2
+Rinoceronte|3|5|
+Gorila Ancião|4|4|C aqui 1
+Leão de Batalha|4|5|R eu 3 perde
+Mamute|5|8|K Escudo
+Alcateia da Noite|5|5|R cria 2
+Fenra, Alfa das Alfas|6|8|R todos 1
+Uivo da Alcateia|2|-|R aqui 1
+Bote|2|r|R fereU 3
+Rastro de Sangue|3|r|R mataU 5
+Caçada Selvagem|3|-|R cria 2;R fere 2|Caçador da Matilha
+Instinto Primitivo|4|-|R dobra|Rinoceronte` },
+{ n: 'Híbridos', f: 6, fav: 'Lua de Sangue', hos: 'Nevasca', estilo: 'Adaptar-se a qualquer lugar', traco: 'Duplo Sangue', tt: 'Suas cartas são nativas de todo campo de família.', ficha: 'Mutante', c: `
+Sapo-Morcego|1|3|
+Gosma Adaptável|1|1|F cresce 1
+Rato de Laboratório|1|1|R mao 1
+Quimera Jovem|2|1|R eu 2 perde
+Homem-Peixe|2|3|
+Harpia|2|1|K Ímpeto;R empurra
+Grifo Errante|3|5|K Escudo
+Minotauro|3|3|R fere 1
+Camaleão Humano|3|2|R espelho
+Centauro Capitão|4|4|R todos 1
+Mantícora|4|4|R fere 2
+Esfinge|5|5|R compra 2
+Hidra de Três Cabeças|5|4|F cresce 3
+Kaimera, a Mil Faces|6|7|R espelho;R eu 3
+Mutação Forçada|2|-|R forte 3
+Enxerto|1|r|R escudo;R fraca 1
+Laboratório Secreto|2|r|R copiaU;R fereU 1
+Evolução Perfeita|4|-|R dobra|Quimera Jovem
+Quebra de Espécie|3|-|R rouba 5|Harpia` },
+{ n: 'Insetoides', f: 6, fav: 'Calor Abrasador', hos: 'Nevasca', estilo: 'Encher a mesa', traco: 'Colmeia', tt: 'Quando uma carta sua é destruída, uma Larva nasce no lugar. Suas Larvas têm +1.', ficha: 'Larva', c: `
+Formiga Operária|1|2|C por aliado 1
+Operária da Colmeia|1|1|R cria 1
+Besouro Couraçado|1|2|
+Vespa Ferroadora|2|3|K Ímpeto;R fere 1
+Casulo|2|1|D volta 4
+Aranha Tecelã|2|2|R tranca
+Louva-Deus Ceifador|3|3|R sac 4
+Zangão|3|3|R criaL 1
+Escaravelho Dourado|3|4|K Escudo
+Centopeia Gigante|4|3|C por aliado 1
+Mariposa Lunar|4|4|C aqui 1
+Nuvem de Gafanhotos|5|4|R cria 3
+Escorpião Imperador|5|7|R fere 2
+Xil'Tha, a Rainha-Mãe|6|7|R criaL 1;C viz 1
+Metamorfose|2|-|R fraca 3
+Nuvem de Ferrões|2|r|R espinho 2
+Feromônio|2|r|R cria 1;R aqui 1
+Praga|3|-|R cria 3|Operária da Colmeia
+Enxame Total|4|-|R todos 2|Zangão` },
+];
+
+// Arquétipos de referência: decks mistos de 21 cartas que orientam o equilíbrio e que a IA também usa.
+const ARQUETIPOS = [
+  { n: 'Controle', cl: 'Elfos', al: 'Nagas', d: 'Enfraquecer, reagir e vencer com poucas cartas grandes.', deck: ['Batedora do Musgo', 'Víbora do Templo', 'Guarda da Copa', 'Dançarina Venenosa', 'Duelista de Marfim', 'Naja de Guerra', 'Mestra dos Arcos', 'Basilisco', 'Medusa Exilada', 'Guardião do Bosque', 'Rainha das Areias', 'Ilyra, a Última Flecha', 'Vashtra, Mãe das Presas', 'Flecha Sussurrante', 'Emboscada Verde', 'Cuspe Ácido', 'Canto da Seiva', 'Chuva de Mil Flechas', 'Tiro Perfeito', 'Mordida Fatal', 'Névoa'] },
+  { n: 'Invocação rápida', cl: 'Insetoides', al: 'Humanos', d: 'Encher a mesa cedo e fortalecer o grupo.', deck: ['Formiga Operária', 'Operária da Colmeia', 'Besouro Couraçado', 'Camponesa Corajosa', 'Escudeiro', 'Recruta da Muralha', 'Vespa Ferroadora', 'Capitã da Guarda', 'Zangão', 'Estandarte Real', 'Escaravelho Dourado', 'Centopeia Gigante', 'Mariposa Lunar', 'General Veterano', 'Nuvem de Gafanhotos', "Xil'Tha, a Rainha-Mãe", 'Feromônio', 'Grito de Guerra', 'Praga', 'Enxame Total', 'Calor Abrasador'] },
+];
+</script>
+<script>
+// Motor de regras, sem tela. G é JSON puro.
+const TURNOS = 6, VAGAS = 4, MAO_MAX = 8, VANTAGEM = 1;
+const CLASSE = {}, CARTA = {};
+const ESPECIAIS = { // efeito -> texto; n é o número do efeito
+  eu: n => `Recebe +${n}`, aqui: n => `Suas outras cartas aqui recebem +${n}`, todos: n => `Suas outras cartas em jogo recebem +${n}`,
+  fraca: n => `Sua carta mais fraca em jogo recebe +${n}`, forte: n => `Sua carta mais forte em jogo recebe +${n}`, mao: n => `As criaturas na sua mão recebem +${n}`,
+  fere: n => `A carta inimiga mais forte aqui perde ${n}`, chuva: n => `Todas as cartas inimigas aqui perdem ${n}`, praga: n => `Todas as cartas inimigas em jogo perdem ${n}`,
+  mata: n => `Destrói a carta inimiga mais forte aqui com força ${n} ou menos`, abate: () => 'Destrói a carta inimiga mais forte aqui',
+  sac: n => 'Destrói sua carta mais fraca aqui' + (n ? `. Se destruir, recebe +${n}` : ''), compra: n => `Compre ${n} carta${n > 1 ? 's' : ''}`,
+  cria: (n, f) => `Cria ${n} ${f} de força 1 aqui`, criaL: (n, f) => `Cria 1 ${f} de força ${n} em cada um dos outros locais`,
+  tranca: () => 'O oponente não pode jogar aqui no próximo turno', empurra: () => 'Move a carta inimiga mais forte daqui para outro local',
+  devolve: () => 'Devolve a carta inimiga mais fraca daqui para a mão do dono', energia: n => `Você tem +${n} de mana no próximo turno`,
+  barato: n => `Uma carta sorteada da sua mão custa ${n} a menos`, caro: n => `Uma carta sorteada da mão inimiga custa ${n} a mais`,
+  revive: () => 'Traz de volta para cá sua criatura destruída mais forte', espelho: () => 'Fica com a força da carta inimiga mais forte aqui, se for maior',
+  rouba: n => `Toma a carta inimiga mais forte aqui com força ${n} ou menos`, clona: () => 'Coloca na sua mão uma cópia da carta inimiga mais forte aqui',
+  limpa: () => 'Suas cartas enfraquecidas voltam à força normal', dobra: () => 'Dobra a força da sua carta mais forte aqui', favoravel: () => 'Muda o clima para o que favorece sua classe',
+  // Reações: "a última carta" é a última criatura que o oponente revelou aqui neste turno.
+  fereU: n => `A última carta revelada aqui pelo oponente perde ${n}`, espinho: n => `Cada carta que o oponente revelou aqui neste turno perde ${n}`,
+  devolveU: () => 'Devolve à mão do dono a última carta revelada aqui pelo oponente', moveU: () => 'Move para outro local a última carta revelada aqui pelo oponente',
+  mataU: n => `Destrói a última carta revelada aqui pelo oponente, se tiver força ${n} ou menos`, copiaU: () => 'Coloca na sua mão uma cópia da última carta revelada aqui pelo oponente',
+  escudo: () => 'Sua carta mais forte aqui ganha Escudo', escudos: () => 'Todas as suas cartas aqui ganham Escudo',
+};
+const CONTINUOS = {
+  aqui: n => `Suas outras cartas aqui têm +${n}`, viz: n => `Suas cartas nos outros locais têm +${n}`, inis: n => `As cartas inimigas aqui têm -${n}`,
+  clima: n => `Tem +${n} enquanto houver um clima ativo`, imune: () => '', so: n => `Tem +${n} se for sua única carta aqui`,
+  cheio: n => `Tem +${n} se seu lado aqui estiver cheio`,
+  aliado: n => `Tem +${n} para cada outra carta sua aqui`, inimigo: n => `Tem +${n} para cada carta inimiga aqui`, morta: n => `Tem +${n} para cada carta sua destruída na partida`, mao: n => `Tem +${n} para cada carta na sua mão`,
+};
+const CHAVES = {
+  'Ao Revelar': 'Acontece uma vez, quando a carta é revelada.', Constante: 'Vale enquanto a carta estiver em jogo.', Ímpeto: 'É revelada antes das cartas sem Ímpeto.',
+  Escudo: 'Ignora a primeira vez que seria destruída, movida, tomada, devolvida ou perderia força. Depois, quebra.', Indestrutível: 'Não pode ser destruída, movida, tomada, devolvida nem perder força.',
+};
+const CONDS = { perde: 'se você estiver perdendo aqui', clima: 'se houver um clima ativo', ini: 'se o oponente também jogou aqui neste turno' };
+function lerEfeitos(cod) {
+  return (cod || '').split(';').filter(Boolean).map(s => {
+    const x = s.trim().split(' '); if (x[1] === 'por') return { q: 'C', op: x[2], n: +x[3] };
+    return { q: x[0], op: x[1], n: +(x[2] || 0), se: x[3] };
+  }).filter(e => !(e.op === 'fere' && !e.n));
+}
+function textoDe(ef, ficha, magia) {
+  return ef.map(e => {
+    if (e.q === 'K') return e.op + '.'; if (e.op === 'imune') return 'Indestrutível.';
+    if (e.q === 'R') return (magia ? '' : 'Ao Revelar: ') + (magia ? ESPECIAIS[e.op](e.n, ficha).replace('uas outras cartas', 'uas cartas') : ESPECIAIS[e.op](e.n, ficha)) + (e.se ? ' ' + CONDS[e.se] : '') + '.';
+    if (e.q === 'C') return 'Constante: ' + CONTINUOS[e.op](e.n) + '.';
+    if (e.q === 'F') return `No fim de cada turno, recebe +${e.n}.`;
+    return e.op === 'volta' ? `Ao ser destruída, volta para sua mão com +${e.n}.` : `Ao ser destruída, suas outras cartas aqui recebem +${e.n}.`;
+  }).join(' ');
+}
+DECKS.forEach((d, i) => {
+  const K = CLASSE[d.n] = { ...d, i, pos: i % 3, deck: [] }; delete K.c;
+  d.c.trim().split('\n').forEach((l, j) => {
+    const [n, cost, p, cod, req] = l.split('|'), magia = p === '-' || p === 'r', ef = lerEfeitos(cod);
+    CARTA[n] = { n, cl: d.n, cost: +cost, p: magia ? 0 : +p, magia, ty: req ? 'combo' : p === 'r' ? 'reação' : magia ? 'feitiço' : j === 13 ? 'lendária' : 'criatura', req, ef, kw: ef.filter(e => e.q === 'K').map(e => e.op), txt: textoDe(ef, d.ficha, magia) };
+    K.deck.push(n);
+  });
+  CARTA[d.ficha] = { n: d.ficha, cl: d.n, cost: 1, p: 1, ef: [], kw: [], ty: 'criatura', ficha: true, txt: '' };
+  K.deck.push(d.fav, FAMILIAS[d.f].campo);
+});
+for (const n in CLIMAS) CARTA[n] = { n, ty: 'clima', cost: 1, p: 0, magia: true, ef: [], kw: [], txt: `Muda o clima. ${CLIMAS[n]}` };
+FAMILIAS.forEach((f, i) => { CARTA[f.campo] = { n: f.campo, ty: 'campo', fam: i, cost: 2, p: 0, magia: true, ef: [], kw: [], txt: `Transforma este local. Família ${f.n}: +1 por carta. ${CAMPOS[f.campo]}` }; });
+
+// Cartas que um deck pode usar: as da classe principal e as da aliada.
+const reserva = (cl, al) => [...new Set([...CLASSE[cl].deck, ...(al && al !== cl ? CLASSE[al].deck : [])])];
+const DECK_N = 21;
+function erroDeck(cl, al, deck) {
+  if (deck.length !== DECK_N) return deck.length < DECK_N ? `Faltam ${DECK_N - deck.length}` : `Tire ${deck.length - DECK_N}`;
+  const R = reserva(cl, al); return new Set(deck).size !== DECK_N ? 'Há cartas repetidas' : deck.some(id => !R.includes(id)) ? 'Há cartas de outra classe' : '';
+}
+
+function vence(a, b) {
+  const x = CLASSE[a], y = CLASSE[b];
+  return x.f === y.f ? (y.pos - x.pos + 3) % 3 === 1 : [1, 2, 4].includes((y.f - x.f + 7) % 7);
+}
+const tr = (G, p, cl) => G.cl[p] === cl;
+const tem = (c, op) => CARTA[c.id].ef.some(e => e.q === 'C' && e.op === op);
+const famDe = n => FAMILIAS.findIndex(f => f.campo === n);
+function sorte(G, n) { G.seed = (Math.imul(G.seed, 1664525) + 1013904223) >>> 0; return Math.floor(G.seed / 4294967296 * n); }
+const vagas = L => L.id === 'Ponte Quebrada' ? 2 : VAGAS;
+const climaCl = (cl, w) => (CLASSE[cl].fav === w ? 1 : 0) - (CLASSE[cl].hos === w ? 1 : 0);
+
+// Força de uma carta em jogo, com tudo o que está valendo agora.
+function forca(G, l, p, c) {
+  const L = G.loc[l], d = CARTA[c.id], meu = L.lado[p], seu = L.lado[1 - p]; let n = c.b + c.m;
+  const imune = tem(c, 'imune');
+  for (const e of d.ef) if (e.q === 'C') {
+    if (e.op === 'aliado') n += e.n * (meu.length - 1); else if (e.op === 'inimigo') n += e.n * seu.length;
+    else if (e.op === 'morta') n += e.n * G.p[p].mortas; else if (e.op === 'mao') n += e.n * G.p[p].mao.length;
+    else if (e.op === 'clima' && G.clima) n += e.n; else if (e.op === 'so' && meu.length === 1) n += e.n; else if (e.op === 'cheio' && meu.length >= vagas(L)) n += e.n;
+  }
+  for (let k = 0; k < 3; k++) for (const x of G.loc[k].lado[p]) if (x !== c) for (const e of CARTA[x.id].ef) if (e.q === 'C' && (k === l ? e.op === 'aqui' : e.op === 'viz')) n += e.n;
+  if (!imune) for (const x of seu) for (const e of CARTA[x.id].ef) if (e.q === 'C' && e.op === 'inis') n -= e.n;
+  if (G.clima && L.id !== 'Abrigo de Pedra') {
+    let w = climaCl(G.cl[p], G.clima); if (G.clima === 'Nevasca' && d.cost === 1) w--;
+    if (L.id === 'Olho do Furacão') w *= 2;
+    n += imune ? Math.max(0, w) : w;
+  }
+  if (tr(G, p, 'Gigantes') && d.cost >= 4) n++;
+  if (tr(G, p, 'Krakens') && d.cost >= 5) n++;
+  if (tr(G, p, 'Insetoides') && d.ficha) n++;
+  if (L.rev) {
+    const f = famDe(L.id);
+    if (f >= 0 && (f === CLASSE[G.cl[p]].f || tr(G, p, 'Híbridos'))) n++;
+    if (L.id === 'Fossa Abissal' && d.cost >= 5) n += 2;
+    if (L.id === 'Cidadela de Ferro' && d.cost <= 2) n++;
+    if (L.id === 'Savana Selvagem' && meu.length === 1) n += 3;
+    if (L.id === 'Pântano Esquecido' && !imune) n--;
+  }
+  return n;
+}
+const fenomeno = (G, L) => { const f = L.rev ? famDe(L.id) : -1; return f >= 0 && FAMILIAS[f].clima === G.clima ? FAMILIAS[f].fen : null; };
+function total(G, l, p) {
+  const L = G.loc[l], M = L.lado[p]; let n = M.reduce((s, c) => s + forca(G, l, p, c), 0);
+  if (vence(G.cl[p], G.cl[1 - p])) n += VANTAGEM;
+  if (tr(G, p, 'Humanos') && M.length >= 4) n += 3;
+  if (tr(G, p, 'Elementais') && G.clima && M.length) n++;
+  if (L.rev && L.id === 'Trono Vazio' && M.length > L.lado[1 - p].length) n += 3;
+  if (fenomeno(G, L) && (famDe(L.id) === CLASSE[G.cl[p]].f || tr(G, p, 'Híbridos'))) n += 3;
+  return n;
+}
+function placar(G) {
+  let v = [0, 0], t = [0, 0];
+  for (let l = 0; l < 3; l++) { const a = total(G, l, 0), b = total(G, l, 1); t[0] += a; t[1] += b; if (a > b) v[0]++; if (b > a) v[1]++; }
+  const d = v[0] - v[1] || t[0] - t[1];
+  return { v, t, lider: d > 0 ? 0 : d < 0 ? 1 : 2 };
+}
+function custo(G, p, c) {
+  const d = CARTA[c.id]; let n = d.cost + (c.c || 0);
+  if (tr(G, p, 'Krakens') && d.cost >= 5) n--;
+  if (tr(G, p, 'Fadas') && d.magia) n--;
+  return Math.max(0, n);
+}
+
+/* ---------- operações ---------- */
+const nova = (G, id, b = CARTA[id].p) => ({ uid: G.uid++, id, b, m: 0, c: 0, esc: CARTA[id].kw.includes('Escudo') });
+const anota = (G, txt, p = null) => { if (G.hist) G.hist.push({ t: G.turno, p, txt }); };
+// true se a carta ignora o efeito; um Escudo quebra ao ser usado.
+function protege(G, c) { if (tem(c, 'imune')) return true; if (!c.esc) return false; c.esc = false; anota(G, `O Escudo de ${c.id} quebra.`); return true; }
+function compra(G, p, n) { while (n-- > 0) { const J = G.p[p]; if (!J.deck.length || J.mao.length >= MAO_MAX) return; J.mao.push(nova(G, J.deck.shift())); } }
+function onde(G, c) { for (let l = 0; l < 3; l++) for (const p of [0, 1]) if (G.loc[l].lado[p].includes(c)) return { l, p }; return null; }
+function da(G, p, c, n) {
+  if (!c || n <= 0) return;
+  if (tr(G, p, 'Anões') && !G.p[p].forjou) { n++; G.p[p].forjou = true; }
+  c.m += n;
+}
+function tiraF(G, por, c, n) {
+  if (!c || n <= 0 || protege(G, c)) return;
+  if (por !== null && tr(G, por, 'Elfos') && !G.p[por].mirou) { n++; G.p[por].mirou = true; }
+  if (G.clima === 'Calor Abrasador') n++;
+  c.m -= n;
+}
+const pior = (G, l, p, L) => L.reduce((a, c) => !a || forca(G, l, p, c) < forca(G, l, p, a) ? c : a, null);
+const melhor = (G, l, p, L) => L.reduce((a, c) => !a || forca(G, l, p, c) > forca(G, l, p, a) ? c : a, null);
+function noJogo(G, p, menos, sinal) { // a mais forte (1) ou mais fraca (-1) em jogo
+  let r = null, v = 0;
+  for (let l = 0; l < 3; l++) for (const c of G.loc[l].lado[p]) { if (c === menos) continue; const f = forca(G, l, p, c) * sinal; if (!r || f > v) { r = c; v = f; } }
+  return r;
+}
+function destroi(G, c) {
+  const o = onde(G, c); if (!o) return false; const { l, p } = o, L = G.loc[l], J = G.p[p];
+  if (G.clima === 'Névoa' || (L.rev && L.id === 'Abrigo de Pedra') || protege(G, c)) return false;
+  L.lado[p] = L.lado[p].filter(x => x !== c); J.mortas++; anota(G, `${c.id} é destruída.`, p);
+  const d = CARTA[c.id]; let voltou = false;
+  for (const e of d.ef) if (e.q === 'D') {
+    if (e.op === 'dor') for (const x of L.lado[p]) da(G, p, x, e.n);
+    if (e.op === 'volta' && J.mao.length < MAO_MAX) { const n = nova(G, c.id, c.b + e.n); n.c = c.c; J.mao.push(n); voltou = true; }
+  }
+  if (!d.ficha) {
+    if (!voltou && tr(G, p, 'Mortos-Vivos') && !J.insistiu && J.mao.length < MAO_MAX) { J.insistiu = true; const n = nova(G, c.id, c.b + 2); n.c = c.c - 1; J.mao.push(n); voltou = true; }
+    if (!voltou) J.cem.push({ id: c.id, b: c.b });
+  }
+  if (tr(G, p, 'Demônios') && !J.pactuou) { J.pactuou = true; compra(G, p, 1); }
+  if (tr(G, p, 'Insetoides')) L.lado[p].push(nova(G, 'Larva'));
+  if (L.rev && L.id === 'Catedral do Crepúsculo') for (const x of L.lado[p]) da(G, p, x, 2);
+  if (G.clima === 'Lua de Sangue') da(G, p, noJogo(G, p, null, 1), 2);
+  return true;
+}
+function mudaClima(G, w) {
+  if (G.clima === w) return; G.clima = w; anota(G, `O clima muda para ${w}.`);
+  for (const p of [0, 1]) if (tr(G, p, 'Tritões')) da(G, p, noJogo(G, p, null, -1), 2);
+}
+const livre = (G, l, p) => G.loc[l].lado[p].length < vagas(G.loc[l]);
+function poe(G, l, p, c) { if (!livre(G, l, p)) return false; G.loc[l].lado[p].push(c); return true; }
+
+const reveladas = (G, l, p) => G.revel[1 - p].filter(x => x.l === l).map(x => G.loc[l].lado[1 - p].find(c => c.uid === x.uid)).filter(Boolean);
+const ultima = (G, l, p) => reveladas(G, l, p).pop();
+const sai = (G, l, q, x) => { G.loc[l].lado[q] = G.loc[l].lado[q].filter(y => y !== x); };
+function mover(G, l, q, x) {
+  const para = [0, 1, 2].filter(k => k !== l && livre(G, k, q)); if (!x || !para.length || protege(G, x)) return;
+  sai(G, l, q, x); G.loc[para[sorte(G, para.length)]].lado[q].push(x);
+}
+function devolver(G, l, q, x) {
+  if (!x || protege(G, x)) return; sai(G, l, q, x);
+  if (!CARTA[x.id].ficha && G.p[q].mao.length < MAO_MAX) G.p[q].mao.push(nova(G, x.id, x.b));
+}
+
+const FAZ = {
+  eu(G, l, p, c, n) { da(G, p, c, n); },
+  aqui(G, l, p, c, n) { for (const x of G.loc[l].lado[p]) if (x !== c) da(G, p, x, n); },
+  todos(G, l, p, c, n) { for (const L of G.loc) for (const x of L.lado[p]) if (x !== c) da(G, p, x, n); },
+  fraca(G, l, p, c, n) { da(G, p, noJogo(G, p, c, -1), n); },
+  forte(G, l, p, c, n) { da(G, p, noJogo(G, p, c, 1), n); },
+  mao(G, l, p, c, n) { for (const x of G.p[p].mao) if (!CARTA[x.id].magia) x.b += n; },
+  fere(G, l, p, c, n) { tiraF(G, p, melhor(G, l, 1 - p, G.loc[l].lado[1 - p].filter(x => !tem(x, 'imune'))), n); },
+  chuva(G, l, p, c, n) { for (const x of G.loc[l].lado[1 - p]) tiraF(G, p, x, n); },
+  praga(G, l, p, c, n) { for (const L of G.loc) for (const x of L.lado[1 - p]) tiraF(G, p, x, n); },
+  mata(G, l, p, c, n) { const x = melhor(G, l, 1 - p, G.loc[l].lado[1 - p].filter(x => forca(G, l, 1 - p, x) <= n && !tem(x, 'imune'))); if (x) destroi(G, x); },
+  abate(G, l, p) { FAZ.mata(G, l, p, null, 999); },
+  sac(G, l, p, c, n) { const x = pior(G, l, p, G.loc[l].lado[p].filter(x => x !== c && !tem(x, 'imune') && !x.esc)); if (x && destroi(G, x) && n) da(G, p, c, n); },
+  compra(G, l, p, c, n) { compra(G, p, n); },
+  cria(G, l, p, c, n) { while (n--) poe(G, l, p, nova(G, CLASSE[CARTA[c.id].cl].ficha)); },
+  criaL(G, l, p, c, n) { for (let k = 0; k < 3; k++) if (k !== l) poe(G, k, p, nova(G, CLASSE[CARTA[c.id].cl].ficha, n)); },
+  tranca(G, l, p) { G.loc[l].tranca[1 - p] = G.turno + 1; },
+  empurra(G, l, p) { mover(G, l, 1 - p, melhor(G, l, 1 - p, G.loc[l].lado[1 - p].filter(x => !tem(x, 'imune')))); },
+  devolve(G, l, p) { devolver(G, l, 1 - p, pior(G, l, 1 - p, G.loc[l].lado[1 - p].filter(x => !tem(x, 'imune')))); },
+  fereU(G, l, p, c, n) { tiraF(G, p, ultima(G, l, p), n); },
+  espinho(G, l, p, c, n) { for (const x of reveladas(G, l, p)) tiraF(G, p, x, n); },
+  devolveU(G, l, p) { devolver(G, l, 1 - p, ultima(G, l, p)); },
+  moveU(G, l, p) { mover(G, l, 1 - p, ultima(G, l, p)); },
+  mataU(G, l, p, c, n) { const x = ultima(G, l, p); if (x && forca(G, l, 1 - p, x) <= n) destroi(G, x); },
+  copiaU(G, l, p) { const x = ultima(G, l, p); if (x && G.p[p].mao.length < MAO_MAX) G.p[p].mao.push(nova(G, x.id)); },
+  escudo(G, l, p, c) { const x = melhor(G, l, p, G.loc[l].lado[p].filter(x => x !== c && !x.esc && !tem(x, 'imune'))); if (x) x.esc = true; },
+  escudos(G, l, p) { for (const x of G.loc[l].lado[p]) if (!tem(x, 'imune')) x.esc = true; },
+  energia(G, l, p, c, n) { G.p[p].extra += n; },
+  barato(G, l, p, c, n) { const M = G.p[p].mao; if (M.length) M[sorte(G, M.length)].c -= n; },
+  caro(G, l, p, c, n) { const M = G.p[1 - p].mao; if (M.length) M[sorte(G, M.length)].c += n; },
+  revive(G, l, p) { const C = G.p[p].cem; if (!C.length || !livre(G, l, p)) return; const i = C.reduce((a, x, j) => x.b > C[a].b ? j : a, 0), [x] = C.splice(i, 1); poe(G, l, p, nova(G, x.id, x.b)); },
+  espelho(G, l, p, c) { const x = melhor(G, l, 1 - p, G.loc[l].lado[1 - p]); if (x) c.m += Math.max(0, forca(G, l, 1 - p, x) - forca(G, l, p, c)); },
+  rouba(G, l, p, c, n) {
+    const q = 1 - p; if (!livre(G, l, p)) return;
+    const x = melhor(G, l, q, G.loc[l].lado[q].filter(x => forca(G, l, q, x) <= n && !tem(x, 'imune'))); if (!x || protege(G, x)) return;
+    sai(G, l, q, x); G.loc[l].lado[p].push(x);
+  },
+  clona(G, l, p) { const x = melhor(G, l, 1 - p, G.loc[l].lado[1 - p].filter(x => !CARTA[x.id].ficha)); if (x && G.p[p].mao.length < MAO_MAX) G.p[p].mao.push(nova(G, x.id)); },
+  limpa(G, l, p) { for (const L of G.loc) for (const x of L.lado[p]) if (x.m < 0) x.m = 0; },
+  dobra(G, l, p) { const x = melhor(G, l, p, G.loc[l].lado[p]); if (x) da(G, p, x, forca(G, l, p, x)); },
+  favoravel(G, l, p) { mudaClima(G, CLASSE[G.cl[p]].fav); },
+};
+
+/* ---------- jogadas ---------- */
+const emJogo = (G, p, id) => G.loc.some(L => L.lado[p].some(c => c.id === id));
+// plano: [{uid,l}] já colocado neste turno. Devolve '' se a carta pode ir para o local l.
+function impede(G, p, c, l, plano = []) {
+  const d = CARTA[c.id], mao = G.p[p].mao, outros = plano.filter(x => x.uid !== c.uid).map(x => ({ c: mao.find(y => y.uid === x.uid), l: x.l })).filter(x => x.c);
+  if (d.ty === 'reação') return 'Reações só entram depois da revelação, se sobrar mana.';
+  if (custo(G, p, c) > G.p[p].en - gasto(G, p, plano.filter(x => x.uid !== c.uid))) return 'Falta mana para esta carta.';
+  if (d.ty === 'combo' && !emJogo(G, p, d.req) && !outros.some(x => x.c.id === d.req)) return `Este combo precisa de ${d.req} em jogo.`;
+  if (l === undefined) return '';
+  const L = G.loc[l];
+  if (L.tranca[p] === G.turno) return 'Este local está trancado para você neste turno.';
+  if (!d.magia && L.lado[p].length + outros.filter(x => x.l === l && !CARTA[x.c.id].magia).length >= vagas(L)) return 'Não cabe mais nenhuma carta sua aqui.';
+  return '';
+}
+function gasto(G, p, plano) {
+  let n = 0;
+  for (const x of plano) { const c = G.p[p].mao.find(y => y.uid === x.uid); if (c) n += custo(G, p, c); }
+  return n;
+}
+function revela(G, p, c, l) {
+  const L = G.loc[l], d = CARTA[c.id], q = 1 - p;
+  anota(G, `${d.ty === 'reação' ? 'reage com' : 'revela'} ${d.n} em ${L.rev ? L.id : `local ${l + 1}`}.`, p);
+  if (d.ty !== 'reação') G.revel[p].push({ l, uid: c.uid });
+  if (d.ty === 'clima') mudaClima(G, d.n);
+  else if (d.ty === 'campo') { L.id = d.n; L.rev = true; }
+  else {
+    if (!d.magia) {
+      const tinha = L.lado[p].length;
+      if (!poe(G, l, p, c)) { G.p[p].cem.push({ id: c.id, b: c.b }); return; }
+      if (tr(G, p, 'Autômatos') && tinha) da(G, p, c, 1);
+    } else if (d.ty === 'combo' && !emJogo(G, p, d.req)) return; // a criatura do combo saiu de jogo antes
+    const vezes = L.rev && L.id === 'Torre dos Ecos' ? 2 : 1;
+    for (let v = 0; v < vezes; v++) for (const e of d.ef) if (e.q === 'R') {
+      if (e.se === 'perde' && total(G, l, p) >= total(G, l, q)) continue;
+      if (e.se === 'clima' && !G.clima) continue;
+      if (e.se === 'ini' && !G.jogadas[q].some(x => x.l === l)) continue;
+      FAZ[e.op](G, l, p, c, e.n);
+    }
+    if (tr(G, p, 'Dragões') && d.cost >= 4) tiraF(G, p, pior(G, l, q, L.lado[q]), 2);
+  }
+  if (L.rev && L.id === 'Cratera Estelar' && !L.usou[p]) { L.usou[p] = true; compra(G, p, 1); }
+}
+/* O turno tem três etapas, para a tela poder perguntar no meio:
+   1. revelar(G, planos): as jogadas saem da mão e são reveladas. G.fase vira 'reacao'.
+   2. reagir(G, p, {uid, l}): no máximo 1 por jogador; primeiro o jogador 0, depois a IA.
+   3. encerrar(G): fim de turno e início do próximo, ou fim da partida.
+   quadro(G, info) é chamado a cada passo, para a tela animar. */
+const semQuadro = () => {};
+function revelar(G, planos, quadro = semQuadro) {
+  if (G.fase !== 'acao') return;
+  const usa = [0, 1].map(p => {
+    const v = [];
+    for (const x of planos[p]) { const c = G.p[p].mao.find(y => y.uid === x.uid); if (c && !v.some(y => y.uid === x.uid) && !impede(G, p, c, x.l, v)) v.push({ uid: x.uid, l: x.l }); }
+    G.p[p].en -= gasto(G, p, v);
+    return v.map(x => ({ p, c: G.p[p].mao.find(y => y.uid === x.uid), l: x.l }));
+  });
+  for (const p of [0, 1]) { const u = usa[p].map(x => x.c.uid); G.p[p].mao = G.p[p].mao.filter(c => !u.includes(c.uid)); }
+  G.jogadas = usa.map(u => u.map(x => ({ l: x.l })));
+  const pl = placar(G).lider, prim = pl === 2 ? sorte(G, 2) : pl, ordem = [...usa[prim], ...usa[1 - prim]], imp = x => CARTA[x.c.id].kw.includes('Ímpeto');
+  G.fase = 'reacao';
+  for (const x of [...ordem.filter(imp), ...ordem.filter(x => !imp(x))]) { revela(G, x.p, x.c, x.l); quadro(G, { p: x.p, id: x.c.id, l: x.l, uid: x.c.uid }); }
+}
+const PRECISA_ALVO = ['fereU', 'devolveU', 'moveU', 'mataU', 'copiaU', 'espinho'];
+function podeReagir(G, p, c, l) {
+  const d = CARTA[c.id], L = G.loc[l], tf = f => f && !tem(f, 'imune');
+  if (G.fase !== 'reacao' || G.reagiu[p] || d.ty !== 'reação' || custo(G, p, c) > G.p[p].en) return false;
+  if (!G.revel[1 - p].some(x => x.l === l) || L.tranca[p] === G.turno) return false;
+  const u = ultima(G, l, p), meus = L.lado[p];
+  return d.ef.some(e => { // ao menos um efeito precisa ter alvo; se há efeito contra a última carta, ela precisa existir
+    if (e.op === 'mataU') return tf(u) && forca(G, l, 1 - p, u) <= e.n;
+    if (e.op === 'copiaU') return !!u;
+    if (e.op === 'espinho') return reveladas(G, l, p).some(tf);
+    if (PRECISA_ALVO.includes(e.op)) return tf(u);
+    if (d.ef.some(x => PRECISA_ALVO.includes(x.op))) return false;
+    if (e.op === 'cria') return livre(G, l, p);
+    if (e.op === 'escudo' || e.op === 'escudos' || e.op === 'aqui') return meus.length > 0;
+    if (e.op === 'fraca' || e.op === 'forte') return G.loc.some(L => L.lado[p].length);
+    return e.op === 'favoravel' && G.clima !== CLASSE[G.cl[p]].fav;
+  });
+}
+const reacoes = (G, p) => G.p[p].mao.flatMap(c => [0, 1, 2].filter(l => podeReagir(G, p, c, l)).map(l => ({ uid: c.uid, l })));
+function reagir(G, p, r, quadro = semQuadro) {
+  const c = r && G.p[p].mao.find(x => x.uid === r.uid); if (!c || !podeReagir(G, p, c, r.l)) return false;
+  G.p[p].en -= custo(G, p, c); G.p[p].mao = G.p[p].mao.filter(x => x !== c); G.reagiu[p] = true;
+  revela(G, p, c, r.l); quadro(G, { p, id: c.id, l: r.l, uid: c.uid, reacao: true }); return true;
+}
+function encerrar(G, quadro = semQuadro) {
+  if (G.fase !== 'reacao') return;
+  fimTurno(G); quadro(G, { fim: true });
+  if (G.turno >= TURNOS) { const s = placar(G); G.fim = s.lider; G.fase = 'fim'; anota(G, `Fim da partida: ${s.v[0]} a ${s.v[1]} em locais, ${s.t[0]} a ${s.t[1]} em força.`); return; }
+  inicio(G);
+}
+function fimTurno(G) {
+  for (const p of [0, 1]) for (const L of G.loc) for (const c of L.lado[p]) for (const e of CARTA[c.id].ef) if (e.q === 'F') da(G, p, c, e.n);
+  for (const L of G.loc) if (L.rev) {
+    const l = G.loc.indexOf(L);
+    if (L.id === 'Floresta Ancestral') for (const p of [0, 1]) da(G, p, pior(G, l, p, L.lado[p]), 1);
+    if (L.id === 'Vulcão Desperto' && G.turno === 5) for (const p of [0, 1]) { const x = pior(G, l, p, L.lado[p]); if (x) destroi(G, x); }
+  }
+  for (const p of [0, 1]) {
+    if (tr(G, p, 'Silvanos')) da(G, p, noJogo(G, p, null, -1), 1);
+    if (tr(G, p, 'Nagas')) tiraF(G, p, noJogo(G, 1 - p, null, 1), 1);
+    if (tr(G, p, 'Anjos')) { const x = G.loc.flatMap(L => L.lado[p]).filter(c => c.m < 0).sort((a, b) => a.m - b.m)[0]; if (x) x.m = 0; }
+    if (tr(G, p, 'Animalescos')) for (let l = 0; l < 3; l++) if (total(G, l, p) < total(G, l, 1 - p)) da(G, p, melhor(G, l, p, G.loc[l].lado[p]), 1);
+  }
+  if (G.clima === 'Sol Pleno') for (const p of [0, 1]) da(G, p, noJogo(G, p, null, -1), 1);
+  if (G.clima === 'Tempestade') { let r = null, v = -99; for (let l = 0; l < 3; l++) for (const p of [0, 1]) for (const c of G.loc[l].lado[p]) { const f = forca(G, l, p, c); if (f > v) { v = f; r = c; } } tiraF(G, null, r, 1); }
+  if (G.clima === 'Chuva de Meteoros') { const T = G.loc.flatMap(L => [...L.lado[0], ...L.lado[1]]); if (T.length) tiraF(G, null, T[sorte(G, T.length)], 2); }
+}
+function inicio(G) {
+  const T = ++G.turno;
+  for (const J of G.p) { J.mirou = J.forjou = J.insistiu = J.pactuou = false; J.en = T + J.extra; J.extra = 0; }
+  G.fase = 'acao'; G.revel = [[], []]; G.reagiu = [false, false]; G.jogadas = [[], []];
+  if (T <= 3) { G.loc[T - 1].rev = true; anota(G, `Local revelado: ${G.loc[T - 1].id}.`); }
+  if (T === 3 || T === 5) mudaClima(G, G.prev[T === 3 ? 0 : 1]);
+  for (const p of [0, 1]) {
+    if (tr(G, p, 'Cronomantes') && T >= 3) G.p[p].en++;
+    compra(G, p, 1); if (tr(G, p, 'Gênios') && T % 2 === 0) compra(G, p, 1);
+    if (tr(G, p, 'Alienígenas') && T === 4 && G.p[p].mao.length < MAO_MAX) {
+      const M = G.p[1 - p].mao.filter(c => !CARTA[c.id].magia); if (M.length) { const n = nova(G, M.reduce((a, c) => c.b > a.b ? c : a).id); n.c = -1; G.p[p].mao.push(n); }
+    }
+  }
+}
+function embaralha(G, D) { for (let i = D.length - 1; i > 0; i--) { const j = sorte(G, i + 1); [D[i], D[j]] = [D[j], D[i]]; } return D; }
+// da e db são os decks (listas de 21 nomes); sem eles, vale o deck padrão da classe.
+function novaPartida(a, b, seed, da = CLASSE[a].deck, db = CLASSE[b].deck) {
+  const G = { v: 3, hist: [], seed: seed >>> 0, uid: 1, turno: 0, cl: [a, b], clima: null, prev: [], loc: [], p: [], jogadas: [[], []], fim: null, aposta: 1, dobrou: [0, 0] };
+  for (let i = 0; i < 5; i++) sorte(G, 2);
+  const w = embaralha(G, Object.keys(CLIMAS)); G.prev = [w[0], w[1]];
+  G.loc = embaralha(G, Object.keys(CAMPOS)).slice(0, 3).map(id => ({ id, rev: false, lado: [[], []], tranca: [0, 0], usou: [false, false] }));
+  for (const d of [da, db]) G.p.push({ deck: embaralha(G, [...d]), mao: [], en: 0, extra: 0, cem: [], mortas: 0 });
+  compra(G, 0, 3); compra(G, 1, 3); inicio(G); return G;
+}
+
+/* ---------- oponente ---------- */
+function chance(G, p) { // estimativa de vitória, de 0 a 1
+  if (G.fim !== null) return G.fim === p ? 1 : G.fim === 2 ? .5 : 0;
+  const k = 1.5 + (TURNOS - G.turno) * 1.3, w = [0, 1, 2].map(l => 1 / (1 + Math.exp((total(G, l, 1 - p) - total(G, l, p)) / k)));
+  return w[0] * w[1] + w[0] * w[2] + w[1] * w[2] - 2 * w[0] * w[1] * w[2];
+}
+const clone = G => { const { hist, ...r } = G; return structuredClone(r); }; // sem histórico: as simulações não anotam nada
+function planoIA(G, p, amostras = 45) {
+  // Só usa o que o jogador p pode ver: a mão e o baralho inimigos ficam escondidos da simulação.
+  const base = clone(G); base.p[1 - p].mao = []; base.p[1 - p].deck = []; embaralha(base, base.p[p].deck);
+  const nota = plano => {
+    const S = structuredClone(base), J = S.p[p]; let c0 = 0;
+    const u = plano.map(x => ({ c: J.mao.find(y => y.uid === x.uid), l: x.l })); J.mao = J.mao.filter(c => !plano.some(x => x.uid === c.uid)); S.jogadas = [[], []];
+    S.p[p].en -= gasto(G, p, plano); const guardada = J.mao.some(c => CARTA[c.id].ty === 'reação' && custo(S, p, c) <= S.p[p].en) ? .025 : 0;
+    for (const x of u) revela(S, p, x.c, x.l);
+    fimTurno(S);
+    for (let l = 0; l < 3; l++) { c0 += (total(S, l, p) - total(S, l, 1 - p)) * .006; if (S.turno < 5 && S.loc[l].tranca[1 - p]) c0 += .02; }
+    return chance(S, p) + c0 + guardada + (S.turno < TURNOS ? J.mao.length * .012 + J.extra * .025 + J.mao.reduce((s, c) => s + c.b * .002 - c.c * .01, 0) - S.p[1 - p].mao.length * .01 : 0);
+  };
+  let best = [], bn = nota([]);
+  for (let i = 0; i < amostras; i++) {
+    const plano = [];
+    for (let k = 0; k < 6; k++) {
+      const op = []; for (const c of G.p[p].mao) if (!plano.some(x => x.uid === c.uid)) for (let l = 0; l < 3; l++) if (!impede(G, p, c, l, plano)) op.push({ uid: c.uid, l, w: 1 + CARTA[c.id].cost });
+      if (!op.length) break;
+      let r = sorte(base, op.reduce((s, o) => s + o.w, 0)); const o = op.find(o => (r -= o.w) < 0) || op[0]; plano.push({ uid: o.uid, l: o.l });
+      const n = nota(plano); if (n > bn) { bn = n; best = [...plano]; }
+    }
+  }
+  return best;
+}
+// Reação da IA: usa se melhorar a posição o bastante para valer a carta. null = não reage.
+function reacaoIA(G, p) {
+  const nota = x => { const S = clone(G); S.p[1 - p].mao = []; if (x) reagir(S, p, x); fimTurno(S); let d = 0; for (let l = 0; l < 3; l++) d += total(S, l, p) - total(S, l, 1 - p); return chance(S, p) + d * .006; };
+  let best = null, bn = nota(null) + (G.turno < TURNOS ? .02 : 1e-9);
+  for (const x of reacoes(G, p)) { const n = nota(x); if (n > bn) { bn = n; best = x; } }
+  return best;
+}
+// Turno inteiro de IA contra IA, para testes e simulação.
+function turnoIA(G, amostras) { revelar(G, [planoIA(G, 0, amostras), planoIA(G, 1, amostras)]); for (const p of [0, 1]) reagir(G, p, reacaoIA(G, p)); encerrar(G); }
+// Todos os decks que o jogo sorteia: os 21 de classe e os 2 arquétipos.
+const PRONTOS = [...ARQUETIPOS.map(a => ({ n: a.n, cl: a.cl, al: a.al, deck: a.deck, d: a.d })), ...Object.values(CLASSE).map(k => ({ n: k.n, cl: k.n, al: '', deck: k.deck, d: k.estilo }))];
+function sorteiaDeck(menos, rnd = Math.random) { const L = PRONTOS.filter(o => o.n !== menos); return L[Math.floor(rnd() * L.length)]; }
+function sorteiaDois(rnd = Math.random) { const a = sorteiaDeck(null, rnd); return [a, sorteiaDeck(a.n, rnd)]; }
+</script>
+<script>
+// Ilustrações em SVG. Luz vem da esquerda: cada forma tem base e um plano de sombra à direita.
+const P = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`, O = (x, y, r, f, ry = r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${ry}" fill="${f}"/>`;
+const linha = (d, c, w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const olhos = (y, d, c = '#1d1018', r = 2.6) => O(50 - d, y, r, c, r * 1.25) + O(50 + d, y, r, c, r * 1.25);
+const cara = (c, s, rx = 19, ry = 23, y = 52) => O(50, y, rx, c, ry) + P(`M50 ${y - ry}A${rx} ${ry} 0 0 1 50 ${y + ry}Q${50 + rx * .75} ${y} 50 ${y - ry}`, s);
+const ombro = (c, s, w = 36, y = 76) => P(`M${50 - w} 104Q${50 - w + 2} ${y} 50 ${y - 3}Q${50 + w - 2} ${y} ${50 + w} 104Z`, c) + P(`M50 ${y - 3}Q${50 + w - 2} ${y} ${50 + w} 104H60Q64 ${y + 8} 50 ${y - 3}`, s);
+const FIG = {
+  Elfos: () => ombro('#2f6b3a', '#1f4d2b') + P('M33 46L8 34Q18 52 34 58ZM67 46L92 34Q82 52 66 58Z', '#e2b48c') + cara('#f3cda6', '#dba981') + P('M29 60Q22 22 50 22Q78 22 71 60Q66 38 50 36Q34 38 29 60', '#f0d477') + P('M50 22Q78 22 71 60Q68 38 54 34Z', '#cda94a') + linha('M35 37Q50 30 65 37', '#2f6b3a', 3) + O(50, 34, 3.5, '#a8e06a') + olhos(52, 8) + linha('M45 64Q50 67 55 64', '#9a5b46', 2),
+  Fadas: () => P('M50 66Q8 14 6 48Q8 70 50 74Q92 70 94 48Q92 14 50 66', '#c9f3e6') + P('M50 70Q18 74 20 94Q34 100 50 76Q66 100 80 94Q82 74 50 70', '#9fdccb') + ombro('#d8478b', '#a92c6b', 20, 80) + cara('#ffdcc4', '#eebc9f', 17, 19, 52) + P('M31 56Q26 28 50 27Q74 28 69 56Q64 42 46 40Q38 46 31 56', '#f27eb2') + linha('M43 28Q38 14 30 14M57 28Q62 14 70 14', '#7a2350', 2) + O(30, 14, 3, '#ffe27a') + O(70, 14, 3, '#ffe27a') + olhos(54, 7) + linha('M46 64Q50 67 54 64', '#b04a5a', 2),
+  Silvanos: () => P('M26 104Q34 70 30 44Q26 22 50 22Q74 22 70 44Q66 70 74 104Z', '#8a5a34') + P('M50 22Q74 22 70 44Q66 70 74 104H58Q62 60 50 22', '#643c20') + O(28, 26, 17, '#4f9a3c') + O(72, 26, 17, '#33752a') + O(50, 17, 20, '#6bbd48', 15) + O(44, 13, 10, '#93d75f', 7) + P('M36 50Q42 44 47 52Q42 56 36 50M64 50Q58 44 53 52Q58 56 64 50', '#ffe98a') + linha('M40 70Q50 64 60 70', '#3d2211', 4) + linha('M30 66Q14 62 10 48M70 66Q86 62 90 48', '#7a4c2a', 6),
+  Tritões: () => ombro('#1787a0', '#0d5f7a') + P('M50 10L58 30H42ZM30 42L10 30L22 56ZM70 42L90 30L78 56Z', '#ff9a6b') + cara('#6fd6c4', '#3faea4') + P('M33 42Q50 18 67 42Q50 34 33 42', '#ff7d5a') + olhos(50, 8, '#0b2c3d', 3.4) + O(41, 48.500, 1.200, '#fff') + O(57, 48.500, 1.200, '#fff') + linha('M42 64Q50 69 58 64', '#1a6d75', 2) + linha('M86 104V34M76 34V24M86 34V18M96 34V24M76 34H96', '#ffd76a', 4),
+  Krakens: () => ['M30 80Q6 78 8 100', 'M38 84Q22 92 26 106', 'M50 86Q48 98 52 108', 'M62 84Q78 92 74 106', 'M70 80Q94 78 92 100', 'M28 70Q2 62 6 40', 'M72 70Q98 62 94 40'].map((d, i) => linha(d, i % 2 ? '#8f2f6c' : '#b5447f', 9)).join('') + P('M22 62Q18 10 50 10Q82 10 78 62Q76 88 50 88Q24 88 22 62', '#d15a92') + P('M50 10Q82 10 78 62Q76 88 50 88Q70 60 50 10', '#a23a74') + O(38, 28, 6, '#e98ab4', 4) + O(38, 60, 8, '#fff1a8') + O(62, 60, 8, '#fff1a8') + O(38, 60, 2.4, '#2b0f22', 6) + O(62, 60, 2.4, '#2b0f22', 6),
+  Nagas: () => P('M50 6Q88 16 84 56Q80 84 62 84H38Q20 84 16 56Q12 16 50 6', '#d9a52c') + P('M50 6Q88 16 84 56Q80 84 62 84H52Q80 50 50 6', '#a87415') + ombro('#3c8c4c', '#266537', 24, 82) + cara('#74c46a', '#4a9a4c', 17, 24, 50) + P('M38 46L47 50L38 53ZM62 46L53 50L62 53Z', '#fff07a') + linha('M50 64V76M50 76L46 81M50 76L54 81', '#e0304a', 2.500) + linha('M42 62H58', '#1f5a2c', 2) + O(50, 32, 4, '#e0304a'),
+  Alienígenas: () => ombro('#4b52c4', '#33389a', 26, 84) + P('M50 80Q14 60 18 34Q22 10 50 10Q78 10 82 34Q86 60 50 80', '#b7e8a0') + P('M50 80Q86 60 82 34Q78 10 50 10Q74 40 50 80', '#86c584') + P('M24 42Q40 40 46 58Q28 60 24 42M76 42Q60 40 54 58Q72 60 76 42', '#151233') + O(32, 47, 3, '#fff', 2) + O(62, 49, 3, '#fff', 2) + linha('M46 70H54', '#4d8a56', 2) + linha('M36 14L28 2M64 14L72 2', '#86c584', 3) + O(28, 3, 4, '#ff7ad0') + O(72, 3, 4, '#ff7ad0'),
+  Autômatos: () => P('M18 104V84Q18 76 28 76H72Q82 76 82 84V104Z', '#8c6a4a') + P('M54 76H72Q82 76 82 84V104H60Z', '#694a30') + P('M28 28Q28 20 36 20H64Q72 20 72 28V66Q72 74 64 74H36Q28 74 28 66Z', '#d9b06c') + P('M54 20H64Q72 20 72 28V66Q72 74 64 74H58Z', '#ae8344') + O(40, 44, 9, '#4a3323') + O(60, 44, 9, '#4a3323') + O(40, 44, 6, '#6ff0ff') + O(60, 44, 6, '#6ff0ff') + P('M38 60H62V67H38Z', '#4a3323') + linha('M44 60V67M50 60V67M56 60V67', '#d9b06c', 1.500) + linha('M50 20V8', '#8c6a4a', 4) + O(50, 8, 5, '#ff6a4a') + O(23, 46, 6, '#8c6a4a') + O(77, 46, 6, '#694a30'),
+  Cronomantes: () => P('M14 104Q18 40 50 8Q82 40 86 104Z', '#5a4bb0') + P('M50 8Q82 40 86 104H62Q74 50 50 8', '#3f3388') + O(50, 48, 20, '#1b1440', 24) + O(50, 48, 15, '#f7ecc8') + linha('M50 48V37M50 48L58 53', '#1b1440', 3) + [0, 90, 180, 270].map(a => `<circle cx="50" cy="35.500" r="1.500" fill="#b0482f" transform="rotate(${a} 50 48)"/>`).join('') + P('M36 80H64L52 91L64 102H36L48 91Z', '#9fe6ff') + linha('M34 80H66M34 102H66', '#ffd76a', 4),
+  Humanos: () => ombro('#b9382f', '#8a2320') + cara('#e0a878', '#c28657') + P('M28 50Q26 18 50 16Q74 18 72 50H64V40H36V50Z', '#c9d3dc') + P('M50 16Q74 18 72 50H64V40H54Z', '#93a1af') + P('M46 16H54V58H46Z', '#e8eef3') + P('M50 18Q58 0 78 6Q66 10 62 22Z', '#e2453a') + olhos(51, 8) + linha('M44 66H56', '#7d4a30', 2.500) + P('M40 80H60V92Q50 102 40 92Z', '#ffd76a'),
+  Anões: () => ombro('#5d6b7a', '#414d5a', 40, 72) + cara('#e8a583', '#cc8262', 20, 20, 46) + P('M26 48Q22 100 50 104Q78 100 74 48Q66 58 50 57Q34 58 26 48', '#d2622a') + P('M50 57Q66 58 74 48Q78 100 50 104Q62 80 50 57', '#a34518') + linha('M40 68Q42 86 46 94M60 68Q58 86 54 94', '#f08a48', 2.500) + P('M26 38Q28 14 50 14Q72 14 74 38Z', '#9aa7b3') + P('M50 14Q72 14 74 38H56Z', '#72808d') + P('M24 36H76V43H24Z', '#ffcf5a') + P('M28 30Q10 26 12 8Q18 20 34 22ZM72 30Q90 26 88 8Q82 20 66 22Z', '#f4ead2') + olhos(49, 8) + O(50, 55, 5, '#d98a68', 4),
+  Gigantes: () => P('M2 104Q4 62 34 62H66Q96 62 98 104Z', '#8d98a8') + P('M58 62H66Q96 62 98 104H70Z', '#69758a') + P('M30 30Q30 14 50 14Q70 14 70 30V58Q68 72 50 72Q32 72 30 58Z', '#aab5c4') + P('M50 14Q70 14 70 30V58Q68 72 50 72Q62 40 50 14', '#8390a4') + P('M32 38H68V44H32Z', '#5e6a7e') + O(41, 47, 3.500, '#8ff0ff') + O(59, 47, 3.500, '#8ff0ff') + linha('M40 62H60', '#4d586b', 4) + P('M26 18L38 4L50 12L62 2L74 18L66 24H34Z', '#f4fbff') + P('M8 74L22 62L36 70L26 84Z', '#e9f4fb'),
+  Anjos: () => P('M44 76Q2 74 4 20Q20 46 40 50ZM56 76Q98 74 96 20Q80 46 60 50Z', '#fff7e0') + P('M56 76Q98 74 96 20Q92 60 58 66Z', '#e3cfa0') + ombro('#fdfaf0', '#dccfae', 26, 80) + cara('#c98d63', '#a96f48', 17, 21, 50) + P('M31 56Q26 26 50 26Q74 26 69 56Q66 40 50 38Q34 40 31 56', '#5c3420') + `<ellipse cx="50" cy="15" rx="18" ry="5" fill="none" stroke="#ffd23f" stroke-width="4"/>` + olhos(52, 7) + linha('M45 62Q50 65 55 62', '#6e3a24', 2),
+  Demônios: () => P('M42 80Q8 84 2 40Q14 50 20 44Q26 56 36 52ZM58 80Q92 84 98 40Q86 50 80 44Q74 56 64 52Z', '#5c1526') + ombro('#3a1020', '#250813', 28, 80) + cara('#d8382e', '#a11f24', 19, 23) + P('M36 36Q16 30 20 6Q28 22 44 30ZM64 36Q84 30 80 6Q72 22 56 30Z', '#2b0f18') + P('M36 46L48 52L38 55ZM64 46L52 52L62 55Z', '#ffe45a') + P('M40 63H60Q50 72 40 63', '#3a0710') + P('M43 63L45 67L47 63M53 63L55 67L57 63', '#fff'),
+  'Mortos-Vivos': () => ombro('#4a4560', '#322e45', 32, 82) + P('M26 44Q26 14 50 14Q74 14 74 44Q74 58 66 62V76H34V62Q26 58 26 44', '#ece6d0') + P('M50 14Q74 14 74 44Q74 58 66 62V76H54Q70 44 50 14', '#c3b99a') + O(39, 46, 8, '#231c33') + O(61, 46, 8, '#231c33') + O(39, 47, 3, '#7dff9a') + O(61, 47, 3, '#7dff9a') + P('M50 54L46 61H54Z', '#231c33') + linha('M42 68V76M50 68V76M58 68V76', '#6f6750', 2) + linha('M34 24L42 32L39 38', '#a79c7c', 2),
+  Dragões: () => P('M20 104Q24 66 50 66Q76 66 80 104Z', '#c23a1e') + P('M22 40Q4 30 6 6Q20 22 38 26ZM78 40Q96 30 94 6Q80 22 62 26Z', '#ffe0a0') + P('M24 44Q26 18 50 18Q74 18 76 44Q76 60 64 72Q60 88 50 88Q40 88 36 72Q24 60 24 44', '#ee5a2a') + P('M50 18Q74 18 76 44Q76 60 64 72Q60 88 50 88Q66 50 50 18', '#b93a1a') + P('M30 44L46 50L34 55ZM70 44L54 50L66 55Z', '#ffe45a') + O(45, 76, 2, '#4a1208') + O(55, 76, 2, '#4a1208') + P('M50 14L56 30H44ZM50 28L55 42H45Z', '#ffb03a') + linha('M40 82Q50 90 60 82', '#4a1208', 2),
+  Elementais: () => P('M50 4Q86 40 78 72Q72 98 50 98Q28 98 22 72Q18 52 34 40Q36 52 42 50Q34 26 50 4', '#ff8a2a') + P('M50 4Q86 40 78 72Q72 98 50 98Q74 60 50 4', '#d9531a') + P('M50 40Q68 60 64 76Q60 90 50 90Q40 90 36 76Q36 66 44 62Q46 52 50 40', '#ffe27a') + olhos(72, 7, '#7a2208', 3) + P('M6 90Q14 70 24 86Q22 104 10 102Z', '#4ac0e8') + P('M78 84L94 78L98 100L82 104Z', '#8d7a68') + linha('M8 34Q18 26 24 34M78 28Q88 20 94 30', '#d9f7ff', 3),
+  Gênios: () => P('M50 108Q30 98 44 90Q24 84 26 66H74Q76 84 56 90Q70 98 50 108', '#6fc7e8') + P('M18 74Q18 58 50 58Q82 58 82 74Q66 84 50 84Q34 84 18 74', '#3aa0d8') + P('M50 58Q82 58 82 74Q66 84 50 84Z', '#2478b0') + cara('#58b8ea', '#348fc6', 17, 20, 42) + P('M30 34Q30 12 50 12Q70 12 70 34Q50 26 30 34', '#f2f0ff') + P('M50 12Q70 12 70 34Q60 29 52 28Z', '#c6c0ea') + O(50, 24, 5, '#e2347a') + P('M50 12Q46 4 54 0Q56 6 50 12', '#ffd23f') + olhos(42, 7) + P('M44 54Q50 60 56 54Q54 70 50 72Q46 70 44 54', '#1d2b57') + O(33, 50, 3, '#ffd23f'),
+  Animalescos: () => ombro('#7a4a28', '#57321a', 38, 74) + P('M26 40L22 8L46 26ZM74 40L78 8L54 26Z', '#6d6f7c') + P('M22 48Q24 20 50 20Q76 20 78 48L68 64L58 82H42L32 64Z', '#9a9ca8') + P('M50 20Q76 20 78 48L68 64L58 82H50Q66 50 50 20', '#6d6f7c') + P('M40 58L50 50L60 58L56 80H44Z', '#e8e6ea') + O(50, 62, 5, '#1d1018', 4) + P('M32 44L46 48L36 52ZM68 44L54 48L64 52Z', '#ffcf3f') + linha('M44 72L50 75L56 72', '#1d1018', 2) + P('M45 74L47 80L49 75M51 75L53 80L55 74', '#fff'),
+  Híbridos: () => ombro('#6a3f7a', '#4b2a58', 32, 80) + P('M50 18Q26 18 26 46Q26 74 50 78Z', '#e9b54a') + P('M50 18Q74 18 74 46Q74 74 50 78Z', '#3f9a8c') + P('M26 40Q10 34 12 14Q24 18 34 24Z', '#c98f2c') + P('M68 26Q88 24 90 4Q74 8 60 20Z', '#e8e0c8') + P('M14 56Q8 34 26 30Q18 44 24 62ZM18 72Q8 60 14 50L28 66Z', '#a8641e') + O(40, 47, 5, '#fff2b0') + O(40, 47, 1.800, '#2b160a', 4) + P('M56 44L68 42L64 51Z', '#ff5a4a') + P('M42 60H50V70Z', '#6b3c0e') + P('M50 60H64L60 66L57 61L54 66Z', '#eafff6') + linha('M50 18V78', '#2a1630', 1.500),
+  Insetoides: () => ombro('#6b7a1f', '#4a5612', 28, 80) + linha('M42 24Q34 6 16 10M58 24Q66 6 84 10', '#3b430e', 3) + P('M50 82Q30 74 24 44Q26 20 50 20Q74 20 76 44Q70 74 50 82', '#b3c934') + P('M50 82Q70 74 76 44Q74 20 50 20Q66 50 50 82', '#84981c') + P('M24 42Q28 24 44 36Q46 56 34 60Q24 54 24 42M76 42Q72 24 56 36Q54 56 66 60Q76 54 76 42', '#a3183a') + O(33, 40, 4, '#ff7a96', 3) + O(62, 40, 4, '#ff7a96', 3) + linha('M46 72Q36 80 40 90M54 72Q64 80 60 90', '#3b430e', 4),
+};
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+// Símbolos das magias, escolhidos pelo primeiro efeito.
+const SIMB = {
+  escudo: P('M50 4L88 16V50Q86 84 50 100Q14 84 12 50V16Z', '#c4ecff') + P('M50 4L88 16V50Q86 84 50 100Z', '#6fb8e0') + P('M50 24L68 30V50Q66 68 50 78Q34 68 32 50V30Z', '#ffd23f'),
+  dano: P('M58 4L22 60H46L38 100L80 40H54Z', '#fff3b0') + P('M58 4L54 40H80L38 100L56 52H42Z', '#ffc23a'),
+  forca: P('M50 6L86 46H66V96H34V46H14Z', '#eaffc4') + P('M50 6L86 46H66V96H50Z', '#a8dc6a'),
+  carta: P('M18 26L54 12L76 78L40 92Z', '#fff') + P('M34 20L84 26L76 92L28 86Z', '#ffe7b8') + O(56, 56, 13, '#d8478b'),
+  move: P('M50 50Q50 26 28 30Q6 38 14 66Q26 96 60 90Q94 80 90 44Q84 12 52 8Q82 24 78 50Q72 76 48 76Q28 74 30 56Q34 44 50 50', '#bff4ff') + P('M50 50Q60 58 50 64Q42 62 50 50', '#fff'),
+  tranca: P('M50 4L58 30L84 20L70 46L98 52L70 60L82 86L58 74L50 100L42 74L18 86L30 60L2 52L30 46L16 20L42 30Z', '#d8f6ff') + P('M50 4L58 30L84 20L70 46L98 52L70 60L82 86L58 74L50 100Z', '#94d4ee'),
+  cria: O(30, 62, 20, '#ffe9b0') + O(70, 62, 20, '#ffc96a') + O(50, 34, 20, '#fff6da') + O(50, 34, 6, '#a8451f') + O(30, 62, 6, '#a8451f') + O(70, 62, 6, '#a8451f'),
+  morte: P('M20 46Q20 10 50 10Q80 10 80 46Q80 64 70 68V88H30V68Q20 64 20 46', '#f4eeda') + P('M50 10Q80 10 80 46Q80 64 70 68V88H56Q76 46 50 10', '#cabf9c') + O(38, 48, 9, '#2a1226') + O(62, 48, 9, '#2a1226') + P('M50 60L45 68H55Z', '#2a1226'),
+  energia: P('M50 4L84 36L50 98L16 36Z', '#aef0ff') + P('M50 4L84 36L50 98L58 36Z', '#5cc4ea') + P('M16 36H84L58 36L50 4L42 36Z', '#e6fcff'),
+};
+const GRUPO = { fereU: 'dano', espinho: 'dano', mataU: 'morte', devolveU: 'move', moveU: 'move', copiaU: 'carta', escudo: 'escudo', escudos: 'escudo', fere: 'dano', chuva: 'dano', praga: 'dano', eu: 'forca', aqui: 'forca', todos: 'forca', fraca: 'forca', forte: 'forca', dobra: 'forca', mao: 'forca', limpa: 'forca', mata: 'morte', abate: 'morte', sac: 'morte', revive: 'morte', compra: 'carta', clona: 'carta', caro: 'carta', barato: 'carta', devolve: 'move', empurra: 'move', rouba: 'move', favoravel: 'move', tranca: 'tranca', cria: 'cria', criaL: 'cria', energia: 'energia' };
+const CLIMA_ART = {
+  'Sol Pleno': ['#ffb63a', '#fff0b0', O(50, 46, 24, '#fff7d0') + [...Array(8)].map((_, i) => `<path d="M47 12L50 2L53 12Z" fill="#fff7d0" transform="rotate(${i * 45} 50 46)"/>`).join('')],
+  'Tempestade': ['#23405e', '#6f97ae', O(34, 34, 20, '#dfeaf0') + O(58, 28, 24, '#c4d5de') + O(76, 40, 16, '#a4bac6') + P('M54 46L36 72H50L42 98L70 62H56L64 46Z', '#ffe45a')],
+  'Nevasca': ['#5ea2c8', '#e8f8ff', SIMB.tranca.replace(/#94d4ee/, '#c4ecfb')],
+  'Névoa': ['#5f7f7c', '#c9dcd4', linha('M8 30Q28 18 48 30T90 28M4 52Q28 40 50 52T96 50M12 74Q32 62 54 74T92 72', '#f3fbf6', 8)],
+  'Lua de Sangue': ['#3a0a1e', '#a32a3a', O(50, 48, 32, '#ff6b55') + P('M50 16A32 32 0 0 1 50 80Q74 48 50 16', '#cc3a38') + O(38, 40, 6, '#e2503f') + O(48, 62, 4, '#e2503f')],
+  'Calor Abrasador': ['#c23a12', '#ffc04a', P('M50 6Q84 42 74 72Q68 94 50 94Q32 94 26 72Q24 54 38 42Q40 52 46 48Q40 26 50 6', '#fff0b0')],
+  'Chuva de Meteoros': ['#261f58', '#7a5bb8', [[30, 62, 13], [66, 34, 10], [72, 80, 8]].map(([x, y, r]) => P(`M${x - r * .7} ${y - r * .7}L${x + r * 3} ${y - r * 3.4}L${x + r * .8} ${y + r * .6}Z`, '#ffb45a') + O(x, y, r, '#ffe9b0') + O(x + r * .2, y + r * .2, r * .6, '#c4744a')).join('')],
+};
+let gid = 0;
+function fundo(a, b, extra = '') { const g = 'g' + gid++; return `<defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="100" height="120" fill="url(#${g})"/>${extra}`; }
+const svg = (m, vb = '0 0 100 120') => `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${m}</svg>`;
+const raios = (c, n = 12) => `<g opacity=".3">${[...Array(n)].map((_, i) => `<path d="M50 60L${46} -40H54Z" fill="${c}" transform="rotate(${i * 360 / n} 50 60)"/>`).join('')}</g>`;
+function adereco(h, c) { // detalhe que distingue as criaturas da mesma classe
+  return [
+    linha('M88 112L74 34', '#7b5a3c', 4) + P('M74 36L64 24L76 10L84 28Z', '#e6edf2'),
+    P('M4 74L24 70Q30 98 14 112Q2 100 4 74', c) + P('M14 72L24 70Q30 98 14 112Z', '#0003'),
+    P('M30 22L34 6L43 16L50 2L57 16L66 6L70 22Z', '#ffd23f') + O(50, 17, 2.500, '#e2347a'),
+    linha('M14 112L26 30', '#8a5a34', 4) + O(26, 26, 9, c) + O(23, 23, 3, '#fff'),
+    P('M26 92Q50 108 74 92L70 82Q50 94 30 82Z', c) + P('M60 92L72 116L62 114Z', c),
+    P('M84 60L96 54V84Q90 92 84 84Z', '#c4ced8') + linha('M80 86H98', '#7b5a3c', 4),
+    O(20, 94, 13, '#ffffff30') + O(20, 94, 9, c) + O(17, 91, 3, '#fff'),
+    linha('M30 44Q50 54 70 40', '#fff9', 2.500) + P('M56 40L68 38L66 50L56 50Z', '#1d1018'),
+  ][h % 8];
+}
+function arte(id) {
+  const d = CARTA[id];
+  if (d.ty === 'clima') { const [a, b, m] = CLIMA_ART[id]; return svg(fundo(a, b, `<g transform="translate(0 8)">${m}</g>`)); }
+  if (d.ty === 'campo') return svg(paisagem(id));
+  const k = CLASSE[d.cl], [a, b] = FAMILIAS[k.f].cor, h = hash(id);
+  if (d.magia) return svg(fundo(d.ty === 'combo' ? b : a, d.ty === 'combo' ? a : '#1b1020', raios(d.ty === 'combo' ? '#fff' : b, d.ty === 'combo' ? 16 : 8) + `<g transform="translate(14 18) scale(.72)">${SIMB[GRUPO[d.ef[0].op]]}</g>`));
+  const esc = d.ficha ? .6 : .74 + d.cost * .055, vira = h % 2 ? -1 : 1, lend = d.ty === 'lendária';
+  const cen = lend ? raios('#fff', 14) : [O(78, 26, 15, '#ffffff55'), P('M0 84L26 54L48 80L74 46L100 78V120H0Z', '#0002'), P('M0 74Q30 52 56 76T100 66V120H0Z', '#0002'), O(22, 24, 11, '#ffffff44') + P('M0 90Q50 70 100 92V120H0Z', '#0002')][(h >> 3) % 4];
+  return svg(fundo((h >> 5) % 2 ? b : a, (h >> 5) % 2 ? a : b, cen + `<g transform="translate(50 ${120 - 104 * esc}) scale(${vira * esc} ${esc}) translate(-50 0)">${FIG[d.cl]()}${lend || d.ficha ? '' : adereco(h >> 7, b)}</g>`));
+}
+const retrato = cl => svg(fundo(...FAMILIAS[CLASSE[cl].f].cor, raios('#fff', 10) + `<g transform="translate(0 18)">${FIG[cl]()}</g>`));
+function paisagem(id) {
+  const m = {
+    'Floresta Ancestral': ['#8fd0a0', '#e8f7b0', P('M0 80Q50 62 100 80V120H0Z', '#4c9a48') + [14, 38, 64, 88].map((x, i) => P(`M${x - 3} 100V60H${x + 3}V100Z`, '#6b4226') + O(x, 54 - i % 2 * 10, 15, i % 2 ? '#2f7d3b' : '#3f9148', 20)).join('')],
+    'Fossa Abissal': ['#1c86ac', '#052b48', P('M0 60L24 76L30 120H0ZM100 50L78 78L70 120H100Z', '#04213a') + O(50, 90, 6, '#8ff0ff') + O(40, 60, 3, '#bff6ff') + O(60, 46, 2, '#bff6ff')],
+    'Cratera Estelar': ['#1f1a56', '#6d57b8', [[14, 14], [34, 28], [70, 12], [88, 34], [52, 18]].map(([x, y]) => O(x, y, 1.500, '#fff')).join('') + P('M0 82Q50 66 100 82V120H0Z', '#8d7cc8') + O(50, 88, 34, '#3a2f7a', 11) + O(50, 90, 24, '#a7f0ff', 6)],
+    'Cidadela de Ferro': ['#f4b45c', '#ffe8b8', P('M0 92H100V120H0Z', '#8a6a42') + P('M14 96V46H20V40H26V46H32V40H38V46H42V60H58V46H62V40H68V46H74V40H80V46H86V96Z', '#6c7684') + P('M58 46H62V40H68V46H74V40H80V46H86V96H62Z', '#535c6a') + P('M42 96V80Q50 70 58 80V96Z', '#2c3038')],
+    'Catedral do Crepúsculo': ['#5a2560', '#f08aa0', P('M20 110V54L30 26L40 54V62L50 40L60 62V54L70 26L80 54V110Z', '#2a1034') + O(50, 74, 7, '#ffd98a') + P('M27 78V66Q30 60 33 66V78ZM67 78V66Q70 60 73 66V78Z', '#ffb06a')],
+    'Vulcão Desperto': ['#5a1a1a', '#f07030', P('M4 112L38 42H62L96 112Z', '#3a1a1c') + P('M38 42H62L56 60L60 84L50 74L44 96L46 58Z', '#ffb03a') + O(50, 26, 15, '#8a4a44', 10) + O(60, 16, 12, '#a8645a', 8)],
+    'Savana Selvagem': ['#f59a3a', '#ffe08a', O(72, 52, 15, '#fff3c0') + P('M0 80H100V120H0Z', '#b87a2a') + P('M30 90V58H34V90Z', '#4a2a14') + O(32, 50, 25, '#5a6a24', 9) + O(24, 44, 14, '#74863a', 6)],
+    'Ruínas Silenciosas': ['#a8b8b0', '#e8e4d0', P('M0 90H100V120H0Z', '#8e9478') + P('M18 94V44H30V94ZM44 94V60H56V94ZM70 94V36H82V94ZM14 38H34V46H14Z', '#c9c4ae') + P('M26 44H30V94H26ZM52 60H56V94H52ZM78 36H82V94H78Z', '#9d987f')],
+    'Olho do Furacão': ['#4d7f9a', '#c8e4e8', [44, 34, 24, 14].map((r, i) => O(50, 60, r, ['#83b0c4', '#5f94ae', '#43799a', '#f2fbff'][i], r * .8)).join('')],
+    'Torre dos Ecos': ['#d86a8a', '#ffd2b8', P('M40 112L43 34H57L60 112Z', '#5a2c4a') + P('M50 34H57L60 112H52Z', '#401c36') + P('M38 36L50 12L62 36Z', '#ffd76a') + linha('M28 26Q20 40 28 54M72 26Q80 40 72 54M18 18Q4 40 18 62M82 18Q96 40 82 62', '#fff', 3)],
+    'Pântano Esquecido': ['#5f6f3c', '#b8b86a', P('M0 84Q50 74 100 84V120H0Z', '#3f4f34') + O(30, 98, 18, '#6c8a4a', 4) + O(74, 92, 14, '#6c8a4a', 3) + linha('M22 92V50M22 66L8 52M22 58L36 44M78 88V58M78 70L90 58', '#2c2618', 4)],
+    'Trono Vazio': ['#7a1f3a', '#e0586a', P('M0 98H100V120H0Z', '#4a1024') + P('M30 100V30L40 18L50 30L60 18L70 30V100Z', '#ffc94a') + P('M50 30L60 18L70 30V100H58Z', '#d0912a') + P('M38 40H62V76H38Z', '#8a1f3e') + P('M24 70H34V100H24ZM66 70H76V100H66Z', '#e8ab38')],
+    'Abrigo de Pedra': ['#7aa0b8', '#dfe8dc', P('M0 112Q8 44 50 34Q92 44 100 112Z', '#8a8478') + P('M50 34Q92 44 100 112H72Q76 60 50 34', '#69645a') + P('M32 112Q32 72 50 70Q68 72 68 112Z', '#2c2824') + P('M46 112Q42 98 50 88Q58 98 54 112Z', '#ffb03a')],
+    'Ponte Quebrada': ['#6ab4c8', '#eaf4d8', P('M0 66H34L28 76L34 82H0ZM100 66H64L72 74L66 82H100Z', '#9a6a42') + P('M0 82H20V120H0ZM80 82H100V120H80Z', '#6e6a5c') + linha('M0 54H26M100 54H74M10 54V66M90 54V66', '#6b4226', 3) + P('M30 112Q50 104 70 112V120H30Z', '#3a8aa8')],
+  }[id]; return fundo(...m);
+}
+</script>
+<script>
+'use strict'; // as funções deste bloco não podem vazar e cobrir as de regras.js
+{
+const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg'), CH = 'linhagens-v3';
+let salvo = { frag: 0, vit: {}, cl: 'Dragões', op: '', G: null, decks: {} }; try { salvo = { ...salvo, ...JSON.parse(localStorage.getItem(CH) || '{}') }; } catch { }
+const guarda = () => { try { localStorage.setItem(CH, JSON.stringify(salvo)); } catch { } };
+let G = null, plano = [], sel = null, info = null, ocupado = false, antes = {}, rodada = 0, hist = false, vista = 'inicio', filtro = { cl: '', ty: '' }, par2 = null;
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const nomes = Object.keys(CLASSE);
+if (salvo.G && salvo.G.v !== 3) salvo.G = null;
+if (!CLASSE[salvo.cl]) salvo.cl = 'Dragões';
+// Deck salvo de cada classe principal: { al: aliada, ids: [nomes] }
+const deckDe = cl => { const d = salvo.decks[cl]; return d && Array.isArray(d.ids) ? { al: d.al, ids: d.ids.filter(id => reserva(cl, d.al).includes(id)) } : { al: '', ids: [...CLASSE[cl].deck] }; };
+const cache = {}, img = id => (cache[id] ??= arte(id));
+
+function cartaH(id, o = {}) {
+  const d = CARTA[id], base = o.base ?? d.p, f = o.f ?? base, cu = o.custo ?? d.cost;
+  return `<button class="carta ${d.ty} ${(o.cls || '') + (o.esc ? ' esc' : '')}" ${o.at || ''} aria-label="${id}, custo ${cu}${d.magia ? ', ' + d.ty : ', força ' + f}${o.esc ? ', com Escudo' : ''}"><span class="im">${img(id)}</span>${o.semCusto ? '' : `<span class="c">${cu}</span>`}${d.magia ? '' : `<span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>`}<span class="n">${id}</span>${o.dif ? `<span class="dif ${o.dif > 0 ? 'mais' : 'menos'}">${o.dif > 0 ? '+' : ''}${o.dif}</span>` : ''}</button>`;
+}
+const descreve = id => { const d = CARTA[id]; return `${d.req ? `Combo: precisa de ${d.req} em jogo. ` : ''}${d.txt || 'Sem efeito, só força.'}`; };
+
+/* ---------- início, construtor de decks e galeria ---------- */
+const maius = s => s[0].toUpperCase() + s.slice(1);
+const cabeca = (tit, sub, volta) => `<div class="topo"><div><h1>${tit}</h1><p>${sub}</p></div><div class="acoes"><span class="frag">${salvo.frag} fragmentos do Coração</span>${volta ? '<button class="sec" data-v="inicio">Voltar ao início</button>' : ''}<button class="sec" data-a="regras">Como jogar</button></div></div>`;
+function menu() { G = null; ({ inicio: telaInicial, construtor, galeria })[vista](); }
+function telaInicial() {
+  const leque = ['Vermithrax, o Céu em Chamas', 'Serafiel, Lâmina da Aurora', 'Ghorruum, o Fundo do Mar', 'Ilyra, a Última Flecha', 'Azhkar, Senhor dos Contratos'];
+  app.innerHTML = cabeca('As 21 Linhagens', 'Três locais, seis turnos e um clima que muda tudo.') + `<div class="inicio"><div class="leque" aria-hidden="true">${leque.map(id => `<div>${cartaH(id, { at: 'tabindex="-1"' })}</div>`).join('')}</div>
+  <div class="modos">${salvo.G ? '<button class="ouro" data-a="voltar"><b>Continuar partida</b><span>Volta ao turno em que você parou</span></button>' : ''}
+  <button data-a="aleatoria"><b>Partida aleatória</b><span>O jogo sorteia o seu deck e o do oponente</span></button>
+  <button data-v="construtor"><b>Escolher meu deck</b><span>Escolha uma das 21 classes ou monte suas 21 cartas</span></button>
+  <button class="sec" data-v="galeria"><b>Ver todas as cartas</b><span>${Object.values(CARTA).filter(c => !c.ficha).length} cartas, com filtro por classe e tipo</span></button></div></div>`;
+}
+const linhaCarta = (id, at) => { const d = CARTA[id]; return `<button ${at}><span class="mini">${img(id)}</span><span class="custo">${d.cost}</span><span class="txt"><b>${id}</b><small>${maius(d.ty)}</small><span>${descreve(id)}</span></span>${d.magia ? '<span></span>' : `<span class="forca">${d.p}</span>`}</button>`; };
+const porCusto = (a, b) => CARTA[a].cost - CARTA[b].cost || a.localeCompare(b);
+function construtor() {
+  const cl = salvo.cl, k = CLASSE[cl], F = FAMILIAS[k.f], D = deckDe(cl), erro = erroDeck(cl, D.al, D.ids);
+  const R = reserva(cl, D.al).sort(porCusto), curva = [1, 2, 3, 4, 5, 6].map(c => D.ids.filter(id => CARTA[id].cost === c).length), topo = Math.max(1, ...curva);
+  app.innerHTML = cabeca('Escolher meu deck', 'Escolha a classe e jogue com o deck pronto, ou troque cartas até fechar 21.', true) + `<div class="sel"><div class="classes">${nomes.map(n => `<button data-cl="${n}" aria-pressed="${n === cl}">${retrato(n)}<b>${n}</b></button>`).join('')}</div>
+  <section class="ficha" id="ficha"><header><div class="ret">${retrato(cl)}</div><div><h2>${cl}</h2><p>${k.estilo}. Família ${F.n}.</p><p><b>${k.traco}:</b> ${k.tt}</p></div></header>
+  <dl><dt>Vence</dt><dd>${nomes.filter(n => vence(cl, n)).join(', ')}</dd><dt>Perde para</dt><dd>${nomes.filter(n => vence(n, cl)).join(', ')}</dd><dt>Clima bom</dt><dd>${k.fav}</dd><dt>Clima ruim</dt><dd>${k.hos}</dd><dt>Vitórias</dt><dd>${salvo.vit[cl] || 0}</dd></dl>
+  <div class="jogar"><label for="op">Oponente<select id="op"><option value="">Sortear deck</option>${PRONTOS.map(({ n }) => `<option ${n === salvo.op ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button data-a="jogar" ${erro ? 'disabled' : ''}>Jogar com este deck</button></div>
+  <h3>Seu deck</h3>
+  <div class="monta"><label for="al">Classe aliada<select id="al"><option value="">Nenhuma</option>${nomes.filter(n => n !== cl).map(n => `<option ${n === D.al ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button class="sec" data-a="padrao">Deck padrão</button><button class="sec" data-a="limpar">Limpar</button></div>
+  <div class="monta"><span>Decks mistos:</span>${ARQUETIPOS.map((a, i) => `<button class="sec" data-arq="${i}" title="${a.d}">${a.n} <small>${a.cl} e ${a.al}</small></button>`).join('')}</div>
+  <div class="resumo"><p class="conta ${erro ? 'falta' : ''}" aria-live="polite"><b>${D.ids.length}/${DECK_N}</b> ${erro || 'Pronto para jogar'}</p>
+  <div class="curva" role="img" aria-label="Curva de mana: ${curva.map((n, i) => `custo ${i + 1}, ${n}`).join('; ')}">${curva.map((n, i) => `<div><span>${n}</span><i style="height:${n / topo * 100}%"></i><b>${i + 1}</b></div>`).join('')}</div></div>
+  <div class="lista">${R.map(id => linhaCarta(id, `data-pega="${id}" aria-pressed="${D.ids.includes(id)}"`)).join('')}</div></section></div>`;
+}
+function galeria() {
+  const tipos = ['criatura', 'lendária', 'feitiço', 'reação', 'combo', 'clima', 'campo'];
+  const L = Object.values(CARTA).filter(c => !c.ficha && (!filtro.cl || CLASSE[filtro.cl].deck.includes(c.n)) && (!filtro.ty || c.ty === filtro.ty));
+  app.innerHTML = cabeca('Todas as cartas', `<span aria-live="polite">${L.length} ${L.length === 1 ? 'carta' : 'cartas'}</span>`, true) + `<div class="gal"><div class="monta"><label for="fcl">Classe<select id="fcl"><option value="">Todas</option>${nomes.map(n => `<option ${n === filtro.cl ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label for="fty">Tipo<select id="fty"><option value="">Todos</option>${tipos.map(n => `<option value="${n}" ${n === filtro.ty ? 'selected' : ''}>${maius(n)}</option>`).join('')}</select></label></div>
+  <div class="grade">${L.map(c => `<article>${cartaH(c.n, { at: `data-ver="${c.n}"` })}<div><b>${c.n}</b><small>${maius(c.ty)}${c.cl ? ', ' + c.cl : ''}</small><p>${descreve(c.n)}</p></div></article>`).join('')}</div></div>`;
+}
+function verCarta(id) {
+  const d = CARTA[id], ks = Object.keys(CHAVES).filter(k => d.txt.includes(k));
+  abre(`<div class="gr">${cartaH(id, { at: 'tabindex="-1"' })}</div><h2>${id}</h2><p>${maius(d.ty)}${d.cl ? ', ' + d.cl : ''}. Custo ${d.cost}${d.magia ? '' : `, força ${d.p}`}.</p><p>${descreve(id)}</p>${ks.map(k => `<p><b>${k}:</b> ${CHAVES[k]}</p>`).join('')}<div class="ac"><button data-a="fecha">Fechar</button></div>`);
+}
+// Modo aleatório: mostra os dois decks sorteados antes do turno 1. Não toca na classe nem no deck salvos.
+function mostraSorteio() {
+  par2 = sorteiaDois(); G = null; rodada++;
+  const lado = (o, t) => `<section><h2>${t}: ${o.n}</h2><div class="ret">${retrato(o.cl)}</div><p>${o.d.replace(/\.$/, '')}.${o.al ? ` Classes ${o.cl} e ${o.al}.` : ''}</p><p><b>${CLASSE[o.cl].traco}:</b> ${CLASSE[o.cl].tt}</p><div class="deck">${[...o.deck].sort(porCusto).map(id => cartaH(id, { at: `data-ver="${id}"` })).join('')}</div></section>`;
+  app.innerHTML = cabeca('Decks sorteados', `${vence(par2[0].cl, par2[1].cl) ? 'Sua classe tem vantagem' : par2[0].cl === par2[1].cl ? 'Mesma classe principal, sem vantagem' : 'O oponente tem vantagem de classe'}. Toque em uma carta para ler.`, true) + `<div class="acsort"><button data-a="comecar">Começar partida</button><button class="sec" data-a="aleatoria">Sortear de novo</button></div><div class="sorteio">${lado(par2[0], 'Você')}${lado(par2[1], 'Oponente')}</div>`; scrollTo(0, 0);
+}
+function gravaDeck(al, ids) { salvo.decks[salvo.cl] = { al, ids }; guarda(); const y = scrollY; menu(); scrollTo(0, y); }
+function abre(h) { dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); }
+function regras() {
+  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 3 locais. No fim, quem tiver mais força em 2 locais vence.</li><li>Sua mana é igual ao número do turno e não acumula. Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Um campo de família dá +1 às cartas dela. Com o clima certo, vira um Fenômeno e dá mais +3 no local.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
+}
+
+/* ---------- partida ---------- */
+function jogo(S = G, revel = null) {
+  const T = [0, 1, 2], c = sel && S.p[0].mao.find(x => x.uid === sel), agora = {}, J = S.p[0], reag = S.fase === 'reacao' && !ocupado, par = S.fim !== null || ocupado, livre0 = J.en - gasto(S, 0, plano), pode = reag ? reacoes(S, 0) : [];
+  const van = vence(S.cl[0], S.cl[1]);
+  const carta = (l, p, x) => { const f = forca(S, l, p, x), cl = !(x.uid in antes) ? 'novo' : antes[x.uid] !== f ? 'muda' : ''; agora[x.uid] = f; return cartaH(x.id, { f, semCusto: true, esc: x.esc, dif: x.uid in antes ? f - antes[x.uid] : 0, cls: cl, at: `data-info="${x.id}"` }); };
+  app.innerHTML = `<div class="mesa ${hist ? 'comhist' : ''}"><div class="jogo ${reag ? 'reagindo' : ''}"><div class="ceu">${S.clima ? svg(fundo(CLIMA_ART[S.clima][0], '#3a0d22')) : ''}</div>
+  <div class="barra"><div class="quem"><div class="av">${retrato(S.cl[1])}</div><div>${S.nomeOp || S.cl[1]}<small>${S.p[1].mao.length} na mão${S.dobrou[1] ? ', dobrou' : ''}</small></div></div>
+  <button class="aposta" data-a="dobra" ${S.dobrou[0] || par || S.turno >= TURNOS ? 'disabled' : ''}>${valor(S)}<small>${S.dobrou[0] ? 'Dobrado' : S.turno >= TURNOS ? 'Final' : 'Dobrar'}</small></button>
+  <button class="sec" data-a="clima" style="text-align:right;font-size:15px">${S.clima || 'Céu limpo'}<small>${S.turno < 3 ? `Turno 3: ${S.prev[0]}` : S.turno < 5 ? `Turno 5: ${S.prev[1]}` : 'Sem mudança prevista'}</small></button></div>
+  <div class="locais">${T.map(l => {
+    const L = S.loc[l], a = total(S, l, 0), b = total(S, l, 1), pl = plano.filter(x => x.l === l).map(x => J.mao.find(y => y.uid === x.uid)).filter(Boolean), fen = fenomeno(S, L), ok = c && !par && (reag ? pode.some(r => r.uid === c.uid && r.l === l) : !impede(S, 0, c, l, plano));
+    return `<div class="local ${ok ? 'alvo' : ''} ${L.tranca[0] === S.turno && !ocupado ? 'tranc' : ''}" data-l="${l}"><div class="lado ini">${L.lado[1].map(x => carta(l, 1, x)).join('')}</div>
+    <div class="meio"><span class="pt a ${b > a ? 'g' : ''}">${b}</span><button class="lugar" data-loc="${l}">${L.rev ? svg(paisagem(L.id)) : svg(fundo('#7a2a48', '#3a0d22'))}<b>${L.rev ? L.id : 'Oculto'}</b><span class="tx">${L.tranca[0] === S.turno && !ocupado ? 'Trancado para você neste turno' : L.rev ? (fen ? `${fen}! ` : '') + CAMPOS[L.id] : `Aparece no turno ${l + 1}`}</span></button><span class="pt b ${a > b ? 'g' : ''}">${a}</span></div>
+    <div class="lado">${L.lado[0].map(x => carta(l, 0, x)).join('')}${pl.map(x => cartaH(x.id, { base: x.b, esc: x.esc, custo: custo(S, 0, x), cls: 'plano', at: `data-tira="${x.uid}"` })).join('')}</div></div>`;
+  }).join('')}</div>
+  <div class="info" aria-live="polite">${revel || (!info && reag ? `<b>Reagir?</b> Você tem ${J.en} de mana sobrando. Escolha uma Reação acesa e um local aceso, ou siga sem reagir.` : '') || (info ? `<b>${info.id}.</b> ${info.txt || descreve(info.id)} ${info.erro ? `<span class="x">${info.erro}</span>` : ''}` : `<b>Turno ${S.turno} de ${TURNOS}.</b> ${van ? `Sua classe tem vantagem: +${VANTAGEM} em cada local.` : S.cl[0] === S.cl[1] ? 'Sem vantagem de classe.' : `O oponente tem vantagem: +${VANTAGEM} em cada local.`} <b>${CLASSE[S.cl[0]].traco}:</b> ${CLASSE[S.cl[0]].tt}`)}</div>
+  <div class="mao">${J.mao.filter(x => !plano.some(y => y.uid === x.uid)).map(x => cartaH(x.id, { base: x.b, custo: custo(S, 0, x), cls: (x.uid === sel ? 'sel1 ' : '') + (!par && (reag ? !pode.some(r => r.uid === x.uid) : impede(S, 0, x, undefined, plano)) ? 'nao' : ''), at: `data-mao="${x.uid}"` })).join('')}</div>
+  <div class="pe"><button class="sec" data-a="fugir" ${par ? 'disabled' : ''}>Fugir</button><button class="sec bhist" data-a="hist">Histórico</button><span class="en" aria-label="Mana ${livre0}">${par ? S.turno : livre0}</span><button class="fim" data-a="fim" ${par ? 'disabled' : ''}>${reag ? 'Não reagir' : 'Encerrar turno'}</button></div></div>
+  <aside class="hist" aria-label="Histórico da partida"><header><h3>Histórico</h3><button class="sec" data-a="hist">Fechar</button></header><div class="rola">${historico(S)}</div></aside></div>`;
+  const ro = $('.rola'); ro.scrollTop = ro.scrollHeight;
+  antes = agora;
+}
+function historico(S) {
+  let t = 0; return (S.hist || []).map(h => `${h.t !== t ? `<h4>Turno ${t = h.t}</h4>` : ''}<p class="${h.p === 0 ? 'eu' : h.p === 1 ? 'ele' : ''}">${h.p === null ? '' : /^re(vela|age)/.test(h.txt) ? `<b>${h.p ? 'Oponente' : 'Você'}</b> ` : `<b>${h.p ? 'Do oponente' : 'Sua'}:</b> `}${h.txt}</p>`).join('');
+}
+// Aposta: 1 fragmento, dobra por jogador que dobrou e dobra no turno final.
+const valor = S => (1 << S.dobrou[0] + S.dobrou[1]) * (S.turno >= TURNOS ? 2 : 1);
+async function aviso(t, ms = 1000) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); await espera(ms); a.classList.remove('on'); }
+function comecaCom(eu, op, modo) { // eu e op: { n, cl, deck }
+  rodada++; G = novaPartida(eu.cl, op.cl, Date.now(), eu.deck, op.deck); G.modo = modo; G.nomeOp = op.n === op.cl ? op.cl : `${op.n} (${op.cl})`;
+  plano = []; sel = info = null; antes = {}; ocupado = false; salvarG(); scrollTo(0, 0); jogo(); aviso(`${eu.n} contra ${op.n}`, 1300);
+}
+function comeca() {
+  const D = deckDe(salvo.cl); if (erroDeck(salvo.cl, D.al, D.ids)) { vista = 'construtor'; return menu(); }
+  comecaCom({ n: salvo.cl, cl: salvo.cl, deck: D.ids }, PRONTOS.find(o => o.n === salvo.op) || sorteiaDeck(salvo.cl), 'escolha');
+}
+const salvarG = () => { salvo.G = G.fim === null ? structuredClone(G) : null; guarda(); };
+// Anima os quadros de uma etapa já resolvida. Devolve false se a pessoa saiu da partida no meio.
+async function anima(q, r) {
+  for (const x of q) {
+    if (r !== rodada) return false;
+    if (x.i.fim) { jogo(x.G, 'Fim do turno.'); await espera(650); }
+    else { jogo(x.G, `<b>${x.i.p ? 'Oponente' : 'Você'}${x.i.reacao ? ' reage' : ''}: ${x.i.id}.</b> ${descreve(x.i.id)}`); await espera(1200); }
+  }
+  return r === rodada;
+}
+const filma = q => (S, i) => q.push({ i, G: structuredClone(S) });
+async function fimT() { // etapa 1: as jogadas saem e são reveladas
+  if (ocupado || !G || G.fim !== null) return; if (G.fase === 'reacao') return fechaTurno(null);
+  ocupado = true; const r = rodada, meu = plano, pi = planoIA(G, 1), q = []; sel = info = null; plano = [];
+  const dobra = !G.dobrou[1] && G.turno >= 3 && G.turno < TURNOS && chance(G, 1) > .8; if (dobra) G.dobrou[1] = 1;
+  revelar(G, [meu, pi], filma(q)); salvarG(); // salvo já revelado: recarregar a página não refaz o turno
+  if (dobra) await aviso('O oponente dobrou a aposta!', 1200);
+  if (!await anima(q, r)) return;
+  if (reacoes(G, 0).length) { ocupado = false; jogo(); return aviso('Quer reagir?', 800); }
+  fechaTurno(null, true);
+}
+async function fechaTurno(rea, segue) { // etapas 2 e 3: reações e fim do turno
+  if (ocupado && !segue) return; ocupado = true; const r = rodada, q = [], clima = G.clima; sel = info = null;
+  if (rea) reagir(G, 0, rea, filma(q)); reagir(G, 1, reacaoIA(G, 1), filma(q)); encerrar(G, filma(q));
+  if (G.fim !== null) { const v = valor(G), tinha = salvo.frag; if (G.fim === 0) { salvo.frag += v; salvo.vit[G.cl[0]] = (salvo.vit[G.cl[0]] || 0) + 1; } else if (G.fim === 1) salvo.frag = Math.max(0, salvo.frag - v); G.mudou = Math.abs(salvo.frag - tinha); }
+  salvarG(); if (!await anima(q, r)) return;
+  ocupado = false; jogo(); if (G.fim !== null) return resultado(false);
+  await aviso(G.clima !== clima ? `Turno ${G.turno}: ${G.clima}` : `Turno ${G.turno}`, 900);
+}
+function resultado(fugiu) {
+  const v = fugiu ? fugiu.v : G.mudou, pl = placar(G), g = G.fim === 0;
+  abre(`<h2>${fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota'}</h2><p>${fugiu ? v ? `Você perde ${v} ${v > 1 ? 'fragmentos' : 'fragmento'}.` : 'Você não tinha fragmentos a perder.' : `Locais: ${pl.v[0]} a ${pl.v[1]}. Força total: ${pl.t[0]} a ${pl.t[1]}.`}</p>${fugiu || G.fim === 2 || !v ? '' : `<p class="frag">${g ? 'Ganhou' : 'Perdeu'} ${v} ${v > 1 ? 'fragmentos' : 'fragmento'} do Coração</p>`}<p>Total: ${salvo.frag}</p><div class="ac"><button data-a="${G.modo === 'aleatoria' ? 'aleatoria' : 'jogar'}">Jogar de novo</button><button class="sec" data-a="menu">Tela inicial</button>${fugiu ? '' : '<button class="sec" data-a="fecha">Ver a mesa</button>'}</div>`);
+}
+const motivo = c => G.fase !== 'reacao' ? impede(G, 0, c, undefined, plano) : CARTA[c.id].ty !== 'reação' ? 'Agora só Reações.' : reacoes(G, 0).some(r => r.uid === c.uid) ? '' : custo(G, 0, c) > G.p[0].en ? 'Falta mana para esta carta.' : 'Esta reação não tem alvo agora.';
+function tenta(uid, l) {
+  const c = G.p[0].mao.find(x => x.uid === uid); if (!c || ocupado) return;
+  if (G.fase === 'reacao') { if (podeReagir(G, 0, c, l)) return fechaTurno({ uid, l }); info = { id: c.id, erro: motivo(c) || 'Esta reação não tem alvo aqui.' }; return jogo(); }
+  const e = impede(G, 0, c, l, plano);
+  if (e) info = { id: c.id, erro: e }; else { plano.push({ uid, l }); sel = null; info = null; } jogo();
+}
+const ACAO = {
+  regras, fecha: () => { dlg.close(); if (G && G.fim !== null) { const b = $('.fim'); b.disabled = false; b.textContent = 'Tela inicial'; b.dataset.a = 'menu'; } }, menu: () => { rodada++; ocupado = false; if (dlg.open) dlg.close(); vista = 'inicio'; menu(); scrollTo(0, 0); },
+  jogar: () => { if (dlg.open) dlg.close(); comeca(); }, voltar: () => { rodada++; G = structuredClone(salvo.G); plano = []; sel = info = null; antes = {}; ocupado = false; scrollTo(0, 0); jogo(); if (G.fase === 'reacao' && !reacoes(G, 0).length) fechaTurno(null); },
+  fim: fimT, dobra: () => { if (ocupado) return; G.dobrou[0] = 1; salvarG(); jogo(); aviso('Aposta dobrada!', 900); },
+  hist: () => { hist = !hist; $('.mesa').classList.toggle('comhist', hist); },
+  aleatoria: () => { if (dlg.open) dlg.close(); ocupado = false; mostraSorteio(); }, comecar: () => comecaCom(par2[0], par2[1], 'aleatoria'),
+  padrao: () => gravaDeck('', [...CLASSE[salvo.cl].deck]), limpar: () => gravaDeck(deckDe(salvo.cl).al, []),
+  clima: () => { info = G.clima ? { id: G.clima, txt: CLIMAS[G.clima] } : { id: 'Céu limpo', txt: 'Nenhum clima ativo ainda.' }; if (!ocupado) jogo(); },
+  fugir: () => abre(`<h2>Fugir da partida?</h2><p>Você perde ${valor(G)} ${valor(G) > 1 ? 'fragmentos' : 'fragmento'} em vez de arriscar o final.</p><div class="ac"><button class="ouro" data-a="foge">Fugir</button><button class="sec" data-a="fecha">Continuar jogando</button></div>`),
+  foge: () => { const v = Math.min(salvo.frag, valor(G)); rodada++; salvo.frag = Math.max(0, salvo.frag - v); salvo.G = null; guarda(); resultado({ v }); },
+};
+dlg.addEventListener('cancel', e => { if (dlg.querySelector('[data-a=menu]')) e.preventDefault(); });
+let arr = null, solto = 0;
+document.addEventListener('click', e => {
+  if (Date.now() - solto < 80) return;
+  const t = e.target.closest('[data-a],[data-cl],[data-ver],[data-v],[data-pega],[data-arq],[data-mao],[data-tira],[data-info],[data-loc],[data-l]'); if (!t || t.disabled) return; const d = t.dataset;
+  if (d.a) return ACAO[d.a]();
+  if (d.cl) { salvo.cl = d.cl; guarda(); const y = scrollY; menu(); scrollTo(0, y); $(`[data-cl="${d.cl}"]`).focus({ preventScroll: true }); if (innerWidth < 960) $('#ficha').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); return; }
+  if (d.v) { vista = d.v; menu(); return scrollTo(0, 0); }
+  if (d.ver) return verCarta(d.ver);
+  if (d.arq) { const a = ARQUETIPOS[d.arq]; salvo.cl = a.cl; return gravaDeck(a.al, [...a.deck]); }
+  if (d.pega) { const D = deckDe(salvo.cl), tem = D.ids.includes(d.pega); gravaDeck(D.al, tem ? D.ids.filter(x => x !== d.pega) : [...D.ids, d.pega]); return $(`[data-pega="${CSS.escape(d.pega)}"]`).focus({ preventScroll: true }); }
+  if (!G || ocupado) return;
+  if (d.mao) { const u = +d.mao, c = G.p[0].mao.find(x => x.uid === u); if (G.fim !== null) return; sel = sel === u ? null : u; info = sel ? { id: c.id, erro: motivo(c) } : null; return jogo(); }
+  if (d.tira) { plano = plano.filter(x => x.uid !== +d.tira); // um combo pode ter perdido sua criatura, ou vagas
+    let ok = []; for (const x of plano) { const c = G.p[0].mao.find(y => y.uid === x.uid); if (!impede(G, 0, c, x.l, ok)) ok.push(x); } plano = ok; info = null; return jogo(); }
+  const col = t.closest('[data-l]'); if (sel && col && G.fim === null) return tenta(sel, +col.dataset.l);
+  if (d.info) info = { id: d.info }; else if (d.loc) { const L = G.loc[d.loc]; info = L.rev ? { id: L.id, txt: `${CAMPOS[L.id]}${famDe(L.id) >= 0 ? ` Cartas da família ${FAMILIAS[famDe(L.id)].n} têm +1. Com ${FAMILIAS[famDe(L.id)].clima}, vira ${FAMILIAS[famDe(L.id)].fen}: +3 para a família.` : ''}` } : { id: 'Local oculto', txt: `Aparece no turno ${+d.loc + 1}. Você já pode jogar aqui.` }; } else return; jogo();
+});
+document.addEventListener('change', e => { const i = e.target.id, v = e.target.value;
+  if (i === 'op') { salvo.op = v; guarda(); }
+  if (i === 'al') { const D = deckDe(salvo.cl); gravaDeck(v, D.ids.filter(id => reserva(salvo.cl, v).includes(id))); $('#al').focus({ preventScroll: true }); }
+  if (i === 'fcl' || i === 'fty') { filtro[i === 'fcl' ? 'cl' : 'ty'] = v; galeria(); $('#' + i).focus(); } });
+// Arrastar cartas da mão
+document.addEventListener('pointerdown', e => { const t = e.target.closest('[data-mao]'); if (t && G && !ocupado && G.fim === null && e.button === 0) arr = { uid: +t.dataset.mao, x: e.clientX, y: e.clientY, el: t, f: null }; });
+document.addEventListener('pointermove', e => {
+  if (!arr) return;
+  if (!arr.f && Math.hypot(e.clientX - arr.x, e.clientY - arr.y) > 10) {
+    sel = arr.uid; const c = G.p[0].mao.find(x => x.uid === sel); info = { id: c.id, erro: motivo(c) }; const h = arr.el.outerHTML; jogo();
+    arr.f = document.createElement('div'); arr.f.className = 'fant'; arr.f.innerHTML = h; document.body.append(arr.f);
+  }
+  if (arr.f) { arr.f.style.left = e.clientX + 'px'; arr.f.style.top = e.clientY + 'px'; }
+});
+document.addEventListener('pointerup', e => { const a = arr; arr = null; if (!a || !a.f) return; a.f.remove(); solto = Date.now(); const col = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-l]'); sel = null; if (col) tenta(a.uid, +col.dataset.l); else jogo(); });
+document.addEventListener('pointercancel', () => { if (arr?.f) arr.f.remove(); arr = null; });
+menu();
+}
+</script>
+</body></html>
