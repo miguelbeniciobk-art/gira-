@@ -52,7 +52,7 @@ const Rede = (() => {
   }
   const jogada = x => objeto(x) && inteiro(x.uid, 1) && inteiro(x.l, 0, 2) ? { uid: x.uid, l: x.l } : null;
   function leDeck(m) { // null = inválido
-    if (m.aleatorio === true) return { aleatorio: true };
+    if (m.aleatorio === true) return { aleatorio: true }; if (m.misto === true) return { misto: true };
     if (!temNo(CLASSE, m.cl) || !(m.al === '' || (temNo(CLASSE, m.al) && m.al !== m.cl)) || !Array.isArray(m.ids) || m.ids.length !== DECK_N || !m.ids.every(id => temNo(CARTA, id))) return null;
     return erroDeck(m.cl, m.al, m.ids) ? null : { n: m.cl, cl: m.cl, deck: [...m.ids] };
   }
@@ -79,6 +79,7 @@ const Rede = (() => {
     const atualiza = p => G ? estado(p) : sala(p);
     function comeca() {
       if (!deck[0] || !deck[1] || !ligado) return; let [a, b] = deck, rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+      if (a.misto) a = deckMisto(rnd); if (b.misto) b = deckMisto(rnd);
       if (a.aleatorio && b.aleatorio) [a, b] = sorteiaDois(rnd); else if (a.aleatorio) a = sorteiaDeck(b.n, rnd); else if (b.aleatorio) b = sorteiaDeck(a.n, rnd);
       G = novaPartida(a.cl, b.cl, crypto.getRandomValues(new Uint32Array(1))[0], a.deck, b.deck); G.id = sorteia(6); passo++; feito = [false, false]; resp = [null, null]; rev = [false, false]; todos([]);
     }

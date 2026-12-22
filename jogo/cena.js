@@ -33,12 +33,26 @@ const Cena = (() => {
     try {
       const [a, b, fundo, chao] = await Promise.all([carta(atacante), alvo && pode(alvo.id) ? carta(alvo) : null, Arte.imagem(Arte.cenario(lugar)), Arte.imagem(Arte.cenario(lugar, 'chao'))]); if (!a || pulou || falhou) return;
       c.querySelector('p').innerHTML = titulo; if (lugar !== noLugar) { D.cenario(fundo && { fundo, chao }); noLugar = lugar; } c.hidden = false; const L = atacante.p, q0 = D.quadros(), ini = performance.now(); D.pausa(false); if (b) D.poe(1 - L, b, { pronto: true });
+      D.olha(-.8, .4); // por trás do seu personagem: ele de costas, o inimigo de frente
       const roteiro = (async () => { await D.poe(L, a); if (pulou) return; if (golpe && b) await D.golpe(L, golpe); else await new Promise(r => setTimeout(r, calmo() ? 900 : 350)); })();
       await Promise.race([roteiro, solta]); const s = (performance.now() - ini) / 1000, fps = (D.quadros() - q0) / s; if (s > 1 && !document.hidden) { if (fps < 14) { lentas++; D.nitidez(1); if (lentas > 2) falhou = true; } else lentas = 0; }
       if (pulou) await D.pula(roteiro);
     } catch (e) { console.warn('cena pulada', e); falhou = true; }
     finally { clearTimeout(vigia); document.removeEventListener('visibilitychange', oculta); pulo = null; c.hidden = true; if (D) { D.pausa(true); D.zera(); D.tira(0); D.tira(1); if (falhou || caiu) encerra(); } }
   }
+  // Visão do campo: todos os personagens de um local em pé. L: [{ id, p, f }]. Fica aberta até fechar.
+  async function campo(L, titulo, lugar) {
+    const c = el(); if (pulo || falhou || !motor()) return false; let sai; const solta = new Promise(r => { sai = r; }); pulo = sai;
+    const oculta = () => document.hidden && sai(); document.addEventListener('visibilitychange', oculta); const dica = c.querySelector('span'), velha = dica.textContent; let x0 = null, andou = 0;
+    const baixa = e => { x0 = [e.clientX, e.clientY]; andou = 0; }, move = e => { if (!x0) return; const dx = e.clientX - x0[0], dy = e.clientY - x0[1]; andou += Math.abs(dx) + Math.abs(dy); x0 = [e.clientX, e.clientY]; D?.gira(-dx * .006, dy * .004); }, solto = () => { x0 = null; };
+    const clica = e => { if (andou > 12) { e.stopImmediatePropagation(); andou = 0; } }; c.addEventListener('click', clica, true); c.onclick = () => sai(); c.addEventListener('pointerdown', baixa); c.addEventListener('pointermove', move); addEventListener('pointerup', solto);
+    try {
+      const [cs, fundo, chao] = await Promise.all([Promise.all(L.map(async x => ({ l: x.p, c: await carta(x) }))), Arte.imagem(Arte.cenario(lugar)), Arte.imagem(Arte.cenario(lugar, 'chao'))]);
+      if (D && !caiu) { D.cenario(fundo && { fundo, chao }); noLugar = lugar; c.querySelector('p').innerHTML = titulo; dica.textContent = 'Arraste para girar. Toque para voltar à mesa.'; c.hidden = false; D.olha(0, .5); D.pausa(false); D.campo(cs.filter(x => x.c)).catch(() => sai()); await solta; }
+    } catch (e) { console.warn('campo fechado', e); }
+    finally { document.removeEventListener('visibilitychange', oculta); c.removeEventListener('click', clica, true); c.removeEventListener('pointerdown', baixa); c.removeEventListener('pointermove', move); removeEventListener('pointerup', solto); pulo = null; c.hidden = true; dica.textContent = velha; if (D) { D.pausa(true); D.zera(); D.tiraCampo(); if (caiu) encerra(); } }
+    return true;
+  }
   function encerra() { const d = D; D = null; caiu = false; noLugar = undefined; pulo?.(); d?.fim(); }
-  return { mostra, pode, encerra, pula: () => pulo?.(), info: () => D?.info(), ligada: () => !!pulo };
+  return { mostra, campo, podeCampo: () => temMotor && !falhou, pode, encerra, pula: () => pulo?.(), info: () => D?.info(), ligada: () => !!pulo };
 })();

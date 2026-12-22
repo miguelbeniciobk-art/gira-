@@ -373,3 +373,11 @@ test('histórico diz quanto cada carta ganhou ou perdeu', () => {
   const d = R.forca(G, 1, 1, alvo) - f0; A.ok(d < 0); A.ok(G.hist.slice(n).some(h => h.p === 1 && h.txt.startsWith('Força: ') && h.txt.includes(`${VAZIA} ${d}`)));
 });
 test('arquivo único e lista de cartas estão em dia', () => { for (const [arq, t] of require('./gerar.js')) A.equal(fs.readFileSync(arq, 'utf8') === t, true, `rode gerar.js: ${arq}`); });
+
+test('deck misturado: 21 cartas diferentes, várias classes e o combo com a sua criatura', () => {
+  for (let i = 0; i < 400; i++) {
+    const D = R.deckMisto(), C = D.deck.map(n => R.CARTA[n]); A.equal(new Set(D.deck).size, 21); A.ok(C.every(Boolean)); A.equal(C.filter(c => !c.magia).length, 14);
+    const cb = C.find(c => c.ty === 'combo'); A.ok(D.deck.includes(cb.req)); A.ok(new Set(C.map(c => c.cl).filter(Boolean)).size >= 5); A.ok(R.CLASSE[D.cl]);
+  }
+});
+test('toda carta de classe tem a sua história', () => { for (const c of Object.values(R.CARTA)) if (c.cl && c.ty !== 'campo') A.ok(R.LENDA[c.n]?.length > 10, c.n); });

@@ -34,7 +34,7 @@ const Duelo3D = (() => {
 
   function cria(el, op = {}) {
     const calmo = !!op.calmo, R = new T.WebGLRenderer({ antialias: true, alpha: !!op.transparente }); R.outputEncoding = T.sRGBEncoding; R.setPixelRatio(Math.min(devicePixelRatio || 1, op.nitidez || 2)); el.prepend(R.domElement);
-    const S = new T.Scene, cam = new T.PerspectiveCamera(34, 1, .1, 60); if (!op.transparente) { S.background = new T.Color('#170a0b'); S.fog = new T.Fog('#170a0b', 11, 24); }
+    const S = new T.Scene, cam = new T.PerspectiveCamera(34, 1, .1, 60), frente = new T.DirectionalLight('#fff4e4', .55); S.add(frente, frente.target); if (!op.transparente) { S.background = new T.Color('#170a0b'); S.fog = new T.Fog('#170a0b', 11, 24); }
     const ceu = new T.HemisphereLight('#ffe6cc', '#3a1a1c', .8); S.add(ceu); const sol = new T.DirectionalLight('#ffdcb4', .85); sol.position.set(-2, 5, 5); S.add(sol); const contra = new T.DirectionalLight('#ff6a3a', .5); contra.position.set(0, 3, -5); S.add(contra);
     const luz = new T.PointLight('#ff9a40', 0, 7); S.add(luz);
     const chao = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({ roughness: .95, map: tela(1024, 1024, g => { let s = 9; const r = () => (s = s * 16807 % 2147483647) / 2147483647; g.fillStyle = '#2c1a1b'; g.fillRect(0, 0, 1024, 1024); for (let y = 0; y < 8; y++) for (let x = -1; x < 8; x++) { const a = 40 + r() * 18; g.fillStyle = `rgb(${a + 14},${a * .82},${a * .8})`; g.fillRect(x * 128 + (y % 2) * 64 + 3, y * 128 + 3, 122, 122); } for (let i = 0; i < 9000; i++) { g.fillStyle = r() > .5 ? '#ffffff08' : '#00000022'; g.fillRect(r() * 1024, r() * 1024, 3, 3); } }) }));
@@ -102,7 +102,7 @@ const Duelo3D = (() => {
     // ---- personagem 3D com esqueleto (Boneco3D), quando a carta traz `corpo`
     const ARMA = { Humanos: 'espada', Demônios: 'espada', Anjos: 'espada', Anões: 'martelo', Tritões: 'tridente', Cronomantes: 'cajado', Elfos: 'arco' }, LAM = { Demônios: '#ff5a30', Anjos: '#ffe9a0' };
     async function corpo3d(c) {
-      const bo = await Boneco3D.cria(c.corpo, { arma: ARMA[c.cl], corArma: LAM[c.cl], parte: { Nagas: 'cauda', Krakens: 'tentaculos', Alienígenas: 'olhos', Elementais: 'orbes' }[c.cl], asas: { Anjos: 'penas', Fadas: 'borboleta', Insetoides: 'inseto' }[c.cl] }), G = new T.Group, dr = bo.tipo === 'dragao', h = dr ? Math.min(2.0, 1.2 * c.esc) : Math.min(2.3, 1.5 * c.esc); bo.g.scale.setScalar(h); G.add(bo.g); bo.repouso = dr ? '' : ARMA[c.cl] && ARMA[c.cl] !== 'arco' ? 'guarda' : 'punhos'; if (!dr) { bo.toca(bo.repouso, { ini: Math.random() }); } for (let i = 0; i < 6; i++) bo.passo(.03);
+      const bo = await Boneco3D.cria(c.corpo, { aro: (GOLPES[c.cl] || GOLPES.Humanos).c[1], arma: ARMA[c.cl], corArma: LAM[c.cl], parte: { Nagas: 'cauda', Krakens: 'tentaculos', Alienígenas: 'olhos', Elementais: 'orbes' }[c.cl], asas: { Anjos: 'penas', Fadas: 'borboleta', Insetoides: 'inseto' }[c.cl] }), G = new T.Group, dr = bo.tipo === 'dragao', h = dr ? Math.min(2.0, 1.2 * c.esc) : Math.min(2.3, 1.5 * c.esc); bo.g.scale.setScalar(h); G.add(bo.g); bo.repouso = dr ? '' : ARMA[c.cl] && ARMA[c.cl] !== 'arco' ? 'guarda' : 'punhos'; if (!dr) { bo.toca(bo.repouso, { ini: Math.random() }); } for (let i = 0; i < 6; i++) bo.passo(.03);
       bo.G = G; bo.h = h; bo.w = h * (dr ? 1.3 : .55); G.traverse(m => { if (m.material && !bo.mats.includes(m.material)) bo.mats.push(m.material); }); bo.corte = new T.Plane(new T.Vector3(0, 1, 0), -.075); for (const m of bo.mats) m.clippingPlanes = [bo.corte]; return bo;
     }
     const RAS = 14, matRas = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }), rasto = [0, 1].map(() => { const g = new T.BufferGeometry, ix = []; g.setAttribute('position', new T.BufferAttribute(new Float32Array(RAS * 6), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(RAS * 6), 3)); for (let i = 0; i < RAS - 1; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(ix); const m = new T.Mesh(g, matRas); m.frustumCulled = false; m.visible = false; m.renderOrder = 4; S.add(m); return { m, L: [], a: 0 }; });
@@ -128,6 +128,28 @@ const Duelo3D = (() => {
       return { l, s, c, eb: 0, eg: 0, gv: 0, g, carta, cheia, som, aura, pivo, ...f, x0: 0, t: 0, nasce: 0, passo: 0, pose: { x: 0, y: 0, z: 0, gira: 0, b: 0, g: 0, a: 0, r: 0, f: 0, tom: 0, tz: 0 } };
     }
     const arruma = () => { const lg = A.map(a => a ? Math.max(W, a.w * .55) : W), meio = Math.max(.92, (lg[0] + lg[1]) / 4 + .22); for (const a of A) if (a) a.x0 = A[0] && A[1] ? -a.s * meio : 0; };
+    // ---- visão do campo: os seus de costas para a câmera, os inimigos de frente, em duas fileiras de cada lado
+    let tropa = []; const LUG = [[-.62, 1.15], [.62, 1.15], [-.98, 2.6], [.98, 2.6]];
+    const placa = c => { const m = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthTest: false, fog: false, map: tela(512, 150, g => { let z = 46; do g.font = `700 ${z -= 2}px "Alegreya Sans",sans-serif`; while (g.measureText(c.n.split(',')[0]).width > 380); const w = g.measureText(c.n.split(',')[0]).width + 104, x = 256 - w / 2; g.fillStyle = '#0c0908d8'; g.beginPath(); g.rect(x, 44, w, 64); g.fill(); g.fillStyle = '#ef8420'; g.beginPath(); g.arc(x + 36, 76, 42, 0, 7); g.fill(); g.textAlign = 'center'; g.fillStyle = '#1c0d04'; g.font = '800 58px "Alegreya Sans",sans-serif'; g.fillText(c.p, x + 36, 95); g.fillStyle = '#fff'; g.textAlign = 'left'; g.font = `700 ${z}px "Alegreya Sans",sans-serif`; g.fillText(c.n.split(',')[0], x + 88, 91); }) })); m.scale.set(1.3, .38, 1); m.renderOrder = 9; return m; };
+    const tiraCampo = () => { for (const a of tropa) { S.remove(a.g); apaga(a); } tropa = []; };
+    async function campo(L) { // L: [{ l, c }], l = 0 seu, 1 inimigo
+      tiraCampo(); const ger = geracao, n = [0, 0], tot = [0, 1].map(l => L.filter(x => x.l === l).length); if (!calmo) pit = 1.1;
+      for (const { l, c } of L) {
+        const bo = c.corpo ? await corpo3d(c) : null; if (ger !== geracao) { bo?.fim(); return; }
+        const f = bo ? { G: bo.G, h: bo.h, w: bo.w, u: null, bo } : figura(c), g = new T.Group, pivo = new T.Group, k = n[l]++, s = l ? -1 : 1, e = Math.min(.8, 1.35 / f.w, 1.35 / f.h), [x, z] = tot[l] === 1 ? [0, 1.5] : LUG[k];
+        const cx = new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshStandardMaterial({ map: face(c), roughness: .55, transparent: true, emissive: '#fff', emissiveMap: null, emissiveIntensity: 0 })); cx.rotation.x = -Math.PI / 2; cx.rotation.z = l ? Math.PI : 0; cx.position.y = .03;
+        const som = plano(1.2, .7, mancha('#000000')); som.rotation.x = -Math.PI / 2; som.position.y = .05; pivo.add(f.G); const pl = placa(c); g.add(cx, som, pivo, pl); g.scale.setScalar(e); g.position.set(x, 0, s * z * (l ? 1.05 : 1)); S.add(g);
+        if (bo) { bo.g.rotation.y = (l ? 0 : Math.PI) + (bo.tipo === 'dragao' ? .75 * (x < 0 ? 1 : -1) * s : 0); bo.g.scale.setScalar(bo.h); } else f.G.rotation.y = l ? 0 : Math.PI;
+        tropa.push({ l, c, g, pivo, pl, t: 0, i: tropa.length, ...f }); await new Promise(r => setTimeout(r, 0)); if (ger !== geracao) return;
+      }
+    }
+    function moveCampo(dt) {
+      for (const a of tropa) {
+        a.t += dt; const n = calmo ? 1 : lim((a.t - .1) / .8), q = sm(n), vo = a.c.voa ? .4 + (calmo ? 0 : .06 * Math.sin(agora * 1.9 + a.i)) : 0;
+        if (a.bo) { a.bo.corte.constant = n < 1 ? -.04 : 1e3; a.pivo.position.y = .05 + vo * q - (1 - q) * a.h * 1.02; a.bo.passo(calmo ? 0 : dt); } else { a.u.uT.value += dt; a.pivo.position.y = .05 + vo * q; a.pivo.rotation.x = -(1 - q) * 1.5 * (a.l ? 1 : -1); }
+        a.pl.position.set(0, a.h + vo + .3, 0); a.pl.material.opacity = q;
+      }
+    }
     const boca = a => { if (a.bo) return (a.bo.tipo === 'dragao' || a.c.cl === 'Nagas' ? a.bo.bocaP : a.bo.maoP).clone().applyMatrix4(a.bo.g.matrixWorld); const [bx, by] = a.c.boca || [.5, .82]; const lx = (bx - .5) * a.w, v = new T.Vector3(lx, by * a.h, .14 * a.h); a.pivo.updateWorldMatrix(true, true); return v.applyMatrix4(a.G.matrixWorld); };
     const peito = a => new T.Vector3(a.g.position.x + a.pivo.position.x, a.pivo.position.y + a.h * .52, .15);
 
@@ -152,13 +174,15 @@ const Duelo3D = (() => {
         a.pivo.position.set(p.x, .08 + p.y + vo * (.42 + (calmo ? 0 : .07 * Math.sin(agora * 1.9 + a.l) - bate * .025 * a.c.esc)), p.z + .15); a.som.position.x = p.x; a.som.position.z = p.z + .15; a.som.material.opacity = n * (a.c.voa ? .55 : .85); a.aura.material.opacity = .13 + .5 * Math.sin(Math.PI * n);
         a.G.children.forEach((m, i) => { m.material.emissive.setRGB(1, 1 - p.tom * .8, 1 - p.tom * .85); m.material.emissiveIntensity = (i ? .06 : .4) + p.tom * .8; });
       }
+      if (tropa.length) moveCampo(dt);
       for (let i = 0; i < NP; i++) { const q = P[i]; if (q.v <= 0) { as[i] = 0; continue; } q.v -= dt; const k = 1 - lim(q.v / q.d), f = Math.exp(-q.at * dt); if (q.fn) q.fn(q, k, dt); else { q.vx *= f; q.vy = q.vy * f - q.g * dt; q.vz *= f; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < .03 && q.g > 0) { q.y = .03; q.vy *= -.3; } }
         ap[i * 3] = q.x; ap[i * 3 + 1] = q.y; ap[i * 3 + 2] = q.z; as[i] = q.t0 + (q.t1 - q.t0) * k; const j = Math.min(q.k.length - 2, Math.floor(k * (q.k.length - 1))); _c.copy(q.k[j]).lerp(q.k[j + 1], k * (q.k.length - 1) - j); const o = q.op * Math.min(1, k * 12) * (1 - k * k); ac[i * 4] = _c.r; ac[i * 4 + 1] = _c.g; ac[i * 4 + 2] = _c.b; ac[i * 4 + 3] = q.luz ? -o : o; }
       for (const n of ['position', 'cor', 'tam']) gp.attributes[n].needsUpdate = true;
       // câmera: acompanha quem age e abre para caber os dois
       const e = 1 - Math.exp(-dt * 4.2); foco += (focoA - foco) * e; zoom += (zoomA - zoom) * e; larg += (largA - larg) * e; alt += (altA - alt) * e; yaw += (yA + mx * .5 - yaw) * e * 1.6; pit += (pA + my * .22 - pit) * e * 1.6; vira += (viraA - vira) * e * 1.7; treme *= Math.exp(-dt * 6);
       const w = el.clientWidth || 300, h = el.clientHeight || 300; if (R.domElement.clientWidth !== w || R.domElement.clientHeight !== h) { R.setSize(w, h, true); cam.aspect = w / h; cam.updateProjectionMatrix(); mp.uniforms.esc.value = h * R.getPixelRatio() * 1.6; }
-      const tg = Math.tan(cam.fov * Math.PI / 360), r = Math.max(larg / (2 * tg * cam.aspect), alt * 2.75 / (2 * tg)) / zoom + .8, Y = yaw * (1 - vira), Q = pit * (1 - vira), tr = calmo ? 0 : treme * Math.sin(agora * 62); cam.position.set(foco + Math.sin(Y) * Math.cos(Q) * r, alt * .95 + Math.sin(Q) * r + tr, Math.cos(Y) * Math.cos(Q) * r); cam.lookAt(foco, alt * .8 + tr * .5, 0); clarao.quaternion.copy(cam.quaternion);
+      const tg = Math.tan(cam.fov * Math.PI / 360), r = Math.max(larg / (2 * tg * cam.aspect), alt * 2.75 / (2 * tg)) / zoom + .8, Y = yaw * (1 - vira), Q = pit * (1 - vira), tr = calmo ? 0 : treme * Math.sin(agora * 62); cam.position.set(foco + Math.sin(Y) * Math.cos(Q) * r, alt * .95 + Math.sin(Q) * r + tr, Math.cos(Y) * Math.cos(Q) * r); cam.lookAt(foco, alt * .8 + tr * .5, 0);
+      if (tropa.length) { const d = Math.max(3.1 / (2 * tg * cam.aspect), 3.9 / (2 * tg)) + (tropa.every(a => Math.abs(a.g.position.z) < 2) ? .7 : 2.2), Yc = yaw * .9, Qc = Math.max(.3, pit + (cam.aspect < 1 ? .14 : 0)); cam.position.set(Math.sin(Yc) * Math.cos(Qc) * d, .6 + Math.sin(Qc) * d, Math.cos(Yc) * Math.cos(Qc) * d); cam.lookAt(0, .55, -.1); } clarao.quaternion.copy(cam.quaternion); frente.position.copy(cam.position); frente.target.position.set(foco, .6, 0);
       if (!cego) { R.render(S, cam); feitos++; }
     }
     let feitos = 0, parado = false, pedido = 0; const ritmo = op.ritmo || 1, laco = n => { if (!vivo || parado) return; pedido = requestAnimationFrame(laco); const dt = Math.min(.05, (n - ult) / 1000 || .016) * ritmo; ult = n; if (!manual) quadro(dt); }; pedido = requestAnimationFrame(laco);
@@ -277,8 +301,8 @@ const Duelo3D = (() => {
       if (o.morreu) { const cor = (GOLPES[b.c.cl] || GOLPES.Humanos).c, v = peito(b); estoura(v.x, v.y, .3, 40, 2.4, cor); await roda(.45, t => { b.nasce = 1 - sm(t / .45); }); }
       for (const x of [a, b]) Object.assign(x.pose, { x: 0, y: 0, z: 0, gira: 0, b: 0, g: 0, a: 0, r: 0, f: 0, tom: 0, tz: 0 }); enquadra();
     }
-    return { poe, golpe, cenario, pausa, pula, zera, quadros: () => feitos, nitidez: n => { R.setPixelRatio(Math.min(devicePixelRatio || 1, n)); mp.uniforms.esc.value = el.clientHeight * R.getPixelRatio() * 1.6; }, info: () => ({ ...R.info.memory, programas: R.info.programs.length, fila: fila.length }), el: R.domElement, gira: (dx, dy) => { yA = lim(yA + dx, -.6, .6); pA = lim(pA + dy, .04, .8); }, mira: m => { mx = m.x || 0; my = m.y || 0; }, tira: l => { if (!A[l]) return; some(A[l]); A[l] = null; arruma(); enquadra(); },
-      avanca: (s, cego) => { manual = true; for (let i = 0; i < Math.round(s * 60); i++) quadro(1 / 60, cego); if (!s) R.render(S, cam); }, atores: A, fim: () => { vivo = false; tiraLugar(); A.forEach(some); cancelAnimationFrame(pedido); R.dispose(); R.forceContextLoss(); R.domElement.remove(); } };
+    return { poe, golpe, campo, tiraCampo, olha: (y, p) => { yA = y; pA = p; }, cenario, pausa, pula, zera, quadros: () => feitos, nitidez: n => { R.setPixelRatio(Math.min(devicePixelRatio || 1, n)); mp.uniforms.esc.value = el.clientHeight * R.getPixelRatio() * 1.6; }, info: () => ({ ...R.info.memory, programas: R.info.programs.length, fila: fila.length }), el: R.domElement, gira: (dx, dy) => { yA = lim(yA + dx, -1.2, 1.2); pA = lim(pA + dy, .04, .8); }, mira: m => { mx = m.x || 0; my = m.y || 0; }, tira: l => { if (!A[l]) return; some(A[l]); A[l] = null; arruma(); enquadra(); },
+      avanca: (s, cego) => { manual = true; for (let i = 0; i < Math.round(s * 60); i++) quadro(1 / 60, cego); if (!s) R.render(S, cam); }, atores: A, fim: () => { vivo = false; tiraLugar(); tiraCampo(); A.forEach(some); cancelAnimationFrame(pedido); R.dispose(); R.forceContextLoss(); R.domElement.remove(); } };
   }
   return { cria, GOLPES };
 })();

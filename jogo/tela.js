@@ -14,22 +14,32 @@ const img = Arte.mini, retrato = Arte.retrato;
 const CHA = 'linhagens-anim', ANIM = ['completas', 'rápidas', 'desligadas']; let anim = ANIM[0]; try { anim = ANIM.find(x => x === localStorage.getItem(CHA)) || anim; } catch { }
 const botaoAnim = () => `<button class="sec" data-a="anim">Animações: ${anim}</button>`;
 
+// Relógio de cada turno, em segundos, e da janela de reação. Entre duas pessoas ele vale sempre; contra o computador dá para desligar.
+const TEMPO = [10, 10, 10, 10, 10, 20], TEMPO_REACAO = 10, CHR = 'linhagens-relogio'; let comRelogio = true; try { comRelogio = localStorage.getItem(CHR) !== 'nao'; } catch { }
+const botaoRel = () => `<button class="sec" data-a="rel">Relógio: ${comRelogio ? 'ligado' : 'desligado'}</button>`;
+
 function cartaH(id, o = {}) {
   const d = CARTA[id], base = o.base ?? d.p, f = o.f ?? base, cu = o.custo ?? d.cost;
   return `<button class="carta ${Moldura.classe(d)} ${d.ty} ${(o.cls || '') + (o.esc ? ' esc' : '')}" ${o.at || ''} aria-label="${id}, custo ${cu}${d.magia ? ', ' + d.ty : ', força ' + f}${o.esc ? ', com Escudo' : ''}"><span class="im">${img(id)}</span><span class="c">${cu}</span>${d.magia ? '' : `<span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>`}<span class="n">${id}</span></button>`;
 }
-// Criatura na mesa, vista de cima: a carta deitada no chão do local. O personagem em pé aparece na cena de duelo.
+// Criatura na mesa: a carta deitada no chão do local e o personagem em pé sobre ela. Quem voa flutua.
 function peca(x, f, o = {}) {
-  const d = CARTA[x.id];
-  return `<button class="peca ${Moldura.classe(d)} ${d.ty} ${x.esc ? 'esc' : ''} ${o.cls || ''}" ${o.at || ''} data-uid="${x.uid}" aria-label="${x.id}, força ${f}${x.esc ? ', com Escudo' : ''}"><span class="im">${img(x.id)}</span><span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>${o.custo === undefined ? '' : `<span class="c">${o.custo}</span>`}${o.dif ? `<span class="dif ${o.dif > 0 ? 'mais' : 'menos'}">${o.dif > 0 ? '+' : ''}${o.dif}</span>` : ''}</button>`;
+  const d = CARTA[x.id], em = Arte.tem(x.id, 'fig'), fis = em && fisicoDe(x.id);
+  return `<button class="peca ${Moldura.classe(d)} ${d.ty} ${x.esc ? 'esc' : ''} ${em ? 'em' : ''} ${fis?.voa ? 'voa' : ''} ${o.cls || ''}" ${o.at || ''} ${em ? `style="--e:${Math.min(1, .8 + .13 * fis.esc).toFixed(2)}"` : ''} data-uid="${x.uid}" aria-label="${x.id}, força ${f}${x.esc ? ', com Escudo' : ''}"><span class="im">${img(x.id)}</span>${em ? `<span class="fig" data-fig="${x.uid}" data-id="${x.id}"></span>` : ''}<span class="nome">${x.id}</span><span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>${o.custo === undefined ? '' : `<span class="c">${o.custo}</span><span class="volta" aria-hidden="true">✕</span>`}${o.dif ? `<span class="dif ${o.dif > 0 ? 'mais' : 'menos'}">${o.dif > 0 ? '+' : ''}${o.dif}</span>` : ''}</button>`;
+}
+// As figuras são reaproveitadas entre um desenho da mesa e outro, para não piscar.
+const figuras = new Map();
+function poeFiguras() {
+  const vivas = new Set(); for (const e of app.querySelectorAll('[data-fig]')) { const k = e.dataset.fig + e.dataset.id; vivas.add(k); let m = figuras.get(k); if (!m) { m = new Image(); m.alt = ''; m.draggable = false; m.src = Arte.url(e.dataset.id, 'fig'); figuras.set(k, m); } m.style.animationDelay = `${-(performance.now() + e.dataset.fig * 700) % 3600}ms`; e.append(m); }
+  for (const k of figuras.keys()) if (!vivas.has(k)) figuras.delete(k);
 }
 // Escolhe colunas e tamanho para as cartas ocuparem o espaço que existir, na mesa e na mão.
 function arruma() {
   if (!$('.mesa')) return; const lug = [...app.querySelectorAll('.lugar')], L = $('.locais'); L.style.removeProperty('--hl'); L.style.setProperty('--hl', Math.max(...lug.map(e => e.offsetHeight)) + 'px');
   const lados = [...app.querySelectorAll('.lado')], W = lados[0].clientWidth, H = Math.min(...lados.map(e => e.clientHeight));
   for (const e of lados) { // sempre com lugar para 4 cartas, em 2 x 2 ou no formato que couber melhor: assim as cartas não mudam de tamanho
-    const n = Math.max(VAGAS, e.children.length); let m = { w: 0 }; for (let c = 2; c <= 4; c++) { const w = Math.min(W / c, H / Math.ceil(n / c) / 1.2, 150); if (w > m.w + 1) m = { w, c }; }
-    e.style.setProperty('--w', Math.floor(m.w - 4) + 'px'); e.style.setProperty('--larg', Math.floor(m.w) * m.c + 2 + 'px');
+    const n = Math.max(VAGAS, e.children.length); let m = { w: 0 }; for (let c = 2; c <= 4; c++) { const w = Math.min(W / c, H / Math.ceil(n / c) / 1.2, 150); if (w > m.w + 1) m = { w, c }; } if (e.children.length === 1) m = { w: Math.min(W * .78, H / 1.2, 150, m.w * 1.45), c: 1 };
+    e.style.setProperty('--w', Math.floor(m.w - 4) + 'px'); e.classList.toggle('comnome', m.w >= 84); e.style.setProperty('--larg', Math.floor(m.w) * m.c + 2 + 'px');
   }
   const M = $('.mao'), C = [...M.children], w = Math.min(M.clientHeight / 1.2 - 8, 124), passo = C.length > 1 ? Math.min(w + 8, (M.clientWidth - w - 8) / (C.length - 1)) : 0, x0 = (M.clientWidth - w - passo * (C.length - 1)) / 2;
   C.forEach((e, i) => { e.style.width = w + 'px'; e.style.left = x0 + i * passo + 'px'; e.style.setProperty('--z', i + 1); }); M.classList.toggle('junta', passo < w * .8);
@@ -38,14 +48,17 @@ addEventListener('resize', arruma); document.fonts?.ready.then(arruma);
 const descreve = id => { const d = CARTA[id]; return `${d.req ? `Combo: precisa de ${d.req} em jogo. ` : ''}${d.txt || 'Sem efeito, só força.'}`; };
 
 /* ---------- início, construtor de decks e galeria ---------- */
+// Ficha curta: tipo, classe, custo e força, em palavras.
+const fichaCurta = id => { const d = CARTA[id]; return `${TERRENO[id] ? 'Terreno' : maius(d.ty)}${d.cl ? ', ' + d.cl : ''}, custo ${d.cost}${d.magia ? '' : `, força ${d.p}`}`; };
 const maius = s => s[0].toUpperCase() + s.slice(1);
-const cabeca = (tit, sub, volta) => `<div class="topo"><div><h1>${tit}</h1><p>${sub}</p></div><div class="acoes"><span class="frag">${frags(salvo.frag)}</span>${volta ? '<button class="sec" data-v="inicio">Voltar</button>' : ''}${volta ? '' : botaoAnim()}<button class="sec" data-a="regras">Como jogar</button></div></div>`;
+const cabeca = (tit, sub, volta) => `<div class="topo"><div><h1>${tit}</h1><p>${sub}</p></div><div class="acoes"><span class="frag">${frags(salvo.frag)}</span>${volta ? '<button class="sec" data-v="inicio">Voltar</button>' : ''}${volta ? '' : botaoAnim() + botaoRel()}<button class="sec" data-a="regras">Como jogar</button></div></div>`;
 function menu() { G = null; ({ inicio: telaInicial, construtor, galeria, historia, dois: telaDois })[vista](); }
 function telaInicial() {
   const leque = ['Vermithrax, o Céu em Chamas', 'Serafiel, Lâmina da Aurora', 'Ghorruum, o Fundo do Mar', 'Ilyra, a Última Flecha', 'Azhkar, Senhor dos Contratos'];
   app.innerHTML = cabeca('As 21 Linhagens', 'Três locais, seis turnos e um clima que muda tudo.') + `<div class="inicio"><div class="leque" aria-hidden="true">${leque.map(id => `<div><span class="quadro">${Arte.url(id) ? `<img src="${Arte.url(id)}" alt="">` : img(id)}<b>${id}</b></span></div>`).join('')}</div>
   <div class="modos">${salvo.G ? '<button class="ouro" data-a="voltar"><b>Continuar partida</b><span>Volta ao turno em que você parou</span></button>' : ''}
   <button data-a="aleatoria"><b>Partida aleatória</b><span>O jogo sorteia o seu deck e o do oponente</span></button>
+  <button data-a="misto"><b>Cartas misturadas</b><span>Os dois decks vêm com cartas de todas as classes, sorteadas</span></button>
   <button data-v="construtor"><b>Escolher meu deck</b><span>Escolha uma das 21 classes ou monte suas 21 cartas</span></button>
   <button data-a="dois"><b>Dois jogadores</b><span>Jogue com alguém perto, por Wi-Fi, IP ou Bluetooth</span></button>
   <button class="sec" data-v="galeria"><b>Ver todas as cartas</b><span>${Object.values(CARTA).filter(c => !c.ficha).length} cartas, com filtro por classe e tipo</span></button>
@@ -76,15 +89,15 @@ function galeria() {
   const tipos = ['criatura', 'lendária', 'feitiço', 'reação', 'combo', 'clima', 'campo'];
   const L = Object.values(CARTA).filter(c => !c.ficha && (!filtro.cl || CLASSE[filtro.cl].deck.includes(c.n)) && (!filtro.ty || c.ty === filtro.ty));
   app.innerHTML = cabeca('Todas as cartas', `<span aria-live="polite">${L.length} ${L.length === 1 ? 'carta' : 'cartas'}</span>`, true) + `<div class="gal"><div class="monta"><label for="fcl">Classe<select id="fcl"><option value="">Todas</option>${nomes.map(n => `<option ${n === filtro.cl ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label for="fty">Tipo<select id="fty"><option value="">Todos</option>${tipos.map(n => `<option value="${n}" ${n === filtro.ty ? 'selected' : ''}>${maius(n)}</option>`).join('')}</select></label></div>
-  <div class="grade">${L.map(c => `<article>${cartaH(c.n, { at: `data-ver="${c.n}"` })}<div><b>${c.n}</b><small>${TERRENO[c.n] ? 'Terreno' : maius(c.ty)}${c.cl ? ', ' + c.cl : ''}</small><p>${descreve(c.n)}</p></div></article>`).join('')}</div></div>`;
+  <div class="grade">${L.map(c => `<article>${cartaH(c.n, { at: `data-ver="${c.n}"` })}<div><b>${c.n}</b><small>${TERRENO[c.n] ? 'Terreno' : maius(c.ty)}${c.cl ? ', ' + c.cl : ''}</small><p><strong>O que faz:</strong> ${CAMPOS[c.n] || TERRENO[c.n]?.txt || descreve(c.n)}</p>${LENDA[c.n] ? `<p class="quemq">${LENDA[c.n]}</p>` : ''}</div></article>`).join('')}</div></div>`;
 }
 // Carta ampliada: frente em 3D e verso com a ficha física.
 const temGiro = () => App.tem ? App.temGiro : isSecureContext && 'DeviceOrientationEvent' in window && matchMedia('(pointer:coarse)').matches;
 async function verCarta(id, atual) { // atual: { f, esc } da carta em jogo
   const d = CARTA[id], ks = Object.keys(CHAVES).filter(k => d.txt.includes(k)), fis = fisicoDe(id), f = atual?.f ?? d.p, grande = Arte.url(id), local = CAMPOS[id] || TERRENO[id]?.txt, linha = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`;
-  abre(`<div class="amp"><div class="palco"><div class="vira"><div class="c3d ${Moldura.classe(d)} ${d.ty}"><div class="c3d-im">${grande ? `<img src="${grande}" alt="">` : img(id)}</div><div class="c3d-br"></div><div class="c3d-mo"></div><span class="c">${d.cost}</span>${d.magia ? '' : `<span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>`}<b class="nm" style="--l:${id.length}">${id}</b></div>
+  abre(`<div class="amp"><div class="palco"><div class="vira"><div class="c3d ${Moldura.classe(d)} ${d.ty}"><div class="c3d-im">${grande ? `<img src="${grande}" alt="">` : img(id)}</div><div class="c3d-br"></div><div class="c3d-mo"></div><span class="c">${d.cost}</span>${d.magia ? '' : `<span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>`}<p class="ef">${local || descreve(id)}</p><b class="nm" style="--l:${id.length}">${id}</b></div>
   ${fis ? `<div class="verso" aria-hidden="true"><b>${id}</b><canvas width="600" height="420"></canvas><dl>${linha('Altura', txtAlt(fis.alt))}${linha('Peso', txtPeso(fis.peso))}${linha('Movimento', fis.voa ? 'Voa' : 'No chão')}</dl></div>` : ''}</div></div>
-  <div class="amptx"><h2>${id}</h2><p class="tipo">${TERRENO[id] ? 'Terreno' : maius(d.ty)}${d.cl ? ', ' + d.cl : ''}. Custo ${d.cost}${d.magia ? '' : `, força ${d.p}`}${!d.magia && f !== d.p ? ` (agora ${f})` : ''}.</p><p>${local || descreve(id)}</p>${ks.map(k => `<p><b>${k}:</b> ${CHAVES[k]}</p>`).join('')}<div class="ac">${fis ? '<button class="sec" data-a="verso" aria-pressed="false">Ver verso</button>' : ''}${temGiro() && grande ? `<button class="sec" data-a="giro">${Carta3D.ligado() ? 'Desligar giroscópio' : 'Ligar giroscópio'}</button>` : ''}<button data-a="fecha">Fechar</button></div><p class="nota" role="status"></p></div></div>`, 'cartao');
+  <div class="amptx"><h2>${id}</h2><p class="tipo">${TERRENO[id] ? 'Terreno' : maius(d.ty)}${d.cl ? ', ' + d.cl : ''}. Custo ${d.cost}${d.magia ? '' : `, força ${d.p}`}${!d.magia && f !== d.p ? ` (agora ${f})` : ''}.</p><h3>O que faz</h3><p>${local || descreve(id)}</p>${ks.map(k => `<p><b>${k}:</b> ${CHAVES[k]}</p>`).join('')}<h3>Como usar</h3><p>${TIPO_EXPLICA[d.ty] || TIPO_EXPLICA.criatura}</p>${LENDA[id] ? `<h3>Quem é</h3><p>${LENDA[id]}${fis ? ` Mede ${txtAlt(fis.alt)}, pesa ${txtPeso(fis.peso)}${fis.voa ? ' e voa' : ''}.` : ''}</p>` : ''}<div class="ac">${fis ? '<button class="sec" data-a="verso" aria-pressed="false">Ver verso</button>' : ''}${temGiro() && grande ? `<button class="sec" data-a="giro">${Carta3D.ligado() ? 'Desligar giroscópio' : 'Ligar giroscópio'}</button>` : ''}<button data-a="fecha">Fechar</button></div><p class="nota" role="status"></p></div></div>`, 'cartao');
   if (Carta3D.ligado()) App.giro(true);
   const el = dlg.querySelector('.c3d'), [im, pr, fg] = await Promise.all([Arte.imagem(grande), Arte.imagem(Arte.url(id, 'prof')), Arte.imagem(Arte.url(id, 'fig'))]); if (!el.isConnected) return;
   if (im) { let prof = pr; if (!prof) { prof = document.createElement('canvas'); prof.width = prof.height = 2; } Carta3D.monta(el, im, prof); }
@@ -99,10 +112,11 @@ function silhuetas(cv, fis, fg) {
   g.font = '500 38px "Alegreya Sans",sans-serif'; g.textAlign = 'center'; g.fillText('Pessoa de 1,75 m', X, 400); g.fillStyle = '#ffb066'; g.fillText(txtAlt(fis.alt), Math.min(x, 150), 400);
 }
 // Modo aleatório: mostra os dois decks sorteados antes do turno 1. Não toca na classe nem no deck salvos.
-function mostraSorteio() {
-  par2 = sorteiaDois(); G = null; rodada++;
-  const lado = (o, t) => `<section><h2>${t}: ${o.n}</h2><div class="ret">${retrato(o.cl)}</div><p>${o.d.replace(/\.$/, '')}.${o.al ? ` Classes ${o.cl} e ${o.al}.` : ''}</p><p><b>${CLASSE[o.cl].traco}:</b> ${CLASSE[o.cl].tt}</p><div class="deck">${[...o.deck].sort(porCusto).map(id => cartaH(id, { at: `data-ver="${id}"` })).join('')}</div></section>`;
-  app.innerHTML = cabeca('Decks sorteados', `${vence(par2[0].cl, par2[1].cl) ? 'Sua classe tem vantagem' : par2[0].cl === par2[1].cl ? 'Mesma classe principal, sem vantagem' : 'O oponente tem vantagem de classe'}. Toque em uma carta para ler.`, true) + `<div class="acsort"><button data-a="comecar">Começar partida</button><button class="sec" data-a="aleatoria">Sortear de novo</button></div><div class="sorteio">${lado(par2[0], 'Você')}${lado(par2[1], 'Oponente')}</div>`; scrollTo(0, 0);
+let sortMisto = false;
+function mostraSorteio(misto = false) {
+  sortMisto = misto; par2 = misto ? [deckMisto(), deckMisto()] : sorteiaDois(); G = null; rodada++;
+  const lado = (o, t) => `<section><h2>${t}: ${o.n}</h2><div class="ret">${retrato(o.cl)}</div><p>${o.d.replace(/\.$/, '')}.${o.al ? ` Classes ${o.cl} e ${o.al}.` : ''}${o.misto ? ` Classe líder: ${o.cl}.` : ''}</p><p><b>${CLASSE[o.cl].traco}:</b> ${CLASSE[o.cl].tt}</p><div class="deck">${[...o.deck].sort(porCusto).map(id => cartaH(id, { at: `data-ver="${id}"` })).join('')}</div></section>`;
+  app.innerHTML = cabeca(misto ? 'Cartas misturadas' : 'Decks sorteados', `${vence(par2[0].cl, par2[1].cl) ? 'Sua classe tem vantagem' : par2[0].cl === par2[1].cl ? 'Mesma classe principal, sem vantagem' : 'O oponente tem vantagem de classe'}. Toque em uma carta para ler.`, true) + `<div class="acsort"><button data-a="comecar">Começar partida</button><button class="sec" data-a="${misto ? 'misto' : 'aleatoria'}">Sortear de novo</button></div><div class="sorteio">${lado(par2[0], 'Você')}${lado(par2[1], 'Oponente')}</div>`; scrollTo(0, 0);
 }
 function gravaDeck(al, ids) { salvo.decks[salvo.cl] = { al, ids }; guarda(); const y = scrollY; menu(); scrollTo(0, y); }
 function abre(h, cls = '') { dlg.className = cls; dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; const t = dlg.querySelector('h2'); t.tabIndex = -1; t.focus({ preventScroll: true }); }
@@ -115,7 +129,7 @@ function mantemFoco(desenha) {
   focoGuardado = e ? null : chave; if (e) e.focus({ preventScroll: true });
 }
 function regras() {
-  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 3 locais. No fim, quem tiver mais força em 2 locais vence.</li><li>Jogue quantas cartas a sua mana pagar. Você começa com 3 de mana e ganha 1 a mais por turno, até 8. O que sobra não acumula. A cada turno você compra 2 cartas e guarda até ${MAO_MAX} na mão.</li><li>Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Combo: jogue a criatura pedida e a carta de combo, no mesmo turno se quiser. Quando dá para fazer um, as cartas brilham na sua mão.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Todo deck tem o terreno da própria classe: jogue-o para trocar um local e dar vantagem às suas cartas ali.</li><li>Um campo de família dá +1 às cartas dessa família. Com o clima certo, vira um Fenômeno: mais +3 no local para quem tiver uma carta da família ali.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li><li>Para ver uma carta grande, em 3D e com o verso, toque nela na mesa ou segure o dedo nela na mão.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
+  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 3 locais. No fim, quem tiver mais força em 2 locais vence.</li><li>Jogue quantas cartas a sua mana pagar. Você começa com 3 de mana e ganha 1 a mais por turno, até 8. O que sobra não acumula. A cada turno você compra 2 cartas e guarda até ${MAO_MAX} na mão.</li><li>Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Mudou de ideia? Toque na carta que você pôs, arraste-a de volta ou use Recolher. Isso vale só para as cartas do turno atual: depois de Confirmar jogada, elas ficam na mesa até o fim.</li><li>O relógio dá 10 segundos nos turnos 1 a 5 e 20 segundos no turno 6. Quando zera, vale o que estiver na mesa. Contra o computador, ele para enquanto você lê uma carta.</li><li>Toque em um local para ver o campo de batalha: seus personagens de costas e os inimigos de frente.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Combo: jogue a criatura pedida e a carta de combo, no mesmo turno se quiser. Quando dá para fazer um, as cartas brilham na sua mão.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Todo deck tem o terreno da própria classe: jogue-o para trocar um local e dar vantagem às suas cartas ali.</li><li>Um campo de família dá +1 às cartas dessa família. Com o clima certo, vira um Fenômeno: mais +3 no local para quem tiver uma carta da família ali.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li><li>Para ver uma carta grande, em 3D e com o verso, toque nela na mesa ou segure o dedo nela na mão.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
 }
 
 /* ---------- partida ---------- */
@@ -135,14 +149,15 @@ function desenhaJogo(S, revel) {
     <div class="meio"><span class="pt a ${b > a ? 'g' : ''}">${b}</span><button class="lugar" data-loc="${l}"><span class="im">${L.rev ? img(L.id) : ''}</span><b>${L.rev ? L.id : 'Oculto'}</b><span class="tx">${tranc(L) ? 'Trancado para você neste turno' : L.rev ? (fen ? `${fen}! ` : '') + (CURTO[L.id] || `${TERRENO[L.id].cl}: ${TERRENO[L.id].curto}`) : `Aparece no turno ${l + 1}`}</span></button><span class="pt b ${a > b ? 'g' : ''}">${a}</span></div>
     <div class="lado">${L.lado[0].map(x => carta(l, 0, x)).join('')}${pl.map(x => CARTA[x.id].magia ? magiaPl(x) : peca(x, x.b, { custo: custo(S, 0, x), cls: 'plano', at: `data-tira="${x.uid}"` })).join('')}</div></div>`;
   }).join('')}</div>
-  <div class="painel">${previa(S)}<div class="info" aria-live="polite">${revel || (aguarda ? '<b>Esperando o oponente.</b> Sua escolha já foi enviada.' : '') || (!info && reag ? `<b>Reagir?</b> Você tem ${J.en} de mana sobrando. Escolha uma Reação acesa e um local aceso, ou siga sem reagir.` : '') || (info ? `${info.erro ? `<span class="x">${info.erro}</span> ` : ''}<b>${info.id}.</b> ${info.txt || descreve(info.id)}` : `<b>Turno ${S.turno} de ${TURNOS}.</b> ${S.turno === 1 && !plano.length && !par ? 'Toque em uma carta e depois em um local. Gaste até ' + J.en + ' de mana. ' : ''}${comb.length ? `<b class="cb">Combo pronto:</b> ${comb[0].map(x => x.id).join(' e ')}. ` : ''}${van ? `Sua classe tem vantagem: +${VANTAGEM} em cada local.` : S.cl[0] === S.cl[1] ? 'Sem vantagem de classe.' : `O oponente tem vantagem: +${VANTAGEM} em cada local.`} <b>${CLASSE[S.cl[0]].traco}:</b> ${CLASSE[S.cl[0]].tt}`)}</div>${info && CARTA[info.id] && !revel ? '<button class="sec ver" data-a="ampliar">Ver carta</button>' : ''}</div>
+  <div class="painel">${previa(S)}<div class="info" aria-live="polite">${revel || (aguarda ? '<b>Esperando o oponente.</b> Sua escolha já foi enviada.' : '') || (!info && reag ? `<b>Reagir?</b> Você tem ${J.en} de mana sobrando. Escolha uma Reação acesa e um local aceso, ou siga sem reagir.` : '') || (info ? `${info.erro ? `<span class="x">${info.erro}</span> ` : ''}<b>${info.id}.</b> ${CARTA[info.id] && !info.txt ? `<small>${fichaCurta(info.id)}.</small> <strong>O que faz:</strong> ` : ''}${info.txt || descreve(info.id)}` : `<b>Turno ${S.turno} de ${TURNOS}.</b> ${plano.length && !par ? `Você já pôs ${plano.length} ${plano.length === 1 ? 'carta' : 'cartas'}. Mudou de ideia? Toque na carta com ✕ para ela voltar à mão. ` : S.turno === 1 && !par ? 'Toque em uma carta e depois em um local. Gaste até ' + J.en + ' de mana. ' : ''}${comb.length ? `<b class="cb">Combo pronto:</b> ${comb[0].map(x => x.id).join(' e ')}. ` : ''}${van ? `Sua classe tem vantagem: +${VANTAGEM} em cada local.` : S.cl[0] === S.cl[1] ? 'Sem vantagem de classe.' : `O oponente tem vantagem: +${VANTAGEM} em cada local.`} <b>${CLASSE[S.cl[0]].traco}:</b> ${CLASSE[S.cl[0]].tt}`)}</div>${info && CARTA[info.id] && !revel ? '<button class="sec ver" data-a="ampliar">Ver carta</button>' : ''}</div>
+  <div class="tempo" id="tempo" role="timer" hidden><i></i><b></b></div>
   <div class="mao">${J.mao.filter(x => !plano.some(y => y.uid === x.uid)).map(x => cartaH(x.id, { base: x.b, custo: custo(S, 0, x), cls: (x.uid === sel ? 'sel1 ' : '') + (brilha.has(x.uid) ? 'comb ' : '') + (!par && (reag ? !pode.some(r => r.uid === x.uid) : !brilha.has(x.uid) && semLugar(S, x)) ? 'nao' : ''), at: `data-mao="${x.uid}"` })).join('')}</div>
   <div class="pe">${reag ? `<button class="fim passa" data-a="fim">Não reagir</button>${net ? '<button class="sec" data-a="fugir">Sair</button>' : ''}<span class="en" aria-label="Mana ${livre0}">${livre0}</span><span class="janela">Janela de reação</span>`
     : acabou ? '<button class="sec" data-a="verres">Resultado</button><button class="sec bhist" data-a="hist">Histórico</button><button class="fim" data-a="menu">Tela inicial</button>'
-    : `<button class="sec" data-a="fugir" ${par && !aguarda ? 'disabled' : ''}>Sair</button><button class="sec bhist" data-a="hist">Histórico</button><span class="en" aria-label="Mana ${livre0}"><span>${Math.max(0, livre0)}<small>mana</small></span></span>${revel ? '<button class="pular" data-a="pulaTudo">Pular</button>' : `<button class="fim" data-a="fim" ${par ? 'disabled' : ''}>Encerrar turno</button>`}`}</div></div>
+    : `${plano.length && !par ? '<button class="sec" data-a="recolhe">Recolher</button>' : `<button class="sec" data-a="fugir" ${par && !aguarda ? 'disabled' : ''}>Sair</button>`}<button class="sec bhist" data-a="hist">Histórico</button><span class="en" aria-label="Mana ${livre0}"><span>${Math.max(0, livre0)}<small>mana</small></span></span>${revel ? '<button class="pular" data-a="pulaTudo">Pular</button>' : `<button class="fim" data-a="fim" ${par ? 'disabled' : ''}>${plano.length && !par ? 'Confirmar jogada' : 'Encerrar turno'}</button>`}`}</div></div>
   <aside class="hist" aria-label="Histórico da partida"><header><h3>Histórico</h3><button class="sec cj" data-a="regras">Como jogar</button><button class="sec" data-a="hist">Fechar</button></header><div class="rola">${historico(S)}</div></aside></div>`;
   const ro = $('.rola'); ro.scrollTop = ro.scrollHeight;
-  antes = agora; arruma();
+  antes = agora; poeFiguras(); arruma(); mostraTempo();
 }
 // Texto curto do local, para caber inteiro na mesa. O completo aparece ao tocar.
 const CURTO = { 'Floresta Ancestral': 'Fim do turno: a mais fraca ganha +1.', 'Fossa Abissal': 'Custo 5 ou mais: +2.', 'Cratera Estelar': 'A 1ª carta de cada um compra 1.', 'Cidadela de Ferro': 'Custo 2 ou menos: +1.', 'Catedral do Crepúsculo': 'Destruiu uma? As outras ganham +2.', 'Vulcão Desperto': 'Fim do turno 5: destrói a mais fraca.', 'Savana Selvagem': 'Carta sozinha: +3.', 'Ruínas Silenciosas': 'Sem efeito.', 'Olho do Furacão': 'Clima vale em dobro nas cartas.', 'Torre dos Ecos': '“Ao Revelar” acontece 2 vezes.', 'Pântano Esquecido': 'Cada carta: -1.', 'Trono Vazio': 'Quem tem mais cartas: +3.', 'Abrigo de Pedra': 'Sem destruição e sem clima.', 'Ponte Quebrada': 'Só 2 cartas por lado.' };
@@ -156,7 +171,7 @@ const frags = n => `${n} ${n === 1 ? 'fragmento' : 'fragmentos'}`;
 async function aviso(t, ms = 1000) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); await espera(ms); a.classList.remove('on'); }
 let pedida = null, reagDesde = 0; // pedida: partida nova à espera da confirmação de abandonar a atual
 function comecaCom(eu, op, modo) { // eu e op: { n, cl, deck }
-  if (net) { usaMeu = modo === 'escolha'; vista = 'dois'; return menu(); } // montou o deck com a sala aberta: volta para ela
+  if (net) { usaMeu = modo === 'misto' ? 'misto' : modo === 'escolha'; vista = 'dois'; return menu(); } // montou o deck com a sala aberta: volta para ela
   if (salvo.G) {
     pedida = [eu, op, modo]; const v = Math.min(salvo.frag, valor(salvo.G));
     return abre(`<h2>Abandonar a partida atual?</h2><p>Você tem uma partida no turno ${salvo.G.turno}. Começar outra conta como fuga: ${v ? `você perde ${frags(v)}` : 'você não tem fragmentos a perder'}.</p><div class="ac"><button class="ouro" data-a="abandona">Abandonar e começar</button><button class="sec" data-a="volta1">Continuar a atual</button><button class="sec" data-a="fecha">Cancelar</button></div>`);
@@ -185,6 +200,9 @@ function cenas(q, de) {
     return { k, lugar: x.G.loc[c ? c.l : x.i.l]?.rev ? x.G.loc[c ? c.l : x.i.l].id : undefined, atacante: { id: x.i.id, p: x.i.p, f: c ? forca(x.G, c.l, x.i.p, c.c) : d.p }, alvo: frente, golpe: bate ? { perda: v.perda, bloqueou: v.bloqueou, morreu: v.morreu } : null, ms: bate ? 3400 : 1700, nota: (v?.morreu ? 4 : 0) + (bate ? 3 : 0) + (d.ty === 'lendária' ? 3 : 0) + d.cost / 10 };
   }).filter(Boolean).sort((a, b) => b.nota - a.nota), m = new Map(); let t = 0; for (const c of L) if (t + c.ms <= TETO || !m.size) { t += c.ms; m.set(c.k, c); } return m;
 }
+// Carta grande no meio da tela, com nome e efeito, no instante em que é revelada.
+function destaca(id, quem) { const e = $('#destaque'); e.innerHTML = `<div data-a="segue">${cartaH(id)}<p>${quem}</p><p>${CAMPOS[id] || TERRENO[id]?.txt || descreve(id)}</p></div>`; e.hidden = false; }
+function tiraDestaque() { $('#destaque').hidden = true; }
 let naFila = 0; // estados do anfitrião esperando: com algum na fila, a cena é pulada para não atrasar
 // Ponto único da cena de duelo.
 const cenaDuelo = (c, titulo) => anim === 'desligadas' || naFila ? undefined : Cena.mostra(c.atacante, c.alvo, c.golpe, titulo, c.lugar);
@@ -199,9 +217,31 @@ async function anima(q, r, de) {
     if (r !== rodada) return false;
     if (x.i.fim) { jogo(x.G, 'Fim do turno.'); await pausa(900 * n); continue; }
     const quem = `<b>${x.i.p ? 'Oponente' : 'Você'}${x.i.reacao ? ' reage' : ''}: ${x.i.id}.</b>`, c = em3d.get(k); if (c && !pulaResto) { await cenaDuelo(c, quem); if (r !== rodada) return false; }
-    jogo(x.G, `${quem} ${descreve(x.i.id)}`); await pausa(x.i.p ? (c ? 1300 : 1500) : (c ? 800 : 1200) * n);
+    if (!pulaResto) { destaca(x.i.id, quem); await pausa(x.i.p ? 1500 : 800 * n); tiraDestaque(); if (r !== rodada) return false; }
+    jogo(x.G, `${quem} ${descreve(x.i.id)}`); await pausa((x.i.p ? 1000 : 800) * n);
   }
   return r === rodada;
+}
+// ---- relógio do turno. Zerou: confirma o que já está na mesa. Contra o computador ele para enquanto a pessoa lê uma carta ou olha o campo.
+let tempo = { k: '', resta: 0, max: 1, ult: 0 };
+const temRelogio = () => !!G && G.fim === null && !ocupado && (!!net || comRelogio);
+function mostraTempo() {
+  const e = $('#tempo'); if (!e) return; const on = temRelogio(); e.hidden = !on; if (!on) return; const k = `${rodada}|${G.turno}|${G.fase}`;
+  if (tempo.k !== k) { const m = (G.fase === 'reacao' ? TEMPO_REACAO : TEMPO[G.turno - 1] || 20) * 1000; tempo = { k, resta: m, max: m, ult: performance.now() }; }
+  const s = Math.max(0, Math.ceil(tempo.resta / 1000)); e.classList.toggle('fimt', s <= 5); e.firstChild.style.transform = `scaleX(${Math.max(0, tempo.resta / tempo.max)})`; const t = `${s} s`; if (e.lastChild.textContent !== t) e.lastChild.textContent = t;
+}
+setInterval(() => {
+  const a = performance.now(), d = a - tempo.ult; tempo.ult = a; if (!temRelogio() || !$('#tempo')) return; const lendo = dlg.open || document.hidden || Cena.ligada();
+  if (!net && (lendo || d > 1500)) return; mostraTempo(); tempo.resta -= d; mostraTempo(); if (tempo.resta > 0) return;
+  if (arr) { arr.f?.remove(); arr = null; clearTimeout(segura); sel = null; } if (Cena.ligada()) Cena.pula(); reagDesde = 0; aviso('Tempo esgotado!', 900); fimT();
+}, 200);
+// Tira uma carta da mesa antes de confirmar: ela volta para a mão e a mana também.
+function recolhe(uid) { plano = planoValido(G, plano.filter(x => x.uid !== uid)); sel = info = null; gravaPlano(); jogo(); }
+// Todos os personagens de um local em pé: os seus de costas, os inimigos de frente.
+async function verCampo(l) {
+  const S = G, L = S.loc[l], T = [1, 0].flatMap(p => L.lado[p].map(c => ({ id: c.id, p, f: forca(S, l, p, c) }))); for (const x of plano) if (x.l === l) { const c = S.p[0].mao.find(y => y.uid === x.uid); if (c && !CARTA[c.id].magia) T.push({ id: c.id, p: 0, f: c.b ?? CARTA[c.id].p }); }
+  if (!T.length || !Cena.podeCampo()) return false;
+  aviso('Abrindo o campo…', 700); return Cena.campo(T, `${L.rev ? L.id : 'Local oculto'}<small>Você ${total(S, l, 0)} × ${total(S, l, 1)} Oponente</small>`, L.rev ? L.id : undefined);
 }
 const filma = q => (S, i) => q.push({ i, G: structuredClone(S) });
 async function fimT() { // etapa 1: as jogadas saem e são reveladas
@@ -234,7 +274,7 @@ function telaFim({ t, tom, extra, botoes }) {
 const saldo = v => `<p class="frag">${v ? `${G.fim === 0 ? '+' : '−'}${frags(v)} do Coração` : G.fim === 1 && !G.nula ? 'Você não tinha fragmentos a perder' : 'Nenhum fragmento muda de mãos'}<small>Total: ${salvo.frag}</small></p>`;
 function resultado() {
   if (net) return resultadoRede(); const g = G.fim === 0;
-  telaFim({ t: G.fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota', tom: G.fugiu ? 'fuga' : g ? 'vit' : G.fim === 2 ? 'emp' : 'der', extra: saldo(G.fim === 2 ? 0 : G.mudou), botoes: `<button data-a="${G.modo === 'aleatoria' ? 'aleatoria' : 'jogar'}">Jogar de novo</button><button class="sec" data-a="menu">Tela inicial</button><button class="sec" data-a="fecha">Ver a mesa</button>` });
+  telaFim({ t: G.fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota', tom: G.fugiu ? 'fuga' : g ? 'vit' : G.fim === 2 ? 'emp' : 'der', extra: saldo(G.fim === 2 ? 0 : G.mudou), botoes: `<button data-a="${['aleatoria', 'misto'].includes(G.modo) ? G.modo : 'jogar'}">Jogar de novo</button><button class="sec" data-a="menu">Tela inicial</button><button class="sec" data-a="fecha">Ver a mesa</button>` });
 }
 // Motivo para nenhum local aceitar a carta agora; '' se pelo menos um aceita.
 const semLugar = (S, c) => { const e = impede(S, 0, c, undefined, plano); if (e) return e; const L = [0, 1, 2].map(l => impede(S, 0, c, l, plano)); return L.every(Boolean) ? 'Não há lugar para esta carta: seus locais estão cheios ou trancados.' : ''; };
@@ -250,13 +290,13 @@ function tenta(uid, l) {
 // net = { papel: 'anf' | 'conv', manda(m), passo, aguarda, ligado, caiuEm, sala, ... }. Enquanto existir, G é só a visão que o anfitrião mandou.
 let net = null, fila = Promise.resolve(), achadas = [], procurando = false, avisoSala = '', usaMeu = false, entrada = { ip: '', cod: '' };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), servida = location.protocol === 'http:' && !App.tem;
-const meuDeck = () => { const D = deckDe(salvo.cl); return usaMeu && !erroDeck(salvo.cl, D.al, D.ids) ? { t: 'deck', cl: salvo.cl, al: D.al, ids: D.ids } : { t: 'deck', aleatorio: true }; };
+const meuDeck = () => { const D = deckDe(salvo.cl); if (usaMeu === 'misto') return { t: 'deck', misto: true }; return usaMeu && !erroDeck(salvo.cl, D.al, D.ids) ? { t: 'deck', cl: salvo.cl, al: D.al, ids: D.ids } : { t: 'deck', aleatorio: true }; };
 const envia = m => { if (!net) return false; const ok = net.manda(m); if (!ok) aviso('Sem conexão com o oponente', 1200); return ok; };
 const respondeRede = m => { if (!envia({ ...m, passo: net.passo })) return; ocupado = net.aguarda = true; sel = info = null; jogo(); };
 const RECUSA = { codigo: 'Código errado. Confira os 4 números na tela de quem criou a sala.', cheia: 'Esta sala já tem um convidado.', espera: 'Muitas tentativas. Espere 1 minuto e tente de novo.', fechada: 'A sala foi fechada.', rede: 'Não foi possível conectar. Confira se os dois aparelhos estão no mesmo Wi-Fi e se a sala está aberta.', bt: 'Não foi possível conectar por Bluetooth. Aproxime os aparelhos e aceite o pareamento.', negado: 'Sem a permissão de Bluetooth, não dá para jogar por aproximação. Você ainda pode usar Wi-Fi ou IP.', desligado: 'O Bluetooth está desligado.', sembt: 'Este aparelho não tem Bluetooth.' };
 function telaDois() {
   const D = deckDe(salvo.cl), pode = !erroDeck(salvo.cl, D.al, D.ids);
-  const deck = `<section class="cx"><h2>Seu deck</h2><div class="monta" role="group" aria-label="Seu deck"><button class="sec" data-a="dkSorte" aria-pressed="${!usaMeu}">Deck aleatório</button><button class="sec" data-a="dkMeu" aria-pressed="${usaMeu}" ${pode ? '' : 'disabled'}>Meu deck: ${salvo.cl}</button><button class="sec" data-v="construtor">Trocar deck</button></div></section>`;
+  const deck = `<section class="cx"><h2>Seu deck</h2><div class="monta" role="group" aria-label="Seu deck"><button class="sec" data-a="dkSorte" aria-pressed="${!usaMeu}">Deck aleatório</button><button class="sec" data-a="dkMisto" aria-pressed="${usaMeu === 'misto'}">Cartas misturadas</button><button class="sec" data-a="dkMeu" aria-pressed="${usaMeu === true}" ${pode ? '' : 'disabled'}>Meu deck: ${salvo.cl}</button><button class="sec" data-v="construtor">Trocar deck</button></div></section>`;
   const cod = '<label for="cod">Código<input id="cod" inputmode="numeric" autocomplete="off" maxlength="4" size="5" value="' + esc(entrada.cod) + '"></label>', ip = `<label for="ip">IP do anfitrião<input id="ip" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.0.10:48021" value="${esc(entrada.ip)}"></label>`;
   let corpo;
   if (net) corpo = salaAberta();
@@ -341,7 +381,7 @@ App.ouve(m => { // buscas: só interessam fora de uma sala
 });
 App.ouve(m => { if (m.t === 'voltar') { if (Cena.ligada()) Cena.pula(); else if (dlg.open) dlg.close(); else if (hist && $('.mesa')) ACAO.hist(); else if (G && G.fim === null) { if (!ocupado || net?.aguarda) ACAO.fugir(); } else if (G || vista !== 'inicio' || $('.sorteio')) ACAO.menu(); else App.chama('sai'); } });
 const ACAO_REDE = {
-  dois: () => { vista = 'dois'; avisoSala = ''; menu(); scrollTo(0, 0); }, dkSorte: () => { usaMeu = false; telaDois(); }, dkMeu: () => { usaMeu = true; telaDois(); },
+  dois: () => { vista = 'dois'; avisoSala = ''; menu(); scrollTo(0, 0); }, dkSorte: () => { usaMeu = false; telaDois(); }, dkMeu: () => { usaMeu = true; telaDois(); }, dkMisto: () => { usaMeu = 'misto'; telaDois(); },
   criaSala, fechaRede: () => { saiDaRede(); vista = 'dois'; menu(); }, pronto: () => { avisoSala = ''; envia(meuDeck()); }, btSala: () => App.chama('btSala'),
   procura: () => { entrada.cod = $('#cod').value; entrada.ip = $('#ip').value; achadas = []; procurando = true; avisoSala = ''; telaDois(); App.chama('procura'); },
   btLista: () => { entrada.cod = $('#cod').value; entrada.ip = $('#ip').value; achadas = []; procurando = true; avisoSala = ''; telaDois(); App.chama('btLista'); },
@@ -363,7 +403,9 @@ const ACAO = {
   jogar: () => { if (dlg.open) dlg.close(); comeca(); }, voltar: () => { rodada++; G = structuredClone(salvo.G); plano = [...salvo.plano]; sel = info = null; antes = {}; ocupado = false; scrollTo(0, 0); jogo(); if (G.fase === 'reacao' && !reacoes(G, 0).length) fechaTurno(null); },
   fim: fimT, pulaTudo: () => { pulaResto = true; segue?.(); Cena.pula(); }, dobra: () => { if (ocupado) return; if (net) return envia({ t: 'dobra' }); G.dobrou[0] = 1; salvarG(); jogo(); aviso('Aposta dobrada!', 900); },
   hist: () => { hist = !hist; $('.mesa').classList.toggle('comhist', hist); },
-  aleatoria: () => { if (dlg.open) dlg.close(); ocupado = false; mostraSorteio(); }, comecar: () => comecaCom(par2[0], par2[1], 'aleatoria'),
+  aleatoria: () => { if (dlg.open) dlg.close(); ocupado = false; mostraSorteio(); }, misto: () => { if (dlg.open) dlg.close(); ocupado = false; mostraSorteio(true); }, comecar: () => comecaCom(par2[0], par2[1], sortMisto ? 'misto' : 'aleatoria'),
+  recolhe: () => { if (!ocupado && plano.length) recolhe(plano[plano.length - 1].uid); }, segue: () => segue?.(),
+  rel: b => { comRelogio = !comRelogio; try { localStorage.setItem(CHR, comRelogio ? 'sim' : 'nao'); } catch { } b.textContent = `Relógio: ${comRelogio ? 'ligado' : 'desligado'}`; },
   padrao: () => gravaDeck('', [...CLASSE[salvo.cl].deck]), limpar: () => gravaDeck(deckDe(salvo.cl).al, []),
   clima: () => { info = G.clima ? { id: G.clima, txt: CLIMAS[G.clima] } : { id: 'Céu limpo', txt: 'Nenhum clima ativo ainda.' }; if (!ocupado) jogo(); },
   fugir: () => { const v = Math.min(salvo.frag, valor(G)); if (net) return abre(`<h2>Fugir da partida?</h2><p>${v ? `Você perde ${frags(v)}` : 'Você não tem fragmentos a perder'}, o oponente vence e a partida termina agora.</p><div class="ac"><button class="ouro" data-a="foge">Fugir</button><button class="sec" data-a="fecha">Continuar jogando</button></div>`); abre(`<h2>Sair da partida</h2><p>Guarde a partida para continuar depois, sem custo. Ou fuja: ${v ? `você perde ${frags(v)}` : 'você não tem fragmentos a perder'} e ela termina agora.</p><div class="ac"><button data-a="deixa">Guardar e sair</button><button class="ouro" data-a="foge">Fugir</button><button class="sec" data-a="fecha">Continuar jogando</button></div><p>${botaoAnim()}</p>`); },
@@ -375,11 +417,11 @@ const ACAO = {
 dlg.addEventListener('close', () => { App.giro(false); if (G && document.activeElement === document.body) $('.fim')?.focus({ preventScroll: true }); });
 document.addEventListener('keydown', e => { if (Cena.ligada() && ['Escape', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); return Cena.pula(); } if (e.key === 'Escape' && hist && !dlg.open && $('.mesa')) ACAO.hist(); });
 // Segurar o dedo (ou o botão direito) em uma carta da mão abre a carta grande.
-let arr = null, solto = 0, segura = 0, longo = false;
+let arr = null, solto = false, segura = 0, longo = false;
 const daMao = t => G?.p[0].mao.find(x => x.uid === +t.dataset.mao)?.id;
 document.addEventListener('contextmenu', e => { const t = e.target.closest('.peca,.mao .carta,.c3d,.lugar'); if (!t) return; e.preventDefault(); if (e.pointerType === 'mouse' && t.dataset.mao && daMao(t)) verCarta(daMao(t)); });
 document.addEventListener('click', e => {
-  if (longo) { longo = false; return; } if (Date.now() - solto < 80) return;
+  if (longo) { longo = false; return; } if (solto) { solto = false; return; }
   const t = e.target.closest('[data-a],[data-cl],[data-ver],[data-v],[data-pega],[data-arq],[data-mao],[data-tira],[data-info],[data-loc],[data-l]'); if (!t || t.disabled) return; const d = t.dataset;
   if (d.a) return ACAO[d.a](t);
   if (d.cl) { salvo.cl = d.cl; guarda(); const y = scrollY; menu(); scrollTo(0, y); $(`[data-cl="${d.cl}"]`).focus({ preventScroll: true }); if (innerWidth < 960) $('#ficha').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); return; }
@@ -390,26 +432,27 @@ document.addEventListener('click', e => {
   if (d.pega) { const D = deckDe(salvo.cl), tem = D.ids.includes(d.pega); gravaDeck(D.al, tem ? D.ids.filter(x => x !== d.pega) : [...D.ids, d.pega]); return $(`[data-pega="${CSS.escape(d.pega)}"]`).focus({ preventScroll: true }); }
   if (!G || ocupado) return segue?.();
   if (d.mao) { const u = +d.mao, c = G.p[0].mao.find(x => x.uid === u); if (G.fim !== null) return; sel = sel === u ? null : u; info = sel ? { id: c.id, erro: motivo(c) } : null; return jogo(); }
-  if (d.tira) { plano = planoValido(G, plano.filter(x => x.uid !== +d.tira)); info = null; gravaPlano(); return jogo(); }
+  if (d.tira) return recolhe(+d.tira);
   const col = t.closest('[data-l]'); if (sel && col && G.fim === null) return tenta(sel, +col.dataset.l);
-  if (d.info) return verCarta(d.info, { f: +d.f }); else if (d.loc) { const L = G.loc[d.loc]; info = L.rev ? { id: L.id, txt: `${CAMPOS[L.id] || TERRENO[L.id].txt}${famDe(L.id) >= 0 ? ` Cartas da família ${FAMILIAS[famDe(L.id)].n} têm +1. Com ${FAMILIAS[famDe(L.id)].clima}, vira ${FAMILIAS[famDe(L.id)].fen}: +3 no local para quem tiver uma carta da família aqui.` : ''}` } : { id: 'Local oculto', txt: `Aparece no turno ${+d.loc + 1}. Você já pode jogar aqui.` }; } else return; jogo();
+  if (d.info) return verCarta(d.info, { f: +d.f }); else if (d.loc) { const L = G.loc[d.loc]; info = L.rev ? { id: L.id, txt: `${CAMPOS[L.id] || TERRENO[L.id].txt}${famDe(L.id) >= 0 ? ` Cartas da família ${FAMILIAS[famDe(L.id)].n} têm +1. Com ${FAMILIAS[famDe(L.id)].clima}, vira ${FAMILIAS[famDe(L.id)].fen}: +3 no local para quem tiver uma carta da família aqui.` : ''}` } : { id: 'Local oculto', txt: `Aparece no turno ${+d.loc + 1}. Você já pode jogar aqui.` }; } else return; jogo(); if (d.loc && !net?.aguarda) verCampo(+d.loc);
 });
 document.addEventListener('change', e => { const i = e.target.id, v = e.target.value;
   if (i === 'op') { salvo.op = v; guarda(); }
   if (i === 'al') { const D = deckDe(salvo.cl); gravaDeck(v, D.ids.filter(id => reserva(salvo.cl, v).includes(id))); $('#al').focus({ preventScroll: true }); }
   if (i === 'fcl' || i === 'fty') { filtro[i === 'fcl' ? 'cl' : 'ty'] = v; galeria(); $('#' + i).focus(); } });
 // Arrastar cartas da mão
-document.addEventListener('pointerdown', e => { const t = e.target.closest('[data-mao]'); if (t && G && !ocupado && G.fim === null && e.button === 0) arr = { uid: +t.dataset.mao, x: e.clientX, y: e.clientY, el: t, f: null }; longo = false; clearTimeout(segura); if (arr && e.pointerType !== 'mouse') segura = setTimeout(() => { if (!arr || arr.f) return; const id = daMao(arr.el); arr = null; if (id) { longo = true; verCarta(id); } }, 480); });
+document.addEventListener('pointerdown', e => { const t = e.target.closest('[data-mao],[data-tira]'); solto = false; if (t && G && !ocupado && G.fim === null && e.button === 0) arr = { uid: +(t.dataset.mao || t.dataset.tira), tira: !!t.dataset.tira, x: e.clientX, y: e.clientY, el: t, f: null }; longo = false; clearTimeout(segura); if (arr && e.pointerType !== 'mouse') segura = setTimeout(() => { if (!arr || arr.f) return; const id = G.p[0].mao.find(x => x.uid === arr.uid)?.id; arr = null; if (id) { longo = true; verCarta(id); } }, 480); });
 document.addEventListener('pointermove', e => {
   if (!arr) return;
   if (!arr.f && Math.hypot(e.clientX - arr.x, e.clientY - arr.y) > 10) {
     clearTimeout(segura);
-    sel = arr.uid; const c = G.p[0].mao.find(x => x.uid === sel); info = { id: c.id, erro: motivo(c) }; const h = arr.el.outerHTML; jogo();
+    if (arr.tira) { plano = planoValido(G, plano.filter(x => x.uid !== arr.uid)); gravaPlano(); }
+    sel = arr.uid; const c = G.p[0].mao.find(x => x.uid === sel); info = { id: c.id, erro: motivo(c) }; const h = cartaH(c.id, { base: c.b, custo: custo(G, 0, c) }); jogo();
     arr.f = document.createElement('div'); arr.f.className = 'fant'; arr.f.innerHTML = h; document.body.append(arr.f);
   }
   if (arr.f) { arr.f.style.left = e.clientX + 'px'; arr.f.style.top = e.clientY + 'px'; }
 });
-document.addEventListener('pointerup', e => { clearTimeout(segura); const a = arr; arr = null; if (!a || !a.f) return; a.f.remove(); solto = Date.now(); const col = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-l]'); sel = null; if (col) tenta(a.uid, +col.dataset.l); else jogo(); });
+document.addEventListener('pointerup', e => { clearTimeout(segura); const a = arr; arr = null; if (!a || !a.f) return; a.f.remove(); solto = true; setTimeout(() => { solto = false; }, 60); const col = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-l]'); sel = null; if (col) tenta(a.uid, +col.dataset.l); else jogo(); });
 document.addEventListener('pointercancel', () => { clearTimeout(segura); if (arr?.f) arr.f.remove(); arr = null; });
 if (salvo.res) { G = structuredClone(salvo.res); jogo(); resultado(); } else menu();
 Arte.pronta.then(() => { if (G) { if (!ocupado) jogo(); if (G.fim !== null && dlg.open) resultado(); } else if (vista !== 'dois') menu(); }); // as pinturas podem chegar depois da primeira tela

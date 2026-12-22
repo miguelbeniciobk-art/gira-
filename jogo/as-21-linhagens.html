@@ -60,14 +60,14 @@ select{font:700 16px var(--s);min-height:44px;border-radius:8px;border:1px solid
 .c,.f{pointer-events:none}.carta .c,.carta .f,.peca .c,.peca .f{position:absolute;min-width:24px;height:24px;border-radius:12px;padding:0 4px;font:800 17px/24px var(--s);text-align:center;z-index:2;box-shadow:0 1px 4px #000c}
 .carta .c{top:-6px;left:-6px;color:#fff}.carta .f{top:-6px;right:-6px}.c{background:var(--custo);color:#fff}.f{background:var(--forca);color:#1d0f04}.carta .c,.carta .f,.c3d .c,.c3d .f{box-shadow:none;border-radius:0;isolation:isolate;background:none;filter:drop-shadow(0 2px 3px #000c)}.carta .c,.carta .f{width:30px;height:32px;padding:0;line-height:31px}.c::before,.c::after,.f::before,.f::after{z-index:-1}.carta .c::before,.c3d .c::before,.carta .f::before,.c3d .f::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#fff3cf,#c99a48 45%,#5d3a12)}.carta .c::after,.c3d .c::after,.carta .f::after,.c3d .f::after{content:'';position:absolute;inset:7%}.c::before,.c::after{clip-path:polygon(50% 0,95% 24%,95% 76%,50% 100%,5% 76%,5% 24%)}.f::before,.f::after{clip-path:polygon(50% 0,96% 12%,94% 62%,74% 86%,50% 100%,26% 86%,6% 62%,4% 12%)}.c::after{background:linear-gradient(120deg,#7fc0ff,#1f5fb5 42%,#0c2c66)}.f::after{background:linear-gradient(120deg,#ffd089,var(--forca) 45%,#c25a08)}.f.mais::after{background:linear-gradient(120deg,#d6ffb0,var(--mais) 45%,#3f8f1e)}.f.menos::after{background:linear-gradient(120deg,#ff9a8c,#d9382c 45%,#8c150f)}.peca .f.mais{background:var(--mais)}.peca .f.menos{background:#d9382c}.f.mais{color:#0c1c07}.f.menos{color:#fff}
 .carta .n{position:absolute;inset:auto 5% 5%;border-radius:0 0 4px 4px;padding:16px 2px 4px;text-shadow:0 1px 2px #000;font:800 13px/1 var(--s);text-align:center;background:linear-gradient(#0000,#0c0807f2 50%);overflow-wrap:break-word;pointer-events:none}
-.carta.sel1{box-shadow:0 0 0 3px var(--ouro),0 8px 22px #000}.carta.nao .im,.carta.nao .n{filter:saturate(.35) brightness(.6)}
+.carta.sel1{box-shadow:0 0 0 3px var(--ouro),0 8px 22px #000}.carta.nao .im,.carta.nao .n{filter:saturate(.5) brightness(.75)}
 /* mão cheia: as cartas se cobrem pela direita, então a força desce para baixo do custo */
 .junta .carta .f{right:auto;left:-6px;top:23px}
 /* partida */
 .mesa{height:100%;height:100dvh;overflow:hidden;position:relative;background:radial-gradient(120% 70% at 50% 45%,#3a2c25,#1a1412 75%)}
 .hist{display:none;background:#181210;padding:12px}.hist header{display:flex;justify-content:space-between;align-items:center}.rola{overflow:auto;font-size:15px;line-height:1.3}.rola h4{margin:12px 0 4px;color:var(--ouro);font-size:16px}.rola p{margin:3px 0}.rola .eu b{color:var(--ouro)}.rola .ele b{color:var(--mal)}
 .comhist .hist{display:grid;grid-template-rows:auto minmax(0,1fr);position:fixed;inset:0 0 0 auto;width:min(320px,86vw);z-index:12;box-shadow:0 0 40px #000}
-.jogo{height:100%;width:100%;margin:auto;display:grid;grid-template:"barra" auto "locais" minmax(0,1fr) "painel" auto "mao" clamp(96px,15.500vh,132px) "pe" auto/minmax(0,1fr);gap:5px;padding:6px max(5px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));position:relative}
+.jogo{height:100%;width:100%;margin:auto;display:grid;grid-template:"barra" auto "locais" minmax(0,1fr) "painel" auto "tempo" auto "mao" clamp(100px,17.500vh,150px) "pe" auto/minmax(0,1fr);gap:5px;padding:6px max(5px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));position:relative}
 .barra{grid-area:barra}.locais{grid-area:locais}.painel{grid-area:painel}.mao{grid-area:mao}.pe{grid-area:pe}
 .ceu{position:absolute;inset:0;opacity:.3;overflow:hidden;pointer-events:none}.ceu>*{width:100%;height:100%;object-fit:cover}.ceu~*{position:relative}.ceu::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000,#14100f)}
 .barra{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}.quem{display:flex;gap:7px;align-items:center;line-height:1.1}.tq b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px}
@@ -90,7 +90,7 @@ select{font:700 16px var(--s);min-height:44px;border-radius:8px;border:1px solid
 .lugar b{font:700 18px/.95 var(--t)}.lugar .tx{font:700 13px/1.1 var(--s)}
 .pt{position:absolute;left:50%;transform:translateX(-50%);z-index:2;min-width:42px;height:26px;border-radius:13px;font:800 20px/26px var(--s);text-align:center;background:#0c0908;color:#fff;pointer-events:none;box-shadow:0 0 0 1px var(--fio)}
 .pt.g{background:var(--ouro);color:#1d120a}.pt.a.g{background:#b8432b;color:#fff}.pt.a{top:-13px}.pt.b{bottom:-13px}
-.painel{display:flex;gap:6px;align-items:stretch}.info{flex:1;height:62px;overflow-y:auto;background:var(--fundo2);border-radius:8px;padding:4px 10px;font-size:15px;line-height:1.2;box-shadow:inset 0 0 0 1px var(--fio)}.info b{font-weight:800}.info .x{color:var(--mal);font-weight:700}.painel .ver{flex:none;width:64px;padding:4px;font-size:15px}.reagindo .info{box-shadow:0 0 0 2px var(--ouro)}
+.painel{display:flex;gap:6px;align-items:stretch}.info{flex:1;height:clamp(66px,11.300vh,92px);overflow-y:auto;background:var(--fundo2);border-radius:8px;padding:4px 10px;font-size:15px;line-height:1.2;box-shadow:inset 0 0 0 1px var(--fio)}.info b{font-weight:800}.info .x{color:var(--mal);font-weight:700}.painel .ver{flex:none;width:64px;padding:4px;font-size:15px}.reagindo .info{box-shadow:0 0 0 2px var(--ouro)}
 .mao .comb:not(.sel1){animation:chama 1.6s ease-in-out infinite}@keyframes chama{0%,100%{box-shadow:0 0 0 2px #4fd8c0,0 0 6px #4fd8c0}50%{box-shadow:0 0 0 3px #8ffbe6,0 0 20px #4fd8c0}}.info .cb{color:#6fe6d0}
 .mao{position:relative}.mao .carta{position:absolute;bottom:2px;z-index:var(--z);touch-action:none;transition:transform .12s;transform-origin:50% 100%}.mao .sel1{z-index:20;transform:scale(1.06)}@media(hover:hover){.mao .carta:hover{z-index:21}}
 .pe{display:flex;gap:7px;align-items:center}.pe button{min-height:48px;padding:8px 12px}.pe .en{flex:none;width:50px;height:50px;border-radius:50%;background:var(--custo);font:800 26px/50px var(--s);text-align:center}.pe .fim,.pe .pular{flex:1;font-size:19px}.pe .en>span{display:block;line-height:1;padding-top:7px}.pe .en small{display:block;font:700 13px/1 var(--s)}.hist .cj{padding:6px 10px;font-size:15px}.jogo{isolation:isolate}.pe .passa{flex:0 1 auto;order:-1}.janela{flex:1;text-align:right;color:var(--ouro);font-weight:700}
@@ -98,12 +98,12 @@ select{font:700 16px var(--s);min-height:44px;border-radius:8px;border:1px solid
 .fant{position:fixed;z-index:20;width:84px;pointer-events:none;transform:translate(-50%,-60%) rotate(-4deg)}.fant .carta{position:relative;left:0!important;width:100%!important;transform:none}
 /* faixa de aviso: fica na barra do alto, nunca sobre a mesa */
 #aviso{position:fixed;left:50%;top:6px;transform:translate(-50%,-120%);z-index:15;background:var(--ouro);color:#1d120a;font:800 19px/1.1 var(--s);min-height:46px;display:grid;place-items:center;padding:6px 20px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center;width:max-content;max-width:calc(100vw - 12px)}#aviso.on{opacity:1;transform:translate(-50%,0)}
-@media(min-width:700px){.locais{gap:8px}.lugar b{font-size:22px}.lugar .tx{font-size:15px}.info{font-size:16px;height:66px}}
+@media(min-width:700px){.locais{gap:8px}.lugar b{font-size:22px}.lugar .tx{font-size:15px}.info{font-size:17px}}
 /* celular deitado: mesa à esquerda, comandos à direita */
-@media(max-height:559px) and (min-width:600px){.jogo{grid-template:"locais barra" auto "locais painel" minmax(0,1fr) "locais mao" 108px "locais pe" auto/minmax(0,1fr) min(38vw,320px);gap:6px 8px}.info{height:auto}.painel .ver{align-self:start;min-height:48px}.pe{gap:5px}.pe button{padding:6px 8px;font-size:15px;min-height:46px}.pe .fim{font-size:16px}.pe .en{width:42px;height:42px;line-height:42px;font-size:22px}.lugar{min-height:max(52px,100%);padding:11px 3px 10px;gap:1px}.lugar b{font-size:18px}.lugar .tx{font-size:13px}.meio{margin:11px 0}.pt{height:23px;line-height:23px;font-size:18px}.pt.a{top:-12px}.pt.b{bottom:-12px}#aviso{left:auto;right:6px;transform:translate(0,-120%);max-width:38vw;font-size:16px}#aviso.on{transform:none}.tq b{font-size:14px}.av{width:32px;height:32px}.barra{gap:6px}.quem{gap:5px}.barra .clima{padding:4px 6px;font-size:14px}.aposta{min-width:62px;padding:3px 8px}}
+@media(max-height:559px) and (min-width:600px){.jogo{grid-template:"locais barra" auto "locais painel" minmax(0,1fr) "locais tempo" auto "locais mao" 104px "locais pe" auto/minmax(0,1fr) min(38vw,320px);gap:6px 8px}.info{height:auto}.painel .ver{align-self:start;min-height:48px}.pe{gap:5px}.pe button{padding:6px 8px;font-size:15px;min-height:46px}.pe .fim{font-size:16px}.pe .en{width:42px;height:42px;line-height:42px;font-size:22px}.lugar{min-height:max(52px,100%);padding:11px 3px 10px;gap:1px}.lugar b{font-size:18px}.lugar .tx{font-size:13px}.meio{margin:11px 0}.pt{height:23px;line-height:23px;font-size:18px}.pt.a{top:-12px}.pt.b{bottom:-12px}#aviso{left:auto;right:6px;transform:translate(0,-120%);max-width:38vw;font-size:16px}#aviso.on{transform:none}.tq b{font-size:14px}.av{width:32px;height:32px}.barra{gap:6px}.quem{gap:5px}.barra .clima{padding:4px 6px;font-size:14px}.aposta{min-width:62px;padding:3px 8px}}
 /* computador: carta em destaque à esquerda, histórico à direita */
 @media(min-width:1040px) and (min-height:560px){.mesa{display:grid;grid-template-columns:minmax(0,1fr) 270px}.hist,.comhist .hist{display:grid;grid-template-rows:auto minmax(0,1fr);position:static;width:auto;min-height:0;box-shadow:none}.hist header button,.bhist{display:none}
-.jogo{grid-template:"painel barra" auto "painel locais" minmax(0,1fr) "pe mao" clamp(128px,20vh,172px)/clamp(230px,21vw,300px) minmax(0,1fr);gap:8px 14px;padding:10px 14px}.painel{flex-direction:column;min-height:0}.previa{display:block;flex:none;width:min(100%,38vh);aspect-ratio:448/536;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #8a6a3c,0 10px 26px #000a;align-self:center}.previa img{width:100%;height:100%;object-fit:cover}.info{flex:1 1 0;height:auto;font-size:17px;line-height:1.3;padding:12px 14px}.painel .ver{width:auto;min-height:44px}
+.jogo{grid-template:"painel barra" auto "painel locais" minmax(0,1fr) "pe tempo" auto "pe mao" clamp(128px,20vh,172px)/clamp(230px,21vw,300px) minmax(0,1fr);gap:8px 14px;padding:10px 14px}.painel{flex-direction:column;min-height:0}.previa{display:block;flex:none;width:min(100%,38vh);aspect-ratio:448/536;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #8a6a3c,0 10px 26px #000a;align-self:center}.previa img{width:100%;height:100%;object-fit:cover}.info{flex:1 1 0;height:auto;font-size:17px;line-height:1.3;padding:12px 14px}.painel .ver{width:auto;min-height:44px}
 .pe{flex-wrap:wrap;align-content:center}.pe .fim,.pe .pular{flex:1 1 100%;order:3;min-height:56px}.pe .en{width:56px;height:56px;line-height:56px}.pe .en{order:1;margin-left:auto}.janela{order:2}#aviso{left:calc((100vw - 270px)/2 + 140px);top:10px}.aposta{min-width:96px}.quem,.barra .clima{font-size:17px}.lugar{min-height:max(92px,100%)}.lugar b{font-size:25px}.lugar .tx{font-size:16px}.peca .f{min-width:30px;height:30px;line-height:30px;font-size:21px;border-radius:15px}}
 /* cena de duelo */
 #cena{position:fixed;inset:0;z-index:14;background:#170a0b;cursor:pointer}#cena[hidden]{display:block;visibility:hidden;opacity:0;transition:opacity .18s,visibility .18s;pointer-events:none}.palco3d,.palco3d canvas{position:absolute;inset:0}#cena p{position:absolute;left:12px;right:12px;top:max(16px,env(safe-area-inset-top));margin:0;text-align:center;font:700 clamp(24px,5vw,38px)/1.05 var(--t);text-shadow:0 2px 8px #000;pointer-events:none}#cena span{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none}
@@ -135,7 +135,7 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 
 /* mesa vista de cima, como quem olha do alto: o chão de cada local embaixo das cartas e a paisagem dele na placa do meio */
 .locais{grid-template-rows:minmax(0,1fr);transform:perspective(1100px) rotateX(9deg);transform-origin:50% 60%}
-.peca{position:relative;width:var(--w,50px);height:calc(var(--w,50px)*1.2 - 1px);margin:2px;background:none;padding:0;min-height:0;border-radius:7px;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 5px 4px #000b)}
+.peca{position:relative;width:var(--w,50px);height:calc(var(--w,50px)*1.2 - 1px);margin:2px;background:none;padding:0;min-height:0;border-radius:7px;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .lado .carta{width:var(--w);height:calc(var(--w)*1.2 - 1px);margin:2px}.lado .carta .n{display:none}
 .peca .im{position:absolute;inset:0;border-radius:7px;overflow:hidden}
 .lado{justify-content:center;align-content:flex-start;max-width:var(--larg);margin:0 auto}.lado.ini{flex-wrap:wrap-reverse}
@@ -145,6 +145,27 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 /* a carta cai do alto, da altura da câmera */
 .peca.novo{animation:cai .5s cubic-bezier(.3,0,.5,1)}.peca.muda .f{animation:pulsa .5s}
 @keyframes cai{0%{transform:scale(2.1) rotate(-5deg);opacity:0;filter:drop-shadow(0 60px 26px #0008)}65%{transform:scale(1);opacity:1}78%{transform:scale(1.07)}100%{transform:none}}
+
+/* personagem em pé sobre a carta deitada */
+.lado{position:relative}.lado.ini{z-index:1}.meio{z-index:0}.lado:not(.ini){z-index:2}
+.peca.em{overflow:visible}.peca.em .im{inset:auto 3% 0;height:62%;transform-origin:50% 100%;transform:perspective(calc(var(--w)*3)) rotateX(48deg);filter:brightness(.8);box-shadow:0 4px 8px #000c}
+.fig{position:absolute;left:50%;bottom:13%;width:calc(var(--w)*1.12);height:calc(var(--w)*1.16*var(--e,1));transform:translateX(-50%);transform-origin:50% 100%;pointer-events:none;z-index:1}
+.fig::before{content:'';position:absolute;left:18%;right:18%;bottom:-4%;height:calc(var(--w)*.17);background:radial-gradient(closest-side,#000d,#0000);border-radius:50%}
+.fig img{filter:brightness(1.28) contrast(1.06) saturate(1.3);position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.voa .fig{bottom:22%}.voa .fig::before{bottom:-14%;opacity:.6}.voa .fig img{animation:paira 3.6s ease-in-out infinite}@keyframes paira{50%{transform:translateY(-5%)}}
+.peca .f,.peca .c,.volta,.peca.esc::after{z-index:6}.nome{display:none}.comnome .nome{display:block;position:absolute;left:0;right:0;bottom:27px;z-index:5;font:800 13px/1 var(--s);text-align:center;text-shadow:0 0 4px #000,0 1px 2px #000,0 0 2px #000;pointer-events:none}
+.volta{position:absolute;top:-2px;right:-2px;width:26px;height:26px;border-radius:50%;background:#b8432b;color:#fff;font:800 16px/26px var(--s);text-align:center;box-shadow:0 1px 4px #000c;pointer-events:none}
+.peca.plano{filter:none;outline:none;touch-action:none}.peca.plano .im{outline:2px dashed var(--ouro);outline-offset:1px}.carta.plano{touch-action:none}
+.peca.em.novo{animation:none}.peca.em.novo .im{animation:deita .45s ease-out}.peca.em.novo .fig{animation:ergue .75s .15s both cubic-bezier(.2,.9,.3,1.15)}
+@keyframes deita{from{transform:perspective(calc(var(--w)*3)) translateY(-60%) scale(1.5);opacity:0}}@keyframes ergue{from{transform:translateX(-50%) perspective(300px) rotateX(-85deg) scale(.5);opacity:0}}
+/* relógio do turno */
+.tempo{grid-area:tempo;position:relative;height:22px;border-radius:11px;background:#0c0908;box-shadow:inset 0 0 0 1px var(--fio);overflow:hidden}.tempo[hidden]{display:block;visibility:hidden}.tempo i{position:absolute;inset:0;background:#7a5a22;transform-origin:0 50%;transition:transform .2s linear}.tempo b{position:absolute;inset:0;font:800 17px/22px var(--s);text-align:center;text-shadow:0 1px 2px #000}.tempo.fimt i{background:#b8432b}.tempo.fimt b{font-size:19px}
+/* carta revelada em destaque */
+#destaque{position:fixed;inset:0;z-index:13;display:grid;place-items:center;background:#0c0908a8;padding:16px}#destaque[hidden]{display:none}#destaque>div{width:min(78vw,340px,46vh);text-align:center;cursor:pointer;animation:surge .25s ease-out}#destaque .carta{pointer-events:none}#destaque .carta .n{font-size:20px}#destaque .carta .c,#destaque .carta .f{width:52px;height:56px;font-size:30px;line-height:54px}#destaque p{margin:10px 0 0;font-size:20px;line-height:1.2;text-shadow:0 1px 3px #000}@keyframes surge{from{transform:scale(.7);opacity:0}}
+#cena p small{display:block;font:700 19px/1.3 var(--s)}#cena{touch-action:none}
+/* explicações */
+.info small{color:var(--suave);font-size:.94em}.info strong,.grade strong{color:var(--ouro)}.grade .quemq{color:var(--suave)}.amptx h3{margin:12px 0 0;font:800 17px/1.1 var(--s);color:var(--ouro)}.amptx h3+p{margin-top:2px}
+.c3d .ef{position:absolute;inset:auto 7% 13.5%;margin:0;padding:22px 6px 4px;font:600 min(4.7cqw,18px)/1.18 var(--s);text-align:center;text-shadow:0 1px 3px #000;background:linear-gradient(#0000,#0c0807e0 30%);pointer-events:none}
 
 /* história */
 .lenda{max-width:1080px;margin:auto;padding:0 16px 40px}.lenda .abre{max-width:62ch;margin:6px 0 26px;font-size:19px;line-height:1.5}.lenda .abre p{margin:0 0 12px}
@@ -159,6 +180,7 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 <script>if (!window.structuredClone || !Object.hasOwn) document.getElementById("app").innerHTML = "<h1>As 21 Linhagens</h1><p>Seu navegador é antigo demais para o jogo. No Android, atualize o Chrome e o Android System WebView na Play Store.</p>";</script>
 <div id="aviso" role="status"></div>
 <div id="rede" role="status" hidden></div>
+<div id="destaque" hidden></div>
 <div id="cena" hidden><div class="palco3d"></div><p role="status"></p><span>Toque para pular</span></div>
 <dialog id="dlg"></dialog>
 <script>
@@ -712,7 +734,7 @@ DECKS.forEach((d, i) => {
   const K = CLASSE[d.n] = { ...d, i, pos: i % 3, deck: [] }; delete K.c;
   d.c.trim().split('\n').forEach((l, j) => {
     const [n, cost, p, cod, req] = l.split('|'), magia = p === '-' || p === 'r', ef = lerEfeitos(cod);
-    CARTA[n] = { n, cl: d.n, cost: +cost, p: magia ? 0 : +p, magia, ty: req ? 'combo' : p === 'r' ? 'reação' : magia ? 'feitiço' : j === 13 ? 'lendária' : 'criatura', req, ef, kw: ef.filter(e => e.q === 'K').map(e => e.op), txt: textoDe(ef, d.ficha, magia) };
+    CARTA[n] = { n, cl: d.n, cost: +cost, p: magia ? 0 : +p, magia, ty: req ? 'combo' : p === 'r' ? 'reação' : magia ? 'feitiço' : j === 13 ? 'lendária' : 'criatura', req, ef, kw: ef.filter(e => e.q === 'K').map(e => e.op), txt: textoDe(ef, d.ficha, magia).replace(/((?:recebe[m]?|perde[m]?|t[eê]m|Tem|ganha[m]?) [+-]?\d+)(?! de)/g, '$1 de força') };
     K.deck.push(n);
   });
   CARTA[d.ficha] = { n: d.ficha, cl: d.n, cost: 1, p: 1, ef: [], kw: [], ty: 'criatura', ficha: true, txt: '' };
@@ -1152,6 +1174,15 @@ function turnoIA(G, amostras) { revelar(G, [planoIA(G, 0, amostras), planoIA(G, 
 // Todos os decks que o jogo sorteia: os 21 de classe e os 2 arquétipos.
 const PRONTOS = [...ARQUETIPOS.map(a => ({ n: a.n, cl: a.cl, al: a.al, deck: a.deck, d: a.d })), ...Object.values(CLASSE).map(k => ({ n: k.n, cl: k.n, al: '', deck: k.deck, d: k.estilo }))];
 function sorteiaDeck(menos, rnd = Math.random) { const L = PRONTOS.filter(o => o.n !== menos); return L[Math.floor(rnd() * L.length)]; }
+// Deck com cartas de todas as classes: 14 criaturas em curva, 5 magias (uma delas um combo com a sua criatura), 1 clima e 1 campo.
+// A classe sorteada como líder dá o traço, a vantagem e o clima bom.
+function deckMisto(rnd = Math.random) {
+  const tira = L => L.splice(Math.floor(rnd() * L.length), 1)[0], cl = tira(Object.keys(CLASSE)), T = Object.values(CARTA).filter(c => c.cl && !c.ficha && c.ty !== 'campo');
+  const cb = tira(T.filter(c => c.ty === 'combo')), ids = [cb.n, cb.req], falta = [4, 3, 3, 2, 1, 1], q = CARTA[cb.req]; falta[q.cost - 1]--;
+  falta.forEach((n, i) => { const L = T.filter(c => !c.magia && c.cost === i + 1 && !ids.includes(c.n)); while (n-- > 0) ids.push(tira(L).n); });
+  const M = T.filter(c => c.ty === 'feitiço' || c.ty === 'reação'); while (ids.length < 19) ids.push(tira(M).n);
+  const campos = FAMILIAS.map(f => f.campo); return { n: 'Misturado', cl, deck: [...ids, CLASSE[cl].fav, tira(campos)], d: 'Cartas de todas as classes, sorteadas', misto: true };
+}
 function sorteiaDois(rnd = Math.random) { const a = sorteiaDeck(null, rnd); return [a, sorteiaDeck(a.n, rnd)]; }
 
 /* ---------- aposta e progresso salvo ---------- */
@@ -1245,6 +1276,435 @@ const PORTE_CARTA = {
 function porteDe(id) {
   const d = CARTA[id], f = fisicoDe(id); return { asa: f.voa && COM_ASA.includes(d.cl), braco: 0, boca: [.5, .84], defende: d.kw.includes('Escudo'), vira: false, ...PORTE[d.cl], ...PORTE_CARTA[id] };
 }
+</script>
+<script>
+// Quem é cada carta, na ordem do deck em dados.js: 14 criaturas, 5 magias e, por último, a ficha da classe. Só contexto, não muda regra.
+const LENDAS = {
+  Elfos: `Passa a noite acordada nas folhas mais altas e avisa a floresta antes do amanhecer.
+Anda sobre o musgo sem deixar marca. Quando o inimigo a vê, ela já foi embora.
+Ainda erra um alvo em cada dez, e treina até a corda cortar os dedos.
+Protetor silencioso das copas. Ninguém corta um galho sem falar com ele antes.
+Costura folhas vivas em mantos que fecham feridas e escondem quem os veste.
+Leva mensagens entre as aldeias mais rápido do que a própria ventania.
+Quando ele canta à lua, os elfos em volta lutam como se fossem um só.
+Sua lâmina é de marfim encantado. Vence no primeiro golpe ou não aceita o duelo.
+Ela e o cervo cresceram juntos, e um protege o outro na batalha.
+Ensinou três gerações a atirar e ainda acerta uma gota de chuva.
+Viu a Coroa inteira antes de se partir. Fala pouco, e todos param para ouvir.
+Enorme e paciente, guarda a trilha que leva ao coração da floresta.
+Irmãs que dividem o mesmo pensamento. Onde uma mira, a outra já acertou.
+A maior arqueira viva. Guarda uma última flecha para quem partiu a Coroa.
+Um disparo tão baixo que só o alvo escuta.
+A canção antiga que faz a seiva correr e devolve as forças.
+A mata inteira parece vazia, até a primeira corda soar.
+Por alguns segundos, o céu fica verde de tantas flechas.
+A flecha que todo elfo sonha em acertar uma vez na vida.
+Uma planta recém-nascida que já quer defender a floresta.`,
+  Fadas: `Rouba botões, moedas e, se você piscar, a sua coragem.
+Brilha para todo lado e sempre volta com alguma novidade.
+Guarda dentes de leite de reis e jura que cada um tem poder.
+Tece sonhos em fios de prata e sabe desfazer os do inimigo.
+Vende o mesmo tesouro três vezes e ri em todas elas.
+Onde ela pousa, as flores se abrem mesmo no inverno.
+Monta uma libélula de guerra e ataca antes que ouçam as asas.
+Mistura orvalho e luar em frascos que nunca explicam o que fazem.
+Uma é o reflexo da outra, e nem elas lembram qual nasceu primeiro.
+Mora em um cogumelo enorme e cobra em segredos por seus feitiços.
+Dança na primeira luz do dia, e quem assiste esquece por que lutava.
+Guarda um anel que ninguém pode usar, nem ela.
+Governa a hora em que tudo pode ser mentira. Educado e perigoso.
+A rainha que nunca disse uma verdade inteira. Seu sorriso já venceu guerras.
+Um punhado basta para o guerreiro mais feroz bocejar.
+Quando o encanto passa, cada um está no lugar do outro.
+Poeira caída do céu que deixa qualquer fada mais forte.
+Um baile em que ninguém sabe quem está mesmo no salão.
+A brincadeira favorita da rainha. Só ela acha graça.
+Uma luz minúscula, cheia de travessura.`,
+  Silvanos: `Pequeno e verde, não sai do lugar nem com tempestade.
+Uma bolota de pernas compridas que procura o lugar certo para virar árvore.
+Um tapete de musgo que se levanta quando pisam nele.
+Linda e perfumada. O último a cheirá-la não voltou.
+Todo feito de espinhos. Abraçá-lo é o pior erro de uma vida.
+Cresce em uma noite e protege os pequenos embaixo do seu chapéu.
+Espera cem anos por uma boa hora, e então age em um instante.
+Sobe por muros, pernas e armaduras, sempre com fome.
+Um urso com pele de carvalho. Machados quebram nele.
+Dorme na lama por séculos e acorda de mau humor.
+Suas vinhas ligam toda a floresta, e ela sente cada folha arrancada.
+Dormia desde antes dos reinos. Acordou com o barulho da guerra.
+Um jardim inteiro que caminha e planta vida por onde passa.
+O mais velho de todos. Seus netos são florestas.
+Terra rica e viva, que faz qualquer broto dobrar de tamanho.
+Cipós que se fecham devagar, sem pressa nenhuma.
+Em um segundo o inverno acaba e tudo brota de novo.
+Quando a floresta decide andar, os castelos saem da frente.
+Quanto mais fundas as raízes, mais difícil derrubar.
+Uma muda de olhos curiosos que segue os mais velhos.`,
+  Tritões: `Viaja na crista das ondas com cartas que nunca molham.
+Mergulha onde a luz acaba e volta com pérolas que brilham sozinhas.
+Montaria leal dos cavaleiros do mar, firme na pior correnteza.
+Cuida do recife como de um filho e conhece cada peixe pelo nome.
+Ataca junto com a maré cheia e recua com ela.
+Suas conchas guardam vozes antigas que acalmam o mar.
+Voa debaixo d'água sobre arraias que só obedecem a ele.
+Lê o futuro na espuma e reza para que a Coroa volte ao mar.
+Prende o fôlego por uma hora e luta no escuro total.
+Sua armadura cresceu nele, coral por coral.
+Couraça, dentes e nenhuma paciência.
+Anuncia a chuva três dias antes e nunca errou.
+Defende o portão mais fundo do palácio de Coral.
+Com uma nota, levanta ondas. Com duas, afunda frotas.
+A onda que leva o inimigo de volta para onde ele veio.
+O coral antigo empresta sua dureza aos escolhidos.
+Um frio súbito que prende as pernas e tira as forças.
+O mar sobe todo de uma vez, e os tritões sobem com ele.
+Mil vozes cantando a mesma nota embaixo d'água.
+Pequeno, rápido e corajoso demais para o próprio tamanho.`,
+  Krakens: `Vive onde o sol nunca chegou e abre o manto como uma capa.
+Muda de cor e de forma. Pode estar na sua frente agora.
+Ninguém sabe o que há dentro. Os navios desviam assim mesmo.
+Perdeu-se do dono e continua agarrando tudo o que encontra.
+Bonita como um lustre, e um toque paralisa um cavalo.
+Sua luz parece ajuda para os marinheiros. Não é.
+Carrega um naufrágio nas costas e usa os mastros como lanças.
+Mora na mesma fenda há mil anos e morde quem bate à porta.
+Come o casco primeiro e deixa o capitão para o fim.
+Sai das fendas em silêncio, com braços mais longos que uma rua.
+Morreu há séculos e ainda canta para chamar as tempestades.
+Corte uma cabeça, e as outras ficam mais bravas.
+Dizem que ela dá a volta no mundo e morde a própria cauda.
+O fundo do mar não é um lugar. É ele, dormindo.
+Oito braços se fecham, e a madeira começa a estalar.
+De repente tudo fica preto, e algo se mexe ali dentro.
+O peso do oceano inteiro em cima de um só inimigo.
+As águas se separam, e o que vive embaixo aparece.
+Quando os gigantes do mar jantam, nenhum porto fica aberto.
+Só a ponta. O resto ainda está subindo.`,
+  Nagas: `Dorme enrolada no altar e só acorda para morder intrusos.
+Toca flauta para as cobras, e elas contam o que ouviram.
+Rouba escamas sagradas e vende a mesma três vezes.
+Cada passo da dança espalha um pouco mais de veneno.
+Recolhe venenos gota a gota e prova todos em pequenas doses.
+Pequena como uma pulseira e mais mortal que uma espada.
+Troca de pele a cada lua e acredita renascer em todas elas.
+Abre o capelo, e o exército da frente dá um passo atrás.
+Quatro braços, quatro lâminas e nenhuma defesa que baste.
+Expulsa do templo por seu olhar. Hoje ninguém a olha nos olhos.
+Um olhar vira pedra, uma mordida vira silêncio.
+Governa as dunas de um trono que ninguém consegue encontrar.
+Abraça colunas até virarem pó. Faz o mesmo com gigantes.
+Mãe de todas as serpentes. Cada veneno do mundo já foi dela.
+Um jato verde que atravessa escudo, malha e coragem.
+A pele velha fica no chão. A naga já está em outro lugar.
+Uma neblina doce que ninguém respira duas vezes.
+Pisou no lugar errado. Agora são dezenas.
+Uma mordida só. Não precisa de outra.
+Acabou de sair do ovo e já sabe morder.`,
+  Alienígenas: `Desceu para olhar e ainda não parou de fazer perguntas.
+Recolhe amostras de tudo: pedras, plantas e, às vezes, soldados.
+Come luz de estrela e cresce quando ninguém está olhando.
+Chega antes da frota e desenha o mapa do que vai ser tomado.
+Fala todas as línguas e escolhe bem o que traduz errado.
+Instala-se em um pensamento e, aos poucos, vira o dono dele.
+Estuda este mundo com calma. Você está nas anotações.
+Pode ser qualquer um da sua tropa. Talvez já seja.
+Nunca pisca, nunca dorme e nunca deixa ninguém subir a bordo.
+Olhe nos olhos dele por três segundos e a ideia parece sua.
+Já apagou sete planetas do céu. Marca cada um na lâmina.
+Uma cidade que voa. Sua sombra faz a noite chegar ao meio-dia.
+Metade carne, metade máquina, feito para pisar em exércitos.
+Assistiu a todas as eras sem interferir. Hoje decidiu descer.
+Uma luz roxa, um grito curto e um lugar vazio.
+Uma mensagem vinda de muito longe. A frota respondeu.
+De repente tudo pesa dez vezes mais.
+Ninguém ouviu nada. De manhã, já eram maioria.
+Levam a safra, o rio e a montanha junto.
+Igual ao original, menos no olhar.`,
+  Autômatos: `Escapou de uma caixa de ferramentas e quer ser útil.
+Corre pelas máquinas consertando o que range.
+Entrega recados com chuva ou tiro. Só enferruja um pouco.
+Montou guarda há cem anos e nunca pediu descanso.
+Conserta qualquer coisa com uma chave e três palavrões.
+Anda pelas minas iluminando o caminho dos outros.
+Com um braço segura, com o outro parafusa. Nunca erra a peça.
+Late vapor e morde com mandíbula de prensa.
+Todas as máquinas escutam por ela. Se ela cai, vem o silêncio.
+Mira sozinha, recarrega sozinha e nunca hesita.
+Uma fornalha com pernas que derrete aço no caminho.
+Não freia. Quem mora perto do trilho aprendeu isso cedo.
+Entra sucata de um lado, saem soldados do outro.
+A sétima versão. As seis primeiras venceram, mas esta não para.
+Energia demais por pouco tempo. Costuma bastar.
+Nenhuma máquina cai de vez enquanto houver sobras.
+Uma ordem percorre os fios, e todos ficam melhores ao mesmo tempo.
+A esteira liga, e o exército cresce de minuto em minuto.
+Dois corações de máquina batendo como um só.
+Pequena e dentada, mas nada gira sem ela.`,
+  Cronomantes: `Chega sempre atrasado à aula de pontualidade.
+Um único grão, e dentro dele cabe um dia inteiro.
+Entrega hoje as cartas que você só vai escrever amanhã.
+Não enxerga os ponteiros. Ele os sente passar.
+Já lutou este duelo e sabe onde você vai errar.
+Gastou seis vidas em outras épocas e guarda a última com cuidado.
+Junta minutos perdidos em potes. Alguns eram seus.
+Procura o próprio tempo e, enquanto não acha, ajuda o nosso.
+Se o pêndulo parar, tudo para. Por isso ele está ali.
+Viu nas estrelas o dia do fim e não conta a data.
+Uma sombra do que ainda não aconteceu.
+Existe porque não deveria existir. É melhor não pensar muito.
+Julga reis de todas as épocas com a mesma balança.
+Guarda todas as horas. A mais pesada é a da queda da Coroa.
+O golpe desfeito, como se nunca tivesse vindo.
+Tudo para no ar: a poeira, a espada e o grito.
+Em um suspiro, o guerreiro vira um velho cansado.
+A mesma coisa acontece de novo. E de novo.
+Duas verdades contrárias no mesmo lugar. Uma vai ter que sair.
+Uma cópia fraca de alguém que já passou por aqui.`,
+  Humanos: `Primeiro dia na muralha, e as pernas ainda tremem.
+Trocou o arado pela lança quando a guerra chegou ao campo.
+Carrega o escudo do cavaleiro e sonha em ter o próprio.
+Protege primeiro os mais novos. Por isso todos a seguem.
+Do alto da torre, conhece cada pedra do caminho.
+Fez metade das espadas deste exército e sabe de quem é cada uma.
+Enquanto a bandeira estiver de pé, ninguém recua.
+Sem rei e sem terra, luta por quem precisar.
+Já costurou soldados sob chuva de flechas sem errar um ponto.
+Quarenta anos de batalha. Quando fala, até o medo obedece.
+Padeiros, pescadores e avós. Ninguém pediu, todos vieram.
+Fez um juramento ao nascer do sol, e nada consegue quebrá-lo.
+Escudos encostados e passo igual. Uma parede que anda.
+Juntou sete povos em uma bandeira só e quer juntar o mundo.
+Uma voz no meio do barulho, e o cansaço some.
+O sino toca, e as portas das casas se abrem.
+Nome no papel, lança na mão. Próximo!
+Ombro com ombro, ninguém passa.
+A última corrida, com tudo ou nada.
+Um entre muitos, e é assim que vencem.`,
+  Anões: `Disseram que ali não havia ouro. Ele ainda está cavando.
+Queimou a barba duas vezes e aprendeu nas duas.
+Carrega o dobro do peso e reclama a metade de um anão.
+Trabalha tão fundo que a forja dele é a própria lava.
+Seu escudo é um pedaço da montanha, e pesa como tal.
+Seu barril já ganhou mais batalhas do que muito machado.
+Grava runas em pedras preciosas. Algumas ainda sussurram.
+O portão tem três metros de aço. Ele é a parte difícil.
+Tem um troll empalhado na sala e espaço para mais um.
+Uma peça dele passa de avô para neto sem perder o fio.
+Bate na porta uma vez só.
+Uma estátua que acordou quando leram suas runas em voz alta.
+Lembra de quando a montanha era um morro.
+Seu punho carrega a runa mais antiga. A bigorna tem medo dele.
+O golpe faz a runa acender e o chão rachar.
+Leve como pano, dura como a montanha.
+Uma brasa que arde desde o primeiro anão.
+Uma vida inteira de trabalho em uma única peça.
+Todo mundo armado até a barba.
+Metal bruto esperando a forma certa.`,
+  Gigantes: `Tem três anos e já derrubou dois celeiros. Sem querer.
+Sobe paredões que nem as águias arriscam.
+Mudou-se para a gruta por causa do barulho. A guerra o achou.
+Não precisa de catapulta. Ele é a catapulta.
+Tropeça muito, e cada tropeço abre uma estrada.
+Seu tambor se ouve em três vales, e a neve desce junto.
+Cobra pedágio há duzentos anos e aceita cabras.
+Fica parado no passo da montanha. O passo ficou menor.
+Leva as montanhas para pastar, ou assim ele conta.
+Um olho só, mas enxerga uma lebre a dez quilômetros.
+Mora onde o vento uiva, e o vento aprendeu com ele.
+Um bate, o outro ruge. Juntos, parecem tempestade.
+Feito de gelo antigo. Verão nenhum conseguiu derretê-lo.
+Quando ela desce a montanha, a montanha desce com ela.
+Uma rocha do tamanho de uma casa, bem na direção certa.
+O rugido chega primeiro. As pedras chegam depois.
+Três bois, um barril e uma soneca. Pronto para a guerra.
+O chão inteiro resolve se mexer.
+Levantou o pé. Corra.
+Era parte da montanha. Agora é um problema.`,
+  Anjos: `O menor do coro, com a fé do maior.
+Cruza o céu em um instante com ordens da Aurora.
+Sua vela nunca apagou, nem na noite em que a Coroa caiu.
+Vigia do alto, sem dormir e sem tremer.
+Sua voz ergue quem está ao lado, mesmo quem já caiu.
+Sua lança é feita da primeira luz da manhã.
+Fecha feridas com as mãos e nunca pergunta de que lado você está.
+Escolheu alguém para proteger e não sai de perto.
+Calmo na vitória. Terrível quando seu lado está perdendo.
+Quando ele chega, o céu muda de cor.
+Um trono vivo de asas. Quem luta à sua sombra não cansa.
+Pesa cada ato do inimigo e cobra o que falta.
+Descem em fila, em silêncio, e o campo clareia.
+A primeira espada da Aurora. Nada consegue corrompê-la.
+Uma luz morna que apaga maldições e cansaço.
+Uma barreira que só quebra depois de cumprir o dever.
+Uma palavra do alto, e todos ficam um pouco mais fortes.
+A balança desce para um lado, e tudo se decide.
+O canto que abre a manhã e fecha a batalha.
+Caiu de uma asa e ainda brilha.`,
+  Demônios: `Aparece com a conta na mão, mesmo que você não lembre da dívida.
+Perdeu a si mesma em um mau negócio e agora trabalha para pagar.
+Sempre vem em dobro, e os dois põem a culpa no outro.
+O fogo faz a sentença. Ele só segura o machado.
+Oferece o que você mais quer. O preço vem em letra miúda.
+Fareja promessas quebradas a quilômetros.
+Tem um caderno com nomes. O seu está na página 21.
+Acredita em cada palavra do mestre, até na última.
+Quanto mais almas come, mais fome sente.
+Seu chicote deixa marcas que ardem por anos.
+Onde ela pisa, reinos caem com elegância.
+Dono de sete vulcões e de um péssimo humor.
+Mora tão no fundo que os demônios evitam descer.
+Todo pacto do mundo tem sua assinatura. Ele nunca perdeu um.
+Assine aqui. A tinta é sua.
+Um fogo que queima até a sombra.
+Algo se perde para algo maior ganhar.
+Os portões abrem, e ninguém lembra como fechar.
+Aperto de mão feito. Agora é tarde.
+Pequeno, barulhento e muito mal pago.`,
+  'Mortos-Vivos': `Não dorme desde que morreu e está de mau humor.
+Conhece todos no cemitério pelo nome. Alguns respondem.
+Perdeu o resto do corpo e não sente falta.
+Só pensa em uma coisa, e pensa devagar.
+Sabe quem será o próximo e pousa perto para esperar.
+Ainda espera no altar, com o mesmo vestido.
+Guarda um tesouro que já virou pó. Ordens são ordens.
+Atravessa paredes procurando algo que esqueceu.
+Rouba dos mortos. Um dia, eles roubaram de volta.
+Jurou servir o rei para sempre e levou a sério.
+Feita com pedaços de muitos heróis. Nenhum se entende.
+Séculos de elegância e uma sede que não passa.
+Andam em fila, devagar, e a fila só cresce.
+Seu reino não o enterrou, então ele voltou para governar.
+Levante-se. Ainda não acabou.
+Dedos de gelo que levam embora as forças.
+Uma voz debaixo da terra diz o que vem depois.
+Nesta noite, nenhuma cova fica fechada.
+Tudo o que caiu volta como força.
+Um ossinho sozinho, procurando o resto.`,
+  Dragões: `Está quente demais para ser só um ovo.
+Conta as moedas do dragão todo dia e nunca tocou em uma.
+Nasce do fogo e brinca nas brasas como criança na água.
+Ainda não voa bem, mas já queima cortinas.
+Vestida com escamas caídas, protege os ovos com a própria vida.
+Acha que virará dragão se servir bem. Os dragões acham graça.
+Magro e veloz, passa antes do próprio rugido.
+Suas asas deixam um rastro de fogo no céu.
+Dormiu tanto que nasceu uma floresta em cima dele.
+Suas escamas valem mais que um castelo. Muitos tentaram.
+Mãe de vinte ninhadas. Todas com medo dela.
+Lembra do nome de reinos que ninguém mais lembra.
+Uma vez, ao meio-dia, ele abriu a boca e escureceu.
+Quando ele voa, o céu pega fogo e os mapas mudam.
+Um rio de chamas saindo de uma só garganta.
+Embaixo do ouro velho havia algo melhor.
+Lança nenhuma encontra por onde entrar.
+Uma raiva guardada por mil anos, solta de uma vez.
+O horizonte se enche de asas.
+Mexeu. Definitivamente mexeu.`,
+  Elementais: `A primeira faísca do mundo, que ainda não se apagou.
+Todos os rios começaram nela.
+Você não o vê, mas ele acabou de levar seu chapéu.
+Desceu a montanha há séculos e ainda não parou.
+Cada giro acende mais uma fogueira.
+Desenha flores de gelo em tudo o que toca.
+Pedra por fora, relâmpago por dentro.
+Uma onda que pensa e escolhe quem afogar.
+Bate devagar no fundo de um vulcão, e a terra sente.
+Gira sem raiva nenhuma. Destrói assim mesmo.
+Seu corpo é um prisma, e a luz sai dele como lança.
+A tempestade cansou de não ter rosto.
+Todos achavam que era só paisagem.
+Fogo, água, vento e pedra na mesma vontade.
+Tudo o que estava preso escapa ao mesmo tempo.
+Dois elementos entram. Um só sai, mais forte.
+O vento vira, e a batalha vira junto.
+Os quatro cantos do mundo se encontram aqui.
+Chama, onda, vento e rocha no mesmo ritmo.
+Pequena, rápida e pronta para virar incêndio.`,
+  Gênios: `Esfregue com cuidado. Ninguém limpa essa lamparina há mil anos.
+Vende areia no deserto e fica rico com isso.
+Ainda não sabe virar gente, então vira nuvem.
+Conhece todos os atalhos do céu e detesta sapatos sujos.
+Realiza pequenos desejos enquanto espera um que o liberte.
+Dança com o vento, e a areia a acompanha.
+Troca sonhos por favores. O câmbio é sempre a favor dele.
+As dunas mudam de lugar quando ele se vira para dormir.
+Enquanto a história não termina, ninguém consegue ir embora.
+Nasceu do fogo sem fumaça e não gosta de esperar.
+Aconselha o sultão e já escolheu o próximo.
+Já viveu mil noites e tem uma história para cada uma.
+Só deixa beber quem disser a verdade.
+O único desejo que nenhum gênio deve conceder. Alguém pediu.
+Escolha bem. Todo mundo erra no primeiro.
+O oásis estava ali há um segundo.
+Agora você já sabe como funciona, ou acha que sabe.
+O último. Depois dele, a lamparina fica fria.
+Torres, jardins e guardas, prontos em um estalar de dedos.
+Um restinho de magia com vontade própria.`,
+  Animalescos: `Vence sem brigar. Quando briga, já planejou a saída.
+Só conhece uma direção: em frente.
+Vê tudo do alto e conta só para a alcateia.
+Conhece cada rastro da mata e nunca caça sozinho.
+Seu pelo brilha na lua, e os outros correm atrás dela.
+Você só vai ver os olhos, e só uma vez.
+Carrega cicatrizes de todas as guerras e nenhuma derrota.
+Espera horas imóvel por um segundo de ataque.
+Os muros foram uma boa ideia, até ele chegar.
+Cuida do bando com sabedoria e, se preciso, com os punhos.
+Luta melhor quando todos acham que já perdeu.
+A terra treme antes de ele aparecer.
+Dezenas de olhos no escuro, e um só uivo.
+O lobo que nunca foi vencido. Todas as feras seguem seu passo.
+Um chama, e cem respondem.
+Um salto, garras abertas, e acabou.
+Quem sangra não consegue se esconder da matilha.
+A mata inteira corre na mesma direção.
+Antes da razão, havia isto.
+Ainda tropeça nas patas, mas já rosna sério.`,
+  Híbridos: `Coaxa de dia, voa à noite e assusta sempre.
+Leva um golpe e aprende a não sentir o próximo.
+Fugiu da gaiola e ficou inteligente demais.
+Ainda não decidiu quantas cabeças quer ter.
+Não se sente em casa na terra nem no mar, e briga nos dois.
+Mergulha gritando, com garras do tamanho de foices.
+Meio águia, meio leão, sem dono e sem ninho.
+Saiu do labirinto. Agora o labirinto é o mundo.
+Já usou tantos rostos que esqueceu o primeiro.
+Comanda a galope e nunca olha para trás.
+Leão, asas e ferrão. Alguém exagerou.
+Faz uma pergunta só. Ninguém gostou da resposta errada.
+Três cabeças, três opiniões e uma fome.
+Cada rosto é de uma fera que ela já venceu.
+Dói um pouco. Depois fica muito mais forte.
+Uma peça nova para um corpo velho.
+Atrás da porta trancada, algo aprendeu a abrir portas.
+O fim de todos os testes. Funcionou bem demais.
+As regras da natureza, rasgadas ao meio.
+Ninguém planejou. Mas está vivo, e está com fome.`,
+  Insetoides: `Carrega cinquenta vezes o próprio peso e pede mais.
+Constrói, limpa e chama as irmãs. Nunca está só.
+Sua casca já parou flechas, pedras e uma carroça.
+O zumbido avisa. A ferroada confirma.
+Parece parado. Lá dentro, tudo está mudando.
+Sua teia é tão fina que o inimigo só percebe tarde.
+Parece rezar. Está escolhendo onde cortar.
+Defende o ninho em bando e nunca pergunta o motivo.
+Brilha como joia, e muitos ladrões se arrependeram.
+Cem pernas, todas na sua direção.
+Só voa em noite clara, e o enxame a segue como a uma estrela.
+Chegam como nuvem e deixam o campo vazio.
+Rei debaixo da areia. A cauda decide quem passa.
+Mãe de milhões. Cada filho ouve sua voz ao mesmo tempo.
+O casulo se abre, e quem sai não é quem entrou.
+O ar inteiro começa a picar.
+Um cheiro no vento, e a colmeia inteira obedece.
+Primeiro uma, depois mil, depois tudo.
+Não há céu, não há chão. Só asas.
+Pequena e faminta. Vai crescer.`,
+};
+const LENDA = {};
+for (const cl in LENDAS) LENDAS[cl].split('\n').forEach((t, i) => { LENDA[i === 19 ? CLASSE[cl].ficha : CLASSE[cl].deck[i]] = t; });
+// O que cada tipo de carta faz ao ser jogado, em uma frase.
+const TIPO_EXPLICA = { criatura: 'Fica em pé no local e soma a força dela.', lendária: 'A mais poderosa da classe. Fica em pé no local e soma a força dela.', feitiço: 'Faz o efeito na hora e sai do jogo.', combo: 'Magia forte, que só funciona com a criatura pedida em jogo.', reação: 'Usada depois da revelação, com a mana que sobrou, em um local onde o oponente jogou.', clima: 'Troca o clima da partida para os dois jogadores.', campo: 'Troca o local onde você jogar por este.' };
 </script>
 <script>
 // História do mundo: só contexto, não muda nenhuma regra. 3 reinos com 7 classes cada.
@@ -1492,8 +1952,8 @@ const Boneco3D = (() => {
     const vi = bin(j.v, Int16Array), n = j.nv, geo = new T.BufferGeometry, pos = new Float32Array(n * 3); for (let i = 0; i < pos.length; i++) pos[i] = vi[i] / 16000; const cb = bin(j.c, Uint8Array), cor = new Float32Array(n * 3), mix = new Float32Array(n), t = new T.Color;
     for (let i = 0; i < n; i++) { t.setRGB(cb[i * 4] / 255, cb[i * 4 + 1] / 255, cb[i * 4 + 2] / 255).convertSRGBToLinear(); cor.set([t.r, t.g, t.b], i * 3); mix[i] = cb[i * 4 + 3] / 255; }
     geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.BufferAttribute(bin(j.uv, Uint16Array), 2, true)); geo.setAttribute('cor3', new T.BufferAttribute(cor, 3)); geo.setAttribute('mixa', new T.BufferAttribute(mix, 1)); geo.setAttribute('skinIndex', new T.BufferAttribute(bin(j.si, Uint8Array), 4)); geo.setAttribute('skinWeight', new T.BufferAttribute(bin(j.sw, Uint8Array), 4, true)); geo.setIndex(new T.BufferAttribute(bin(j.f, Uint16Array), 1)); geo.computeVertexNormals();
-    const mat = new T.MeshStandardMaterial({ map: tex, roughness: op.brilho ?? .52, metalness: .18, skinning: true, side: T.DoubleSide, bumpMap: tex, bumpScale: op.relevo ?? .012 }), clr = { value: j.tipo === 'dragao' ? new T.Vector2(1.06, 1.2) : new T.Vector2(.94, 1.3) }, tom = { value: 0 }, luzP = { value: op.luz ?? (j.tipo === 'dragao' ? .16 : .34) };
-    mat.onBeforeCompile = s => { s.uniforms.tom = tom; s.uniforms.luzP = luzP; s.uniforms.clr = clr; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 cor3;attribute float mixa;varying vec3 vC3;varying float vMx;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvC3=cor3;vMx=mixa;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC3;varying float vMx;uniform float tom,luzP;uniform vec2 clr;').replace('#include <map_fragment>', 'vec4 tx=mapTexelToLinear(texture2D(map,vUv));if(vMx>.985&&tx.a<.5)discard;diffuseColor.rgb*=pow(mix(vC3,tx.rgb,vMx),vec3(clr.x))*clr.y;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*luzP+vec3(.9,.08,.04)*tom;'); };
+    const mat = new T.MeshStandardMaterial({ map: tex, roughness: op.brilho ?? .52, metalness: .18, skinning: true, side: T.DoubleSide, bumpMap: tex, bumpScale: op.relevo ?? .012 }), clr = { value: j.tipo === 'dragao' ? new T.Vector2(1.06, 1.2) : new T.Vector2(.94, 1.3) }, tom = { value: 0 }, aro = { value: new T.Color(op.aro || '#ffd9a0').convertSRGBToLinear() }, luzP = { value: op.luz ?? (j.tipo === 'dragao' ? .16 : .34) };
+    mat.onBeforeCompile = s => { s.uniforms.tom = tom; s.uniforms.luzP = luzP; s.uniforms.clr = clr; s.uniforms.aro = aro; s.uniforms.cor2 = { value: j.tipo === 'dragao' ? new T.Vector2(1.1, .04) : new T.Vector2(1.4, .26) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 cor3;attribute float mixa;varying vec3 vC3;varying float vMx;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvC3=cor3;vMx=mixa;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC3;varying float vMx;uniform float tom,luzP;uniform vec2 clr;uniform vec3 aro;uniform vec2 cor2;').replace('#include <map_fragment>', 'vec4 tx=mapTexelToLinear(texture2D(map,vUv));if(vMx>.985&&tx.a<.5)discard;diffuseColor.rgb*=pow(mix(vC3,tx.rgb,vMx),vec3(clr.x))*clr.y;{float cz=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=max(vec3(0.),mix(vec3(cz),diffuseColor.rgb,cor2.x));diffuseColor.rgb*=mix(vec3(1.),aro*1.5+.35,cor2.y);diffuseColor.rgb*=.8+.75*smoothstep(.015,.3,cz);}').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*luzP+aro*pow(1.-abs(dot(normalize(vViewPosition),normal)),2.6)*(cor2.y<.1?.35:.7)+vec3(.9,.08,.04)*tom;'); };
     const ossos = j.ossos.map(o => { const b = new T.Bone; b.name = o.n; return b; }), A = j.ossos.map(o => new T.Vector3(...o.a)), B = j.ossos.map(o => new T.Vector3(...o.b)), I = Object.fromEntries(j.ossos.map((o, i) => [o.n, i]));
     ossos.forEach((b, i) => { const p = j.ossos[i].p; b.position.copy(A[i]); if (p >= 0) { b.position.sub(A[p]); ossos[p].add(b); } });
     const malha = new T.SkinnedMesh(geo, mat); malha.frustumCulled = false; const g = new T.Group; malha.add(ossos[0]); g.add(malha); malha.updateMatrixWorld(true); malha.bind(new T.Skeleton(ossos));
@@ -1590,7 +2050,7 @@ const Duelo3D = (() => {
 
   function cria(el, op = {}) {
     const calmo = !!op.calmo, R = new T.WebGLRenderer({ antialias: true, alpha: !!op.transparente }); R.outputEncoding = T.sRGBEncoding; R.setPixelRatio(Math.min(devicePixelRatio || 1, op.nitidez || 2)); el.prepend(R.domElement);
-    const S = new T.Scene, cam = new T.PerspectiveCamera(34, 1, .1, 60); if (!op.transparente) { S.background = new T.Color('#170a0b'); S.fog = new T.Fog('#170a0b', 11, 24); }
+    const S = new T.Scene, cam = new T.PerspectiveCamera(34, 1, .1, 60), frente = new T.DirectionalLight('#fff4e4', .55); S.add(frente, frente.target); if (!op.transparente) { S.background = new T.Color('#170a0b'); S.fog = new T.Fog('#170a0b', 11, 24); }
     const ceu = new T.HemisphereLight('#ffe6cc', '#3a1a1c', .8); S.add(ceu); const sol = new T.DirectionalLight('#ffdcb4', .85); sol.position.set(-2, 5, 5); S.add(sol); const contra = new T.DirectionalLight('#ff6a3a', .5); contra.position.set(0, 3, -5); S.add(contra);
     const luz = new T.PointLight('#ff9a40', 0, 7); S.add(luz);
     const chao = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({ roughness: .95, map: tela(1024, 1024, g => { let s = 9; const r = () => (s = s * 16807 % 2147483647) / 2147483647; g.fillStyle = '#2c1a1b'; g.fillRect(0, 0, 1024, 1024); for (let y = 0; y < 8; y++) for (let x = -1; x < 8; x++) { const a = 40 + r() * 18; g.fillStyle = `rgb(${a + 14},${a * .82},${a * .8})`; g.fillRect(x * 128 + (y % 2) * 64 + 3, y * 128 + 3, 122, 122); } for (let i = 0; i < 9000; i++) { g.fillStyle = r() > .5 ? '#ffffff08' : '#00000022'; g.fillRect(r() * 1024, r() * 1024, 3, 3); } }) }));
@@ -1658,7 +2118,7 @@ const Duelo3D = (() => {
     // ---- personagem 3D com esqueleto (Boneco3D), quando a carta traz `corpo`
     const ARMA = { Humanos: 'espada', Demônios: 'espada', Anjos: 'espada', Anões: 'martelo', Tritões: 'tridente', Cronomantes: 'cajado', Elfos: 'arco' }, LAM = { Demônios: '#ff5a30', Anjos: '#ffe9a0' };
     async function corpo3d(c) {
-      const bo = await Boneco3D.cria(c.corpo, { arma: ARMA[c.cl], corArma: LAM[c.cl], parte: { Nagas: 'cauda', Krakens: 'tentaculos', Alienígenas: 'olhos', Elementais: 'orbes' }[c.cl], asas: { Anjos: 'penas', Fadas: 'borboleta', Insetoides: 'inseto' }[c.cl] }), G = new T.Group, dr = bo.tipo === 'dragao', h = dr ? Math.min(2.0, 1.2 * c.esc) : Math.min(2.3, 1.5 * c.esc); bo.g.scale.setScalar(h); G.add(bo.g); bo.repouso = dr ? '' : ARMA[c.cl] && ARMA[c.cl] !== 'arco' ? 'guarda' : 'punhos'; if (!dr) { bo.toca(bo.repouso, { ini: Math.random() }); } for (let i = 0; i < 6; i++) bo.passo(.03);
+      const bo = await Boneco3D.cria(c.corpo, { aro: (GOLPES[c.cl] || GOLPES.Humanos).c[1], arma: ARMA[c.cl], corArma: LAM[c.cl], parte: { Nagas: 'cauda', Krakens: 'tentaculos', Alienígenas: 'olhos', Elementais: 'orbes' }[c.cl], asas: { Anjos: 'penas', Fadas: 'borboleta', Insetoides: 'inseto' }[c.cl] }), G = new T.Group, dr = bo.tipo === 'dragao', h = dr ? Math.min(2.0, 1.2 * c.esc) : Math.min(2.3, 1.5 * c.esc); bo.g.scale.setScalar(h); G.add(bo.g); bo.repouso = dr ? '' : ARMA[c.cl] && ARMA[c.cl] !== 'arco' ? 'guarda' : 'punhos'; if (!dr) { bo.toca(bo.repouso, { ini: Math.random() }); } for (let i = 0; i < 6; i++) bo.passo(.03);
       bo.G = G; bo.h = h; bo.w = h * (dr ? 1.3 : .55); G.traverse(m => { if (m.material && !bo.mats.includes(m.material)) bo.mats.push(m.material); }); bo.corte = new T.Plane(new T.Vector3(0, 1, 0), -.075); for (const m of bo.mats) m.clippingPlanes = [bo.corte]; return bo;
     }
     const RAS = 14, matRas = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }), rasto = [0, 1].map(() => { const g = new T.BufferGeometry, ix = []; g.setAttribute('position', new T.BufferAttribute(new Float32Array(RAS * 6), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(RAS * 6), 3)); for (let i = 0; i < RAS - 1; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(ix); const m = new T.Mesh(g, matRas); m.frustumCulled = false; m.visible = false; m.renderOrder = 4; S.add(m); return { m, L: [], a: 0 }; });
@@ -1684,6 +2144,28 @@ const Duelo3D = (() => {
       return { l, s, c, eb: 0, eg: 0, gv: 0, g, carta, cheia, som, aura, pivo, ...f, x0: 0, t: 0, nasce: 0, passo: 0, pose: { x: 0, y: 0, z: 0, gira: 0, b: 0, g: 0, a: 0, r: 0, f: 0, tom: 0, tz: 0 } };
     }
     const arruma = () => { const lg = A.map(a => a ? Math.max(W, a.w * .55) : W), meio = Math.max(.92, (lg[0] + lg[1]) / 4 + .22); for (const a of A) if (a) a.x0 = A[0] && A[1] ? -a.s * meio : 0; };
+    // ---- visão do campo: os seus de costas para a câmera, os inimigos de frente, em duas fileiras de cada lado
+    let tropa = []; const LUG = [[-.62, 1.15], [.62, 1.15], [-.98, 2.6], [.98, 2.6]];
+    const placa = c => { const m = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthTest: false, fog: false, map: tela(512, 150, g => { let z = 46; do g.font = `700 ${z -= 2}px "Alegreya Sans",sans-serif`; while (g.measureText(c.n.split(',')[0]).width > 380); const w = g.measureText(c.n.split(',')[0]).width + 104, x = 256 - w / 2; g.fillStyle = '#0c0908d8'; g.beginPath(); g.rect(x, 44, w, 64); g.fill(); g.fillStyle = '#ef8420'; g.beginPath(); g.arc(x + 36, 76, 42, 0, 7); g.fill(); g.textAlign = 'center'; g.fillStyle = '#1c0d04'; g.font = '800 58px "Alegreya Sans",sans-serif'; g.fillText(c.p, x + 36, 95); g.fillStyle = '#fff'; g.textAlign = 'left'; g.font = `700 ${z}px "Alegreya Sans",sans-serif`; g.fillText(c.n.split(',')[0], x + 88, 91); }) })); m.scale.set(1.3, .38, 1); m.renderOrder = 9; return m; };
+    const tiraCampo = () => { for (const a of tropa) { S.remove(a.g); apaga(a); } tropa = []; };
+    async function campo(L) { // L: [{ l, c }], l = 0 seu, 1 inimigo
+      tiraCampo(); const ger = geracao, n = [0, 0], tot = [0, 1].map(l => L.filter(x => x.l === l).length); if (!calmo) pit = 1.1;
+      for (const { l, c } of L) {
+        const bo = c.corpo ? await corpo3d(c) : null; if (ger !== geracao) { bo?.fim(); return; }
+        const f = bo ? { G: bo.G, h: bo.h, w: bo.w, u: null, bo } : figura(c), g = new T.Group, pivo = new T.Group, k = n[l]++, s = l ? -1 : 1, e = Math.min(.8, 1.35 / f.w, 1.35 / f.h), [x, z] = tot[l] === 1 ? [0, 1.5] : LUG[k];
+        const cx = new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshStandardMaterial({ map: face(c), roughness: .55, transparent: true, emissive: '#fff', emissiveMap: null, emissiveIntensity: 0 })); cx.rotation.x = -Math.PI / 2; cx.rotation.z = l ? Math.PI : 0; cx.position.y = .03;
+        const som = plano(1.2, .7, mancha('#000000')); som.rotation.x = -Math.PI / 2; som.position.y = .05; pivo.add(f.G); const pl = placa(c); g.add(cx, som, pivo, pl); g.scale.setScalar(e); g.position.set(x, 0, s * z * (l ? 1.05 : 1)); S.add(g);
+        if (bo) { bo.g.rotation.y = (l ? 0 : Math.PI) + (bo.tipo === 'dragao' ? .75 * (x < 0 ? 1 : -1) * s : 0); bo.g.scale.setScalar(bo.h); } else f.G.rotation.y = l ? 0 : Math.PI;
+        tropa.push({ l, c, g, pivo, pl, t: 0, i: tropa.length, ...f }); await new Promise(r => setTimeout(r, 0)); if (ger !== geracao) return;
+      }
+    }
+    function moveCampo(dt) {
+      for (const a of tropa) {
+        a.t += dt; const n = calmo ? 1 : lim((a.t - .1) / .8), q = sm(n), vo = a.c.voa ? .4 + (calmo ? 0 : .06 * Math.sin(agora * 1.9 + a.i)) : 0;
+        if (a.bo) { a.bo.corte.constant = n < 1 ? -.04 : 1e3; a.pivo.position.y = .05 + vo * q - (1 - q) * a.h * 1.02; a.bo.passo(calmo ? 0 : dt); } else { a.u.uT.value += dt; a.pivo.position.y = .05 + vo * q; a.pivo.rotation.x = -(1 - q) * 1.5 * (a.l ? 1 : -1); }
+        a.pl.position.set(0, a.h + vo + .3, 0); a.pl.material.opacity = q;
+      }
+    }
     const boca = a => { if (a.bo) return (a.bo.tipo === 'dragao' || a.c.cl === 'Nagas' ? a.bo.bocaP : a.bo.maoP).clone().applyMatrix4(a.bo.g.matrixWorld); const [bx, by] = a.c.boca || [.5, .82]; const lx = (bx - .5) * a.w, v = new T.Vector3(lx, by * a.h, .14 * a.h); a.pivo.updateWorldMatrix(true, true); return v.applyMatrix4(a.G.matrixWorld); };
     const peito = a => new T.Vector3(a.g.position.x + a.pivo.position.x, a.pivo.position.y + a.h * .52, .15);
 
@@ -1708,13 +2190,15 @@ const Duelo3D = (() => {
         a.pivo.position.set(p.x, .08 + p.y + vo * (.42 + (calmo ? 0 : .07 * Math.sin(agora * 1.9 + a.l) - bate * .025 * a.c.esc)), p.z + .15); a.som.position.x = p.x; a.som.position.z = p.z + .15; a.som.material.opacity = n * (a.c.voa ? .55 : .85); a.aura.material.opacity = .13 + .5 * Math.sin(Math.PI * n);
         a.G.children.forEach((m, i) => { m.material.emissive.setRGB(1, 1 - p.tom * .8, 1 - p.tom * .85); m.material.emissiveIntensity = (i ? .06 : .4) + p.tom * .8; });
       }
+      if (tropa.length) moveCampo(dt);
       for (let i = 0; i < NP; i++) { const q = P[i]; if (q.v <= 0) { as[i] = 0; continue; } q.v -= dt; const k = 1 - lim(q.v / q.d), f = Math.exp(-q.at * dt); if (q.fn) q.fn(q, k, dt); else { q.vx *= f; q.vy = q.vy * f - q.g * dt; q.vz *= f; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < .03 && q.g > 0) { q.y = .03; q.vy *= -.3; } }
         ap[i * 3] = q.x; ap[i * 3 + 1] = q.y; ap[i * 3 + 2] = q.z; as[i] = q.t0 + (q.t1 - q.t0) * k; const j = Math.min(q.k.length - 2, Math.floor(k * (q.k.length - 1))); _c.copy(q.k[j]).lerp(q.k[j + 1], k * (q.k.length - 1) - j); const o = q.op * Math.min(1, k * 12) * (1 - k * k); ac[i * 4] = _c.r; ac[i * 4 + 1] = _c.g; ac[i * 4 + 2] = _c.b; ac[i * 4 + 3] = q.luz ? -o : o; }
       for (const n of ['position', 'cor', 'tam']) gp.attributes[n].needsUpdate = true;
       // câmera: acompanha quem age e abre para caber os dois
       const e = 1 - Math.exp(-dt * 4.2); foco += (focoA - foco) * e; zoom += (zoomA - zoom) * e; larg += (largA - larg) * e; alt += (altA - alt) * e; yaw += (yA + mx * .5 - yaw) * e * 1.6; pit += (pA + my * .22 - pit) * e * 1.6; vira += (viraA - vira) * e * 1.7; treme *= Math.exp(-dt * 6);
       const w = el.clientWidth || 300, h = el.clientHeight || 300; if (R.domElement.clientWidth !== w || R.domElement.clientHeight !== h) { R.setSize(w, h, true); cam.aspect = w / h; cam.updateProjectionMatrix(); mp.uniforms.esc.value = h * R.getPixelRatio() * 1.6; }
-      const tg = Math.tan(cam.fov * Math.PI / 360), r = Math.max(larg / (2 * tg * cam.aspect), alt * 2.75 / (2 * tg)) / zoom + .8, Y = yaw * (1 - vira), Q = pit * (1 - vira), tr = calmo ? 0 : treme * Math.sin(agora * 62); cam.position.set(foco + Math.sin(Y) * Math.cos(Q) * r, alt * .95 + Math.sin(Q) * r + tr, Math.cos(Y) * Math.cos(Q) * r); cam.lookAt(foco, alt * .8 + tr * .5, 0); clarao.quaternion.copy(cam.quaternion);
+      const tg = Math.tan(cam.fov * Math.PI / 360), r = Math.max(larg / (2 * tg * cam.aspect), alt * 2.75 / (2 * tg)) / zoom + .8, Y = yaw * (1 - vira), Q = pit * (1 - vira), tr = calmo ? 0 : treme * Math.sin(agora * 62); cam.position.set(foco + Math.sin(Y) * Math.cos(Q) * r, alt * .95 + Math.sin(Q) * r + tr, Math.cos(Y) * Math.cos(Q) * r); cam.lookAt(foco, alt * .8 + tr * .5, 0);
+      if (tropa.length) { const d = Math.max(3.1 / (2 * tg * cam.aspect), 3.9 / (2 * tg)) + (tropa.every(a => Math.abs(a.g.position.z) < 2) ? .7 : 2.2), Yc = yaw * .9, Qc = Math.max(.3, pit + (cam.aspect < 1 ? .14 : 0)); cam.position.set(Math.sin(Yc) * Math.cos(Qc) * d, .6 + Math.sin(Qc) * d, Math.cos(Yc) * Math.cos(Qc) * d); cam.lookAt(0, .55, -.1); } clarao.quaternion.copy(cam.quaternion); frente.position.copy(cam.position); frente.target.position.set(foco, .6, 0);
       if (!cego) { R.render(S, cam); feitos++; }
     }
     let feitos = 0, parado = false, pedido = 0; const ritmo = op.ritmo || 1, laco = n => { if (!vivo || parado) return; pedido = requestAnimationFrame(laco); const dt = Math.min(.05, (n - ult) / 1000 || .016) * ritmo; ult = n; if (!manual) quadro(dt); }; pedido = requestAnimationFrame(laco);
@@ -1833,8 +2317,8 @@ const Duelo3D = (() => {
       if (o.morreu) { const cor = (GOLPES[b.c.cl] || GOLPES.Humanos).c, v = peito(b); estoura(v.x, v.y, .3, 40, 2.4, cor); await roda(.45, t => { b.nasce = 1 - sm(t / .45); }); }
       for (const x of [a, b]) Object.assign(x.pose, { x: 0, y: 0, z: 0, gira: 0, b: 0, g: 0, a: 0, r: 0, f: 0, tom: 0, tz: 0 }); enquadra();
     }
-    return { poe, golpe, cenario, pausa, pula, zera, quadros: () => feitos, nitidez: n => { R.setPixelRatio(Math.min(devicePixelRatio || 1, n)); mp.uniforms.esc.value = el.clientHeight * R.getPixelRatio() * 1.6; }, info: () => ({ ...R.info.memory, programas: R.info.programs.length, fila: fila.length }), el: R.domElement, gira: (dx, dy) => { yA = lim(yA + dx, -.6, .6); pA = lim(pA + dy, .04, .8); }, mira: m => { mx = m.x || 0; my = m.y || 0; }, tira: l => { if (!A[l]) return; some(A[l]); A[l] = null; arruma(); enquadra(); },
-      avanca: (s, cego) => { manual = true; for (let i = 0; i < Math.round(s * 60); i++) quadro(1 / 60, cego); if (!s) R.render(S, cam); }, atores: A, fim: () => { vivo = false; tiraLugar(); A.forEach(some); cancelAnimationFrame(pedido); R.dispose(); R.forceContextLoss(); R.domElement.remove(); } };
+    return { poe, golpe, campo, tiraCampo, olha: (y, p) => { yA = y; pA = p; }, cenario, pausa, pula, zera, quadros: () => feitos, nitidez: n => { R.setPixelRatio(Math.min(devicePixelRatio || 1, n)); mp.uniforms.esc.value = el.clientHeight * R.getPixelRatio() * 1.6; }, info: () => ({ ...R.info.memory, programas: R.info.programs.length, fila: fila.length }), el: R.domElement, gira: (dx, dy) => { yA = lim(yA + dx, -1.2, 1.2); pA = lim(pA + dy, .04, .8); }, mira: m => { mx = m.x || 0; my = m.y || 0; }, tira: l => { if (!A[l]) return; some(A[l]); A[l] = null; arruma(); enquadra(); },
+      avanca: (s, cego) => { manual = true; for (let i = 0; i < Math.round(s * 60); i++) quadro(1 / 60, cego); if (!s) R.render(S, cam); }, atores: A, fim: () => { vivo = false; tiraLugar(); tiraCampo(); A.forEach(some); cancelAnimationFrame(pedido); R.dispose(); R.forceContextLoss(); R.domElement.remove(); } };
   }
   return { cria, GOLPES };
 })();
@@ -1875,14 +2359,28 @@ const Cena = (() => {
     try {
       const [a, b, fundo, chao] = await Promise.all([carta(atacante), alvo && pode(alvo.id) ? carta(alvo) : null, Arte.imagem(Arte.cenario(lugar)), Arte.imagem(Arte.cenario(lugar, 'chao'))]); if (!a || pulou || falhou) return;
       c.querySelector('p').innerHTML = titulo; if (lugar !== noLugar) { D.cenario(fundo && { fundo, chao }); noLugar = lugar; } c.hidden = false; const L = atacante.p, q0 = D.quadros(), ini = performance.now(); D.pausa(false); if (b) D.poe(1 - L, b, { pronto: true });
+      D.olha(-.8, .4); // por trás do seu personagem: ele de costas, o inimigo de frente
       const roteiro = (async () => { await D.poe(L, a); if (pulou) return; if (golpe && b) await D.golpe(L, golpe); else await new Promise(r => setTimeout(r, calmo() ? 900 : 350)); })();
       await Promise.race([roteiro, solta]); const s = (performance.now() - ini) / 1000, fps = (D.quadros() - q0) / s; if (s > 1 && !document.hidden) { if (fps < 14) { lentas++; D.nitidez(1); if (lentas > 2) falhou = true; } else lentas = 0; }
       if (pulou) await D.pula(roteiro);
     } catch (e) { console.warn('cena pulada', e); falhou = true; }
     finally { clearTimeout(vigia); document.removeEventListener('visibilitychange', oculta); pulo = null; c.hidden = true; if (D) { D.pausa(true); D.zera(); D.tira(0); D.tira(1); if (falhou || caiu) encerra(); } }
   }
+  // Visão do campo: todos os personagens de um local em pé. L: [{ id, p, f }]. Fica aberta até fechar.
+  async function campo(L, titulo, lugar) {
+    const c = el(); if (pulo || falhou || !motor()) return false; let sai; const solta = new Promise(r => { sai = r; }); pulo = sai;
+    const oculta = () => document.hidden && sai(); document.addEventListener('visibilitychange', oculta); const dica = c.querySelector('span'), velha = dica.textContent; let x0 = null, andou = 0;
+    const baixa = e => { x0 = [e.clientX, e.clientY]; andou = 0; }, move = e => { if (!x0) return; const dx = e.clientX - x0[0], dy = e.clientY - x0[1]; andou += Math.abs(dx) + Math.abs(dy); x0 = [e.clientX, e.clientY]; D?.gira(-dx * .006, dy * .004); }, solto = () => { x0 = null; };
+    const clica = e => { if (andou > 12) { e.stopImmediatePropagation(); andou = 0; } }; c.addEventListener('click', clica, true); c.onclick = () => sai(); c.addEventListener('pointerdown', baixa); c.addEventListener('pointermove', move); addEventListener('pointerup', solto);
+    try {
+      const [cs, fundo, chao] = await Promise.all([Promise.all(L.map(async x => ({ l: x.p, c: await carta(x) }))), Arte.imagem(Arte.cenario(lugar)), Arte.imagem(Arte.cenario(lugar, 'chao'))]);
+      if (D && !caiu) { D.cenario(fundo && { fundo, chao }); noLugar = lugar; c.querySelector('p').innerHTML = titulo; dica.textContent = 'Arraste para girar. Toque para voltar à mesa.'; c.hidden = false; D.olha(0, .5); D.pausa(false); D.campo(cs.filter(x => x.c)).catch(() => sai()); await solta; }
+    } catch (e) { console.warn('campo fechado', e); }
+    finally { document.removeEventListener('visibilitychange', oculta); c.removeEventListener('click', clica, true); c.removeEventListener('pointerdown', baixa); c.removeEventListener('pointermove', move); removeEventListener('pointerup', solto); pulo = null; c.hidden = true; dica.textContent = velha; if (D) { D.pausa(true); D.zera(); D.tiraCampo(); if (caiu) encerra(); } }
+    return true;
+  }
   function encerra() { const d = D; D = null; caiu = false; noLugar = undefined; pulo?.(); d?.fim(); }
-  return { mostra, pode, encerra, pula: () => pulo?.(), info: () => D?.info(), ligada: () => !!pulo };
+  return { mostra, campo, podeCampo: () => temMotor && !falhou, pode, encerra, pula: () => pulo?.(), info: () => D?.info(), ligada: () => !!pulo };
 })();
 </script>
 <script>
@@ -1958,7 +2456,7 @@ const Rede = (() => {
   }
   const jogada = x => objeto(x) && inteiro(x.uid, 1) && inteiro(x.l, 0, 2) ? { uid: x.uid, l: x.l } : null;
   function leDeck(m) { // null = inválido
-    if (m.aleatorio === true) return { aleatorio: true };
+    if (m.aleatorio === true) return { aleatorio: true }; if (m.misto === true) return { misto: true };
     if (!temNo(CLASSE, m.cl) || !(m.al === '' || (temNo(CLASSE, m.al) && m.al !== m.cl)) || !Array.isArray(m.ids) || m.ids.length !== DECK_N || !m.ids.every(id => temNo(CARTA, id))) return null;
     return erroDeck(m.cl, m.al, m.ids) ? null : { n: m.cl, cl: m.cl, deck: [...m.ids] };
   }
@@ -1985,6 +2483,7 @@ const Rede = (() => {
     const atualiza = p => G ? estado(p) : sala(p);
     function comeca() {
       if (!deck[0] || !deck[1] || !ligado) return; let [a, b] = deck, rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+      if (a.misto) a = deckMisto(rnd); if (b.misto) b = deckMisto(rnd);
       if (a.aleatorio && b.aleatorio) [a, b] = sorteiaDois(rnd); else if (a.aleatorio) a = sorteiaDeck(b.n, rnd); else if (b.aleatorio) b = sorteiaDeck(a.n, rnd);
       G = novaPartida(a.cl, b.cl, crypto.getRandomValues(new Uint32Array(1))[0], a.deck, b.deck); G.id = sorteia(6); passo++; feito = [false, false]; resp = [null, null]; rev = [false, false]; todos([]);
     }
@@ -2082,22 +2581,32 @@ const img = Arte.mini, retrato = Arte.retrato;
 const CHA = 'linhagens-anim', ANIM = ['completas', 'rápidas', 'desligadas']; let anim = ANIM[0]; try { anim = ANIM.find(x => x === localStorage.getItem(CHA)) || anim; } catch { }
 const botaoAnim = () => `<button class="sec" data-a="anim">Animações: ${anim}</button>`;
 
+// Relógio de cada turno, em segundos, e da janela de reação. Entre duas pessoas ele vale sempre; contra o computador dá para desligar.
+const TEMPO = [10, 10, 10, 10, 10, 20], TEMPO_REACAO = 10, CHR = 'linhagens-relogio'; let comRelogio = true; try { comRelogio = localStorage.getItem(CHR) !== 'nao'; } catch { }
+const botaoRel = () => `<button class="sec" data-a="rel">Relógio: ${comRelogio ? 'ligado' : 'desligado'}</button>`;
+
 function cartaH(id, o = {}) {
   const d = CARTA[id], base = o.base ?? d.p, f = o.f ?? base, cu = o.custo ?? d.cost;
   return `<button class="carta ${Moldura.classe(d)} ${d.ty} ${(o.cls || '') + (o.esc ? ' esc' : '')}" ${o.at || ''} aria-label="${id}, custo ${cu}${d.magia ? ', ' + d.ty : ', força ' + f}${o.esc ? ', com Escudo' : ''}"><span class="im">${img(id)}</span><span class="c">${cu}</span>${d.magia ? '' : `<span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>`}<span class="n">${id}</span></button>`;
 }
-// Criatura na mesa, vista de cima: a carta deitada no chão do local. O personagem em pé aparece na cena de duelo.
+// Criatura na mesa: a carta deitada no chão do local e o personagem em pé sobre ela. Quem voa flutua.
 function peca(x, f, o = {}) {
-  const d = CARTA[x.id];
-  return `<button class="peca ${Moldura.classe(d)} ${d.ty} ${x.esc ? 'esc' : ''} ${o.cls || ''}" ${o.at || ''} data-uid="${x.uid}" aria-label="${x.id}, força ${f}${x.esc ? ', com Escudo' : ''}"><span class="im">${img(x.id)}</span><span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>${o.custo === undefined ? '' : `<span class="c">${o.custo}</span>`}${o.dif ? `<span class="dif ${o.dif > 0 ? 'mais' : 'menos'}">${o.dif > 0 ? '+' : ''}${o.dif}</span>` : ''}</button>`;
+  const d = CARTA[x.id], em = Arte.tem(x.id, 'fig'), fis = em && fisicoDe(x.id);
+  return `<button class="peca ${Moldura.classe(d)} ${d.ty} ${x.esc ? 'esc' : ''} ${em ? 'em' : ''} ${fis?.voa ? 'voa' : ''} ${o.cls || ''}" ${o.at || ''} ${em ? `style="--e:${Math.min(1, .8 + .13 * fis.esc).toFixed(2)}"` : ''} data-uid="${x.uid}" aria-label="${x.id}, força ${f}${x.esc ? ', com Escudo' : ''}"><span class="im">${img(x.id)}</span>${em ? `<span class="fig" data-fig="${x.uid}" data-id="${x.id}"></span>` : ''}<span class="nome">${x.id}</span><span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>${o.custo === undefined ? '' : `<span class="c">${o.custo}</span><span class="volta" aria-hidden="true">✕</span>`}${o.dif ? `<span class="dif ${o.dif > 0 ? 'mais' : 'menos'}">${o.dif > 0 ? '+' : ''}${o.dif}</span>` : ''}</button>`;
+}
+// As figuras são reaproveitadas entre um desenho da mesa e outro, para não piscar.
+const figuras = new Map();
+function poeFiguras() {
+  const vivas = new Set(); for (const e of app.querySelectorAll('[data-fig]')) { const k = e.dataset.fig + e.dataset.id; vivas.add(k); let m = figuras.get(k); if (!m) { m = new Image(); m.alt = ''; m.draggable = false; m.src = Arte.url(e.dataset.id, 'fig'); figuras.set(k, m); } m.style.animationDelay = `${-(performance.now() + e.dataset.fig * 700) % 3600}ms`; e.append(m); }
+  for (const k of figuras.keys()) if (!vivas.has(k)) figuras.delete(k);
 }
 // Escolhe colunas e tamanho para as cartas ocuparem o espaço que existir, na mesa e na mão.
 function arruma() {
   if (!$('.mesa')) return; const lug = [...app.querySelectorAll('.lugar')], L = $('.locais'); L.style.removeProperty('--hl'); L.style.setProperty('--hl', Math.max(...lug.map(e => e.offsetHeight)) + 'px');
   const lados = [...app.querySelectorAll('.lado')], W = lados[0].clientWidth, H = Math.min(...lados.map(e => e.clientHeight));
   for (const e of lados) { // sempre com lugar para 4 cartas, em 2 x 2 ou no formato que couber melhor: assim as cartas não mudam de tamanho
-    const n = Math.max(VAGAS, e.children.length); let m = { w: 0 }; for (let c = 2; c <= 4; c++) { const w = Math.min(W / c, H / Math.ceil(n / c) / 1.2, 150); if (w > m.w + 1) m = { w, c }; }
-    e.style.setProperty('--w', Math.floor(m.w - 4) + 'px'); e.style.setProperty('--larg', Math.floor(m.w) * m.c + 2 + 'px');
+    const n = Math.max(VAGAS, e.children.length); let m = { w: 0 }; for (let c = 2; c <= 4; c++) { const w = Math.min(W / c, H / Math.ceil(n / c) / 1.2, 150); if (w > m.w + 1) m = { w, c }; } if (e.children.length === 1) m = { w: Math.min(W * .78, H / 1.2, 150, m.w * 1.45), c: 1 };
+    e.style.setProperty('--w', Math.floor(m.w - 4) + 'px'); e.classList.toggle('comnome', m.w >= 84); e.style.setProperty('--larg', Math.floor(m.w) * m.c + 2 + 'px');
   }
   const M = $('.mao'), C = [...M.children], w = Math.min(M.clientHeight / 1.2 - 8, 124), passo = C.length > 1 ? Math.min(w + 8, (M.clientWidth - w - 8) / (C.length - 1)) : 0, x0 = (M.clientWidth - w - passo * (C.length - 1)) / 2;
   C.forEach((e, i) => { e.style.width = w + 'px'; e.style.left = x0 + i * passo + 'px'; e.style.setProperty('--z', i + 1); }); M.classList.toggle('junta', passo < w * .8);
@@ -2106,14 +2615,17 @@ addEventListener('resize', arruma); document.fonts?.ready.then(arruma);
 const descreve = id => { const d = CARTA[id]; return `${d.req ? `Combo: precisa de ${d.req} em jogo. ` : ''}${d.txt || 'Sem efeito, só força.'}`; };
 
 /* ---------- início, construtor de decks e galeria ---------- */
+// Ficha curta: tipo, classe, custo e força, em palavras.
+const fichaCurta = id => { const d = CARTA[id]; return `${TERRENO[id] ? 'Terreno' : maius(d.ty)}${d.cl ? ', ' + d.cl : ''}, custo ${d.cost}${d.magia ? '' : `, força ${d.p}`}`; };
 const maius = s => s[0].toUpperCase() + s.slice(1);
-const cabeca = (tit, sub, volta) => `<div class="topo"><div><h1>${tit}</h1><p>${sub}</p></div><div class="acoes"><span class="frag">${frags(salvo.frag)}</span>${volta ? '<button class="sec" data-v="inicio">Voltar</button>' : ''}${volta ? '' : botaoAnim()}<button class="sec" data-a="regras">Como jogar</button></div></div>`;
+const cabeca = (tit, sub, volta) => `<div class="topo"><div><h1>${tit}</h1><p>${sub}</p></div><div class="acoes"><span class="frag">${frags(salvo.frag)}</span>${volta ? '<button class="sec" data-v="inicio">Voltar</button>' : ''}${volta ? '' : botaoAnim() + botaoRel()}<button class="sec" data-a="regras">Como jogar</button></div></div>`;
 function menu() { G = null; ({ inicio: telaInicial, construtor, galeria, historia, dois: telaDois })[vista](); }
 function telaInicial() {
   const leque = ['Vermithrax, o Céu em Chamas', 'Serafiel, Lâmina da Aurora', 'Ghorruum, o Fundo do Mar', 'Ilyra, a Última Flecha', 'Azhkar, Senhor dos Contratos'];
   app.innerHTML = cabeca('As 21 Linhagens', 'Três locais, seis turnos e um clima que muda tudo.') + `<div class="inicio"><div class="leque" aria-hidden="true">${leque.map(id => `<div><span class="quadro">${Arte.url(id) ? `<img src="${Arte.url(id)}" alt="">` : img(id)}<b>${id}</b></span></div>`).join('')}</div>
   <div class="modos">${salvo.G ? '<button class="ouro" data-a="voltar"><b>Continuar partida</b><span>Volta ao turno em que você parou</span></button>' : ''}
   <button data-a="aleatoria"><b>Partida aleatória</b><span>O jogo sorteia o seu deck e o do oponente</span></button>
+  <button data-a="misto"><b>Cartas misturadas</b><span>Os dois decks vêm com cartas de todas as classes, sorteadas</span></button>
   <button data-v="construtor"><b>Escolher meu deck</b><span>Escolha uma das 21 classes ou monte suas 21 cartas</span></button>
   <button data-a="dois"><b>Dois jogadores</b><span>Jogue com alguém perto, por Wi-Fi, IP ou Bluetooth</span></button>
   <button class="sec" data-v="galeria"><b>Ver todas as cartas</b><span>${Object.values(CARTA).filter(c => !c.ficha).length} cartas, com filtro por classe e tipo</span></button>
@@ -2144,15 +2656,15 @@ function galeria() {
   const tipos = ['criatura', 'lendária', 'feitiço', 'reação', 'combo', 'clima', 'campo'];
   const L = Object.values(CARTA).filter(c => !c.ficha && (!filtro.cl || CLASSE[filtro.cl].deck.includes(c.n)) && (!filtro.ty || c.ty === filtro.ty));
   app.innerHTML = cabeca('Todas as cartas', `<span aria-live="polite">${L.length} ${L.length === 1 ? 'carta' : 'cartas'}</span>`, true) + `<div class="gal"><div class="monta"><label for="fcl">Classe<select id="fcl"><option value="">Todas</option>${nomes.map(n => `<option ${n === filtro.cl ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label for="fty">Tipo<select id="fty"><option value="">Todos</option>${tipos.map(n => `<option value="${n}" ${n === filtro.ty ? 'selected' : ''}>${maius(n)}</option>`).join('')}</select></label></div>
-  <div class="grade">${L.map(c => `<article>${cartaH(c.n, { at: `data-ver="${c.n}"` })}<div><b>${c.n}</b><small>${TERRENO[c.n] ? 'Terreno' : maius(c.ty)}${c.cl ? ', ' + c.cl : ''}</small><p>${descreve(c.n)}</p></div></article>`).join('')}</div></div>`;
+  <div class="grade">${L.map(c => `<article>${cartaH(c.n, { at: `data-ver="${c.n}"` })}<div><b>${c.n}</b><small>${TERRENO[c.n] ? 'Terreno' : maius(c.ty)}${c.cl ? ', ' + c.cl : ''}</small><p><strong>O que faz:</strong> ${CAMPOS[c.n] || TERRENO[c.n]?.txt || descreve(c.n)}</p>${LENDA[c.n] ? `<p class="quemq">${LENDA[c.n]}</p>` : ''}</div></article>`).join('')}</div></div>`;
 }
 // Carta ampliada: frente em 3D e verso com a ficha física.
 const temGiro = () => App.tem ? App.temGiro : isSecureContext && 'DeviceOrientationEvent' in window && matchMedia('(pointer:coarse)').matches;
 async function verCarta(id, atual) { // atual: { f, esc } da carta em jogo
   const d = CARTA[id], ks = Object.keys(CHAVES).filter(k => d.txt.includes(k)), fis = fisicoDe(id), f = atual?.f ?? d.p, grande = Arte.url(id), local = CAMPOS[id] || TERRENO[id]?.txt, linha = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`;
-  abre(`<div class="amp"><div class="palco"><div class="vira"><div class="c3d ${Moldura.classe(d)} ${d.ty}"><div class="c3d-im">${grande ? `<img src="${grande}" alt="">` : img(id)}</div><div class="c3d-br"></div><div class="c3d-mo"></div><span class="c">${d.cost}</span>${d.magia ? '' : `<span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>`}<b class="nm" style="--l:${id.length}">${id}</b></div>
+  abre(`<div class="amp"><div class="palco"><div class="vira"><div class="c3d ${Moldura.classe(d)} ${d.ty}"><div class="c3d-im">${grande ? `<img src="${grande}" alt="">` : img(id)}</div><div class="c3d-br"></div><div class="c3d-mo"></div><span class="c">${d.cost}</span>${d.magia ? '' : `<span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>`}<p class="ef">${local || descreve(id)}</p><b class="nm" style="--l:${id.length}">${id}</b></div>
   ${fis ? `<div class="verso" aria-hidden="true"><b>${id}</b><canvas width="600" height="420"></canvas><dl>${linha('Altura', txtAlt(fis.alt))}${linha('Peso', txtPeso(fis.peso))}${linha('Movimento', fis.voa ? 'Voa' : 'No chão')}</dl></div>` : ''}</div></div>
-  <div class="amptx"><h2>${id}</h2><p class="tipo">${TERRENO[id] ? 'Terreno' : maius(d.ty)}${d.cl ? ', ' + d.cl : ''}. Custo ${d.cost}${d.magia ? '' : `, força ${d.p}`}${!d.magia && f !== d.p ? ` (agora ${f})` : ''}.</p><p>${local || descreve(id)}</p>${ks.map(k => `<p><b>${k}:</b> ${CHAVES[k]}</p>`).join('')}<div class="ac">${fis ? '<button class="sec" data-a="verso" aria-pressed="false">Ver verso</button>' : ''}${temGiro() && grande ? `<button class="sec" data-a="giro">${Carta3D.ligado() ? 'Desligar giroscópio' : 'Ligar giroscópio'}</button>` : ''}<button data-a="fecha">Fechar</button></div><p class="nota" role="status"></p></div></div>`, 'cartao');
+  <div class="amptx"><h2>${id}</h2><p class="tipo">${TERRENO[id] ? 'Terreno' : maius(d.ty)}${d.cl ? ', ' + d.cl : ''}. Custo ${d.cost}${d.magia ? '' : `, força ${d.p}`}${!d.magia && f !== d.p ? ` (agora ${f})` : ''}.</p><h3>O que faz</h3><p>${local || descreve(id)}</p>${ks.map(k => `<p><b>${k}:</b> ${CHAVES[k]}</p>`).join('')}<h3>Como usar</h3><p>${TIPO_EXPLICA[d.ty] || TIPO_EXPLICA.criatura}</p>${LENDA[id] ? `<h3>Quem é</h3><p>${LENDA[id]}${fis ? ` Mede ${txtAlt(fis.alt)}, pesa ${txtPeso(fis.peso)}${fis.voa ? ' e voa' : ''}.` : ''}</p>` : ''}<div class="ac">${fis ? '<button class="sec" data-a="verso" aria-pressed="false">Ver verso</button>' : ''}${temGiro() && grande ? `<button class="sec" data-a="giro">${Carta3D.ligado() ? 'Desligar giroscópio' : 'Ligar giroscópio'}</button>` : ''}<button data-a="fecha">Fechar</button></div><p class="nota" role="status"></p></div></div>`, 'cartao');
   if (Carta3D.ligado()) App.giro(true);
   const el = dlg.querySelector('.c3d'), [im, pr, fg] = await Promise.all([Arte.imagem(grande), Arte.imagem(Arte.url(id, 'prof')), Arte.imagem(Arte.url(id, 'fig'))]); if (!el.isConnected) return;
   if (im) { let prof = pr; if (!prof) { prof = document.createElement('canvas'); prof.width = prof.height = 2; } Carta3D.monta(el, im, prof); }
@@ -2167,10 +2679,11 @@ function silhuetas(cv, fis, fg) {
   g.font = '500 38px "Alegreya Sans",sans-serif'; g.textAlign = 'center'; g.fillText('Pessoa de 1,75 m', X, 400); g.fillStyle = '#ffb066'; g.fillText(txtAlt(fis.alt), Math.min(x, 150), 400);
 }
 // Modo aleatório: mostra os dois decks sorteados antes do turno 1. Não toca na classe nem no deck salvos.
-function mostraSorteio() {
-  par2 = sorteiaDois(); G = null; rodada++;
-  const lado = (o, t) => `<section><h2>${t}: ${o.n}</h2><div class="ret">${retrato(o.cl)}</div><p>${o.d.replace(/\.$/, '')}.${o.al ? ` Classes ${o.cl} e ${o.al}.` : ''}</p><p><b>${CLASSE[o.cl].traco}:</b> ${CLASSE[o.cl].tt}</p><div class="deck">${[...o.deck].sort(porCusto).map(id => cartaH(id, { at: `data-ver="${id}"` })).join('')}</div></section>`;
-  app.innerHTML = cabeca('Decks sorteados', `${vence(par2[0].cl, par2[1].cl) ? 'Sua classe tem vantagem' : par2[0].cl === par2[1].cl ? 'Mesma classe principal, sem vantagem' : 'O oponente tem vantagem de classe'}. Toque em uma carta para ler.`, true) + `<div class="acsort"><button data-a="comecar">Começar partida</button><button class="sec" data-a="aleatoria">Sortear de novo</button></div><div class="sorteio">${lado(par2[0], 'Você')}${lado(par2[1], 'Oponente')}</div>`; scrollTo(0, 0);
+let sortMisto = false;
+function mostraSorteio(misto = false) {
+  sortMisto = misto; par2 = misto ? [deckMisto(), deckMisto()] : sorteiaDois(); G = null; rodada++;
+  const lado = (o, t) => `<section><h2>${t}: ${o.n}</h2><div class="ret">${retrato(o.cl)}</div><p>${o.d.replace(/\.$/, '')}.${o.al ? ` Classes ${o.cl} e ${o.al}.` : ''}${o.misto ? ` Classe líder: ${o.cl}.` : ''}</p><p><b>${CLASSE[o.cl].traco}:</b> ${CLASSE[o.cl].tt}</p><div class="deck">${[...o.deck].sort(porCusto).map(id => cartaH(id, { at: `data-ver="${id}"` })).join('')}</div></section>`;
+  app.innerHTML = cabeca(misto ? 'Cartas misturadas' : 'Decks sorteados', `${vence(par2[0].cl, par2[1].cl) ? 'Sua classe tem vantagem' : par2[0].cl === par2[1].cl ? 'Mesma classe principal, sem vantagem' : 'O oponente tem vantagem de classe'}. Toque em uma carta para ler.`, true) + `<div class="acsort"><button data-a="comecar">Começar partida</button><button class="sec" data-a="${misto ? 'misto' : 'aleatoria'}">Sortear de novo</button></div><div class="sorteio">${lado(par2[0], 'Você')}${lado(par2[1], 'Oponente')}</div>`; scrollTo(0, 0);
 }
 function gravaDeck(al, ids) { salvo.decks[salvo.cl] = { al, ids }; guarda(); const y = scrollY; menu(); scrollTo(0, y); }
 function abre(h, cls = '') { dlg.className = cls; dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; const t = dlg.querySelector('h2'); t.tabIndex = -1; t.focus({ preventScroll: true }); }
@@ -2183,7 +2696,7 @@ function mantemFoco(desenha) {
   focoGuardado = e ? null : chave; if (e) e.focus({ preventScroll: true });
 }
 function regras() {
-  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 3 locais. No fim, quem tiver mais força em 2 locais vence.</li><li>Jogue quantas cartas a sua mana pagar. Você começa com 3 de mana e ganha 1 a mais por turno, até 8. O que sobra não acumula. A cada turno você compra 2 cartas e guarda até ${MAO_MAX} na mão.</li><li>Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Combo: jogue a criatura pedida e a carta de combo, no mesmo turno se quiser. Quando dá para fazer um, as cartas brilham na sua mão.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Todo deck tem o terreno da própria classe: jogue-o para trocar um local e dar vantagem às suas cartas ali.</li><li>Um campo de família dá +1 às cartas dessa família. Com o clima certo, vira um Fenômeno: mais +3 no local para quem tiver uma carta da família ali.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li><li>Para ver uma carta grande, em 3D e com o verso, toque nela na mesa ou segure o dedo nela na mão.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
+  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 3 locais. No fim, quem tiver mais força em 2 locais vence.</li><li>Jogue quantas cartas a sua mana pagar. Você começa com 3 de mana e ganha 1 a mais por turno, até 8. O que sobra não acumula. A cada turno você compra 2 cartas e guarda até ${MAO_MAX} na mão.</li><li>Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Mudou de ideia? Toque na carta que você pôs, arraste-a de volta ou use Recolher. Isso vale só para as cartas do turno atual: depois de Confirmar jogada, elas ficam na mesa até o fim.</li><li>O relógio dá 10 segundos nos turnos 1 a 5 e 20 segundos no turno 6. Quando zera, vale o que estiver na mesa. Contra o computador, ele para enquanto você lê uma carta.</li><li>Toque em um local para ver o campo de batalha: seus personagens de costas e os inimigos de frente.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Combo: jogue a criatura pedida e a carta de combo, no mesmo turno se quiser. Quando dá para fazer um, as cartas brilham na sua mão.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Todo deck tem o terreno da própria classe: jogue-o para trocar um local e dar vantagem às suas cartas ali.</li><li>Um campo de família dá +1 às cartas dessa família. Com o clima certo, vira um Fenômeno: mais +3 no local para quem tiver uma carta da família ali.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li><li>Para ver uma carta grande, em 3D e com o verso, toque nela na mesa ou segure o dedo nela na mão.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
 }
 
 /* ---------- partida ---------- */
@@ -2203,14 +2716,15 @@ function desenhaJogo(S, revel) {
     <div class="meio"><span class="pt a ${b > a ? 'g' : ''}">${b}</span><button class="lugar" data-loc="${l}"><span class="im">${L.rev ? img(L.id) : ''}</span><b>${L.rev ? L.id : 'Oculto'}</b><span class="tx">${tranc(L) ? 'Trancado para você neste turno' : L.rev ? (fen ? `${fen}! ` : '') + (CURTO[L.id] || `${TERRENO[L.id].cl}: ${TERRENO[L.id].curto}`) : `Aparece no turno ${l + 1}`}</span></button><span class="pt b ${a > b ? 'g' : ''}">${a}</span></div>
     <div class="lado">${L.lado[0].map(x => carta(l, 0, x)).join('')}${pl.map(x => CARTA[x.id].magia ? magiaPl(x) : peca(x, x.b, { custo: custo(S, 0, x), cls: 'plano', at: `data-tira="${x.uid}"` })).join('')}</div></div>`;
   }).join('')}</div>
-  <div class="painel">${previa(S)}<div class="info" aria-live="polite">${revel || (aguarda ? '<b>Esperando o oponente.</b> Sua escolha já foi enviada.' : '') || (!info && reag ? `<b>Reagir?</b> Você tem ${J.en} de mana sobrando. Escolha uma Reação acesa e um local aceso, ou siga sem reagir.` : '') || (info ? `${info.erro ? `<span class="x">${info.erro}</span> ` : ''}<b>${info.id}.</b> ${info.txt || descreve(info.id)}` : `<b>Turno ${S.turno} de ${TURNOS}.</b> ${S.turno === 1 && !plano.length && !par ? 'Toque em uma carta e depois em um local. Gaste até ' + J.en + ' de mana. ' : ''}${comb.length ? `<b class="cb">Combo pronto:</b> ${comb[0].map(x => x.id).join(' e ')}. ` : ''}${van ? `Sua classe tem vantagem: +${VANTAGEM} em cada local.` : S.cl[0] === S.cl[1] ? 'Sem vantagem de classe.' : `O oponente tem vantagem: +${VANTAGEM} em cada local.`} <b>${CLASSE[S.cl[0]].traco}:</b> ${CLASSE[S.cl[0]].tt}`)}</div>${info && CARTA[info.id] && !revel ? '<button class="sec ver" data-a="ampliar">Ver carta</button>' : ''}</div>
+  <div class="painel">${previa(S)}<div class="info" aria-live="polite">${revel || (aguarda ? '<b>Esperando o oponente.</b> Sua escolha já foi enviada.' : '') || (!info && reag ? `<b>Reagir?</b> Você tem ${J.en} de mana sobrando. Escolha uma Reação acesa e um local aceso, ou siga sem reagir.` : '') || (info ? `${info.erro ? `<span class="x">${info.erro}</span> ` : ''}<b>${info.id}.</b> ${CARTA[info.id] && !info.txt ? `<small>${fichaCurta(info.id)}.</small> <strong>O que faz:</strong> ` : ''}${info.txt || descreve(info.id)}` : `<b>Turno ${S.turno} de ${TURNOS}.</b> ${plano.length && !par ? `Você já pôs ${plano.length} ${plano.length === 1 ? 'carta' : 'cartas'}. Mudou de ideia? Toque na carta com ✕ para ela voltar à mão. ` : S.turno === 1 && !par ? 'Toque em uma carta e depois em um local. Gaste até ' + J.en + ' de mana. ' : ''}${comb.length ? `<b class="cb">Combo pronto:</b> ${comb[0].map(x => x.id).join(' e ')}. ` : ''}${van ? `Sua classe tem vantagem: +${VANTAGEM} em cada local.` : S.cl[0] === S.cl[1] ? 'Sem vantagem de classe.' : `O oponente tem vantagem: +${VANTAGEM} em cada local.`} <b>${CLASSE[S.cl[0]].traco}:</b> ${CLASSE[S.cl[0]].tt}`)}</div>${info && CARTA[info.id] && !revel ? '<button class="sec ver" data-a="ampliar">Ver carta</button>' : ''}</div>
+  <div class="tempo" id="tempo" role="timer" hidden><i></i><b></b></div>
   <div class="mao">${J.mao.filter(x => !plano.some(y => y.uid === x.uid)).map(x => cartaH(x.id, { base: x.b, custo: custo(S, 0, x), cls: (x.uid === sel ? 'sel1 ' : '') + (brilha.has(x.uid) ? 'comb ' : '') + (!par && (reag ? !pode.some(r => r.uid === x.uid) : !brilha.has(x.uid) && semLugar(S, x)) ? 'nao' : ''), at: `data-mao="${x.uid}"` })).join('')}</div>
   <div class="pe">${reag ? `<button class="fim passa" data-a="fim">Não reagir</button>${net ? '<button class="sec" data-a="fugir">Sair</button>' : ''}<span class="en" aria-label="Mana ${livre0}">${livre0}</span><span class="janela">Janela de reação</span>`
     : acabou ? '<button class="sec" data-a="verres">Resultado</button><button class="sec bhist" data-a="hist">Histórico</button><button class="fim" data-a="menu">Tela inicial</button>'
-    : `<button class="sec" data-a="fugir" ${par && !aguarda ? 'disabled' : ''}>Sair</button><button class="sec bhist" data-a="hist">Histórico</button><span class="en" aria-label="Mana ${livre0}"><span>${Math.max(0, livre0)}<small>mana</small></span></span>${revel ? '<button class="pular" data-a="pulaTudo">Pular</button>' : `<button class="fim" data-a="fim" ${par ? 'disabled' : ''}>Encerrar turno</button>`}`}</div></div>
+    : `${plano.length && !par ? '<button class="sec" data-a="recolhe">Recolher</button>' : `<button class="sec" data-a="fugir" ${par && !aguarda ? 'disabled' : ''}>Sair</button>`}<button class="sec bhist" data-a="hist">Histórico</button><span class="en" aria-label="Mana ${livre0}"><span>${Math.max(0, livre0)}<small>mana</small></span></span>${revel ? '<button class="pular" data-a="pulaTudo">Pular</button>' : `<button class="fim" data-a="fim" ${par ? 'disabled' : ''}>${plano.length && !par ? 'Confirmar jogada' : 'Encerrar turno'}</button>`}`}</div></div>
   <aside class="hist" aria-label="Histórico da partida"><header><h3>Histórico</h3><button class="sec cj" data-a="regras">Como jogar</button><button class="sec" data-a="hist">Fechar</button></header><div class="rola">${historico(S)}</div></aside></div>`;
   const ro = $('.rola'); ro.scrollTop = ro.scrollHeight;
-  antes = agora; arruma();
+  antes = agora; poeFiguras(); arruma(); mostraTempo();
 }
 // Texto curto do local, para caber inteiro na mesa. O completo aparece ao tocar.
 const CURTO = { 'Floresta Ancestral': 'Fim do turno: a mais fraca ganha +1.', 'Fossa Abissal': 'Custo 5 ou mais: +2.', 'Cratera Estelar': 'A 1ª carta de cada um compra 1.', 'Cidadela de Ferro': 'Custo 2 ou menos: +1.', 'Catedral do Crepúsculo': 'Destruiu uma? As outras ganham +2.', 'Vulcão Desperto': 'Fim do turno 5: destrói a mais fraca.', 'Savana Selvagem': 'Carta sozinha: +3.', 'Ruínas Silenciosas': 'Sem efeito.', 'Olho do Furacão': 'Clima vale em dobro nas cartas.', 'Torre dos Ecos': '“Ao Revelar” acontece 2 vezes.', 'Pântano Esquecido': 'Cada carta: -1.', 'Trono Vazio': 'Quem tem mais cartas: +3.', 'Abrigo de Pedra': 'Sem destruição e sem clima.', 'Ponte Quebrada': 'Só 2 cartas por lado.' };
@@ -2224,7 +2738,7 @@ const frags = n => `${n} ${n === 1 ? 'fragmento' : 'fragmentos'}`;
 async function aviso(t, ms = 1000) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); await espera(ms); a.classList.remove('on'); }
 let pedida = null, reagDesde = 0; // pedida: partida nova à espera da confirmação de abandonar a atual
 function comecaCom(eu, op, modo) { // eu e op: { n, cl, deck }
-  if (net) { usaMeu = modo === 'escolha'; vista = 'dois'; return menu(); } // montou o deck com a sala aberta: volta para ela
+  if (net) { usaMeu = modo === 'misto' ? 'misto' : modo === 'escolha'; vista = 'dois'; return menu(); } // montou o deck com a sala aberta: volta para ela
   if (salvo.G) {
     pedida = [eu, op, modo]; const v = Math.min(salvo.frag, valor(salvo.G));
     return abre(`<h2>Abandonar a partida atual?</h2><p>Você tem uma partida no turno ${salvo.G.turno}. Começar outra conta como fuga: ${v ? `você perde ${frags(v)}` : 'você não tem fragmentos a perder'}.</p><div class="ac"><button class="ouro" data-a="abandona">Abandonar e começar</button><button class="sec" data-a="volta1">Continuar a atual</button><button class="sec" data-a="fecha">Cancelar</button></div>`);
@@ -2253,6 +2767,9 @@ function cenas(q, de) {
     return { k, lugar: x.G.loc[c ? c.l : x.i.l]?.rev ? x.G.loc[c ? c.l : x.i.l].id : undefined, atacante: { id: x.i.id, p: x.i.p, f: c ? forca(x.G, c.l, x.i.p, c.c) : d.p }, alvo: frente, golpe: bate ? { perda: v.perda, bloqueou: v.bloqueou, morreu: v.morreu } : null, ms: bate ? 3400 : 1700, nota: (v?.morreu ? 4 : 0) + (bate ? 3 : 0) + (d.ty === 'lendária' ? 3 : 0) + d.cost / 10 };
   }).filter(Boolean).sort((a, b) => b.nota - a.nota), m = new Map(); let t = 0; for (const c of L) if (t + c.ms <= TETO || !m.size) { t += c.ms; m.set(c.k, c); } return m;
 }
+// Carta grande no meio da tela, com nome e efeito, no instante em que é revelada.
+function destaca(id, quem) { const e = $('#destaque'); e.innerHTML = `<div data-a="segue">${cartaH(id)}<p>${quem}</p><p>${CAMPOS[id] || TERRENO[id]?.txt || descreve(id)}</p></div>`; e.hidden = false; }
+function tiraDestaque() { $('#destaque').hidden = true; }
 let naFila = 0; // estados do anfitrião esperando: com algum na fila, a cena é pulada para não atrasar
 // Ponto único da cena de duelo.
 const cenaDuelo = (c, titulo) => anim === 'desligadas' || naFila ? undefined : Cena.mostra(c.atacante, c.alvo, c.golpe, titulo, c.lugar);
@@ -2267,9 +2784,31 @@ async function anima(q, r, de) {
     if (r !== rodada) return false;
     if (x.i.fim) { jogo(x.G, 'Fim do turno.'); await pausa(900 * n); continue; }
     const quem = `<b>${x.i.p ? 'Oponente' : 'Você'}${x.i.reacao ? ' reage' : ''}: ${x.i.id}.</b>`, c = em3d.get(k); if (c && !pulaResto) { await cenaDuelo(c, quem); if (r !== rodada) return false; }
-    jogo(x.G, `${quem} ${descreve(x.i.id)}`); await pausa(x.i.p ? (c ? 1300 : 1500) : (c ? 800 : 1200) * n);
+    if (!pulaResto) { destaca(x.i.id, quem); await pausa(x.i.p ? 1500 : 800 * n); tiraDestaque(); if (r !== rodada) return false; }
+    jogo(x.G, `${quem} ${descreve(x.i.id)}`); await pausa((x.i.p ? 1000 : 800) * n);
   }
   return r === rodada;
+}
+// ---- relógio do turno. Zerou: confirma o que já está na mesa. Contra o computador ele para enquanto a pessoa lê uma carta ou olha o campo.
+let tempo = { k: '', resta: 0, max: 1, ult: 0 };
+const temRelogio = () => !!G && G.fim === null && !ocupado && (!!net || comRelogio);
+function mostraTempo() {
+  const e = $('#tempo'); if (!e) return; const on = temRelogio(); e.hidden = !on; if (!on) return; const k = `${rodada}|${G.turno}|${G.fase}`;
+  if (tempo.k !== k) { const m = (G.fase === 'reacao' ? TEMPO_REACAO : TEMPO[G.turno - 1] || 20) * 1000; tempo = { k, resta: m, max: m, ult: performance.now() }; }
+  const s = Math.max(0, Math.ceil(tempo.resta / 1000)); e.classList.toggle('fimt', s <= 5); e.firstChild.style.transform = `scaleX(${Math.max(0, tempo.resta / tempo.max)})`; const t = `${s} s`; if (e.lastChild.textContent !== t) e.lastChild.textContent = t;
+}
+setInterval(() => {
+  const a = performance.now(), d = a - tempo.ult; tempo.ult = a; if (!temRelogio() || !$('#tempo')) return; const lendo = dlg.open || document.hidden || Cena.ligada();
+  if (!net && (lendo || d > 1500)) return; mostraTempo(); tempo.resta -= d; mostraTempo(); if (tempo.resta > 0) return;
+  if (arr) { arr.f?.remove(); arr = null; clearTimeout(segura); sel = null; } if (Cena.ligada()) Cena.pula(); reagDesde = 0; aviso('Tempo esgotado!', 900); fimT();
+}, 200);
+// Tira uma carta da mesa antes de confirmar: ela volta para a mão e a mana também.
+function recolhe(uid) { plano = planoValido(G, plano.filter(x => x.uid !== uid)); sel = info = null; gravaPlano(); jogo(); }
+// Todos os personagens de um local em pé: os seus de costas, os inimigos de frente.
+async function verCampo(l) {
+  const S = G, L = S.loc[l], T = [1, 0].flatMap(p => L.lado[p].map(c => ({ id: c.id, p, f: forca(S, l, p, c) }))); for (const x of plano) if (x.l === l) { const c = S.p[0].mao.find(y => y.uid === x.uid); if (c && !CARTA[c.id].magia) T.push({ id: c.id, p: 0, f: c.b ?? CARTA[c.id].p }); }
+  if (!T.length || !Cena.podeCampo()) return false;
+  aviso('Abrindo o campo…', 700); return Cena.campo(T, `${L.rev ? L.id : 'Local oculto'}<small>Você ${total(S, l, 0)} × ${total(S, l, 1)} Oponente</small>`, L.rev ? L.id : undefined);
 }
 const filma = q => (S, i) => q.push({ i, G: structuredClone(S) });
 async function fimT() { // etapa 1: as jogadas saem e são reveladas
@@ -2302,7 +2841,7 @@ function telaFim({ t, tom, extra, botoes }) {
 const saldo = v => `<p class="frag">${v ? `${G.fim === 0 ? '+' : '−'}${frags(v)} do Coração` : G.fim === 1 && !G.nula ? 'Você não tinha fragmentos a perder' : 'Nenhum fragmento muda de mãos'}<small>Total: ${salvo.frag}</small></p>`;
 function resultado() {
   if (net) return resultadoRede(); const g = G.fim === 0;
-  telaFim({ t: G.fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota', tom: G.fugiu ? 'fuga' : g ? 'vit' : G.fim === 2 ? 'emp' : 'der', extra: saldo(G.fim === 2 ? 0 : G.mudou), botoes: `<button data-a="${G.modo === 'aleatoria' ? 'aleatoria' : 'jogar'}">Jogar de novo</button><button class="sec" data-a="menu">Tela inicial</button><button class="sec" data-a="fecha">Ver a mesa</button>` });
+  telaFim({ t: G.fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota', tom: G.fugiu ? 'fuga' : g ? 'vit' : G.fim === 2 ? 'emp' : 'der', extra: saldo(G.fim === 2 ? 0 : G.mudou), botoes: `<button data-a="${['aleatoria', 'misto'].includes(G.modo) ? G.modo : 'jogar'}">Jogar de novo</button><button class="sec" data-a="menu">Tela inicial</button><button class="sec" data-a="fecha">Ver a mesa</button>` });
 }
 // Motivo para nenhum local aceitar a carta agora; '' se pelo menos um aceita.
 const semLugar = (S, c) => { const e = impede(S, 0, c, undefined, plano); if (e) return e; const L = [0, 1, 2].map(l => impede(S, 0, c, l, plano)); return L.every(Boolean) ? 'Não há lugar para esta carta: seus locais estão cheios ou trancados.' : ''; };
@@ -2318,13 +2857,13 @@ function tenta(uid, l) {
 // net = { papel: 'anf' | 'conv', manda(m), passo, aguarda, ligado, caiuEm, sala, ... }. Enquanto existir, G é só a visão que o anfitrião mandou.
 let net = null, fila = Promise.resolve(), achadas = [], procurando = false, avisoSala = '', usaMeu = false, entrada = { ip: '', cod: '' };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), servida = location.protocol === 'http:' && !App.tem;
-const meuDeck = () => { const D = deckDe(salvo.cl); return usaMeu && !erroDeck(salvo.cl, D.al, D.ids) ? { t: 'deck', cl: salvo.cl, al: D.al, ids: D.ids } : { t: 'deck', aleatorio: true }; };
+const meuDeck = () => { const D = deckDe(salvo.cl); if (usaMeu === 'misto') return { t: 'deck', misto: true }; return usaMeu && !erroDeck(salvo.cl, D.al, D.ids) ? { t: 'deck', cl: salvo.cl, al: D.al, ids: D.ids } : { t: 'deck', aleatorio: true }; };
 const envia = m => { if (!net) return false; const ok = net.manda(m); if (!ok) aviso('Sem conexão com o oponente', 1200); return ok; };
 const respondeRede = m => { if (!envia({ ...m, passo: net.passo })) return; ocupado = net.aguarda = true; sel = info = null; jogo(); };
 const RECUSA = { codigo: 'Código errado. Confira os 4 números na tela de quem criou a sala.', cheia: 'Esta sala já tem um convidado.', espera: 'Muitas tentativas. Espere 1 minuto e tente de novo.', fechada: 'A sala foi fechada.', rede: 'Não foi possível conectar. Confira se os dois aparelhos estão no mesmo Wi-Fi e se a sala está aberta.', bt: 'Não foi possível conectar por Bluetooth. Aproxime os aparelhos e aceite o pareamento.', negado: 'Sem a permissão de Bluetooth, não dá para jogar por aproximação. Você ainda pode usar Wi-Fi ou IP.', desligado: 'O Bluetooth está desligado.', sembt: 'Este aparelho não tem Bluetooth.' };
 function telaDois() {
   const D = deckDe(salvo.cl), pode = !erroDeck(salvo.cl, D.al, D.ids);
-  const deck = `<section class="cx"><h2>Seu deck</h2><div class="monta" role="group" aria-label="Seu deck"><button class="sec" data-a="dkSorte" aria-pressed="${!usaMeu}">Deck aleatório</button><button class="sec" data-a="dkMeu" aria-pressed="${usaMeu}" ${pode ? '' : 'disabled'}>Meu deck: ${salvo.cl}</button><button class="sec" data-v="construtor">Trocar deck</button></div></section>`;
+  const deck = `<section class="cx"><h2>Seu deck</h2><div class="monta" role="group" aria-label="Seu deck"><button class="sec" data-a="dkSorte" aria-pressed="${!usaMeu}">Deck aleatório</button><button class="sec" data-a="dkMisto" aria-pressed="${usaMeu === 'misto'}">Cartas misturadas</button><button class="sec" data-a="dkMeu" aria-pressed="${usaMeu === true}" ${pode ? '' : 'disabled'}>Meu deck: ${salvo.cl}</button><button class="sec" data-v="construtor">Trocar deck</button></div></section>`;
   const cod = '<label for="cod">Código<input id="cod" inputmode="numeric" autocomplete="off" maxlength="4" size="5" value="' + esc(entrada.cod) + '"></label>', ip = `<label for="ip">IP do anfitrião<input id="ip" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.0.10:48021" value="${esc(entrada.ip)}"></label>`;
   let corpo;
   if (net) corpo = salaAberta();
@@ -2409,7 +2948,7 @@ App.ouve(m => { // buscas: só interessam fora de uma sala
 });
 App.ouve(m => { if (m.t === 'voltar') { if (Cena.ligada()) Cena.pula(); else if (dlg.open) dlg.close(); else if (hist && $('.mesa')) ACAO.hist(); else if (G && G.fim === null) { if (!ocupado || net?.aguarda) ACAO.fugir(); } else if (G || vista !== 'inicio' || $('.sorteio')) ACAO.menu(); else App.chama('sai'); } });
 const ACAO_REDE = {
-  dois: () => { vista = 'dois'; avisoSala = ''; menu(); scrollTo(0, 0); }, dkSorte: () => { usaMeu = false; telaDois(); }, dkMeu: () => { usaMeu = true; telaDois(); },
+  dois: () => { vista = 'dois'; avisoSala = ''; menu(); scrollTo(0, 0); }, dkSorte: () => { usaMeu = false; telaDois(); }, dkMeu: () => { usaMeu = true; telaDois(); }, dkMisto: () => { usaMeu = 'misto'; telaDois(); },
   criaSala, fechaRede: () => { saiDaRede(); vista = 'dois'; menu(); }, pronto: () => { avisoSala = ''; envia(meuDeck()); }, btSala: () => App.chama('btSala'),
   procura: () => { entrada.cod = $('#cod').value; entrada.ip = $('#ip').value; achadas = []; procurando = true; avisoSala = ''; telaDois(); App.chama('procura'); },
   btLista: () => { entrada.cod = $('#cod').value; entrada.ip = $('#ip').value; achadas = []; procurando = true; avisoSala = ''; telaDois(); App.chama('btLista'); },
@@ -2431,7 +2970,9 @@ const ACAO = {
   jogar: () => { if (dlg.open) dlg.close(); comeca(); }, voltar: () => { rodada++; G = structuredClone(salvo.G); plano = [...salvo.plano]; sel = info = null; antes = {}; ocupado = false; scrollTo(0, 0); jogo(); if (G.fase === 'reacao' && !reacoes(G, 0).length) fechaTurno(null); },
   fim: fimT, pulaTudo: () => { pulaResto = true; segue?.(); Cena.pula(); }, dobra: () => { if (ocupado) return; if (net) return envia({ t: 'dobra' }); G.dobrou[0] = 1; salvarG(); jogo(); aviso('Aposta dobrada!', 900); },
   hist: () => { hist = !hist; $('.mesa').classList.toggle('comhist', hist); },
-  aleatoria: () => { if (dlg.open) dlg.close(); ocupado = false; mostraSorteio(); }, comecar: () => comecaCom(par2[0], par2[1], 'aleatoria'),
+  aleatoria: () => { if (dlg.open) dlg.close(); ocupado = false; mostraSorteio(); }, misto: () => { if (dlg.open) dlg.close(); ocupado = false; mostraSorteio(true); }, comecar: () => comecaCom(par2[0], par2[1], sortMisto ? 'misto' : 'aleatoria'),
+  recolhe: () => { if (!ocupado && plano.length) recolhe(plano[plano.length - 1].uid); }, segue: () => segue?.(),
+  rel: b => { comRelogio = !comRelogio; try { localStorage.setItem(CHR, comRelogio ? 'sim' : 'nao'); } catch { } b.textContent = `Relógio: ${comRelogio ? 'ligado' : 'desligado'}`; },
   padrao: () => gravaDeck('', [...CLASSE[salvo.cl].deck]), limpar: () => gravaDeck(deckDe(salvo.cl).al, []),
   clima: () => { info = G.clima ? { id: G.clima, txt: CLIMAS[G.clima] } : { id: 'Céu limpo', txt: 'Nenhum clima ativo ainda.' }; if (!ocupado) jogo(); },
   fugir: () => { const v = Math.min(salvo.frag, valor(G)); if (net) return abre(`<h2>Fugir da partida?</h2><p>${v ? `Você perde ${frags(v)}` : 'Você não tem fragmentos a perder'}, o oponente vence e a partida termina agora.</p><div class="ac"><button class="ouro" data-a="foge">Fugir</button><button class="sec" data-a="fecha">Continuar jogando</button></div>`); abre(`<h2>Sair da partida</h2><p>Guarde a partida para continuar depois, sem custo. Ou fuja: ${v ? `você perde ${frags(v)}` : 'você não tem fragmentos a perder'} e ela termina agora.</p><div class="ac"><button data-a="deixa">Guardar e sair</button><button class="ouro" data-a="foge">Fugir</button><button class="sec" data-a="fecha">Continuar jogando</button></div><p>${botaoAnim()}</p>`); },
@@ -2443,11 +2984,11 @@ const ACAO = {
 dlg.addEventListener('close', () => { App.giro(false); if (G && document.activeElement === document.body) $('.fim')?.focus({ preventScroll: true }); });
 document.addEventListener('keydown', e => { if (Cena.ligada() && ['Escape', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); return Cena.pula(); } if (e.key === 'Escape' && hist && !dlg.open && $('.mesa')) ACAO.hist(); });
 // Segurar o dedo (ou o botão direito) em uma carta da mão abre a carta grande.
-let arr = null, solto = 0, segura = 0, longo = false;
+let arr = null, solto = false, segura = 0, longo = false;
 const daMao = t => G?.p[0].mao.find(x => x.uid === +t.dataset.mao)?.id;
 document.addEventListener('contextmenu', e => { const t = e.target.closest('.peca,.mao .carta,.c3d,.lugar'); if (!t) return; e.preventDefault(); if (e.pointerType === 'mouse' && t.dataset.mao && daMao(t)) verCarta(daMao(t)); });
 document.addEventListener('click', e => {
-  if (longo) { longo = false; return; } if (Date.now() - solto < 80) return;
+  if (longo) { longo = false; return; } if (solto) { solto = false; return; }
   const t = e.target.closest('[data-a],[data-cl],[data-ver],[data-v],[data-pega],[data-arq],[data-mao],[data-tira],[data-info],[data-loc],[data-l]'); if (!t || t.disabled) return; const d = t.dataset;
   if (d.a) return ACAO[d.a](t);
   if (d.cl) { salvo.cl = d.cl; guarda(); const y = scrollY; menu(); scrollTo(0, y); $(`[data-cl="${d.cl}"]`).focus({ preventScroll: true }); if (innerWidth < 960) $('#ficha').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); return; }
@@ -2458,26 +2999,27 @@ document.addEventListener('click', e => {
   if (d.pega) { const D = deckDe(salvo.cl), tem = D.ids.includes(d.pega); gravaDeck(D.al, tem ? D.ids.filter(x => x !== d.pega) : [...D.ids, d.pega]); return $(`[data-pega="${CSS.escape(d.pega)}"]`).focus({ preventScroll: true }); }
   if (!G || ocupado) return segue?.();
   if (d.mao) { const u = +d.mao, c = G.p[0].mao.find(x => x.uid === u); if (G.fim !== null) return; sel = sel === u ? null : u; info = sel ? { id: c.id, erro: motivo(c) } : null; return jogo(); }
-  if (d.tira) { plano = planoValido(G, plano.filter(x => x.uid !== +d.tira)); info = null; gravaPlano(); return jogo(); }
+  if (d.tira) return recolhe(+d.tira);
   const col = t.closest('[data-l]'); if (sel && col && G.fim === null) return tenta(sel, +col.dataset.l);
-  if (d.info) return verCarta(d.info, { f: +d.f }); else if (d.loc) { const L = G.loc[d.loc]; info = L.rev ? { id: L.id, txt: `${CAMPOS[L.id] || TERRENO[L.id].txt}${famDe(L.id) >= 0 ? ` Cartas da família ${FAMILIAS[famDe(L.id)].n} têm +1. Com ${FAMILIAS[famDe(L.id)].clima}, vira ${FAMILIAS[famDe(L.id)].fen}: +3 no local para quem tiver uma carta da família aqui.` : ''}` } : { id: 'Local oculto', txt: `Aparece no turno ${+d.loc + 1}. Você já pode jogar aqui.` }; } else return; jogo();
+  if (d.info) return verCarta(d.info, { f: +d.f }); else if (d.loc) { const L = G.loc[d.loc]; info = L.rev ? { id: L.id, txt: `${CAMPOS[L.id] || TERRENO[L.id].txt}${famDe(L.id) >= 0 ? ` Cartas da família ${FAMILIAS[famDe(L.id)].n} têm +1. Com ${FAMILIAS[famDe(L.id)].clima}, vira ${FAMILIAS[famDe(L.id)].fen}: +3 no local para quem tiver uma carta da família aqui.` : ''}` } : { id: 'Local oculto', txt: `Aparece no turno ${+d.loc + 1}. Você já pode jogar aqui.` }; } else return; jogo(); if (d.loc && !net?.aguarda) verCampo(+d.loc);
 });
 document.addEventListener('change', e => { const i = e.target.id, v = e.target.value;
   if (i === 'op') { salvo.op = v; guarda(); }
   if (i === 'al') { const D = deckDe(salvo.cl); gravaDeck(v, D.ids.filter(id => reserva(salvo.cl, v).includes(id))); $('#al').focus({ preventScroll: true }); }
   if (i === 'fcl' || i === 'fty') { filtro[i === 'fcl' ? 'cl' : 'ty'] = v; galeria(); $('#' + i).focus(); } });
 // Arrastar cartas da mão
-document.addEventListener('pointerdown', e => { const t = e.target.closest('[data-mao]'); if (t && G && !ocupado && G.fim === null && e.button === 0) arr = { uid: +t.dataset.mao, x: e.clientX, y: e.clientY, el: t, f: null }; longo = false; clearTimeout(segura); if (arr && e.pointerType !== 'mouse') segura = setTimeout(() => { if (!arr || arr.f) return; const id = daMao(arr.el); arr = null; if (id) { longo = true; verCarta(id); } }, 480); });
+document.addEventListener('pointerdown', e => { const t = e.target.closest('[data-mao],[data-tira]'); solto = false; if (t && G && !ocupado && G.fim === null && e.button === 0) arr = { uid: +(t.dataset.mao || t.dataset.tira), tira: !!t.dataset.tira, x: e.clientX, y: e.clientY, el: t, f: null }; longo = false; clearTimeout(segura); if (arr && e.pointerType !== 'mouse') segura = setTimeout(() => { if (!arr || arr.f) return; const id = G.p[0].mao.find(x => x.uid === arr.uid)?.id; arr = null; if (id) { longo = true; verCarta(id); } }, 480); });
 document.addEventListener('pointermove', e => {
   if (!arr) return;
   if (!arr.f && Math.hypot(e.clientX - arr.x, e.clientY - arr.y) > 10) {
     clearTimeout(segura);
-    sel = arr.uid; const c = G.p[0].mao.find(x => x.uid === sel); info = { id: c.id, erro: motivo(c) }; const h = arr.el.outerHTML; jogo();
+    if (arr.tira) { plano = planoValido(G, plano.filter(x => x.uid !== arr.uid)); gravaPlano(); }
+    sel = arr.uid; const c = G.p[0].mao.find(x => x.uid === sel); info = { id: c.id, erro: motivo(c) }; const h = cartaH(c.id, { base: c.b, custo: custo(G, 0, c) }); jogo();
     arr.f = document.createElement('div'); arr.f.className = 'fant'; arr.f.innerHTML = h; document.body.append(arr.f);
   }
   if (arr.f) { arr.f.style.left = e.clientX + 'px'; arr.f.style.top = e.clientY + 'px'; }
 });
-document.addEventListener('pointerup', e => { clearTimeout(segura); const a = arr; arr = null; if (!a || !a.f) return; a.f.remove(); solto = Date.now(); const col = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-l]'); sel = null; if (col) tenta(a.uid, +col.dataset.l); else jogo(); });
+document.addEventListener('pointerup', e => { clearTimeout(segura); const a = arr; arr = null; if (!a || !a.f) return; a.f.remove(); solto = true; setTimeout(() => { solto = false; }, 60); const col = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-l]'); sel = null; if (col) tenta(a.uid, +col.dataset.l); else jogo(); });
 document.addEventListener('pointercancel', () => { clearTimeout(segura); if (arr?.f) arr.f.remove(); arr = null; });
 if (salvo.res) { G = structuredClone(salvo.res); jogo(); resultado(); } else menu();
 Arte.pronta.then(() => { if (G) { if (!ocupado) jogo(); if (G.fim !== null && dlg.open) resultado(); } else if (vista !== 'dois') menu(); }); // as pinturas podem chegar depois da primeira tela

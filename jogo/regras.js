@@ -52,7 +52,7 @@ DECKS.forEach((d, i) => {
   const K = CLASSE[d.n] = { ...d, i, pos: i % 3, deck: [] }; delete K.c;
   d.c.trim().split('\n').forEach((l, j) => {
     const [n, cost, p, cod, req] = l.split('|'), magia = p === '-' || p === 'r', ef = lerEfeitos(cod);
-    CARTA[n] = { n, cl: d.n, cost: +cost, p: magia ? 0 : +p, magia, ty: req ? 'combo' : p === 'r' ? 'reação' : magia ? 'feitiço' : j === 13 ? 'lendária' : 'criatura', req, ef, kw: ef.filter(e => e.q === 'K').map(e => e.op), txt: textoDe(ef, d.ficha, magia) };
+    CARTA[n] = { n, cl: d.n, cost: +cost, p: magia ? 0 : +p, magia, ty: req ? 'combo' : p === 'r' ? 'reação' : magia ? 'feitiço' : j === 13 ? 'lendária' : 'criatura', req, ef, kw: ef.filter(e => e.q === 'K').map(e => e.op), txt: textoDe(ef, d.ficha, magia).replace(/((?:recebe[m]?|perde[m]?|t[eê]m|Tem|ganha[m]?) [+-]?\d+)(?! de)/g, '$1 de força') };
     K.deck.push(n);
   });
   CARTA[d.ficha] = { n: d.ficha, cl: d.n, cost: 1, p: 1, ef: [], kw: [], ty: 'criatura', ficha: true, txt: '' };
@@ -492,6 +492,15 @@ function turnoIA(G, amostras) { revelar(G, [planoIA(G, 0, amostras), planoIA(G, 
 // Todos os decks que o jogo sorteia: os 21 de classe e os 2 arquétipos.
 const PRONTOS = [...ARQUETIPOS.map(a => ({ n: a.n, cl: a.cl, al: a.al, deck: a.deck, d: a.d })), ...Object.values(CLASSE).map(k => ({ n: k.n, cl: k.n, al: '', deck: k.deck, d: k.estilo }))];
 function sorteiaDeck(menos, rnd = Math.random) { const L = PRONTOS.filter(o => o.n !== menos); return L[Math.floor(rnd() * L.length)]; }
+// Deck com cartas de todas as classes: 14 criaturas em curva, 5 magias (uma delas um combo com a sua criatura), 1 clima e 1 campo.
+// A classe sorteada como líder dá o traço, a vantagem e o clima bom.
+function deckMisto(rnd = Math.random) {
+  const tira = L => L.splice(Math.floor(rnd() * L.length), 1)[0], cl = tira(Object.keys(CLASSE)), T = Object.values(CARTA).filter(c => c.cl && !c.ficha && c.ty !== 'campo');
+  const cb = tira(T.filter(c => c.ty === 'combo')), ids = [cb.n, cb.req], falta = [4, 3, 3, 2, 1, 1], q = CARTA[cb.req]; falta[q.cost - 1]--;
+  falta.forEach((n, i) => { const L = T.filter(c => !c.magia && c.cost === i + 1 && !ids.includes(c.n)); while (n-- > 0) ids.push(tira(L).n); });
+  const M = T.filter(c => c.ty === 'feitiço' || c.ty === 'reação'); while (ids.length < 19) ids.push(tira(M).n);
+  const campos = FAMILIAS.map(f => f.campo); return { n: 'Misturado', cl, deck: [...ids, CLASSE[cl].fav, tira(campos)], d: 'Cartas de todas as classes, sorteadas', misto: true };
+}
 function sorteiaDois(rnd = Math.random) { const a = sorteiaDeck(null, rnd); return [a, sorteiaDeck(a.n, rnd)]; }
 
 /* ---------- aposta e progresso salvo ---------- */

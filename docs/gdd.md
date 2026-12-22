@@ -111,3 +111,10 @@ Medidas por simulação IA contra IA: cada classe entre 44% e 56% de vitórias; 
 - **Queda:** a partida volta sozinha por até 60 segundos. Depois disso, quem ficou pode encerrar sem ninguém ganhar nem perder fragmentos.
 - **Montar o APK:** `jogo/android/monta.sh`. O arquivo sai em `jogo/android/build/`. A chave de assinatura fica em `jogo/privado/`, fora do git; sem ela não dá para atualizar um aplicativo já instalado.
 - **Testes:** `node jogo/ferramentas/testes.js` (regras) e `node jogo/ferramentas/teste-rede.js` (navegadores reais e o servidor Java).
+
+## Novidades da versão 1.1
+- **Relógio:** 10 segundos nos turnos 1 a 5 e 20 no turno 6; 10 na janela de reação. Ao zerar, vale o que estiver na mesa. Contra o computador ele para enquanto a pessoa lê uma carta ou olha o campo, e pode ser desligado. Entre duas pessoas, vale sempre.
+- **Recolher:** as cartas do turno atual podem voltar para a mão ou mudar de local até a confirmação. As de turnos anteriores ficam travadas.
+- **Personagens em pé** sobre a carta na mesa e **visão do campo**: ao tocar em um local, os seus aparecem de costas e os inimigos de frente.
+- **Cartas misturadas:** cada deck é sorteado com cartas de todas as classes. A classe líder dá o traço e a vantagem.
+- **Explicações:** cada carta mostra o que faz, como usar e quem é.
