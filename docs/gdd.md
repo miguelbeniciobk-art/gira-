@@ -94,3 +94,13 @@ Modo escuro. Três colunas com força do jogador e da IA, efeito do local e turn
 
 ## 9. Metas de equilíbrio
 Medidas por simulação IA contra IA: cada classe entre 44% e 56% de vitórias; quem tem vantagem de classe vence até 62%; toda carta é usada em alguma partida.
+
+## Dois jogadores e aplicativo Android
+
+- **Quem cria a sala:** um celular com o aplicativo. A tela mostra o código de 4 números e o endereço, como `http://192.168.0.10:48021`.
+- **Quem entra:** outro celular com o aplicativo (busca no Wi-Fi, IP ou Bluetooth), ou qualquer navegador no mesmo Wi-Fi pelo endereço. O roteador do celular também serve como rede.
+- **Regras:** as mesmas da partida contra a IA. O turno é revelado quando os dois encerram. As reações são escolhidas às cegas, e age primeiro quem revelou primeiro. Se a primeira reação tirar o alvo da segunda, a segunda volta para a mão sem gastar mana.
+- **Segredo:** só o aparelho anfitrião roda as regras. Cada tela recebe a própria mão e, do outro jogador, apenas quantas cartas ele tem.
+- **Queda:** a partida volta sozinha por até 60 segundos. Depois disso, quem ficou pode encerrar sem ninguém ganhar nem perder fragmentos.
+- **Montar o APK:** `jogo/android/monta.sh`. O arquivo sai em `jogo/android/build/`. A chave de assinatura fica em `jogo/privado/`, fora do git; sem ela não dá para atualizar um aplicativo já instalado.
+- **Testes:** `node jogo/ferramentas/testes.js` (regras) e `node jogo/ferramentas/teste-rede.js` (navegadores reais e o servidor Java).

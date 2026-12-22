@@ -78,3 +78,8 @@ dialog{border:0;border-radius:20px;background:var(--fundo2);color:var(--ink);pad
 dialog .gr{width:150px;margin:0 auto 14px}dialog .gr .n{font-size:17px}dialog p{margin:8px 0}dialog .ac{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}dialog ol{padding-left:20px;margin:10px 0}dialog li{margin:6px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.dif{opacity:1}}
 .pe .passa{flex:0 1 auto;order:-1}.janela{flex:1;text-align:right;color:var(--ouro);font-weight:700}dialog h2:focus{outline:none}
+/* dois jogadores */
+.dois{display:grid;gap:14px;max-width:720px;margin:0 auto;padding:0 12px 24px}.cx{background:var(--fundo2);border-radius:14px;padding:14px 16px}.cx h2{margin:0 0 8px}.cx p{margin:6px 0}.codigo{font-size:34px;letter-spacing:.18em;color:var(--ouro)}.end{font-weight:800;font-size:19px;overflow-wrap:anywhere;user-select:all}
+.dois input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--suave);border-radius:8px;padding:10px;min-height:44px;max-width:100%}.dois [aria-pressed=true]{outline:2px solid var(--ac)}.erro{color:var(--mal);font-weight:700}.achadas{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.achadas button{width:100%;text-align:left;min-height:48px}
+#rede{position:fixed;left:8px;right:8px;top:8px;z-index:16;background:#2a0716;border:2px solid var(--mal);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}#rede[hidden]{display:none}
+.carta .im img{width:100%;height:100%;object-fit:cover;display:block}

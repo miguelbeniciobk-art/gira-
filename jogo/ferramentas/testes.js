@@ -250,8 +250,70 @@ test('textos: plural das 21 fichas, "Falta 1" e "outra carta"', () => {
   const D = R.CLASSE.Elfos.deck; A.match(R.erroDeck('Elfos', '', D.slice(1)), /^Falta 1/); A.match(R.erroDeck('Elfos', '', D.slice(2)), /^Faltam 2/);
   for (const id of nomes) if (!R.CARTA[id].magia && R.CARTA[id].ef.some(e => e.q === 'R' && ['fraca', 'forte'].includes(e.op))) A.match(R.CARTA[id].txt, /ua outra carta mais/, id);
 });
+
+/* ---------- dois jogadores ---------- */
+// Dois robôs jogam só com o que o anfitrião manda a cada um.
+function salaDeTeste(decks = [{ t: 'deck', aleatorio: true }, { t: 'deck', aleatorio: true }]) {
+  const cx = [[], []], brutas = [[], []], S = { cx, brutas, A: null, manda: (p, m) => S.A.recebe(p, JSON.stringify(m)) }, rec = p => t => { brutas[p].push(t); const m = R.Rede.leEstado(t); A.ok(m, 'estado ilegível: ' + t.slice(0, 200)); cx[p].push(m); };
+  S.A = R.Rede.Anfitriao({ paraMim: rec(0), paraOutro: rec(1) }); S.manda(0, decks[0]); S.A.ligou(); S.manda(1, decks[1]); return S;
+}
+const ult = (S, p) => S.cx[p].filter(m => m.t === 'estado').at(-1);
+function passoRobo(S, p) { const m = ult(S, p); if (m.feito || m.pede === 'espera' || m.pede === 'fim') return; S.manda(p, m.pede === 'acao' ? { t: 'plano', passo: m.passo, plano: R.planoIA(m.G, 0, 4) } : { t: 'reacao', passo: m.passo, r: R.reacoes(m.G, 0)[0] || null }); }
+const ateOFim = S => { for (let i = 0; i < 60 && ult(S, 0).pede !== 'fim'; i++) { passoRobo(S, 0); passoRobo(S, 1); } A.equal(ult(S, 0).pede, 'fim'); A.equal(ult(S, 1).pede, 'fim'); };
+test('rede: partidas inteiras, com placar igual e espelhado dos dois lados', () => {
+  let reag = 0; for (let i = 0; i < 12; i++) {
+    const S = salaDeTeste(); ateOFim(S); const G = S.A.partida(), a = ult(S, 0).G, b = ult(S, 1).G; A.equal(G.turno, 6); A.equal(a.fim, G.fim); A.equal(b.fim, G.fim === 2 ? 2 : 1 - G.fim);
+    for (let l = 0; l < 3; l++) { A.equal(R.total(a, l, 0), R.total(G, l, 0)); A.equal(R.total(b, l, 0), R.total(G, l, 1)); A.equal(R.total(b, l, 1), R.total(G, l, 0)); } A.equal(R.valor(b), R.valor(G)); reag += G.hist.filter(h => /reage/.test(h.txt)).length;
+  } A.ok(reag > 0);
+});
+test('rede: a visão não muda quando só muda o que está escondido', () => {
+  for (let i = 0; i < 15; i++) {
+    const G = R.novaPartida(K[i], K[20 - i], i + 9); G.id = 'a'.repeat(12); const pl = 1 + i % 5; while (G.turno < pl) R.turnoIA(G, 3); if (i % 2) R.revelar(G, [R.planoIA(G, 0, 3), R.planoIA(G, 1, 3)]);
+    for (const p of [0, 1]) {
+      const H = structuredClone(G), q = 1 - p; H.seed = 99; H.uid += 5; H.p[q].mao = H.p[q].mao.map((c, j) => ({ ...c, uid: 8000 + j, id: 'Paladina da Alvorada', b: 77, c: -3 })); H.p[q].en += 7; H.p[q].extra += 2; for (const x of [0, 1]) H.p[x].deck = H.p[x].deck.map(() => VAZIA);
+      H.jogadas = [[{ l: 1 }], [{ l: 2 }]]; H.reagiu[q] = !H.reagiu[q]; for (const L of H.loc) { if (!L.rev) L.id = 'Vulcão Desperto'; for (const c of L.lado[q]) c.c += 1; } if (H.turno < 3) H.prev[1] = 'Névoa';
+      A.equal(JSON.stringify(R.Rede.visao(H, p)), JSON.stringify(R.Rede.visao(G, p)));
+      const V = R.Rede.visao(G, p); A.equal(typeof V.p[1].mao, 'number'); A.equal(typeof V.p[0].deck, 'number'); A.equal(typeof V.p[1].deck, 'number'); A.ok(!/seed|jogadas/.test(JSON.stringify(V)));
+    }
+  }
+});
+test('rede: ninguém descobre a escolha do outro antes da hora', () => {
+  const S = salaDeTeste(), n = S.cx[1].length, m = ult(S, 0); S.manda(0, { t: 'plano', passo: m.passo, plano: R.planoIA(m.G, 0, 4) }); const v = S.cx[1].slice(n); A.equal(v.length, 1); A.equal(v[0].opFeito, true); A.equal(v[0].q.length, 0); A.equal(JSON.stringify(v[0].G), JSON.stringify(S.cx[1][n - 1].G));
+  // as duas janelas de reação abertas ao mesmo tempo
+  const T = salaDeTeste(), G = T.A.partida(), c = [0, 1].map(p => { G.p[p].en = 9; G.p[p].mao = []; const r = mao(G, p, 'Arremesso de Rocha'); return { r, v: mao(G, p, VAZIA) }; });
+  for (const p of [0, 1]) T.manda(p, { t: 'plano', passo: ult(T, p).passo, plano: [{ uid: c[p].v.uid, l: 0 }] });
+  A.deepEqual([ult(T, 0).pede, ult(T, 1).pede], ['reacao', 'reacao']); const k = T.brutas[1].length, foto = JSON.stringify(G.loc); T.manda(0, { t: 'reacao', passo: ult(T, 0).passo, r: { uid: c[0].r.uid, l: 0 } });
+  A.equal(T.brutas[1].length, k, 'o convidado não recebe nada enquanto não decide'); A.equal(JSON.stringify(G.loc), foto, 'a reação espera a decisão do outro'); A.equal(ult(T, 0).pede, 'espera');
+  T.manda(1, { t: 'reacao', passo: ult(T, 1).passo, r: { uid: c[1].r.uid, l: 0 } }); A.equal(G.turno, 2); A.equal(G.hist.filter(h => /reage/.test(h.txt)).length, 2);
+});
+test('rede: deck do convidado é conferido pelo anfitrião', () => {
+  const D = R.CLASSE.Elfos.deck, ruim = d => { const S = salaDeTeste([{ t: 'deck', aleatorio: true }, { t: 'deck', ...d }]); A.equal(S.A.partida(), null, JSON.stringify(d).slice(0, 80)); A.equal(S.cx[1].at(-1).erro, true); };
+  for (const d of [{ cl: 'Elfos', al: '', ids: D.slice(1) }, { cl: 'Elfos', al: '', ids: [...D.slice(1), D[1]] }, { cl: 'Elfos', al: '', ids: [...D.slice(1), VAZIA] }, { cl: 'Elfos', al: '', ids: [...D.slice(1), 'Broto'] }, { cl: '__proto__', al: '', ids: D }, { cl: 'Elfos', al: 'Elfos', ids: D }, { cl: 'Elfos', al: 7, ids: D }, {}]) ruim(d);
+  const S = salaDeTeste([{ t: 'deck', aleatorio: true }, { t: 'deck', cl: 'Elfos', al: 'Humanos', ids: [...D.slice(1), VAZIA] }]); A.equal(S.A.partida().cl[1], 'Elfos'); A.notEqual(S.A.partida().cl[0], undefined);
+});
+test('rede: pedidos malformados, ilegais ou atrasados não mudam a partida', () => {
+  const S = salaDeTeste(), G = S.A.partida(), foto = () => JSON.stringify(G), a = foto(), passo = ult(S, 1).passo, uidDele = G.p[0].mao[0].uid;
+  for (const t of ['', '{', '[]', 'null', '5', '"x"', '{"t":"xx"}', '{"t":"plano"}', '{"t":"plano","passo":1,"plano":[{"uid":1,"l":9}]}', '{"t":"plano","passo":1,"plano":[{"uid":"1","l":0}]}', '{"t":"plano","passo":1,"plano":' + JSON.stringify(Array(50).fill({ uid: 1, l: 0 })) + '}', '{"t":"reacao","passo":1,"r":{}}', 'x'.repeat(9000), '{"t":"deck","ids":' + '['.repeat(500) + ']'.repeat(500) + '}']) { S.A.recebe(1, t); A.equal(foto(), a, t.slice(0, 60)); }
+  S.manda(1, { t: 'plano', passo: passo + 1, plano: [] }); S.manda(1, { t: 'reacao', passo, r: null }); S.manda(1, { t: 'anula' }); A.equal(foto(), a); A.equal(ult(S, 1).feito, false);
+  S.manda(1, { t: 'plano', passo, plano: [{ uid: uidDele, l: 0 }] }); A.equal(foto(), a); S.manda(0, { t: 'plano', passo, plano: [] }); A.equal(G.turno, 2); A.ok(G.loc.every(L => !L.lado[1].length), 'carta da mão do outro não entra');
+  const antes = foto(); S.manda(1, { t: 'plano', passo, plano: [] }); A.equal(foto(), antes, 'repetido');
+});
+test('rede: dobrar, fugir, revanche, anular e reconectar', () => {
+  const S = salaDeTeste(); S.manda(1, { t: 'dobra' }); S.manda(1, { t: 'dobra' }); A.deepEqual([...S.A.partida().dobrou], [0, 1]); A.deepEqual([...ult(S, 1).G.dobrou], [1, 0]); A.equal(ult(S, 0).novo, 'opDobrou'); S.manda(1, { t: 'foge' });
+  const a = ult(S, 0).G, b = ult(S, 1).G; A.deepEqual([a.fim, b.fim, a.opFugiu, b.fugiu], [0, 1, true, true]);
+  const s = [{ frag: 5, vit: {}, G: 'ia', pagas: [] }, { frag: 5, vit: {}, G: 'ia', pagas: [] }]; for (let i = 0; i < 3; i++) { R.Rede.acertaRede(s[0], structuredClone(a)); R.Rede.acertaRede(s[1], structuredClone(b)); } A.deepEqual(s.map(x => x.frag), [7, 3]); A.deepEqual(s.map(x => x.G), ['ia', 'ia']); A.deepEqual(s.map(x => x.pagas.length), [1, 1]);
+  const id = S.A.partida().id; S.manda(0, { t: 'revanche' }); A.equal(S.A.partida().id, id); A.equal(ult(S, 1).rev[1], true); S.manda(1, { t: 'revanche' }); A.notEqual(S.A.partida().id, id); A.equal(S.A.partida().fim, null);
+  const e = ult(S, 1); S.manda(1, { t: 'plano', passo: e.passo, plano: [] }); S.manda(0, { t: 'anula' }); A.equal(S.A.partida().fim, null, 'não anula com o outro ligado'); S.A.caiu(); A.equal(S.cx[0].at(-1).ligado, false); const n = S.cx[1].length; S.A.ligou(); const v = S.cx[1].slice(n).at(-1); A.equal(v.feito, true); A.equal(v.G.id, S.A.partida().id);
+  S.A.caiu(); S.manda(0, { t: 'anula' }); const z = ult(S, 0).G; A.equal(z.nula, true); const w = { frag: 5, vit: {}, G: null, pagas: [] }; R.Rede.acertaRede(w, z); A.equal(w.frag, 5);
+});
+test('rede: o convidado também desconfia do anfitrião', () => {
+  const S = salaDeTeste(), t = S.brutas[1].find(x => x.includes('"estado"')); A.ok(R.Rede.leEstado(t));
+  for (const f of [m => { m.G.clima = '<img src=x>'; }, m => { m.G.p[0].mao[0].id = '<b>'; }, m => { m.hist[0].txt = '<script>'; }, m => { m.G.p[0].mao[0].b = '<b>'; }, m => { m.G.turno = 99; }, m => { m.G.p[1].mao = 1e9; }, m => { m.G.p[0].deck = -1; }, m => { m.q = [{ i: { p: 0, id: 'x', l: 0 }, n: 0, G: m.G }]; }, m => { m.G.id = '"><'; }, m => { m.G.cl = ['constructor', 'Elfos']; }, m => { m.pede = 'x'; }, m => { m.G.loc.pop(); }]) { const m = JSON.parse(t); f(m); A.equal(R.Rede.leEstado(JSON.stringify(m)), null, f.toString()); }
+  A.equal(R.Rede.leEstado('x'.repeat(700000)), null);
+});
+test('versão pública não leva nada da pasta privada', () => { const h = require('./gerar.js')[0][1]; A.ok(!/<script>const ARTE_PRIVADA/.test(h)); A.doesNotMatch(h, /data:image\/(png|jpeg|webp)/); A.match(R.le('../.gitignore'), /^\/jogo\/privado\/$/m); });
 test('a tela não redefine funções das regras', () => {
-  const nomesDe = s => [...s.matchAll(/^(?:async )?function (\w+)|^const (\w+) =/gm)].map(m => m[1] || m[2]), regras = new Set([...nomesDe(R.le('regras.js')), ...nomesDe(R.le('arte.js')), ...nomesDe(R.le('dados.js'))]);
+  const nomesDe = s => [...s.matchAll(/^(?:async )?function (\w+)|^const (\w+) =/gm)].map(m => m[1] || m[2]), regras = new Set([...nomesDe(R.le('regras.js')), ...nomesDe(R.le('arte.js')), ...nomesDe(R.le('dados.js')), ...nomesDe(R.le('rede.js')), ...nomesDe(R.le('nativo.js'))]);
   A.deepEqual(nomesDe(R.le('tela.js')).filter(n => regras.has(n)), []); A.match(R.le('tela.js'), /^'use strict'/);
 });
 test('arquivo único e lista de cartas estão em dia', () => { for (const [arq, t] of require('./gerar.js')) A.equal(fs.readFileSync(arq, 'utf8') === t, true, `rode gerar.js: ${arq}`); });

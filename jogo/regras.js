@@ -310,7 +310,7 @@ function revelar(G, planos, quadro = semQuadro) {
   for (const p of [0, 1]) { const u = usa[p].map(x => x.c.uid); G.p[p].mao = G.p[p].mao.filter(c => !u.includes(c.uid)); }
   G.jogadas = usa.map(u => u.map(x => ({ l: x.l })));
   const pl = placar(G).lider, prim = pl === 2 ? sorte(G, 2) : pl, ordem = [...usa[prim], ...usa[1 - prim]], imp = x => CARTA[x.c.id].kw.includes('Ímpeto');
-  G.fase = 'reacao';
+  G.fase = 'reacao'; G.prim = prim;
   for (const x of [...ordem.filter(imp), ...ordem.filter(x => !imp(x))]) { revela(G, x.p, x.c, x.l); quadro(G, { p: x.p, id: x.c.id, l: x.l, uid: x.c.uid }); }
 }
 const PRECISA_ALVO = ['fereU', 'devolveU', 'moveU', 'mataU', 'copiaU', 'espinho'];
@@ -473,7 +473,9 @@ function partidaValida(G, terminada) { // uma partida salva só volta se cada ca
 }
 // Aceita qualquer coisa vinda do navegador e devolve um salvo utilizável. res = última partida terminada ainda na tela.
 function limpaSalvo(x) {
-  const o = x && typeof x === 'object' ? x : {}, S = { frag: inteiro(o.frag) ? o.frag : 0, vit: {}, cl: temNo(CLASSE, o.cl) ? o.cl : 'Dragões', op: PRONTOS.some(d => d.n === o.op) ? o.op : '', G: partidaValida(o.G) ? o.G : null, res: partidaValida(o.res, true) ? o.res : null, plano: [], decks: {} };
+  const o = x && typeof x === 'object' ? x : {}, S = { frag: inteiro(o.frag) ? o.frag : 0, vit: {}, cl: temNo(CLASSE, o.cl) ? o.cl : 'Dragões', op: PRONTOS.some(d => d.n === o.op) ? o.op : '', G: partidaValida(o.G) ? o.G : null, res: partidaValida(o.res, true) ? o.res : null, plano: [], pagas: [], sala: null, decks: {} };
+  if (Array.isArray(o.pagas)) S.pagas = o.pagas.filter(x => x && /^[0-9a-f]{12}$/.test(x.id) && inteiro(x.v)).map(x => ({ id: x.id, v: x.v })).slice(-30);
+  const s = o.sala; if (s && typeof s === 'object' && /^\d{4}$/.test(s.cod) && /^[0-9a-f]{32}$/.test(s.ficha) && inteiro(s.em, 0, 1e14) && ['web', 'wifi', 'bt'].includes(s.via) && /^[\w.:-]{1,64}$/.test(s.ip) && inteiro(s.porta, 0, 65535)) S.sala = { via: s.via, ip: s.ip, porta: s.porta, cod: s.cod, ficha: s.ficha, em: s.em };
   if (S.G && Array.isArray(o.plano)) S.plano = planoValido(S.G, o.plano);
   for (const k of Object.keys(CLASSE)) {
     if (o.vit && inteiro(o.vit[k], 1)) S.vit[k] = o.vit[k];
@@ -483,8 +485,8 @@ function limpaSalvo(x) {
   return S;
 }
 // Refaz um plano jogada a jogada e descarta o que não vale mais (combo sem criatura, sem mana, sem vaga).
-function planoValido(G, plano) {
+function planoValido(G, plano, p = 0) {
   const ok = []; if (G.fase !== 'acao') return ok;
-  for (const x of plano) { const c = x && inteiro(x.l, 0, 2) && !ok.some(y => y.uid === x.uid) && G.p[0].mao.find(y => y.uid === x.uid); if (c && !impede(G, 0, c, x.l, ok)) ok.push({ uid: x.uid, l: x.l }); }
+  for (const x of plano) { const c = x && inteiro(x.l, 0, 2) && !ok.some(y => y.uid === x.uid) && G.p[p].mao.find(y => y.uid === x.uid); if (c && !impede(G, p, c, x.l, ok)) ok.push({ uid: x.uid, l: x.l }); }
   return ok;
 }

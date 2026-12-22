@@ -1,9 +1,22 @@
-// Gera jogo/as-21-linhagens.html (arquivo único) e docs/cartas.md. Uso: node gerar.js [--conferir]
+// Gera jogo/as-21-linhagens.html (arquivo único) e docs/cartas.md. Uso: node gerar.js [--privado]
 const fs = require('fs'), path = require('path'), R = require('./carrega.js');
-const scripts = ['dados.js', 'regras.js', 'arte.js', 'tela.js'];
-let html = R.le('index.html').replace('<link rel="stylesheet" href="estilo.css">', () => `<style>\n${R.le('estilo.css')}</style>`);
-html = html.replace(/(<script src="[^"]+"><\/script>)+/, () => scripts.map(f => `<script>\n${R.le(f)}</script>`).join('\n'));
-if (/(src|href)="(?!https:)[^"#]/.test(html.replace(/<script>[\s\S]*?<\/script>/g, ''))) throw Error('sobrou dependência local');
+const scripts = ['dados.js', 'regras.js', 'arte.js', 'nativo.js', 'rede.js', 'tela.js'], TIPO = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+const dado = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(f).toString('base64')}`;
+const fontes = R.le('fontes/fontes.css').replace(/url\(([\w-]+\.woff2)\)/g, (_, f) => `url(${dado(path.join(R.dir, 'fontes', f), 'font/woff2')})`);
+// extra: script posto antes dos demais (só a versão privada usa)
+function pagina(extra = '') {
+  let h = R.le('index.html').replace('<link rel="stylesheet" href="fontes/fontes.css">', () => `<style>\n${fontes}</style>`).replace('<link rel="stylesheet" href="estilo.css">', () => `<style>\n${R.le('estilo.css')}</style>`);
+  h = h.replace(/(<script src="[^"]+"><\/script>)+/, () => extra + scripts.map(f => `<script>\n${R.le(f)}</script>`).join('\n'));
+  if (/(src|href)="(?!https:)[^"#]/.test(h.replace(/<script>[\s\S]*?<\/script>/g, ''))) throw Error('sobrou dependência local'); return h;
+}
+const html = pagina();
+// Versão com arte privada: jogo/privado/mapa.json diz { carta: "arquivo.jpg" } ou { carta: { img, prof } }. A saída fica na mesma pasta, fora do git.
+function privada() {
+  const dir = path.join(R.dir, 'privado'), mapa = JSON.parse(fs.readFileSync(path.join(dir, 'mapa.json'), 'utf8')), arte = {};
+  const le = f => { if (typeof f !== 'string' || f !== path.basename(f) || !TIPO[path.extname(f).slice(1).toLowerCase()]) throw Error('arquivo inválido no mapa: ' + f); return dado(path.join(dir, f), TIPO[path.extname(f).slice(1).toLowerCase()]); };
+  for (const [id, v] of Object.entries(mapa)) { if (!R.CARTA[id]) throw Error('carta desconhecida no mapa: ' + id); const o = typeof v === 'string' ? { img: v } : v; arte[id] = { img: le(o.img), ...(o.prof ? { prof: le(o.prof) } : {}) }; }
+  const f = path.join(dir, 'as-21-linhagens.html'); fs.writeFileSync(f, pagina(`<script>const ARTE_PRIVADA = ${JSON.stringify(arte)};</script>\n`)); return f;
+}
 const m = s => s[0].toUpperCase() + s.slice(1);
 const V = n => Object.keys(R.CLASSE).filter(x => R.vence(n, x)).join(', ');
 let md = '# As 21 Linhagens – todas as cartas\n\nGerado por `jogo/ferramentas/gerar.js` a partir de `jogo/dados.js`. Não edite à mão.\n';
@@ -14,4 +27,4 @@ md += '\n## Locais\n\n| Local | Efeito |\n|---|---|\n' + Object.entries(R.CAMPOS
 md += '\n## Decks mistos\n' + R.ARQUETIPOS.map(a => `\n**${a.n}** (${a.cl} e ${a.al}). ${a.d}\n\n${a.deck.join(', ')}.\n`).join('');
 const saidas = [[path.join(R.dir, 'as-21-linhagens.html'), html], [path.join(R.dir, '..', 'docs', 'cartas.md'), md]];
 module.exports = saidas;
-if (require.main === module) for (const [f, t] of saidas) { fs.writeFileSync(f, t); console.log(path.basename(f), (t.length / 1024).toFixed(0) + ' KB'); }
+if (require.main === module) if (process.argv.includes('--privado')) console.log('gerado', privada()); else for (const [f, t] of saidas) { fs.writeFileSync(f, t); console.log(path.basename(f), (t.length / 1024).toFixed(0) + ' KB'); }
