@@ -40,7 +40,7 @@ public class Tela extends Activity implements SensorEventListener {
         bt = new Bluetooth(this, rede);
         sensores = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
         if (sensores != null) { giro = sensores.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR); if (giro == null) giro = sensores.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR); }
-        web = new WebView(this); web.setBackgroundColor(Color.rgb(0x3a, 0x0d, 0x22)); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web = new WebView(this); web.setBackgroundColor(Color.rgb(0x14, 0x10, 0x0f)); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setGeolocationEnabled(false); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setSupportMultipleWindows(false);
         s.setTextZoom(100); s.setUseWideViewPort(true);
         web.setWebViewClient(new WebViewClient() {

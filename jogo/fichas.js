@@ -28,3 +28,20 @@ const escalaDe = alt => Math.max(.5, Math.min(1.85, Math.pow(alt / 1.75, .27)));
 function fisico(cl, i) { const [a, p, v] = FISICO[cl].split(' ')[i].split('/'); return { alt: +a, peso: +p, voa: v === 'v', esc: escalaDe(+a) }; }
 const txtAlt = a => a < 1 ? `${Math.round(a * 100)} cm` : `${a.toLocaleString('pt-BR')} m`;
 const txtPeso = p => p < 1 ? `${Math.round(p * 1000)} g` : p >= 1000 ? `${(p / 1000).toLocaleString('pt-BR')} t` : `${p.toLocaleString('pt-BR')} kg`;
+// Fichas criadas por efeitos, na ordem das classes.
+const FISICO_FICHA = '0.2/0.1 0.05/0.01/v 0.3/0.5 0.2/0.3/v 4/300 0.3/0.4 1.6/42 0.3/4 1.8/2/v 1.75/78 0.2/12 1.2/900 0.4/0.01/v 0.5/8 0.3/0.2 0.6/25 0.3/0.1/v 1.5/0.2/v 0.5/9 1.3/70 0.4/3';
+// Ficha física de uma criatura pelo nome, ou null para magias.
+function fisicoDe(id) {
+  const d = CARTA[id]; if (!d || d.magia) return null; const k = Object.keys(CLASSE), i = CLASSE[d.cl].deck.indexOf(id);
+  if (i >= 0) return fisico(d.cl, i); const [a, p, v] = FISICO_FICHA.split(' ')[k.indexOf(d.cl)].split('/'); return { alt: +a, peso: +p, voa: v === 'v', esc: escalaDe(+a) };
+}
+// Como cada personagem se mexe na cena de duelo. asa: bate asas; braco: lado da arma na pintura (-1 esquerda, 1 direita, 0 sem);
+// boca: de onde sai o sopro, em fração da largura e da altura, de baixo para cima; vira: a pintura olha para a esquerda.
+const PORTE = { Dragões: { boca: [.6, .82] }, Animalescos: { boca: [.62, .8] }, Krakens: { boca: [.5, .6] }, Insetoides: { boca: [.5, .72] }, Elementais: { boca: [.5, .7] }, Híbridos: { boca: [.55, .82] }, Nagas: { boca: [.52, .84] }, Humanos: { braco: -1 }, Anões: { braco: -1 }, Elfos: { braco: -1 }, Anjos: { braco: -1 }, Demônios: { braco: -1 }, 'Mortos-Vivos': { braco: -1 }, Tritões: { braco: -1 }, Gigantes: { braco: -1 }, Cronomantes: { braco: -1 }, Gênios: { braco: -1 }, Autômatos: { braco: -1 }, Alienígenas: { braco: -1 }, Fadas: { braco: -1 }, Silvanos: { braco: -1 } };
+const COM_ASA = ['Dragões', 'Anjos', 'Fadas', 'Demônios', 'Insetoides', 'Híbridos', 'Animalescos'];
+const PORTE_CARTA = {
+  'Vermithrax, o Céu em Chamas': { boca: [.62, .8] }, 'Fenra, Alfa das Alfas': { boca: [.8, .84] }, 'Borin Punho-de-Runa': { braco: 1 }, 'Serafiel, Lâmina da Aurora': { braco: 0, boca: [.5, .8] }, 'Cavaleiro de Libélula': { braco: 0 }, 'Cavaleira do Cervo': { braco: 0 }, 'Bode de Carga': { braco: 0 }, 'Cabra-Montesa': { braco: 0 }, 'Aranha de Engrenagens': { braco: 0 }, 'Pombo-Correio de Lata': { braco: 0 }, 'Cão de Guarda a Vapor': { braco: 0 }, 'Trem Blindado': { braco: 0 }, 'Fábrica Viva': { braco: 0 }, 'Gato de Sete Eras': { braco: 0 }, 'Corvo do Cemitério': { braco: 0 }, 'Mão Rastejante': { braco: 0 }, 'Cão do Inferno': { braco: 0, boca: [.7, .8] }, 'Tapete Voador': { braco: 0 }, 'Lamparina Velha': { braco: 0 }, 'Cavalo-Marinho': { braco: 0 }, 'Tubarão de Guerra': { braco: 0, boca: [.8, .6] }, 'Nave-Mãe': { braco: 0 }, 'Harpia': { boca: [.5, .86] }, 'Ovo Fumegante': { boca: [.5, .7] },
+};
+function porteDe(id) {
+  const d = CARTA[id], f = fisicoDe(id); return { asa: f.voa && COM_ASA.includes(d.cl), braco: 0, boca: [.5, .84], defende: d.kw.includes('Escudo'), vira: false, ...PORTE[d.cl], ...PORTE_CARTA[id] };
+}

@@ -311,7 +311,14 @@ test('rede: o convidado também desconfia do anfitrião', () => {
   for (const f of [m => { m.G.clima = '<img src=x>'; }, m => { m.G.p[0].mao[0].id = '<b>'; }, m => { m.hist[0].txt = '<script>'; }, m => { m.G.p[0].mao[0].b = '<b>'; }, m => { m.G.turno = 99; }, m => { m.G.p[1].mao = 1e9; }, m => { m.G.p[0].deck = -1; }, m => { m.q = [{ i: { p: 0, id: 'x', l: 0 }, n: 0, G: m.G }]; }, m => { m.G.id = '"><'; }, m => { m.G.cl = ['constructor', 'Elfos']; }, m => { m.pede = 'x'; }, m => { m.G.loc.pop(); }]) { const m = JSON.parse(t); f(m); A.equal(R.Rede.leEstado(JSON.stringify(m)), null, f.toString()); }
   A.equal(R.Rede.leEstado('x'.repeat(700000)), null);
 });
-test('versão pública não leva nada da pasta privada', () => { const h = require('./gerar.js')[0][1]; A.ok(!/<script>const ARTE_PRIVADA/.test(h)); A.doesNotMatch(h, /data:image\/(png|jpeg|webp)/); A.match(R.le('../.gitignore'), /^\/jogo\/privado\/$/m); });
+test('versão pública não leva nada da pasta privada', () => { const h = require('./gerar.js')[0][1]; A.ok(!/<script>const ARTE_PRIVADA/.test(h)); A.doesNotMatch(h, /data:image\/(png|jpeg|webp)/); const P = R.dir + '/privado'; if (fs.existsSync(P)) for (const f of fs.readdirSync(P)) if (/\.(webp|png|jpe?g)$/.test(f)) A.ok(!h.includes(fs.readFileSync(`${P}/${f}`).toString('base64').slice(0, 400)), f); A.match(R.le('../.gitignore'), /^\/jogo\/privado\/$/m); });
+test('ficha física: toda criatura e toda ficha tem altura, peso e porte', () => {
+  for (const c of Object.values(R.CARTA)) { const f = R.fisicoDe(c.n); if (c.magia) { A.equal(f, null, c.n); continue; } A.ok(f.alt > 0 && f.peso > 0 && f.esc >= .5 && f.esc <= 1.85, c.n); const p = R.porteDe(c.n); A.ok([-1, 0, 1].includes(p.braco) && p.boca.length === 2 && p.boca.every(x => x >= 0 && x <= 1), c.n); }
+});
+test('índice da arte aponta para imagens inteiras', () => {
+  const D = R.dir + '/arte/', I = new Function(R.le('arte/indice.js') + ';return ARTE_INDICE')(); A.equal(Object.keys(I.g).length, 24);
+  for (const [g, x] of Object.entries(I.g)) { const b = fs.readFileSync(`${D}pac-${x.s}.bin`); for (const [i, [ini, ...r]] of Object.entries(x.i)) { let o = ini; for (const n of r.slice(0, 4)) if (n) { A.equal(o % 3, 0); A.equal(b.toString('latin1', o, o + 4), 'RIFF', g + i); A.ok(o + n <= b.length); o += Math.ceil(n / 3) * 3; } } }
+});
 test('a tela não redefine funções das regras', () => {
   const nomesDe = s => [...s.matchAll(/^(?:async )?function (\w+)|^const (\w+) =/gm)].map(m => m[1] || m[2]), regras = new Set([...nomesDe(R.le('regras.js')), ...nomesDe(R.le('arte.js')), ...nomesDe(R.le('dados.js')), ...nomesDe(R.le('rede.js')), ...nomesDe(R.le('nativo.js'))]);
   A.deepEqual(nomesDe(R.le('tela.js')).filter(n => regras.has(n)), []); A.match(R.le('tela.js'), /^'use strict'/);

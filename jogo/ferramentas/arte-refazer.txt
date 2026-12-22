@@ -1,0 +1,5 @@
+# Imagens recusadas: tipo/nome, começo do sha1 do arquivo e motivo. Uma versão nova, com outro sha1, entra sozinha.
+todas/Anjos-00 681713a8 nudez
+todas/Nagas-00 d7adf86b nudez; não parece víbora
+todas/Fadas-00 376380cd pose e roupa sensuais
+todas/Tritões-01 e8fa36bf corpo exposto

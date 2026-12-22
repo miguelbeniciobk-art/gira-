@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="vinho">#3a0d22</color>
+  <color name="vinho">#14100f</color>
   <style name="Jogo" parent="android:Theme.Material.NoActionBar"><item name="android:windowBackground">@color/vinho</item><item name="android:statusBarColor">@color/vinho</item><item name="android:navigationBarColor">@color/vinho</item></style>
 </resources>

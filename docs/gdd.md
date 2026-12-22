@@ -86,11 +86,15 @@ A partida vale 1 fragmento. Cada jogador pode dobrar uma vez, e o turno 6 dobra 
 ## 8. Interface
 Modo escuro. Três colunas com força do jogador e da IA, efeito do local e turno em que ele aparece. Clique ou arraste para jogar. Ganho de força aparece em verde e perda em vermelho. O histórico da partida fica em um painel lateral no computador e em um painel que abre por botão no celular.
 
-**Arte:** pinturas realistas e sombrias, uma por carta. Ao abrir uma carta, na galeria ou na partida, ela aparece grande em 3D: a figura se desloca em relação ao fundo e a moldura inclina com o dedo, o mouse ou o giroscópio do celular. O giroscópio é opcional e ligado por botão.
+**Arte:** pinturas realistas e sombrias, uma por carta, em `jogo/arte/`. `jogo/ferramentas/arte.py` converte as pinturas e os personagens que existirem e pode rodar de novo quando chegarem mais; depois rode `gerar.js`. O que falta aparece com um desenho neutro. `arte-refazer.txt` lista as recusadas. Ao abrir uma carta, na galeria ou na partida, ela aparece grande em 3D: a figura se desloca em relação ao fundo e a moldura inclina com o dedo, o mouse ou o giroscópio do celular. O giroscópio é opcional e ligado por botão.
 
 **Personagem em pé:** ao ser jogada, a criatura sai da carta e fica em pé sobre ela, em 3D. Cada criatura tem altura, peso e se voa (`jogo/fichas.js`), mostrados no verso da carta. A altura define o tamanho na mesa, o peso define a força do impacto e quem voa flutua acima da carta. São dados visuais: não mudam custo nem força.
 
 **Ataque:** quando um efeito enfraquece ou destrói uma carta inimiga, o personagem avança até ela e golpeia; o alvo recua e a perda aparece em vermelho. As regras de pontuação continuam as mesmas.
+
+**Cena de duelo:** `cena.js` escolhe as jogadas mais importantes de cada etapa, até uns 6 segundos, e mostra o atacante e o alvo frente a frente, com o golpe da classe, que não pode ser trocado. O motor 3D com esqueleto está em produção; até ele entrar em `ferramentas/gerar.js`, o jogo mostra as perdas só na mesa. Magias usam a lendária da classe. Um toque pula. Em **Animações**: completas; rápidas, só lendárias e destruições; desligadas, tudo na mesa. Sem WebGL, com a aba oculta ou em aparelho lento, a cena é pulada.
+
+**Carta ampliada:** toque na carta da mesa, ou segure o dedo na carta da mão. O verso compara a criatura com uma pessoa de 1,75 m.
 
 ## 9. Metas de equilíbrio
 Medidas por simulação IA contra IA: cada classe entre 44% e 56% de vitórias; quem tem vantagem de classe vence até 62%; toda carta é usada em alguma partida.
