@@ -12,3 +12,4 @@ coverage/
 *.jks
 *.apk
 /jogo/android/build/
+!/jogo/baixar/as-21-linhagens.apk
