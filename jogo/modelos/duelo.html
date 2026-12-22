@@ -9,7 +9,7 @@ small{color:#b39c92;font-size:13px}.bt{display:flex;gap:10px;justify-content:cen
 <div class="bt"><button id="a0">Atacar</button><button id="a1">Inimigo ataca</button></div><small>Movimentos: mocap.cs.cmu.edu, com apoio da NSF EIA-0196217</small></footer>
 <script>/*THREE*/</script><script>/*BONECO*/</script><script>/*DUELO*/</script><script>{
 const C=/*DADOS*/,$=i=>document.getElementById(i),car=s=>new Promise((r,e)=>{const m=new Image;m.onload=()=>r(m);m.onerror=e;m.src=s});Boneco3D.movimentos(/*MOV*/);const D=Duelo3D.cria($('v'),{calmo:matchMedia('(prefers-reduced-motion:reduce)').matches}),sel=[1,0];let oc=false,fila=null;
-const pega=async i=>{const c=C[i];if(!c.pr){c.artI=await car(c.art);c.pr={...c,art:c.artI}}return{...c.pr}};
+const pega=async i=>{const c=C[i];if(!c.pr){c.artI=await car(c.art);c.pr={...c,art:c.artI,mold:await car(c.mold)}}return{...c.pr}};
 const ui=b=>{oc=b;for(const x of['a0','a1'])$(x).disabled=b;document.querySelectorAll('.mao').forEach(m=>[...m.children].forEach((e,i)=>{e.disabled=b;e.setAttribute('aria-pressed',sel[m.dataset.l]===i)}))};
 document.querySelectorAll('.mao').forEach(m=>{m.innerHTML=C.map((c,i)=>`<button data-i="${i}" aria-label="${c.n}"><img alt="" src="${c.art}"></button>`).join('');m.onclick=async e=>{const b=e.target.closest('button');if(!b||oc)return;const l=+m.dataset.l;sel[l]=+b.dataset.i;ui(true);$('g').textContent=C[sel[l]].n;await D.poe(l,await pega(sel[l]));ui(false)}});
 const ata=async l=>{if(oc)return;ui(true);const a=D.atores[l],k=0;$('g').textContent=Duelo3D.GOLPES[a.c.cl].n;await D.golpe(l,{perda:3});ui(false)};$('a0').onclick=()=>ata(0);$('a1').onclick=()=>ata(1);

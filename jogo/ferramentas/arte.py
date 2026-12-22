@@ -10,6 +10,7 @@ grandes, profundidade, figuras e volumes, uma atrás da outra) e arte/indice.js 
 Imagem que não existe, não abre ou está em arte-refazer.txt fica de fora, e o jogo mostra um verso neutro no lugar."""
 import hashlib, io, json, os, subprocess, sys, unicodedata
 from PIL import Image, ImageFilter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from trata import trata
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); JOGO = os.path.dirname(AQUI); SAI = os.path.join(JOGO, "arte")
 GRANDE, Q_GRANDE, MINI, Q_MINI, COLS, FIG, Q_FIG, PROF = (448, 536), 62, (192, 230), 62, 5, 400, 62, (112, 134)
@@ -78,7 +79,7 @@ def monta(P, dados):
     for g, total in dados["grupos"]:
         s = slug(g); folha = Image.new("RGB", (COLS * MINI[0], -(-total // COLS) * MINI[1])); pac = bytearray(); tem = {}
         for i in range(total):
-            n = f"{g}-{i:02d}"; f = os.path.join(P, "todas", n + ".png"); f = f if os.path.exists(f) else os.path.join(P, "previa-cartas", n + ".png"); im = abre(f) if aceita(n, f, "todas") else None; c = os.path.join(P, "corpo", n + ".png"); r = lambda t: os.path.join(P, "pronto", f"{n}.{t}.png"); partes = [b"", b"", b"", b""]; t = [0, 0]
+            n = f"{g}-{i:02d}"; f = os.path.join(P, "todas", n + ".png"); f = f if os.path.exists(f) else os.path.join(P, "previa-cartas", n + ".png"); im = abre(f) if aceita(n, f, "todas") else None; im = im and trata(im, n); c = os.path.join(P, "corpo", n + ".png"); r = lambda t: os.path.join(P, "pronto", f"{n}.{t}.png"); partes = [b"", b"", b"", b""]; t = [0, 0]
             if im is not None:
                 m = im.resize(MINI, Image.LANCZOS); folha.paste(m, (i % COLS * MINI[0], i // COLS * MINI[1])); partes[0] = webp(im.resize(GRANDE, Image.LANCZOS), Q_GRANDE); cont[0] += 1
                 d = abre(r("prof"), "L"); partes[1] = webp(d.resize(PROF, Image.LANCZOS), 45) if d else b""

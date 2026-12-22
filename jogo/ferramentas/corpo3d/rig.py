@@ -2,6 +2,7 @@
 import sys,json,base64,io,numpy as np,trimesh,fast_simplification
 from PIL import Image,ImageFilter
 from pose import juntas
+TEX=None
 def rig(npz,tipo,png0,faces=11000):
     d=np.load(npz); V=d["v"][:,[1,2,0]].astype(float); F=d["f"]; C=d["c"].astype(float)/255; img=d["img"]; alfa=d["alfa"]
     m=trimesh.Trimesh(V,F,process=False); cc=trimesh.graph.connected_components(m.face_adjacency,nodes=np.arange(len(F))); big=max(cc,key=len); F=F[big]
@@ -13,6 +14,7 @@ def rig(npz,tipo,png0,faces=11000):
     # imagem <-> malha pelas caixas
     ys,xs=np.where(alfa>110); u0,u1,v0,v1=xs.min(),xs.max(),ys.min(),ys.max(); lo,hi=V.min(0),V.max(0)
     U=lambda X:(u0+(X-lo[0])/(hi[0]-lo[0])*(u1-u0))/512; VV=lambda Y:(v1-(Y-lo[1])/(hi[1]-lo[1])*(v1-v0))/512
+    U.k=(u0,u1,lo[0],hi[0]); VV.k=(v0,v1,lo[1],hi[1])
     if tipo=='dragao': return dragao(V,F,C,Nn,U,VV,img,alfa,lo,hi,(u0,u1,v0,v1),m)
     # juntas: da imagem original 512x640 para a quadrada (mesma conta de tri.py)
     import openvino as ov
@@ -77,30 +79,44 @@ def fecha(V,F,C,Nn,U,VV,img,alfa,W,B,m,q,base,H,gira=False,tipo="humano"):
     for k in np.random.default_rng(0).dirichlet([1,1,1],60): c=np.einsum("j,ijk->ik",k,P3); a=np.clip((U(c[:,0])*255).astype(int),0,255);b=np.clip((VV(c[:,1])*255).astype(int),0,255); np.maximum.at(G,(b,a),c[:,2])
     vis=np.clip((V[:,2]-G[gy,gx]+.06*H)/(.03*H),0,1); mix=np.clip((Nn[:,2]-.12)/.3,0,1)*vis
     a=(np.asarray(Image.fromarray(alfa).filter(ImageFilter.GaussianBlur(2)))/255.); mix*=np.clip((a[np.clip((VV(V[:,1])*511).astype(int),0,511),np.clip((U(V[:,0])*511).astype(int),0,511)]-.5)*3,0,1)
+    if TEX is not None:
+        from scipy.ndimage import distance_transform_edt,gaussian_filter,maximum_filter
+        from scipy.spatial import cKDTree
+        val=G>-8; g=np.where(val,G,0); idx=distance_transform_edt(~val,return_distances=False,return_indices=True); g=g[idx[0],idx[1]]; g=gaussian_filter(np.maximum(g,gaussian_filter(g,1.2)),1.1)
+        n=118; al=TEX[...,3]; N=al.shape[0]; ys,xs=np.where(al>20); gx_=np.linspace(xs.min()/N,xs.max()/N,n); gy_=np.linspace(ys.min()/N,ys.max()/N,n); mx=maximum_filter(al,int(N/n)+2)
+        us,vs=np.meshgrid(gx_,gy_); tem=mx[(vs*(N-1)).astype(int),(us*(N-1)).astype(int)]>90; from scipy.ndimage import map_coordinates as mc; zs=mc(g,[vs*255,us*255],order=1)+.012*H
+        lx=lambda u:(u*512-U.k[0])/(U.k[1]-U.k[0])*(U.k[3]-U.k[2])+U.k[2]; ly=lambda v:VV.k[2]+(VV.k[1]-v*512)/(VV.k[1]-VV.k[0])*(VV.k[3]-VV.k[2]); Q=np.stack([lx(us),ly(vs),zs],-1)
+        cel=tem[:-1,:-1]&tem[1:,:-1]&tem[:-1,1:]&tem[1:,1:]; I=np.arange(n*n).reshape(n,n); a_,b_,c_,d_=I[:-1,:-1][cel],I[:-1,1:][cel],I[1:,:-1][cel],I[1:,1:][cel]; Fs=np.concatenate([np.stack([a_,c_,b_],1),np.stack([b_,c_,d_],1)]); uso,inv=np.unique(Fs,return_inverse=True); Fs=inv.reshape(-1,3); Q=Q.reshape(-1,3)[uso]; k0=len(V)
+        dd,ii=cKDTree(V).query(Q,k=6); pw=1/(dd+.004*H)**2; pw/=pw.sum(1,keepdims=True); Ws=(W[ii]*pw[...,None]).sum(1); jx=np.argsort(-Ws,1)[:,:4]; jw=np.take_along_axis(Ws,jx,1); jw/=jw.sum(1,keepdims=True); jw=np.round(jw*255).astype(int); jw[:,0]+=255-jw.sum(1)
+        V=np.r_[V,Q]; F=np.r_[F,Fs+k0]; C=np.r_[C,np.full((len(Q),3),.5)]; mix=np.r_[np.minimum(mix,.96),np.ones(len(Q))]; ix=np.r_[ix,jx]; ww=np.r_[ww,jw]; img=TEX
     esc=1/H; O=np.array([q[0],base,q[2]]); Vo=V; V=(V-O)*esc; G_=(lambda p:np.stack([-p[...,2],p[...,1],p[...,0]],-1)) if gira else (lambda p:p); V=G_(V)
     bio=io.BytesIO(); Image.fromarray(img).save(bio,"WEBP",quality=84); b64=lambda x:base64.b64encode(x.tobytes()).decode()
     return dict(tipo=tipo,nv=len(V),v=b64(np.round(V*16000).astype("<i2")),f=b64(F.astype("<u2")),uv=b64(np.round(np.stack([U(Vo[:,0]),1-VV(Vo[:,1])],1).clip(0,1)*65535).astype("<u2")),c=b64(np.c_[np.round(C*255),np.round(mix*255)].clip(0,255).astype("u1")),si=b64(ix.astype("u1")),sw=b64(ww.astype("u1")),tex="data:image/webp;base64,"+base64.b64encode(bio.getvalue()).decode(),
         ossos=[dict(n=n,p=p,a=[round(float(x),4) for x in G_((a-O)*esc)],b=[round(float(x),4) for x in G_((b-O)*esc)]) for n,p,a,b,r in B])
 def dragao(V,F,C,Nn,U,VV,img,alfa,lo,hi,cx,m):
     u0,u1,v0,v1=cx; H=hi[1]-lo[1]; X=lambda px:lo[0]+(px-u0)/(u1-u0)*(hi[0]-lo[0]); Y=lambda py:hi[1]-(py-v0)/(v1-v0)*(hi[1]-lo[1])
-    def p(px,py,z=None,r=.035):
+    def p(px,py,r=.03):
         x,y=X(px),Y(py); s=np.hypot(V[:,0]-x,V[:,1]-y)<r*H
         while s.sum()<6: r*=1.4; s=np.hypot(V[:,0]-x,V[:,1]-y)<r*H
-        z0=V[s,2]; return np.array([x,y,(np.percentile(z0,8)+np.percentile(z0,92))/2 if z is None else z(z0)])
-    perto=lambda z:np.percentile(z,80); B=[]; add=lambda n,pa,a,b,r:B.append((n,pa,a,b,r)); mid=p(332,235)[2]; ce=lambda x,y:np.array([X(x),Y(y),mid])
-    add("hips",-1,ce(328,292),ce(330,262),.13); add("spine",0,ce(332,250),ce(335,215),.125); add("chest",1,ce(334,205),ce(322,168),.125); add("neck",2,ce(318,162),ce(312,128),.07); add("head",3,ce(314,120),ce(362,118),.085)
-    fw=V[(V[:,1]>Y(230))&(V[:,2]<mid-.13*H)]; ponta=fw[np.argsort(fw[:,2])[:max(5,len(fw)//12)]].mean(0) if len(fw)>20 else ce(300,60)-[0,0,.4*H]; rz=ce(300,165)-[0,0,.10*H]
-    a,b,c=p(278,170,perto),p(240,100,perto),p(110,62,perto); add("asaR1",2,a,b,.13); add("asaR2",5,b,c,.24); md=rz*.5+ponta*.5+[0,.05*H,0]; add("asaL1",2,rz,md,.12); add("asaL2",7,md,ponta,.22)
-    t=[p(275,238),p(210,262),p(150,295),p(95,345)]; add("cauda0",0,t[0],t[1],.06); add("cauda1",9,t[1],t[2],.055); add("cauda2",10,t[2],t[3],.055)
-    a,b,c,d=p(285,270,perto),p(205,325),p(188,372),p(190,425); add("thighR",0,a,b,.085); add("shinR",12,b,c,.06); add("footR",13,c,d,.06)
-    a,b,c,d=p(365,300),p(420,368),p(355,408),p(355,475); add("thighL",0,a,b,.09); add("shinL",15,b,c,.07); add("footL",16,c,d,.06)
+        z0=V[s,2]; return np.array([x,y,(np.percentile(z0,8)+np.percentile(z0,92))/2])
+    mid=p(190,265)[2]; ce=lambda x,y:np.array([X(x),Y(y),p(x,y)[2]*.7+mid*.3]); B=[]; add=lambda n,pa,a,b,r:B.append((n,pa,a,b,r))
+    add("hips",-1,ce(140,268),ce(168,262),.15); add("spine",0,ce(172,260),ce(212,250),.15); add("chest",1,ce(216,250),ce(262,240),.16); add("neck0",2,ce(268,222),ce(258,182),.10); add("neck",3,ce(256,178),ce(252,148),.085); add("head",4,ce(254,140),ce(318,124),.07); add("jaw",5,ce(268,146),ce(306,158),.035)
+    a,b,c=p(236,222),p(206,160),p(48,120); add("asaR1",2,a,b,.10); add("asaR2",7,b,c,.24); a,b,c=p(296,216),p(366,110),p(455,215); add("asaL1",2,a,b,.10); add("asaL2",9,b,c,.26)
+    t=[p(118,290),p(72,296),p(41,262),p(66,222)]; add("cauda0",0,t[0],t[1],.06); add("cauda1",11,t[1],t[2],.05); add("cauda2",12,t[2],t[3],.045); add("caudaB",0,p(112,332),p(54,326),.06)
+    a,b,c,d=p(158,300),p(160,345),p(170,382),p(186,406); add("thighR",0,a,b,.07); add("shinR",15,b,c,.045); add("footR",16,c,d,.05); a,b,c,d=p(208,300),p(210,345),p(222,382),p(238,406); add("thighL",0,a,b,.07); add("shinL",18,b,c,.045); add("footL",19,c,d,.05); add("bracoR",2,p(236,268),p(236,318),.055)
     D=np.zeros((len(V),len(B)))
     for i,(n,_,a,b,r) in enumerate(B): ab=b-a; k=np.clip(((V-a)@ab)/(ab@ab),0,1); D[:,i]=np.linalg.norm(V-(a+k[:,None]*ab),axis=1)/(r*H)
-    W=1/(D**5+1e-4); n=[b[0] for b in B]
-    alto=np.clip((V[:,1]-Y(245))/(.05*H),0,1)
-    for i,x in enumerate(n):
-        if x.startswith("asa"): W[:,i]*=alto*(np.clip((V[:,2]-mid)*(1 if "R" in x else -1)/(.03*H)+.5,0,1))
-        if x.startswith("cauda") or x[:4] in("thig","shin","foot"): W[:,i]*=1-alto
-    W/=W.sum(1,keepdims=True); return fecha(V,F,C,Nn,U,VV,img,alfa,W,B,m,ce(328,292),lo[1],H,True,"dragao")
+    W=1/(D**5+1e-4); px=u0+(V[:,0]-lo[0])/(hi[0]-lo[0])*(u1-u0); py=v1-(V[:,1]-lo[1])/(hi[1]-lo[1])*(v1-v0); s=lambda x,a,b:np.clip((x-a)/(b-a),0,1)
+    asaE=s(px,250,236)*s(py,236,222)*(1-s(py,205,215)*s(px,80,70)); asaD=s(px,284,296)*s(py,240,228) # região de cada asa na pintura
+    for i,b in enumerate(B):
+        n=b[0]
+        if n[:4]=="asaR": W[:,i]*=asaE
+        elif n[:4]=="asaL": W[:,i]*=asaD*(1-s(px,322,316)*s(py,170,160))
+        elif n[:4] in("neck","head","jaw"): W[:,i]*=(1-asaD*.98*s(px,318,326))*(1-asaE*s(px,228,216))
+        elif n[:5]!="cauda": W[:,i]*=1-.97*asaE*s(py,218,205)-.0*asaD
+        else: W[:,i]*=s(px,140,120)
+    W/=W.sum(1,keepdims=True); r=fecha(V,F,C,Nn,U,VV,img,alfa,W,B,m,ce(196,270),lo[1],H,True,"dragao"); return r
 if __name__=="__main__":
+    if sys.argv[2]=="dragao":
+        from tex import tex; TEX=tex(sys.argv[3],float(sys.argv[4]) if len(sys.argv)>4 else None)
     r=rig(f"m3d/{sys.argv[1]}.npz",sys.argv[2],sys.argv[3] if len(sys.argv)>3 else None); s=json.dumps(r); open(f"m3d/{sys.argv[1]}.json","w").write(s); print(sys.argv[1],r["nv"],len(s)//1024,"KB",[(o["n"],o["a"]) for o in r["ossos"]][4:9])

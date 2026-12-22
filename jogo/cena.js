@@ -19,7 +19,7 @@ const Cena = (() => {
     const d = CARTA[id], q = quem(id), fis = fisicoDe(q), po = porteDe(q); let [art, fig, vol] = await Promise.all([Arte.imagem(Arte.url(id)), Arte.imagem(Arte.url(q, 'fig')), Arte.imagem(Arte.url(q, 'vol'))]); if (!fig) return null;
     if (!vol) { vol = document.createElement('canvas'); vol.width = vol.height = 4; const g = vol.getContext('2d'); g.fillStyle = '#777'; g.fillRect(0, 0, 4, 4); } if (!art) { art = document.createElement('canvas'); art.width = 4; art.height = 5; }
     if (po.vira) { fig = vira(fig); vol = vira(vol); po.braco = -po.braco; po.boca = [1 - po.boca[0], po.boca[1]]; }
-    return { n: id, cl: CARTA[q].cl, c: d.cost, p: d.magia ? '' : f, esc: fis.esc, voa: fis.voa, imp: Math.min(.13, Math.max(.006, Math.log10(fis.peso + 1) * .03 - .03)), alt: txtAlt(fis.alt), peso: txtPeso(fis.peso), m: fis.alt, art, fig, vol, ...po };
+    const mold = await Arte.imagem('data:image/svg+xml,' + encodeURIComponent(Moldura.svg(Moldura.corDe(d), Moldura.tipo(d), 540, 720, true).replace('viewBox', 'width="540" height="720" viewBox'))); return { mold, n: id, cl: CARTA[q].cl, c: d.cost, p: d.magia ? '' : f, esc: fis.esc, voa: fis.voa, imp: Math.min(.13, Math.max(.006, Math.log10(fis.peso + 1) * .03 - .03)), alt: txtAlt(fis.alt), peso: txtPeso(fis.peso), m: fis.alt, art, fig, vol, ...po };
   }
   // atacante e alvo: { id, p, f }. p 0 (você) fica à esquerda e p 1 (inimigo) à direita, um de frente para o outro. golpe: null ou { perda, bloqueou, morreu }.
   async function mostra(atacante, alvo, golpe, titulo) {

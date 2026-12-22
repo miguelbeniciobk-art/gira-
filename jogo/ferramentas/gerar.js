@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), R = require('./carrega.js');
 // Motor da cena de duelo. Quando estiver pronto: ['lib/three.min.js', 'boneco3d.js']. Vazio: o jogo segue só com a mesa.
 const DUELO = [];
-const scripts = ['arte/indice.js', 'dados.js', 'regras.js', 'fichas.js', 'arte.js', 'carta3d.js', ...DUELO, 'cena.js', 'nativo.js', 'rede.js', 'tela.js'].filter(f => fs.existsSync(path.join(R.dir, f))), TIPO = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+const scripts = ['arte/indice.js', 'dados.js', 'regras.js', 'fichas.js', 'arte.js', 'moldura.js', 'carta3d.js', ...DUELO, 'cena.js', 'nativo.js', 'rede.js', 'tela.js'].filter(f => fs.existsSync(path.join(R.dir, f))), TIPO = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
 const dado = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(f).toString('base64')}`;
 const fontes = R.le('fontes/fontes.css').replace(/url\(([\w-]+\.woff2)\)/g, (_, f) => `url(${dado(path.join(R.dir, 'fontes', f), 'font/woff2')})`);
 // Folhas e pacotes de arte vão como texto em base64, depois dos scripts: o jogo já aparece enquanto o resto chega.
