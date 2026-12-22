@@ -60,6 +60,20 @@ const casos = {
     const c = await web(a.P, cod, 'intruso'); await c.p.waitForSelector('[role=alert]'); t('segundo convidado recusado', /já tem um convidado/.test(await c.p.textContent('[role=alert]')));
     await Promise.all([joga(a.p), joga(b.p)]); const r = [await res(a.p), await res(b.p)]; t(`após a queda: partida inteira (${r.join(' / ')})`, oposto(...r)); const f = (await ler(b.p)).frag; a.j.manda('derruba'); await nada(2500); t('fim repetido não paga de novo', (await ler(b.p)).frag === f && (await ler(b.p)).pagas.length === 1);
   },
+  async volta() { // recarrega a página depois de 11 minutos e digita o código, em vez de tocar em Voltar
+    const a = await app('anf7'), cod = await cria(a), b = await web(a.P, cod, 'volta'); await pronto(a.p); await pronto(b.p); await b.p.waitForSelector('.fim:not(:disabled)');
+    await b.p.reload(); await b.p.click('[data-a=dois]'); await b.p.fill('#cod', cod); await b.p.click('[data-a=entraAqui]'); t('digitar o código de novo devolve a partida', !!await b.p.waitForSelector('.mesa .fim:not(:disabled)', { timeout: 9000 }).catch(() => 0));
+    const x = await web(a.P, cod, 'intruso'); await x.p.waitForSelector('[role=alert]'); t('com a partida em curso, outro convidado é recusado', !!await b.p.$('.mesa'));
+  },
+  async segundo() { // o primeiro convidado sai; o segundo entra com o mesmo código e não herda nada
+    const a = await app('anf8'), cod = await cria(a), b = await web(a.P, cod, 'primeiro'); await pronto(a.p); await pronto(b.p); await b.p.waitForSelector('.fim:not(:disabled)'); await b.p.click('[data-a=fugir]'); await b.p.click('[data-a=foge]'); await b.p.waitForSelector('dialog[open]'); await b.p.click('dialog [data-a=menu]'); await nada(800);
+    const c = await web(a.P, null, 'segundo'); await c.p.evaluate(k => localStorage.setItem(k, JSON.stringify({ frag: 10 })), CH); await c.p.reload(); await c.p.click('[data-a=dois]'); await c.p.fill('#cod', cod); await c.p.click('[data-a=entraAqui]');
+    const ok = await c.p.waitForSelector('[data-a=pronto]:not(:disabled)', { timeout: 9000 }).catch(() => 0); t('segundo convidado chega à sala, sem resultado alheio', !!ok && !await c.p.$('dialog[open]') && (await ler(c.p)).frag === 10); if (ok) { await pronto(c.p); await c.p.waitForSelector('.fim:not(:disabled)'); await a.p.waitForSelector('.mesa .fim:not(:disabled)'); t('segundo convidado joga uma partida nova', true); }
+  },
+  async vagas() { // um aparelho com muitas conexões paradas não trava os outros
+    const a = await app('anf9'); await cria(a); const S = []; for (let i = 0; i < 12; i++) S.push(net.connect(a.P, '127.0.0.1')); S.forEach(s => s.on('error', () => { })); await nada(400);
+    t('conexões paradas de um aparelho não fecham a sala', await new Promise(r => { const c = net.connect({ port: a.P, host: '127.0.0.1', localAddress: '127.0.0.2' }, () => c.write('GET /x HTTP/1.1\r\n\r\n')); let d = ''; c.on('data', x => { d += x; }); c.on('close', () => r(/404/.test(d))); c.on('error', () => r(false)); })); S.forEach(s => s.destroy());
+  },
   async abandono() { // o convidado some de vez: 60 s e encerra sem resultado
     const a = await app('anf4'), cod = await cria(a), b = await web(a.P, cod, 'conv4'); await pronto(a.p); await pronto(b.p); await a.p.waitForSelector('.fim:not(:disabled)'); await b.c.close(); await a.p.waitForFunction(() => !document.querySelector('#rede').hidden); t('antes de 60 s não oferece encerrar', await a.p.isHidden('[data-a=anula]')); await a.p.waitForSelector('[data-a=anula]:visible', { timeout: 65000 }); await a.p.click('[data-a=anula]'); await a.p.waitForSelector('dialog[open]'); t('encerrada sem resultado', await res(a.p) === 'Partida encerrada' && (await ler(a.p)).frag === 0);
   },

@@ -6,7 +6,8 @@ cd "$(dirname "$0")"; AQUI=$PWD; JOGO=$(dirname "$AQUI"); SDK=${ANDROID_JAR:-/us
 S=$AQUI/build; T=$S/tmp; P=$JOGO/privado; rm -rf "$T"; mkdir -p "$T"/{cls,assets,gen} "$P"; unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS || true
 if [ "${1:-}" = --privado ]; then node "$JOGO/ferramentas/gerar.js" --privado; PAG=$P/as-21-linhagens.html; SAI=$S/as-21-linhagens-privado.apk; else node "$JOGO/ferramentas/gerar.js"; PAG=$JOGO/as-21-linhagens.html; SAI=$S/as-21-linhagens.apk; fi
 cp "$PAG" "$T/assets/jogo.html"
-javac -Xlint:all,-options,-deprecation -Werror -source 8 -target 8 -encoding UTF-8 -bootclasspath "$SDK" -d "$T/cls" $(find java -name '*.java')
+mkdir -p "$T/so"; javac -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$SDK" -d "$T/so" $(find so-compila -name '*.java')
+javac -Xlint:all,-options,-deprecation -Werror -source 8 -target 8 -encoding UTF-8 -bootclasspath "$SDK" -classpath "$T/so" -d "$T/cls" $(find java -name '*.java')
 # O dx só aceita classes até a versão 51. O código não usa nada do Java 8, então basta trocar o número no cabeçalho.
 find "$T/cls" -name '*.class' -exec sh -c 'for f; do printf "\000\063" | dd of="$f" bs=1 seek=6 conv=notrunc status=none; done' _ {} +
 dalvik-exchange --dex --output="$T/classes.dex" "$T/cls"

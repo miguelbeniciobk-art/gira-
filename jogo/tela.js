@@ -279,7 +279,7 @@ function resultadoRede() {
 function chega(m) { const n = net; naFila++; Cena.pula(); fila = fila.then(() => { naFila--; return net === n && trata(m); }).catch(e => { console.error(e); }); }
 async function trata(m) {
   if (m.t === 'op') { net.ligado = m.ligado; if (net.papel === 'anf') marcaQueda(!m.ligado); if (G && G.fim !== null && dlg.open) resultadoRede(); return; }
-  if (m.t === 'sala') { net.pronto = m.pronto; net.ligado = net.papel === 'conv' || m.ligado; if (m.erro) avisoSala = 'O anfitrião recusou o deck. Escolha outro.'; if (net.papel === 'conv' && G) { G = null; vista = 'dois'; } return G ? undefined : vista === 'dois' ? mostraSala() : undefined; }
+  if (m.t === 'sala') { net.pronto = m.pronto; net.ligado = net.papel === 'conv' || m.ligado; if (m.erro) avisoSala = 'O anfitrião recusou o deck. Escolha outro.'; if (G && (net.papel === 'conv' || G.fim !== null)) { G = null; vista = 'dois'; ocupado = false; if (dlg.open) dlg.close(); marcaQueda(false); } return G ? undefined : vista === 'dois' ? mostraSala() : undefined; }
   const outra = !G || G.id !== m.G.id, novo = outra || net.passo !== m.passo, clima = G?.clima, turno = G?.turno, r = outra ? ++rodada : rodada; net.rev = m.rev; net.ligado = net.papel === 'conv' || m.ligado; avisoSala = '';
   if (outra) { if (dlg.open) dlg.close(); plano = []; sel = info = null; antes = {}; scrollTo(0, 0); }
   if (m.G.fim !== null) { Rede.acertaRede(salvo, m.G); guarda(); }
@@ -307,21 +307,22 @@ function criaSala() {
     if (m.t === 'criada') { net.sala = { cod: m.cod, porta: m.porta, ips: m.ips }; mostraSala(); }
     if (m.t === 'entrou') { ouvi = Date.now(); ruins = 0; A.ligou(); }
     if (m.t === 'saiu') A.caiu();
-    if (m.t === 'pedido') { ouvi = Date.now(); if (m.d === '{"t":"tchau"}') { App.chama('libera'); return; } if (!A.recebe(1, m.d) && ++ruins > 10) App.chama('derruba'); }
+    if (m.t === 'pedido') { ouvi = Date.now(); if (m.d === '{"t":"tchau"}') { A.saiuDeVez(); App.chama('libera'); return; } if (!A.recebe(1, m.d) && ++ruins > 10) App.chama('derruba'); }
     if (m.t === 'bt') { net.bt = m.ok; avisoSala = m.ok ? '' : RECUSA[m.m] || RECUSA.bt; mostraSala(); }
   });
   pulso = setInterval(() => { A.pulsa(); if (net?.ligado && Date.now() - ouvi > Rede.MUDO) App.chama('derruba'); }, Rede.PULSO);
   App.chama('criaSala'); mostraSala();
 }
 function entraSala(s) { // s: { via, ip, porta, cod, ficha }
-  avisoSala = ''; s = { ...s, ficha: s.ficha || Rede.sorteia(16), em: Date.now() }; salvo.sala = s; guarda();
+  const u = salvo.sala, mesma = u && u.via === s.via && u.ip === s.ip && u.porta === s.porta && u.cod === s.cod; // voltar digitando o código usa a mesma ficha
+  avisoSala = ''; s = { ...s, ficha: s.ficha || (mesma && u.ficha) || Rede.sorteia(16), em: Date.now() }; salvo.sala = s; guarda();
   const abreCanal = s.via === 'web' ? Rede.abreWeb(s.ip, s.porta, s.cod, s.ficha) : App.canal(() => s.via === 'bt' ? App.chama('entraBt', s.ip, s.cod, s.ficha) : App.chama('entra', s.ip, s.porta, s.cod, s.ficha));
   const n = net = { papel: 'conv', pronto: [false, false], rev: [false, false], ligado: false, passo: 0, manda: m => n.c.envia(m), sai: () => n.c.sai() };
-  n.c = Rede.Convidado({ abre: abreCanal, paciencia: s.via === 'bt' ? 60000 : undefined, aoEstado: m => net === n && chega(m), aoMudar(sit, motivo) {
+  n.c = Rede.Convidado({ abre: abreCanal, paciencia: s.via === 'bt' ? 60000 : undefined, aoEstado: m => { if (net !== n) return; if (Date.now() - s.em > 30000) { s.em = Date.now(); salvo.sala = { ...s }; guarda(); } chega(m); }, aoMudar(sit, motivo) {
     if (net !== n) return; if (motivo === 'rede' && s.via === 'bt') motivo = 'bt'; n.ligado = sit === 'ligado';
     if (sit === 'ligado') { salvo.sala = { ...s, em: Date.now() }; guarda(); marcaQueda(false); }
     if (sit === 'caiu') { marcaQueda(true); if (G && G.fim !== null && dlg.open) resultadoRede(); }
-    if (sit === 'recusado' || sit === 'fechou') { const emJogo = G && G.fim === null, acabada = G && G.fim !== null; if (emJogo || acabada) { n.ligado = false; if (emJogo) { rodada++; G.fim = 2; G.fase = 'fim'; G.nula = true; ocupado = false; jogo(); } marcaQueda(false); if (emJogo || dlg.open) resultadoRede(); return; } net = null; if (motivo !== 'rede' && motivo !== 'bt') salvo.sala = null; guarda(); avisoSala = sit === 'fechou' ? RECUSA.fechada : RECUSA[motivo] || RECUSA.rede; G = null; }
+    if (sit === 'recusado' || sit === 'fechou') { const emJogo = G && G.fim === null, acabada = G && G.fim !== null; if (emJogo || acabada) { n.ligado = false; if (emJogo) { rodada++; G.fim = 2; G.fase = 'fim'; G.nula = true; ocupado = false; jogo(); } marcaQueda(false); if (emJogo || dlg.open) resultadoRede(); return; } net = null; if (!['rede', 'bt', 'cheia', 'espera'].includes(motivo)) salvo.sala = null; guarda(); avisoSala = sit === 'fechou' ? RECUSA.fechada : RECUSA[motivo] || RECUSA.rede; G = null; }
     mostraSala();
   } }); mostraSala();
 }

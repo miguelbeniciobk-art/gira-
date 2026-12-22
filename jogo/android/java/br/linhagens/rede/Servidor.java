@@ -17,9 +17,10 @@ import java.util.concurrent.Semaphore;
 
 /** HTTP mínimo: entrega o jogo em "/" e a conversa em "/ws". Nada mais é servido. */
 final class Servidor extends Thread {
-    static final int PORTA = 48021, MAX_CABECALHO = 8192, MAX_CONEXOES = 12, ESPERA = 20000;
+    static final int PORTA = 48021, MAX_CABECALHO = 8192, MAX_CONEXOES = 24, POR_IP = 10, ESPERA = 20000, MAX_ENVIO = 180000;
     private final ServerSocket tomada; private final Sala sala; private final Rede.Pagina pagina;
     private final Semaphore vagas = new Semaphore(MAX_CONEXOES);
+    private final Map<String, Integer> abertas = new HashMap<String, Integer>(); // conexões por aparelho: um só não toma a sala
 
     Servidor(Sala sala, Rede.Pagina pagina, int porta) throws IOException {
         super("servidor"); setDaemon(true); this.sala = sala; this.pagina = pagina;
@@ -36,11 +37,16 @@ final class Servidor extends Thread {
             final Socket c;
             try { c = tomada.accept(); } catch (IOException e) { if (tomada.isClosed()) return; continue; }
             if (!vagas.tryAcquire()) { fecha(c); continue; }
+            final String ip = c.getInetAddress().getHostAddress();
+            if (!conta(ip, 1)) { vagas.release(); fecha(c); continue; }
             Thread t = new Thread("conexao") {
-                @Override public void run() { try { atende(c); } catch (Exception e) { /* conexão ruim: só descarta */ } finally { Servidor.fecha(c); vagas.release(); } }
+                @Override public void run() { try { atende(c); } catch (Exception e) { /* conexão ruim: só descarta */ } finally { Servidor.fecha(c); conta(ip, -1); vagas.release(); } }
             };
             t.setDaemon(true); t.start();
         }
+    }
+    private boolean conta(String ip, int n) {
+        synchronized (abertas) { Integer v = abertas.get(ip); int x = (v == null ? 0 : v) + n; if (x > POR_IP) return false; if (x <= 0) abertas.remove(ip); else abertas.put(ip, x); return true; }
     }
     private static void fecha(Socket c) { try { c.close(); } catch (IOException e) { /* já fechada */ } }
 
@@ -69,13 +75,16 @@ final class Servidor extends Thread {
         String caminho = pedido[1].split("\\?")[0];
         if (caminho.equals("/ws")) { conversa(c, in, out, h); return; }
         if (!caminho.equals("/")) { responde(out, "404 Not Found", "Nada aqui."); return; }
-        InputStream p = pagina.abre();
+        InputStream p = pagina.abre(); final Socket s = c;
+        // A espera do soquete não vale para escrita: sem este vigia, quem não lê a página prenderia a vaga.
+        Thread vigia = new Thread("vigia") { @Override public void run() { try { Thread.sleep(MAX_ENVIO); Servidor.fecha(s); } catch (InterruptedException e) { /* página entregue */ } } };
+        vigia.setDaemon(true); vigia.start();
         try {
             c.setSoTimeout(60000);
             out.write(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nX-Frame-Options: DENY\r\nConnection: close\r\n\r\n").getBytes("ISO-8859-1"));
             byte[] b = new byte[16384]; int n; while ((n = p.read(b)) > 0) out.write(b, 0, n);
             out.flush(); c.shutdownOutput();
-        } finally { p.close(); }
+        } finally { vigia.interrupt(); p.close(); }
     }
 
     static String aceite(String chave) throws Exception {

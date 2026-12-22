@@ -68,7 +68,7 @@ const Rede = (() => {
   /* ---------- anfitrião ---------- */
   // paraMim e paraOutro recebem texto. Jogador 0 = anfitrião, 1 = convidado.
   function Anfitriao({ paraMim, paraOutro }) {
-    let G = null, passo = 0, ligado = false, deck = [null, null], feito = [false, false], resp = [null, null], rev = [false, false];
+    let G = null, passo = 0, ligado = false, vaga = false, deck = [null, null], feito = [false, false], resp = [null, null], rev = [false, false];
     const manda = (p, m) => { if (p === 0) paraMim(JSON.stringify(m)); else if (ligado) paraOutro(JSON.stringify(m)); };
     const pede = p => G.fim !== null ? 'fim' : G.fase === 'acao' ? 'acao' : feito[p] ? 'espera' : 'reacao';
     function estado(p, q = [], novo = '') {
@@ -114,7 +114,10 @@ const Rede = (() => {
     }
     return {
       recebe,
-      ligou() { ligado = true; atualiza(1); if (G) manda(0, { t: 'op', ligado }); else if (deck[0] && deck[1]) comeca(); else sala(0); if (G && G.fim !== null && rev[0] && rev[1]) comeca(); },
+      // O convidado saiu para sempre. Partida em andamento conta como fuga dele; quem entrar depois começa do zero, sem herdar deck nem resultado.
+      saiuDeVez() { vaga = true; if (G && G.fim === null) acaba(() => { G.fim = 0; G.quemFugiu = 1; }); },
+      ligou() { ligado = true; if (vaga) { vaga = false; G = null; deck[1] = null; rev = [false, false]; resp = [null, null]; feito = [false, false]; }
+        atualiza(1); if (G) manda(0, { t: 'op', ligado }); else if (deck[0] && deck[1]) comeca(); else sala(0); if (G && G.fim !== null && rev[0] && rev[1]) comeca(); },
       caiu() { ligado = false; if (!G) deck[1] = null; if (G) manda(0, { t: 'op', ligado }); else sala(0); },
       pulsa: () => manda(1, { t: 'p' }), tchau: () => manda(1, { t: 'tchau' }), partida: () => G, // partida: só para testes
     };

@@ -209,7 +209,7 @@ function mover(G, l, q, x) {
 }
 function devolver(G, l, q, x) {
   if (!x || protege(G, x)) return; sai(G, l, q, x);
-  if (!CARTA[x.id].ficha && G.p[q].mao.length < MAO_MAX) G.p[q].mao.push(nova(G, x.id, x.b));
+  if (CARTA[x.id].ficha) return; if (G.p[q].mao.length < MAO_MAX) G.p[q].mao.push(nova(G, x.id, x.b)); else { G.p[q].cem.push({ id: x.id, b: x.b }); anota(G, `Mão cheia: ${x.id} vai para o cemitério.`, q); }
 }
 
 const FAZ = {

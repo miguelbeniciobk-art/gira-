@@ -122,7 +122,7 @@ const Boneco3D = (() => {
         if (ehArco) { v1.copy(B[I.handL]).sub(A[I.handL]).multiplyScalar(.6).applyMatrix4(ossos[I.handL].matrixWorld).applyMatrix4(q3); arma.position.copy(v1); arma.rotation.set(.12 * (1 - me.puxa), me.giro, .3 * (1 - me.puxa)); arma.updateMatrixWorld(true); v2.copy(B[I.handR]).sub(A[I.handR]).multiplyScalar(.8).applyMatrix4(ossos[I.handR].matrixWorld); arma.worldToLocal(v2); arma.userData.puxa(sm(me.puxa), v2); }
         else if (arma) { arma.position.copy(v0); v1.set(-.42, .12, .9).normalize().applyQuaternion(me.maoQ); arma.quaternion.setFromUnitVectors(v2.set(0, 1, 0), v1); me.base.set(0, .16, 0).applyMatrix4((arma.updateMatrixWorld(true), arma.matrixWorld)); me.ponta.set(0, arma.userData.ponta, 0).applyMatrix4((arma.updateMatrixWorld(true), arma.matrixWorld)); }
       },
-      puxa: 0, giro: 0, maoQ: new T.Quaternion, hs: MOV.c.guarda ? MOV.c.guarda.p[1] / 10000 : hq, gruda: 1, fim() { g.traverse(o => { if (o !== malha && o.geometry) { if (!o.isSprite) o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); geo.dispose(); mat.dispose(); tex.dispose(); } };
+      puxa: 0, giro: 0, maoQ: new T.Quaternion, hs: MOV.c.guarda ? MOV.c.guarda.p[1] / 10000 : hq, gruda: 1, fim() { g.traverse(o => { if (o !== malha && o.geometry) { if (!o.isSprite) o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); geo.dispose(); mat.dispose(); tex.dispose(); malha.skeleton.dispose(); } };
     const q3 = new T.Matrix4; ossos.forEach(b => 0); return me;
   }
   return { movimentos, cria, espada, clipes: () => MOV && Object.keys(MOV.c) };

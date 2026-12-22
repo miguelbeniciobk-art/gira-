@@ -869,7 +869,7 @@ function mover(G, l, q, x) {
 }
 function devolver(G, l, q, x) {
   if (!x || protege(G, x)) return; sai(G, l, q, x);
-  if (!CARTA[x.id].ficha && G.p[q].mao.length < MAO_MAX) G.p[q].mao.push(nova(G, x.id, x.b));
+  if (CARTA[x.id].ficha) return; if (G.p[q].mao.length < MAO_MAX) G.p[q].mao.push(nova(G, x.id, x.b)); else { G.p[q].cem.push({ id: x.id, b: x.b }); anota(G, `Mão cheia: ${x.id} vai para o cemitério.`, q); }
 }
 
 const FAZ = {
@@ -1368,14 +1368,15 @@ const Carta3D = (() => {
   function quadro() {
     let mexe = false;
     for (const k of ['x', 'y']) { const d = alvo[k] - pos[k]; pos[k] += d * .14; if (Math.abs(d) > .002) mexe = true; }
-    for (const o of vivas) { if (!o.el.isConnected) { o.g?.fim(); vivas.delete(o); continue; } o.g?.des(pos.x, pos.y); const s = o.el.style; s.setProperty('--rx', -pos.y * 14 + 'deg'); s.setProperty('--ry', pos.x * 18 + 'deg'); s.setProperty('--bx', 50 + pos.x * 45 + '%'); s.setProperty('--by', 50 + pos.y * 45 + '%'); }
+    for (const o of vivas) { if (!o.el.isConnected || o.el.closest('dialog:not([open])')) { o.g?.fim(); vivas.delete(o); continue; } o.g?.des(pos.x, pos.y); const s = o.el.style; s.setProperty('--rx', -pos.y * 14 + 'deg'); s.setProperty('--ry', pos.x * 18 + 'deg'); s.setProperty('--bx', 50 + pos.x * 45 + '%'); s.setProperty('--by', 50 + pos.y * 45 + '%'); }
     rodando = vivas.size && mexe; if (rodando) requestAnimationFrame(quadro);
   }
   const acorda = () => { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } };
   // el: elemento .c3d; img e prof: imagens já carregadas (ou canvas)
   function monta(el, img, prof) {
-    const cv = document.createElement('canvas'); cv.width = img.naturalWidth || img.width; cv.height = img.naturalHeight || img.height; const g = gl(cv, img, prof); if (g) el.querySelector('.c3d-im').replaceChildren(cv);
-    vivas.add({ el, g });
+    const cv = document.createElement('canvas'); cv.width = img.naturalWidth || img.width; cv.height = img.naturalHeight || img.height; const o = { el, g: gl(cv, img, prof) }, lugar = el.querySelector('.c3d-im'), reserva = [...lugar.childNodes];
+    if (o.g) { lugar.replaceChildren(cv); cv.addEventListener('webglcontextlost', () => { o.g = null; lugar.replaceChildren(...reserva); }); } // sem contexto, volta a imagem comum
+    vivas.add(o);
     el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); ultimo = Date.now(); alvo.x = lim((e.clientX - r.left) / r.width * 2 - 1); alvo.y = lim((e.clientY - r.top) / r.height * 2 - 1); acorda(); });
     const solta = () => { ultimo = 0; if (!gyro) { alvo.x = alvo.y = 0; acorda(); } }; el.addEventListener('pointerleave', solta); el.addEventListener('pointerup', e => e.pointerType !== 'mouse' && solta()); el.addEventListener('pointercancel', solta);
     acorda();
@@ -1534,7 +1535,7 @@ const Boneco3D = (() => {
         if (ehArco) { v1.copy(B[I.handL]).sub(A[I.handL]).multiplyScalar(.6).applyMatrix4(ossos[I.handL].matrixWorld).applyMatrix4(q3); arma.position.copy(v1); arma.rotation.set(.12 * (1 - me.puxa), me.giro, .3 * (1 - me.puxa)); arma.updateMatrixWorld(true); v2.copy(B[I.handR]).sub(A[I.handR]).multiplyScalar(.8).applyMatrix4(ossos[I.handR].matrixWorld); arma.worldToLocal(v2); arma.userData.puxa(sm(me.puxa), v2); }
         else if (arma) { arma.position.copy(v0); v1.set(-.42, .12, .9).normalize().applyQuaternion(me.maoQ); arma.quaternion.setFromUnitVectors(v2.set(0, 1, 0), v1); me.base.set(0, .16, 0).applyMatrix4((arma.updateMatrixWorld(true), arma.matrixWorld)); me.ponta.set(0, arma.userData.ponta, 0).applyMatrix4((arma.updateMatrixWorld(true), arma.matrixWorld)); }
       },
-      puxa: 0, giro: 0, maoQ: new T.Quaternion, hs: MOV.c.guarda ? MOV.c.guarda.p[1] / 10000 : hq, gruda: 1, fim() { g.traverse(o => { if (o !== malha && o.geometry) { if (!o.isSprite) o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); geo.dispose(); mat.dispose(); tex.dispose(); } };
+      puxa: 0, giro: 0, maoQ: new T.Quaternion, hs: MOV.c.guarda ? MOV.c.guarda.p[1] / 10000 : hq, gruda: 1, fim() { g.traverse(o => { if (o !== malha && o.geometry) { if (!o.isSprite) o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); geo.dispose(); mat.dispose(); tex.dispose(); malha.skeleton.dispose(); } };
     const q3 = new T.Matrix4; ossos.forEach(b => 0); return me;
   }
   return { movimentos, cria, espada, clipes: () => MOV && Object.keys(MOV.c) };
@@ -1646,11 +1647,11 @@ const Duelo3D = (() => {
     const ARMA = { Humanos: 'espada', Demônios: 'espada', Anjos: 'espada', Anões: 'martelo', Tritões: 'tridente', Cronomantes: 'cajado', Elfos: 'arco' }, LAM = { Demônios: '#ff5a30', Anjos: '#ffe9a0' };
     async function corpo3d(c) {
       const bo = await Boneco3D.cria(c.corpo, { arma: ARMA[c.cl], corArma: LAM[c.cl], parte: { Nagas: 'cauda', Krakens: 'tentaculos', Alienígenas: 'olhos', Elementais: 'orbes' }[c.cl], asas: { Anjos: 'penas', Fadas: 'borboleta', Insetoides: 'inseto' }[c.cl] }), G = new T.Group, dr = bo.tipo === 'dragao', h = dr ? Math.min(2.0, 1.2 * c.esc) : Math.min(2.3, 1.5 * c.esc); bo.g.scale.setScalar(h); G.add(bo.g); bo.repouso = dr ? '' : ARMA[c.cl] && ARMA[c.cl] !== 'arco' ? 'guarda' : 'punhos'; if (!dr) { bo.toca(bo.repouso, { ini: Math.random() }); } for (let i = 0; i < 6; i++) bo.passo(.03);
-      bo.G = G; bo.h = h; bo.w = h * (dr ? 1.3 : .55); G.traverse(m => { if (m.material && !bo.mats.includes(m.material)) bo.mats.push(m.material); }); return bo;
+      bo.G = G; bo.h = h; bo.w = h * (dr ? 1.3 : .55); G.traverse(m => { if (m.material && !bo.mats.includes(m.material)) bo.mats.push(m.material); }); bo.corte = new T.Plane(new T.Vector3(0, 1, 0), -.075); for (const m of bo.mats) m.clippingPlanes = [bo.corte]; return bo;
     }
     const RAS = 14, matRas = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }), rasto = [0, 1].map(() => { const g = new T.BufferGeometry, ix = []; g.setAttribute('position', new T.BufferAttribute(new Float32Array(RAS * 6), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(RAS * 6), 3)); for (let i = 0; i < RAS - 1; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(ix); const m = new T.Mesh(g, matRas); m.frustumCulled = false; m.visible = false; m.renderOrder = 4; S.add(m); return { m, L: [], a: 0 }; });
     function risca(a, dt) { const r = rasto[a.l], b = a.bo; r.a += ((a.risca ? 1 : 0) - r.a) * (1 - Math.exp(-dt * 18)); r.L.unshift(b.base.x, b.base.y, b.base.z, b.ponta.x, b.ponta.y, b.ponta.z); r.L.length = Math.min(r.L.length, RAS * 6); r.m.visible = r.a > .02; if (!r.m.visible) return; const p = r.m.geometry.attributes.position, c = r.m.geometry.attributes.color, K = (GOLPES[a.c.cl] || GOLPES.Humanos).c; _c.set(K[1]); for (let i = 0; i < RAS; i++) { const j = Math.min(i * 6, r.L.length - 6), q = r.a * (1 - i / (RAS - 1)) ** 1.6 * .8; for (let k = 0; k < 6; k++) { p.array[i * 6 + k] = r.L[j + k]; c.array[i * 6 + k] = [_c.r, _c.g, _c.b][k % 3] * q * (k < 3 ? .1 : 1); } } p.needsUpdate = c.needsUpdate = true; }
-    const corta = new T.Plane(new T.Vector3(0, 1, 0), -.075); R.localClippingEnabled = true;
+    R.localClippingEnabled = true;
     const volta = (a, fade = .3) => { if (a.bo && a.bo.repouso) a.bo.toca(a.bo.repouso, { fade }); };
     const EIXO = ['spine', 'chest', 'neck', 'head', 'clavR', 'upR', 'foreR', 'handR', 'clavL', 'upL', 'foreL', 'handL'];
     function face(c, vazia) {
@@ -1659,7 +1660,10 @@ const Duelo3D = (() => {
         if (c.mold) g.drawImage(c.mold, 0, 0, 615, 825); else { g.strokeStyle = '#c8953c'; g.lineWidth = 16; g.strokeRect(8, 8, 599, 809); } g.fillStyle = '#f8ece0'; g.textAlign = 'center'; let z = 46; do g.font = `700 ${z--}px Cormorant,Georgia,serif`; while (g.measureText(c.n).width > (c.mold ? 470 : 560)); g.fillText(c.n, 307, c.mold ? 769 : 775);
         for (const [x, k, n] of [[62, '#1f5fb5', c.c], [553, '#ef8420', c.p]]) { g.fillStyle = k; g.beginPath(); g.arc(x, 62, 46, 0, 7); g.fill(); g.fillStyle = k === '#ef8420' ? '#1c0d04' : '#fff'; g.font = '800 62px "Alegreya Sans",sans-serif'; g.fillText(n, x, 83); } });
     }
-    const A = [null, null], some = o => o && (o.bo?.fim(), o.bo && (rasto[o.l].L.length = 0, rasto[o.l].a = 0, rasto[o.l].m.visible = false), S.remove(o.g), o.g.traverse(m => { m.geometry?.dispose(); if (m.material) { m.material.map?.dispose(); m.material.dispose(); } }));
+    const A = [null, null], velhos = []; let geracao = 0;
+    // Quem sai de cena só é apagado da memória duas saídas depois: assim os shaders prontos servem para a cena seguinte.
+    const some = o => { if (!o) return; if (o.bo) { rasto[o.l].L.length = 0; rasto[o.l].a = 0; rasto[o.l].m.visible = false; } S.remove(o.g); velhos.push(o); while (velhos.length > 2) apaga(velhos.shift()); };
+    const apaga = o => { o.bo?.fim(); o.g.traverse(m => { m.geometry?.dispose(); if (m.material) { m.material.map?.dispose(); m.material.dispose(); } }); };
     function ator(l, c, bo) {
       const f = bo ? { G: bo.G, h: bo.h, w: bo.w, u: null, bo } : figura(c), g = new T.Group, s = l ? -1 : 1, deita = (m, y) => (m.rotation.x = -Math.PI / 2, m.position.y = y, m), carta = new T.Group;
       const pl = t => new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshStandardMaterial({ map: t, roughness: .55, transparent: true, emissive: '#fff', emissiveMap: t, emissiveIntensity: .28 }));
@@ -1681,7 +1685,7 @@ const Duelo3D = (() => {
       for (const a of A) if (a) {
         a.t += dt; const p = a.pose, k = 1 - Math.exp(-dt * 16), vo = a.c.voa ? sm((a.nasce - .55) / .45) : 0, u = a.u; a.g.position.x += (a.x0 - a.g.position.x) * (1 - Math.exp(-dt * 7));
         if (a.bo) { // corpo com esqueleto: sobe por dentro da carta, vira para o inimigo e se move por captura
-          const b = a.bo, n = a.nasce, q = sm(n / .8); a.pivo.visible = n > 0; const cl = n < 1 ? [corta] : null; if (b.mats[0].clippingPlanes !== cl && !(cl && b.mats[0].clippingPlanes)) for (const m of b.mats) { m.clippingPlanes = cl; m.needsUpdate = true; }
+          const b = a.bo, n = a.nasce, q = sm(n / .8); a.pivo.visible = n > 0; b.corte.constant = n < 1 ? -.075 : 1e3; // em pé, o corte vai para longe: tirar o plano obrigaria a recompilar o shader
           a.pivo.position.set(p.x, .08 + p.y - (1 - q) * a.h * 1.02 + vo * (.42 + (calmo ? 0 : .07 * Math.sin(agora * 1.9 + a.l))), p.z + .1); a.pivo.rotation.set(0, 0, 0); b.g.rotation.y = a.s * ((b.tipo === 'dragao' ? 1.42 : .92) * sm((n - .55) / .45) + (a.gv += (p.gira - a.gv) * (1 - Math.exp(-dt * 9)))); b.g.scale.set(a.s * a.h, a.h, a.h);
           a.eb += (p.b - a.eb) * k; a.eg += (p.g - a.eg) * k; for (const o of b.tipo === 'dragao' ? ['hips'] : EIXO) { const e = b.extra[o] || (b.extra[o] = new T.Euler); e.set(a.eb * .75, a.eg * .5 * a.s, 0); } b.tom.value = p.tom * .7; b.asa = p.f; b.passo(calmo ? 0 : dt); if (b.arma) risca(a, dt);
           a.som.position.x = p.x; a.som.position.z = p.z + .15; a.som.material.opacity = n * (a.c.voa ? .55 : .85); a.aura.material.opacity = .13 + .5 * Math.sin(Math.PI * n); continue;
@@ -1705,14 +1709,15 @@ const Duelo3D = (() => {
     const pausa = p => { if (p === parado) return; parado = p; cancelAnimationFrame(pedido); if (!p) { ult = performance.now(); pedido = requestAnimationFrame(laco); } };
     // Corre o tempo sem desenhar até a promessa terminar (ou até 20 s de cena, por segurança).
     const pula = async pr => { let ok = false; pr.then(() => { ok = true; }, () => { ok = true; }); for (let i = 0; i < 400 && !ok; i++) { quadro(.05, true); for (let j = 0; j < 6; j++) await null; } };
-    const zera = () => { for (const f of fila.splice(0)) { f.fn(f.dur === 1e9 ? 0 : f.dur, 0); f.r(); } for (const q of P) q.v = 0; num.visible = clarao.visible = arco.visible = esc.visible = false; luz.intensity = treme = 0; }; // nada sobra para a próxima cena
+    const zera = () => { geracao++; for (const f of fila.splice(0)) { f.fn(f.dur === 1e9 ? 0 : f.dur, 0); f.r(); } for (const q of P) q.v = 0; num.visible = clarao.visible = arco.visible = esc.visible = false; luz.intensity = treme = 0; }; // nada sobra para a próxima cena
     const larga = m => { S.remove(m); m.traverse(x => { x.geometry?.dispose(); if (x.material) { x.material.map?.dispose(); x.material.dispose(); } }); };
     R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); op.aoCair?.(); });
     const enquadra = () => { const v = A.filter(Boolean); if (!v.length) return; altA = Math.max(...v.map(a => a.h * .56 + (a.c.voa ? .42 : 0))); altA = Math.max(altA, .9); largA = v.length > 1 ? Math.abs(v[0].x0 - v[1].x0) + Math.max(W, v[0].w * .72) / 2 + Math.max(W, v[1].w * .72) / 2 + .1 : Math.max(2.3, v[0].w * 1.05); focoA = v.length > 1 ? (v[0].x0 - Math.max(W, v[0].w * .72) / 2 + v[1].x0 + Math.max(W, v[1].w * .72) / 2) / 2 : 0; zoomA = 1; };
 
     async function poe(l, c, o = {}) {
       if (!calmo && !A[0] && !A[1]) pit = 1.2; // cena vazia: a câmera começa no alto e desce
-      const bo = c.corpo && window.Boneco3D !== null && typeof Boneco3D === 'object' ? await corpo3d(c) : null; some(A[l]); const a = A[l] = ator(l, c, bo); arruma(); a.g.position.x = a.x0; enquadra(); const cor = (GOLPES[c.cl] || GOLPES.Humanos).c, pesa = c.imp || .02;
+      const ger = geracao, bo = c.corpo && window.Boneco3D !== null && typeof Boneco3D === 'object' ? await corpo3d(c) : null; if (ger !== geracao) { bo?.fim(); return; } // a cena já foi pulada
+      some(A[l]); const a = A[l] = ator(l, c, bo); arruma(); a.g.position.x = a.x0; enquadra(); const cor = (GOLPES[c.cl] || GOLPES.Humanos).c, pesa = c.imp || .02;
       if (calmo || o.pronto) { a.nasce = 1; a.cheia.visible = false; return; }
       let caiu = false; await roda(.5, t => { const q = 1 - (1 - t / .5) ** 3; a.carta.position.set(0, (1 - q) * 2.6, (1 - q) * 2.4); a.carta.rotation.set((1 - q) * 1.1, 0, (1 - q) * a.s * .7); if (q > .97 && !caiu) { caiu = true; treme = pesa * 1.3; for (let i = 0; i < 18; i++) { const z = rnd(0, 6.28); solta(a.g.position.x + Math.cos(z) * .7, .06, Math.sin(z) * .9, Math.cos(z) * rnd(.6, 1.8), rnd(.1, .5), Math.sin(z) * rnd(.6, 1.8), rnd(.5, .9), .15, .5, ['#8a7468', '#5a4a44'], { luz: false, op: .35, at: 3 }); } } });
       a.carta.position.set(0, 0, 0); a.carta.rotation.set(0, 0, 0); await roda(1.15, (t, dt) => { a.cheia.material.opacity = 1 - lim(t / .3); a.cheia.visible = t < .3; a.nasce = lim((t - .1) / 1.0); a.pose.f = -.5 * Math.sin(Math.PI * a.nasce); luz.color.set(cor[1]); luz.position.set(a.g.position.x, .7, .6); luz.intensity = 2.2 * Math.sin(Math.PI * a.nasce); if (Math.random() < dt * 90 && t < .8) { const z = rnd(0, 6.28), r = rnd(.2, .65); solta(a.g.position.x + Math.cos(z) * r, .1, Math.sin(z) * r, 0, rnd(.8, 2.2), 0, rnd(.5, 1), rnd(.05, .12), .01, cor); } });
@@ -1829,7 +1834,7 @@ const Duelo3D = (() => {
 // fim(), pausa(sim), pula(promessa) (corre até o fim sem desenhar), zera(), quadros() (desenhados até agora), nitidez(n) e info().
 // Sem WebGL, com a aba oculta, sem figura ou em aparelho lento demais, a cena é pulada e a partida segue na mesa.
 const Cena = (() => {
-  let D = null, noLugar, falhou = false, pulo = null, lentas = 0; const el = () => document.getElementById('cena'), LIMITE = 7000, calmo = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let D = null, noLugar, falhou = false, caiu = false, quedas = 0, pulo = null, lentas = 0; const el = () => document.getElementById('cena'), LIMITE = 7000, calmo = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   const temMotor = typeof Duelo3D === 'object' && !!window.THREE;
   const CORPO = { Dragões: 'dragao', Humanos: 'rainha', Demônios: 'cavaleiro', Anões: 'anao', Animalescos: 'lobo', 'Mortos-Vivos': 'rei', Anjos: 'serafim', Elfos: 'elfo', Fadas: 'fada', Silvanos: 'silvano', Tritões: 'tritao', Krakens: 'kraken', Nagas: 'naga', Alienígenas: 'alien', Autômatos: 'automato', Cronomantes: 'crono', Gigantes: 'gigante', Elementais: 'elemental', Gênios: 'genio', Híbridos: 'hibrido', Insetoides: 'inseto' }, lidos = {};
   // no arquivo único os corpos vêm como texto na página; no projeto aberto, da pasta corpos/
@@ -1838,7 +1843,7 @@ const Cena = (() => {
   let movs = null; const movimentos = () => movs ??= le('clipes').then(m => { if (!m) { movs = null; throw Error('sem movimentos'); } Boneco3D.movimentos(m); });
   function motor() {
     if (falhou || D) return D;
-    try { const g = temMotor && document.createElement('canvas').getContext('webgl'); if (!g) throw 0; g.getExtension('WEBGL_lose_context')?.loseContext(); const eu = D = Duelo3D.cria(el().querySelector('.palco3d'), { calmo: calmo(), ritmo: 1.35, nitidez: 1.5, aoCair: () => { if (D === eu) { falhou = true; pulo?.(); } } }); D.pausa(true); } catch { D = null; falhou = true; }
+    try { const g = temMotor && document.createElement('canvas').getContext('webgl'); if (!g) throw 0; g.getExtension('WEBGL_lose_context')?.loseContext(); const eu = D = Duelo3D.cria(el().querySelector('.palco3d'), { calmo: calmo(), ritmo: 1.35, nitidez: 1.5, aoCair: () => { if (D !== eu) return; caiu = true; if (++quedas > 2) falhou = true; if (pulo) pulo(); else encerra(); } }); D.pausa(true); } catch { D = null; falhou = true; }
     return D;
   }
   const vira = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(im, 0, 0); return c; };
@@ -1858,13 +1863,13 @@ const Cena = (() => {
     try {
       const [a, b, fundo, chao] = await Promise.all([carta(atacante), alvo && pode(alvo.id) ? carta(alvo) : null, Arte.imagem(Arte.cenario(lugar)), Arte.imagem(Arte.cenario(lugar, 'chao'))]); if (!a || pulou || falhou) return;
       c.querySelector('p').innerHTML = titulo; if (lugar !== noLugar) { D.cenario(fundo && { fundo, chao }); noLugar = lugar; } c.hidden = false; const L = atacante.p, q0 = D.quadros(), ini = performance.now(); D.pausa(false); if (b) D.poe(1 - L, b, { pronto: true });
-      const roteiro = (async () => { await D.poe(L, a); if (golpe && b) await D.golpe(L, golpe); else await new Promise(r => setTimeout(r, calmo() ? 900 : 350)); })();
+      const roteiro = (async () => { await D.poe(L, a); if (pulou) return; if (golpe && b) await D.golpe(L, golpe); else await new Promise(r => setTimeout(r, calmo() ? 900 : 350)); })();
       await Promise.race([roteiro, solta]); const s = (performance.now() - ini) / 1000, fps = (D.quadros() - q0) / s; if (s > 1 && !document.hidden) { if (fps < 14) { lentas++; D.nitidez(1); if (lentas > 2) falhou = true; } else lentas = 0; }
       if (pulou) await D.pula(roteiro);
     } catch (e) { console.warn('cena pulada', e); falhou = true; }
-    finally { clearTimeout(vigia); document.removeEventListener('visibilitychange', oculta); pulo = null; c.hidden = true; if (D) { D.pausa(true); D.zera(); D.tira(0); D.tira(1); if (falhou) encerra(); } }
+    finally { clearTimeout(vigia); document.removeEventListener('visibilitychange', oculta); pulo = null; c.hidden = true; if (D) { D.pausa(true); D.zera(); D.tira(0); D.tira(1); if (falhou || caiu) encerra(); } }
   }
-  function encerra() { const d = D; D = null; noLugar = undefined; pulo?.(); d?.fim(); }
+  function encerra() { const d = D; D = null; caiu = false; noLugar = undefined; pulo?.(); d?.fim(); }
   return { mostra, pode, encerra, pula: () => pulo?.(), info: () => D?.info(), ligada: () => !!pulo };
 })();
 </script>
@@ -1957,7 +1962,7 @@ const Rede = (() => {
   /* ---------- anfitrião ---------- */
   // paraMim e paraOutro recebem texto. Jogador 0 = anfitrião, 1 = convidado.
   function Anfitriao({ paraMim, paraOutro }) {
-    let G = null, passo = 0, ligado = false, deck = [null, null], feito = [false, false], resp = [null, null], rev = [false, false];
+    let G = null, passo = 0, ligado = false, vaga = false, deck = [null, null], feito = [false, false], resp = [null, null], rev = [false, false];
     const manda = (p, m) => { if (p === 0) paraMim(JSON.stringify(m)); else if (ligado) paraOutro(JSON.stringify(m)); };
     const pede = p => G.fim !== null ? 'fim' : G.fase === 'acao' ? 'acao' : feito[p] ? 'espera' : 'reacao';
     function estado(p, q = [], novo = '') {
@@ -2003,7 +2008,10 @@ const Rede = (() => {
     }
     return {
       recebe,
-      ligou() { ligado = true; atualiza(1); if (G) manda(0, { t: 'op', ligado }); else if (deck[0] && deck[1]) comeca(); else sala(0); if (G && G.fim !== null && rev[0] && rev[1]) comeca(); },
+      // O convidado saiu para sempre. Partida em andamento conta como fuga dele; quem entrar depois começa do zero, sem herdar deck nem resultado.
+      saiuDeVez() { vaga = true; if (G && G.fim === null) acaba(() => { G.fim = 0; G.quemFugiu = 1; }); },
+      ligou() { ligado = true; if (vaga) { vaga = false; G = null; deck[1] = null; rev = [false, false]; resp = [null, null]; feito = [false, false]; }
+        atualiza(1); if (G) manda(0, { t: 'op', ligado }); else if (deck[0] && deck[1]) comeca(); else sala(0); if (G && G.fim !== null && rev[0] && rev[1]) comeca(); },
       caiu() { ligado = false; if (!G) deck[1] = null; if (G) manda(0, { t: 'op', ligado }); else sala(0); },
       pulsa: () => manda(1, { t: 'p' }), tchau: () => manda(1, { t: 'tchau' }), partida: () => G, // partida: só para testes
     };
@@ -2327,7 +2335,7 @@ function resultadoRede() {
 function chega(m) { const n = net; naFila++; Cena.pula(); fila = fila.then(() => { naFila--; return net === n && trata(m); }).catch(e => { console.error(e); }); }
 async function trata(m) {
   if (m.t === 'op') { net.ligado = m.ligado; if (net.papel === 'anf') marcaQueda(!m.ligado); if (G && G.fim !== null && dlg.open) resultadoRede(); return; }
-  if (m.t === 'sala') { net.pronto = m.pronto; net.ligado = net.papel === 'conv' || m.ligado; if (m.erro) avisoSala = 'O anfitrião recusou o deck. Escolha outro.'; if (net.papel === 'conv' && G) { G = null; vista = 'dois'; } return G ? undefined : vista === 'dois' ? mostraSala() : undefined; }
+  if (m.t === 'sala') { net.pronto = m.pronto; net.ligado = net.papel === 'conv' || m.ligado; if (m.erro) avisoSala = 'O anfitrião recusou o deck. Escolha outro.'; if (G && (net.papel === 'conv' || G.fim !== null)) { G = null; vista = 'dois'; ocupado = false; if (dlg.open) dlg.close(); marcaQueda(false); } return G ? undefined : vista === 'dois' ? mostraSala() : undefined; }
   const outra = !G || G.id !== m.G.id, novo = outra || net.passo !== m.passo, clima = G?.clima, turno = G?.turno, r = outra ? ++rodada : rodada; net.rev = m.rev; net.ligado = net.papel === 'conv' || m.ligado; avisoSala = '';
   if (outra) { if (dlg.open) dlg.close(); plano = []; sel = info = null; antes = {}; scrollTo(0, 0); }
   if (m.G.fim !== null) { Rede.acertaRede(salvo, m.G); guarda(); }
@@ -2355,21 +2363,22 @@ function criaSala() {
     if (m.t === 'criada') { net.sala = { cod: m.cod, porta: m.porta, ips: m.ips }; mostraSala(); }
     if (m.t === 'entrou') { ouvi = Date.now(); ruins = 0; A.ligou(); }
     if (m.t === 'saiu') A.caiu();
-    if (m.t === 'pedido') { ouvi = Date.now(); if (m.d === '{"t":"tchau"}') { App.chama('libera'); return; } if (!A.recebe(1, m.d) && ++ruins > 10) App.chama('derruba'); }
+    if (m.t === 'pedido') { ouvi = Date.now(); if (m.d === '{"t":"tchau"}') { A.saiuDeVez(); App.chama('libera'); return; } if (!A.recebe(1, m.d) && ++ruins > 10) App.chama('derruba'); }
     if (m.t === 'bt') { net.bt = m.ok; avisoSala = m.ok ? '' : RECUSA[m.m] || RECUSA.bt; mostraSala(); }
   });
   pulso = setInterval(() => { A.pulsa(); if (net?.ligado && Date.now() - ouvi > Rede.MUDO) App.chama('derruba'); }, Rede.PULSO);
   App.chama('criaSala'); mostraSala();
 }
 function entraSala(s) { // s: { via, ip, porta, cod, ficha }
-  avisoSala = ''; s = { ...s, ficha: s.ficha || Rede.sorteia(16), em: Date.now() }; salvo.sala = s; guarda();
+  const u = salvo.sala, mesma = u && u.via === s.via && u.ip === s.ip && u.porta === s.porta && u.cod === s.cod; // voltar digitando o código usa a mesma ficha
+  avisoSala = ''; s = { ...s, ficha: s.ficha || (mesma && u.ficha) || Rede.sorteia(16), em: Date.now() }; salvo.sala = s; guarda();
   const abreCanal = s.via === 'web' ? Rede.abreWeb(s.ip, s.porta, s.cod, s.ficha) : App.canal(() => s.via === 'bt' ? App.chama('entraBt', s.ip, s.cod, s.ficha) : App.chama('entra', s.ip, s.porta, s.cod, s.ficha));
   const n = net = { papel: 'conv', pronto: [false, false], rev: [false, false], ligado: false, passo: 0, manda: m => n.c.envia(m), sai: () => n.c.sai() };
-  n.c = Rede.Convidado({ abre: abreCanal, paciencia: s.via === 'bt' ? 60000 : undefined, aoEstado: m => net === n && chega(m), aoMudar(sit, motivo) {
+  n.c = Rede.Convidado({ abre: abreCanal, paciencia: s.via === 'bt' ? 60000 : undefined, aoEstado: m => { if (net !== n) return; if (Date.now() - s.em > 30000) { s.em = Date.now(); salvo.sala = { ...s }; guarda(); } chega(m); }, aoMudar(sit, motivo) {
     if (net !== n) return; if (motivo === 'rede' && s.via === 'bt') motivo = 'bt'; n.ligado = sit === 'ligado';
     if (sit === 'ligado') { salvo.sala = { ...s, em: Date.now() }; guarda(); marcaQueda(false); }
     if (sit === 'caiu') { marcaQueda(true); if (G && G.fim !== null && dlg.open) resultadoRede(); }
-    if (sit === 'recusado' || sit === 'fechou') { const emJogo = G && G.fim === null, acabada = G && G.fim !== null; if (emJogo || acabada) { n.ligado = false; if (emJogo) { rodada++; G.fim = 2; G.fase = 'fim'; G.nula = true; ocupado = false; jogo(); } marcaQueda(false); if (emJogo || dlg.open) resultadoRede(); return; } net = null; if (motivo !== 'rede' && motivo !== 'bt') salvo.sala = null; guarda(); avisoSala = sit === 'fechou' ? RECUSA.fechada : RECUSA[motivo] || RECUSA.rede; G = null; }
+    if (sit === 'recusado' || sit === 'fechou') { const emJogo = G && G.fim === null, acabada = G && G.fim !== null; if (emJogo || acabada) { n.ligado = false; if (emJogo) { rodada++; G.fim = 2; G.fase = 'fim'; G.nula = true; ocupado = false; jogo(); } marcaQueda(false); if (emJogo || dlg.open) resultadoRede(); return; } net = null; if (!['rede', 'bt', 'cheia', 'espera'].includes(motivo)) salvo.sala = null; guarda(); avisoSala = sit === 'fechou' ? RECUSA.fechada : RECUSA[motivo] || RECUSA.rede; G = null; }
     mostraSala();
   } }); mostraSala();
 }

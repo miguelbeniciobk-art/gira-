@@ -4,7 +4,7 @@
 // fim(), pausa(sim), pula(promessa) (corre até o fim sem desenhar), zera(), quadros() (desenhados até agora), nitidez(n) e info().
 // Sem WebGL, com a aba oculta, sem figura ou em aparelho lento demais, a cena é pulada e a partida segue na mesa.
 const Cena = (() => {
-  let D = null, noLugar, falhou = false, pulo = null, lentas = 0; const el = () => document.getElementById('cena'), LIMITE = 7000, calmo = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let D = null, noLugar, falhou = false, caiu = false, quedas = 0, pulo = null, lentas = 0; const el = () => document.getElementById('cena'), LIMITE = 7000, calmo = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   const temMotor = typeof Duelo3D === 'object' && !!window.THREE;
   const CORPO = { Dragões: 'dragao', Humanos: 'rainha', Demônios: 'cavaleiro', Anões: 'anao', Animalescos: 'lobo', 'Mortos-Vivos': 'rei', Anjos: 'serafim', Elfos: 'elfo', Fadas: 'fada', Silvanos: 'silvano', Tritões: 'tritao', Krakens: 'kraken', Nagas: 'naga', Alienígenas: 'alien', Autômatos: 'automato', Cronomantes: 'crono', Gigantes: 'gigante', Elementais: 'elemental', Gênios: 'genio', Híbridos: 'hibrido', Insetoides: 'inseto' }, lidos = {};
   // no arquivo único os corpos vêm como texto na página; no projeto aberto, da pasta corpos/
@@ -13,7 +13,7 @@ const Cena = (() => {
   let movs = null; const movimentos = () => movs ??= le('clipes').then(m => { if (!m) { movs = null; throw Error('sem movimentos'); } Boneco3D.movimentos(m); });
   function motor() {
     if (falhou || D) return D;
-    try { const g = temMotor && document.createElement('canvas').getContext('webgl'); if (!g) throw 0; g.getExtension('WEBGL_lose_context')?.loseContext(); const eu = D = Duelo3D.cria(el().querySelector('.palco3d'), { calmo: calmo(), ritmo: 1.35, nitidez: 1.5, aoCair: () => { if (D === eu) { falhou = true; pulo?.(); } } }); D.pausa(true); } catch { D = null; falhou = true; }
+    try { const g = temMotor && document.createElement('canvas').getContext('webgl'); if (!g) throw 0; g.getExtension('WEBGL_lose_context')?.loseContext(); const eu = D = Duelo3D.cria(el().querySelector('.palco3d'), { calmo: calmo(), ritmo: 1.35, nitidez: 1.5, aoCair: () => { if (D !== eu) return; caiu = true; if (++quedas > 2) falhou = true; if (pulo) pulo(); else encerra(); } }); D.pausa(true); } catch { D = null; falhou = true; }
     return D;
   }
   const vira = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(im, 0, 0); return c; };
@@ -33,12 +33,12 @@ const Cena = (() => {
     try {
       const [a, b, fundo, chao] = await Promise.all([carta(atacante), alvo && pode(alvo.id) ? carta(alvo) : null, Arte.imagem(Arte.cenario(lugar)), Arte.imagem(Arte.cenario(lugar, 'chao'))]); if (!a || pulou || falhou) return;
       c.querySelector('p').innerHTML = titulo; if (lugar !== noLugar) { D.cenario(fundo && { fundo, chao }); noLugar = lugar; } c.hidden = false; const L = atacante.p, q0 = D.quadros(), ini = performance.now(); D.pausa(false); if (b) D.poe(1 - L, b, { pronto: true });
-      const roteiro = (async () => { await D.poe(L, a); if (golpe && b) await D.golpe(L, golpe); else await new Promise(r => setTimeout(r, calmo() ? 900 : 350)); })();
+      const roteiro = (async () => { await D.poe(L, a); if (pulou) return; if (golpe && b) await D.golpe(L, golpe); else await new Promise(r => setTimeout(r, calmo() ? 900 : 350)); })();
       await Promise.race([roteiro, solta]); const s = (performance.now() - ini) / 1000, fps = (D.quadros() - q0) / s; if (s > 1 && !document.hidden) { if (fps < 14) { lentas++; D.nitidez(1); if (lentas > 2) falhou = true; } else lentas = 0; }
       if (pulou) await D.pula(roteiro);
     } catch (e) { console.warn('cena pulada', e); falhou = true; }
-    finally { clearTimeout(vigia); document.removeEventListener('visibilitychange', oculta); pulo = null; c.hidden = true; if (D) { D.pausa(true); D.zera(); D.tira(0); D.tira(1); if (falhou) encerra(); } }
+    finally { clearTimeout(vigia); document.removeEventListener('visibilitychange', oculta); pulo = null; c.hidden = true; if (D) { D.pausa(true); D.zera(); D.tira(0); D.tira(1); if (falhou || caiu) encerra(); } }
   }
-  function encerra() { const d = D; D = null; noLugar = undefined; pulo?.(); d?.fim(); }
+  function encerra() { const d = D; D = null; caiu = false; noLugar = undefined; pulo?.(); d?.fim(); }
   return { mostra, pode, encerra, pula: () => pulo?.(), info: () => D?.info(), ligada: () => !!pulo };
 })();

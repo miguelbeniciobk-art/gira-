@@ -28,9 +28,10 @@ final class Sala {
         if (erros.size() > 200) erros.clear();
         long[] e = erros.get(origem);
         if (e != null && agora - e[1] > CASTIGO) { erros.remove(origem); e = null; }
-        if (total >= ERROS_TOTAL || (e != null && e[0] >= ERROS_POR_ORIGEM)) return "espera";
-        Matcher m = OLA.matcher(linha == null ? "" : linha);
-        if (!m.matches() || !m.group(1).equals(codigo)) {
+        Matcher m = OLA.matcher(linha == null ? "" : linha); boolean certo = m.matches() && m.group(1).equals(codigo);
+        boolean volta = certo && ficha != null && ficha.equals(m.group(2)); // o convidado que caiu entra mesmo durante o castigo
+        if (!volta && (total >= ERROS_TOTAL || (e != null && e[0] >= ERROS_POR_ORIGEM))) return "espera";
+        if (!certo) {
             if (e == null) { e = new long[2]; erros.put(origem, e); }
             e[0]++; e[1] = agora; total++;
             return "codigo";

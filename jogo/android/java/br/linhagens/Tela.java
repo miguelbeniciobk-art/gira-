@@ -40,16 +40,23 @@ public class Tela extends Activity implements SensorEventListener {
         bt = new Bluetooth(this, rede);
         sensores = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
         if (sensores != null) { giro = sensores.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR); if (giro == null) giro = sensores.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR); }
-        web = new WebView(this); web.setBackgroundColor(Color.rgb(0x14, 0x10, 0x0f)); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        criaWeb();
+    }
+    private void criaWeb() {
+        pronta = false; web = new WebView(this); web.setBackgroundColor(Color.rgb(0x14, 0x10, 0x0f)); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setGeolocationEnabled(false); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setSupportMultipleWindows(false);
         s.setTextZoom(100); s.setUseWideViewPort(true);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !ENDERECO.equals(url); }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return entrega(r.getUrl().toString()); }
+            // Falta de memória pode matar só a parte que desenha a página. Sem isto, o Android fecharia o aplicativo inteiro. (Android 8+; por isso não há @Override.)
+            @SuppressWarnings("unused") public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) { if (v == web) renasce(); return true; }
             @Override public void onPageFinished(WebView v, String url) { pronta = true; }
         });
         web.addJavascriptInterface(new Ponte(), "Nativo"); setContentView(web); web.loadUrl(ENDERECO);
     }
+    /** Recria a página. A sala morre junto, porque a partida em rede vivia na página antiga. */
+    private void renasce() { giroLigado = false; sensor(false); bt.fecha(); rede.fecha(); acorda(false); WebView w = web; criaWeb(); w.destroy(); }
     /** Só a página do jogo existe; qualquer outro endereço recebe 404 e nada sai para a internet. */
     private WebResourceResponse entrega(String url) {
         Map<String, String> h = new HashMap<String, String>(); h.put("Cache-Control", "no-store"); h.put("Content-Security-Policy", CSP);

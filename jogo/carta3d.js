@@ -22,14 +22,15 @@ const Carta3D = (() => {
   function quadro() {
     let mexe = false;
     for (const k of ['x', 'y']) { const d = alvo[k] - pos[k]; pos[k] += d * .14; if (Math.abs(d) > .002) mexe = true; }
-    for (const o of vivas) { if (!o.el.isConnected) { o.g?.fim(); vivas.delete(o); continue; } o.g?.des(pos.x, pos.y); const s = o.el.style; s.setProperty('--rx', -pos.y * 14 + 'deg'); s.setProperty('--ry', pos.x * 18 + 'deg'); s.setProperty('--bx', 50 + pos.x * 45 + '%'); s.setProperty('--by', 50 + pos.y * 45 + '%'); }
+    for (const o of vivas) { if (!o.el.isConnected || o.el.closest('dialog:not([open])')) { o.g?.fim(); vivas.delete(o); continue; } o.g?.des(pos.x, pos.y); const s = o.el.style; s.setProperty('--rx', -pos.y * 14 + 'deg'); s.setProperty('--ry', pos.x * 18 + 'deg'); s.setProperty('--bx', 50 + pos.x * 45 + '%'); s.setProperty('--by', 50 + pos.y * 45 + '%'); }
     rodando = vivas.size && mexe; if (rodando) requestAnimationFrame(quadro);
   }
   const acorda = () => { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } };
   // el: elemento .c3d; img e prof: imagens já carregadas (ou canvas)
   function monta(el, img, prof) {
-    const cv = document.createElement('canvas'); cv.width = img.naturalWidth || img.width; cv.height = img.naturalHeight || img.height; const g = gl(cv, img, prof); if (g) el.querySelector('.c3d-im').replaceChildren(cv);
-    vivas.add({ el, g });
+    const cv = document.createElement('canvas'); cv.width = img.naturalWidth || img.width; cv.height = img.naturalHeight || img.height; const o = { el, g: gl(cv, img, prof) }, lugar = el.querySelector('.c3d-im'), reserva = [...lugar.childNodes];
+    if (o.g) { lugar.replaceChildren(cv); cv.addEventListener('webglcontextlost', () => { o.g = null; lugar.replaceChildren(...reserva); }); } // sem contexto, volta a imagem comum
+    vivas.add(o);
     el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); ultimo = Date.now(); alvo.x = lim((e.clientX - r.left) / r.width * 2 - 1); alvo.y = lim((e.clientY - r.top) / r.height * 2 - 1); acorda(); });
     const solta = () => { ultimo = 0; if (!gyro) { alvo.x = alvo.y = 0; acorda(); } }; el.addEventListener('pointerleave', solta); el.addEventListener('pointerup', e => e.pointerType !== 'mouse' && solta()); el.addEventListener('pointercancel', solta);
     acorda();
