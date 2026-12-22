@@ -34,19 +34,20 @@ L+=[("elfo","humano","elf archer woman, long silver hair, pointed ears, closed h
 ("elemental","humano","elemental golem, body made of cracked dark rock with glowing orange lava veins, blue crystals on shoulders, stone fists"),
 ("genio","humano","djinn, blue skinned man, golden turban, black beard, ornate gold and purple arabian vest and long pants, gold bracelets, sash"),
 ("hibrido","humano","chimera beast man, lion head with mane and ram horns, green scaled arms with claws, leather and bronze armor, furry legs"),
-("inseto","humano","humanoid mantis insect queen, amber and black chitin exoskeleton armor, insect head with big compound eyes and antennae, clawed hands")]
+("inseto","humano","giant beetle monster warrior, bulky thick black and amber chitin shell plates, wide armored torso, insect head with big compound eyes, mandibles and antennae, spiked arms, claws")]
 L+=[("serafim","humano","")]
-R={"serafim":"holy paladin man, long blond hair, complete white and gold full plate armor from neck to feet, closed breastplate, white cape, golden halo crown, stern face",
+R={"crono":"old wizard man with long white beard, tight buttoned royal blue long tunic, polished golden breastplate with a clock face, blue trousers, golden boots, blue pointed hood",
+"serafim":"holy paladin man, long blond hair, complete white and gold full plate armor from neck to feet, closed breastplate, golden crown, stern face",
 "elemental":"rock golem monster, body built from big cracked black boulders, glowing orange lava between the stones, blue ice crystals growing on the shoulders, faceless stone head with burning eyes, no skin, no muscles",
-"genio":"blue skinned djinn man wearing closed ornate purple and gold armored coat, golden turban with jewel, black beard, golden belt, wide purple trousers, golden boots",
+"genio":"blue skinned djinn man wearing closed ornate purple and gold armored coat, golden turban with jewel, black beard, golden belt, purple trousers, golden boots",
 "elfo":"silver-haired elf ranger in long hooded dark green coat buttoned to the neck, full silver plate armor over chest and legs, long trousers, high boots, pointed ears",
-"fada":"young elegant queen in high-collared closed purple and gold steel armor from neck to feet, long thick purple armored skirt to the ground, flower crown, violet hair",
+"fada":"fairy warrior queen, high neck closed purple and gold steel full plate armor covering chest arms and legs, purple long hair, flower crown, purple trousers, golden greaves",
 "silvano":"wooden tree monster, humanoid made of thick brown bark and twisted roots, trunk body, wooden face with glowing green eyes, branches and leaves growing from shoulders and head, no skin",
 "kraken":"cthulhu, octopus head with many long tentacles hanging from the face, dark teal slimy skin, heavy barnacle covered armor breastplate, big claws",
 "naga":"snake man with cobra head and wide cobra hood, green and gold scales, golden breastplate, mermaid-like body with a single thick snake tail instead of legs, tail touching the ground",
 "alien":"grey alien with huge bulbous head and giant black almond eyes, thin neck, futuristic dark armor suit with glowing cyan lines and cyan energy core"}
 L=[(n,t,R.get(n,x)) for n,t,x in L]
-NEG="wings, cleavage, bare chest, bare thighs, exposed skin, nude, scenery, dark background, text, watermark"
+NEG="long dress, big skirt, wings, cape, cloak, arch, throne, pillars, halo, frame, cleavage, bare chest, bare thighs, exposed skin, nude, scenery, dark background, text, watermark"
 if __name__=="__main__":
     out=sys.argv[1]; so=sys.argv[2:]; os.makedirs(out,exist_ok=True); dt=torch.bfloat16
     p=StableDiffusionControlNetPipeline.from_pretrained("m",controlnet=ControlNetModel.from_pretrained("cn",torch_dtype=dt),torch_dtype=dt,safety_checker=None,feature_extractor=None,image_encoder=None,requires_safety_checker=False); p.scheduler=LCMScheduler.from_config(p.scheduler.config); p.set_progress_bar_config(disable=True)

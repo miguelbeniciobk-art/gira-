@@ -1,5 +1,6 @@
 # pintura de corpo inteiro -> malha 3D completa. uso: tri.py entrada.png saida.npz [res]
 import sys,time,os; sys.path.insert(0,"tripo")
+from furos import tampa,pronta
 import numpy as np,torch,openvino as ov
 from PIL import Image,ImageFilter
 torch.set_num_threads(int(os.environ.get("TH","4")))
@@ -7,7 +8,7 @@ from tsr.system import TSR
 N=ov.compile_model("isnet.onnx","CPU",{"INFERENCE_NUM_THREADS":3})
 t=time.time(); M=TSR.from_pretrained("tripo","config.yaml","model.ckpt"); M.renderer.set_chunk_size(131072); M.eval(); print("carregou",round(time.time()-t,1),flush=True)
 def um(a,b,res=224):
-    im=Image.open(a).convert("RGB"); x=np.asarray(im.resize((1024,1024)),"float32")/255-.5; k=N(x.transpose(2,0,1)[None])[0][0,0]; k=(k-k.min())/(k.max()-k.min())
+    im=Image.open(a).convert("RGB"); x=np.asarray(im.resize((1024,1024)),"float32")/255-.5; k=N(x.transpose(2,0,1)[None])[0][0,0]; k=pronta(a,tampa((k-k.min())/(k.max()-k.min())))
     if os.environ.get("BASE"): # apaga o pedestal: cinza e abaixo da linha
         y0=float(os.environ["BASE"]); z=np.asarray(im.resize((1024,1024)),float)/255; sat=(z.max(-1)-z.min(-1))/(z.max(-1)+.05); sat=np.asarray(Image.fromarray((sat*255).astype("uint8")).filter(ImageFilter.GaussianBlur(3)),float)/255; k=np.where((np.arange(1024)[:,None]>y0*1024)&(sat<.3),0,k)
     m=Image.fromarray((np.clip((k-.35)/.4,0,1)*255).astype("uint8")).resize(im.size,Image.LANCZOS); bb=m.point(lambda v:255*(v>100)).getbbox()

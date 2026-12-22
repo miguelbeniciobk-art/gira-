@@ -40,7 +40,7 @@ Precisão à distância. Família Raiz. Clima bom: Névoa. Clima ruim: Calor Abr
 | Chuva de Mil Flechas | Combo | 3 | – | Precisa de Guarda da Copa em jogo. Todas as cartas inimigas em jogo perdem 1. |
 | Tiro Perfeito | Combo | 4 | – | Precisa de Mestra dos Arcos em jogo. Destrói a carta inimiga mais forte aqui. |
 | Névoa | Clima | 1 | – | Muda o clima. Cartas não podem ser destruídas. |
-| Floresta Ancestral | Campo | 2 | – | Transforma este local. Família Raiz: +1 por carta. No fim do turno, a carta mais fraca de cada lado aqui recebe +1. |
+| Cidade de Prata | Campo | 2 | – | Transforma este local. Cartas da classe Elfos têm +1 aqui. No fim do turno, a carta inimiga mais forte aqui perde 1. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 2. Fadas
 
@@ -72,7 +72,7 @@ Truques e feitiços baratos. Família Raiz. Clima bom: Névoa. Clima ruim: Tempe
 | Baile das Ilusões | Combo | 3 | – | Precisa de Dama das Pétalas em jogo. Move a carta inimiga mais forte daqui para outro local. Suas cartas em jogo recebem +1. |
 | Pegadinha Real | Combo | 4 | – | Precisa de Duende Trapaceiro em jogo. Toma a carta inimiga mais forte aqui com força 6 ou menos. |
 | Névoa | Clima | 1 | – | Muda o clima. Cartas não podem ser destruídas. |
-| Floresta Ancestral | Campo | 2 | – | Transforma este local. Família Raiz: +1 por carta. No fim do turno, a carta mais fraca de cada lado aqui recebe +1. |
+| Jardim Encantado | Campo | 2 | – | Transforma este local. Cartas da classe Fadas têm +1 aqui. Quando você usa um feitiço, combo ou reação aqui, sua carta mais fraca aqui recebe +3. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 3. Silvanos
 
@@ -104,7 +104,7 @@ Crescer turno a turno. Família Raiz. Clima bom: Tempestade. Clima ruim: Calor A
 | Floresta em Marcha | Combo | 4 | – | Precisa de Broto Teimoso em jogo. Suas cartas em jogo recebem +2. |
 | Raízes Profundas | Combo | 4 | – | Precisa de Ent do Pântano em jogo. Dobra a força da sua carta mais forte aqui. |
 | Tempestade | Clima | 1 | – | Muda o clima. No fim do turno, um raio tira 1 da carta mais forte em jogo. |
-| Floresta Ancestral | Campo | 2 | – | Transforma este local. Família Raiz: +1 por carta. No fim do turno, a carta mais fraca de cada lado aqui recebe +1. |
+| Bosque Sagrado | Campo | 2 | – | Transforma este local. Cartas da classe Silvanos têm +1 aqui. No fim do turno, sua carta mais fraca aqui recebe +1. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 4. Tritões
 
@@ -136,7 +136,7 @@ Surfar as mudanças de clima. Família Maré. Clima bom: Tempestade. Clima ruim:
 | Maré Viva | Combo | 4 | – | Precisa de Lanceiro da Maré em jogo. Todas as cartas inimigas aqui perdem 2. |
 | Coro dos Mares | Combo | 3 | – | Precisa de Cantora de Conchas em jogo. Suas cartas em jogo recebem +1. Compre 1 carta. |
 | Tempestade | Clima | 1 | – | Muda o clima. No fim do turno, um raio tira 1 da carta mais forte em jogo. |
-| Fossa Abissal | Campo | 2 | – | Transforma este local. Família Maré: +1 por carta. Cartas de custo 5 ou mais têm +2 aqui. |
+| Palácio de Coral | Campo | 2 | – | Transforma este local. Cartas da classe Tritões têm +1 aqui. Seu lado vale +2 enquanto houver um clima ativo. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 5. Krakens
 
@@ -168,7 +168,7 @@ Poucas cartas, todas enormes. Família Maré. Clima bom: Tempestade. Clima ruim:
 | O Mar se Abre | Combo | 4 | – | Precisa de Tentáculo Errante em jogo. Destrói a carta inimiga mais forte aqui. |
 | Banquete Submerso | Combo | 3 | – | Precisa de Peixe-Lanterna em jogo. Você tem +3 de mana no próximo turno. |
 | Tempestade | Clima | 1 | – | Muda o clima. No fim do turno, um raio tira 1 da carta mais forte em jogo. |
-| Fossa Abissal | Campo | 2 | – | Transforma este local. Família Maré: +1 por carta. Cartas de custo 5 ou mais têm +2 aqui. |
+| Cemitério de Navios | Campo | 2 | – | Transforma este local. Cartas da classe Krakens têm +1 aqui. Suas cartas de custo 5 ou mais têm +2 a mais aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 6. Nagas
 
@@ -200,7 +200,7 @@ Veneno que não para. Família Maré. Clima bom: Calor Abrasador. Clima ruim: N�
 | Ninho de Víboras | Combo | 4 | – | Precisa de Encantadora de Serpentes em jogo. Cria 2 Filhotes de Víbora de força 1 aqui. Todas as cartas inimigas aqui perdem 1. |
 | Mordida Fatal | Combo | 3 | – | Precisa de Naja de Guerra em jogo. Destrói a carta inimiga mais forte aqui com força 7 ou menos. |
 | Calor Abrasador | Clima | 1 | – | Muda o clima. Efeitos que tiram força tiram 1 a mais. |
-| Fossa Abissal | Campo | 2 | – | Transforma este local. Família Maré: +1 por carta. Cartas de custo 5 ou mais têm +2 aqui. |
+| Templo da Serpente | Campo | 2 | – | Transforma este local. Cartas da classe Nagas têm +1 aqui. No fim do turno, a carta inimiga mais fraca aqui perde 1. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 7. Alienígenas
 
@@ -232,7 +232,7 @@ Copiar e abduzir. Família Estrela. Clima bom: Chuva de Meteoros. Clima ruim: Te
 | Invasão Silenciosa | Combo | 4 | – | Precisa de Batedor de Zeta em jogo. Toma a carta inimiga mais forte aqui com força 7 ou menos. |
 | Colheita Planetária | Combo | 3 | – | Precisa de Cientista de Órion em jogo. As criaturas na sua mão recebem +2. A carta inimiga mais forte aqui perde 2. |
 | Chuva de Meteoros | Clima | 1 | – | Muda o clima. No fim do turno, um meteoro tira 2 de uma carta sorteada. |
-| Cratera Estelar | Campo | 2 | – | Transforma este local. Família Estrela: +1 por carta. A primeira carta que cada jogador revela aqui compra 1 carta. |
+| Planeta Distante | Campo | 2 | – | Transforma este local. Cartas da classe Alienígenas têm +1 aqui. Seu lado vale +2 se o oponente tiver 2 ou mais cartas aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 8. Autômatos
 
@@ -264,7 +264,7 @@ Peças que se encaixam. Família Estrela. Clima bom: Nevasca. Clima ruim: Tempes
 | Linha de Produção | Combo | 3 | – | Precisa de Montador Duplo em jogo. Cria 2 Engrenagens de força 1 aqui. Suas cartas aqui recebem +1. |
 | Fusão de Núcleos | Combo | 4 | – | Precisa de Sentinela de Latão em jogo. Dobra a força da sua carta mais forte aqui. |
 | Nevasca | Clima | 1 | – | Muda o clima. Cartas de custo 1 têm -1 de força. |
-| Cratera Estelar | Campo | 2 | – | Transforma este local. Família Estrela: +1 por carta. A primeira carta que cada jogador revela aqui compra 1 carta. |
+| Fundição Eterna | Campo | 2 | – | Transforma este local. Cartas da classe Autômatos têm +1 aqui. Cada criatura que você revela aqui recebe +2. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 9. Cronomantes
 
@@ -296,7 +296,7 @@ Mana e cartas adiantadas. Família Estrela. Clima bom: Chuva de Meteoros. Clima 
 | Laço Temporal | Combo | 3 | – | Precisa de Relojoeiro Cego em jogo. Suas cartas em jogo recebem +1. Você tem +1 de mana no próximo turno. |
 | Paradoxo | Combo | 4 | – | Precisa de Duelista do Amanhã em jogo. Dobra a força da sua carta mais forte aqui. |
 | Chuva de Meteoros | Clima | 1 | – | Muda o clima. No fim do turno, um meteoro tira 2 de uma carta sorteada. |
-| Cratera Estelar | Campo | 2 | – | Transforma este local. Família Estrela: +1 por carta. A primeira carta que cada jogador revela aqui compra 1 carta. |
+| Templo do Tempo | Campo | 2 | – | Transforma este local. Cartas da classe Cronomantes têm +1 aqui. No fim do turno, você ganha +1 de mana para o próximo turno. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 10. Humanos
 
@@ -328,7 +328,7 @@ Número e união. Família Reino. Clima bom: Sol Pleno. Clima ruim: Nevasca.
 | Muralha Humana | Combo | 3 | – | Precisa de Recruta da Muralha em jogo. Cria 1 Soldado de força 1 aqui. Suas cartas aqui recebem +1. |
 | Carga Final | Combo | 4 | – | Precisa de Cavaleiro Errante em jogo. Suas cartas em jogo recebem +2. |
 | Sol Pleno | Clima | 1 | – | Muda o clima. No fim do turno, a carta mais fraca de cada jogador recebe +1. |
-| Cidadela de Ferro | Campo | 2 | – | Transforma este local. Família Reino: +1 por carta. Cartas de custo 2 ou menos têm +1 aqui. |
+| Castelo da União | Campo | 2 | – | Transforma este local. Cartas da classe Humanos têm +1 aqui. Seu lado vale +3 se você tiver 3 ou mais cartas aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 11. Anões
 
@@ -360,7 +360,7 @@ Melhorar as mesmas cartas. Família Reino. Clima bom: Nevasca. Clima ruim: Lua d
 | Obra-Prima | Combo | 3 | – | Precisa de Ferreiro das Profundezas em jogo. Sua carta mais forte em jogo recebe +5. |
 | Arsenal Completo | Combo | 4 | – | Precisa de Mestre Armeiro em jogo. Suas cartas em jogo recebem +2. |
 | Nevasca | Clima | 1 | – | Muda o clima. Cartas de custo 1 têm -1 de força. |
-| Cidadela de Ferro | Campo | 2 | – | Transforma este local. Família Reino: +1 por carta. Cartas de custo 2 ou menos têm +1 aqui. |
+| Salão da Forja | Campo | 2 | – | Transforma este local. Cartas da classe Anões têm +1 aqui. No fim dos turnos 2, 4 e 6, sua carta mais forte aqui recebe +1. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 12. Gigantes
 
@@ -392,7 +392,7 @@ Força bruta e direta. Família Reino. Clima bom: Nevasca. Clima ruim: Calor Abr
 | Terremoto | Combo | 4 | – | Precisa de Pastor de Montanhas em jogo. Todas as cartas inimigas em jogo perdem 1. |
 | Pisão | Combo | 4 | – | Precisa de Troll da Ponte em jogo. Destrói a carta inimiga mais forte aqui. |
 | Nevasca | Clima | 1 | – | Muda o clima. Cartas de custo 1 têm -1 de força. |
-| Cidadela de Ferro | Campo | 2 | – | Transforma este local. Família Reino: +1 por carta. Cartas de custo 2 ou menos têm +1 aqui. |
+| Pico Gelado | Campo | 2 | – | Transforma este local. Cartas da classe Gigantes têm +1 aqui. Suas cartas de custo 4 ou mais têm +2 a mais aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 13. Anjos
 
@@ -424,7 +424,7 @@ Proteger e fortalecer. Família Véu. Clima bom: Sol Pleno. Clima ruim: Lua de S
 | Julgamento Final | Combo | 4 | – | Precisa de Sentinela Alada em jogo. Destrói a carta inimiga mais forte aqui. |
 | Coro da Alvorada | Combo | 4 | – | Precisa de Cantora do Coro em jogo. Suas cartas em jogo recebem +2. |
 | Sol Pleno | Clima | 1 | – | Muda o clima. No fim do turno, a carta mais fraca de cada jogador recebe +1. |
-| Catedral do Crepúsculo | Campo | 2 | – | Transforma este local. Família Véu: +1 por carta. Quando uma carta é destruída aqui, as outras do mesmo lado recebem +2. |
+| Palácio das Nuvens | Campo | 2 | – | Transforma este local. Cartas da classe Anjos têm +1 aqui. No fim do turno, sua carta mais fraca aqui ganha Escudo. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 14. Demônios
 
@@ -456,7 +456,7 @@ Sacrificar para ganhar poder. Família Véu. Clima bom: Lua de Sangue. Clima rui
 | Portão do Inferno | Combo | 3 | – | Precisa de Diabrete Cobrador em jogo. Cria 3 Diabinhos de força 1 aqui. |
 | Pacto Selado | Combo | 4 | – | Precisa de Tentadora em jogo. Destrói a carta inimiga mais forte aqui. |
 | Lua de Sangue | Clima | 1 | – | Muda o clima. Quando uma carta é destruída, a mais forte do dono dela recebe +2. |
-| Catedral do Crepúsculo | Campo | 2 | – | Transforma este local. Família Véu: +1 por carta. Quando uma carta é destruída aqui, as outras do mesmo lado recebem +2. |
+| Fortaleza Infernal | Campo | 2 | – | Transforma este local. Cartas da classe Demônios têm +1 aqui. Quando uma carta sua é destruída aqui, sua carta mais forte em jogo recebe +2. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 15. Mortos-Vivos
 
@@ -488,7 +488,7 @@ Morrer e voltar mais forte. Família Véu. Clima bom: Névoa. Clima ruim: Sol Pl
 | Noite dos Mortos | Combo | 4 | – | Precisa de Esqueleto Insone em jogo. Cria 1 Ossinho de força 2 em cada um dos outros locais. Suas cartas em jogo recebem +1. |
 | Colheita Sombria | Combo | 3 | – | Precisa de Corvo do Cemitério em jogo. Destrói a carta inimiga mais forte aqui com força 6 ou menos. |
 | Névoa | Clima | 1 | – | Muda o clima. Cartas não podem ser destruídas. |
-| Catedral do Crepúsculo | Campo | 2 | – | Transforma este local. Família Véu: +1 por carta. Quando uma carta é destruída aqui, as outras do mesmo lado recebem +2. |
+| Cemitério sem Paz | Campo | 2 | – | Transforma este local. Cartas da classe Mortos-Vivos têm +1 aqui. Seu lado vale +2 para cada carta sua destruída na partida, até +6. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 16. Dragões
 
@@ -520,7 +520,7 @@ Guardar mana e devastar. Família Chama. Clima bom: Calor Abrasador. Clima ruim:
 | Fúria Ancestral | Combo | 4 | – | Precisa de Filhote de Brasa em jogo. Todas as cartas inimigas aqui perdem 3. |
 | Revoada | Combo | 4 | – | Precisa de Guardiã do Ninho em jogo. Suas cartas em jogo recebem +2. |
 | Calor Abrasador | Clima | 1 | – | Muda o clima. Efeitos que tiram força tiram 1 a mais. |
-| Vulcão Desperto | Campo | 2 | – | Transforma este local. Família Chama: +1 por carta. No fim do turno 5, destrói a carta mais fraca de cada lado aqui. |
+| Covil do Tesouro | Campo | 2 | – | Transforma este local. Cartas da classe Dragões têm +1 aqui. Seu lado vale +2 se você tiver uma carta de custo 5 ou mais aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 17. Elementais
 
@@ -552,7 +552,7 @@ Tirar força de qualquer clima. Família Chama. Clima bom: Chuva de Meteoros. Cl
 | Convergência | Combo | 4 | – | Precisa de Centelha Viva em jogo. Todas as cartas inimigas em jogo perdem 1. Sua carta mais fraca em jogo recebe +2. |
 | Dança dos Quatro | Combo | 4 | – | Precisa de Dançarina das Chamas em jogo. Suas cartas em jogo recebem +2. |
 | Chuva de Meteoros | Clima | 1 | – | Muda o clima. No fim do turno, um meteoro tira 2 de uma carta sorteada. |
-| Vulcão Desperto | Campo | 2 | – | Transforma este local. Família Chama: +1 por carta. No fim do turno 5, destrói a carta mais fraca de cada lado aqui. |
+| Encontro dos Elementos | Campo | 2 | – | Transforma este local. Cartas da classe Elementais têm +1 aqui. Seu lado vale +1 enquanto houver um clima ativo. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 18. Gênios
 
@@ -584,7 +584,7 @@ Mão cheia de opções. Família Chama. Clima bom: Sol Pleno. Clima ruim: Névoa
 | O Terceiro Desejo | Combo | 4 | – | Precisa de Espírito da Lâmpada em jogo. Suas cartas em jogo recebem +1. Compre 1 carta. A carta inimiga mais forte aqui perde 3. |
 | Palácio Instantâneo | Combo | 4 | – | Precisa de Mercador de Desejos em jogo. Cria 3 Fumaças de força 1 aqui. Suas cartas aqui recebem +1. |
 | Sol Pleno | Clima | 1 | – | Muda o clima. No fim do turno, a carta mais fraca de cada jogador recebe +1. |
-| Vulcão Desperto | Campo | 2 | – | Transforma este local. Família Chama: +1 por carta. No fim do turno 5, destrói a carta mais fraca de cada lado aqui. |
+| Palácio do Oásis | Campo | 2 | – | Transforma este local. Cartas da classe Gênios têm +1 aqui. Seu lado vale +2 se você tiver 4 ou mais cartas na mão. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 19. Animalescos
 
@@ -616,7 +616,7 @@ Atacar onde está perdendo. Família Presa. Clima bom: Lua de Sangue. Clima ruim
 | Caçada Selvagem | Combo | 3 | – | Precisa de Caçador da Matilha em jogo. Cria 2 Lobinhos de força 1 aqui. A carta inimiga mais forte aqui perde 2. |
 | Instinto Primitivo | Combo | 4 | – | Precisa de Rinoceronte em jogo. Dobra a força da sua carta mais forte aqui. |
 | Lua de Sangue | Clima | 1 | – | Muda o clima. Quando uma carta é destruída, a mais forte do dono dela recebe +2. |
-| Savana Selvagem | Campo | 2 | – | Transforma este local. Família Presa: +1 por carta. Uma carta sozinha no seu lado tem +3. |
+| Desfiladeiro da Alcateia | Campo | 2 | – | Transforma este local. Cartas da classe Animalescos têm +1 aqui. No fim do turno, se você estiver perdendo aqui, sua carta mais forte aqui recebe +2. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 20. Híbridos
 
@@ -648,7 +648,7 @@ Adaptar-se a qualquer lugar. Família Presa. Clima bom: Lua de Sangue. Clima rui
 | Evolução Perfeita | Combo | 4 | – | Precisa de Quimera Jovem em jogo. Dobra a força da sua carta mais forte aqui. |
 | Quebra de Espécie | Combo | 3 | – | Precisa de Harpia em jogo. Toma a carta inimiga mais forte aqui com força 5 ou menos. |
 | Lua de Sangue | Clima | 1 | – | Muda o clima. Quando uma carta é destruída, a mais forte do dono dela recebe +2. |
-| Savana Selvagem | Campo | 2 | – | Transforma este local. Família Presa: +1 por carta. Uma carta sozinha no seu lado tem +3. |
+| Laboratório Tomado | Campo | 2 | – | Transforma este local. Cartas da classe Híbridos têm +1 aqui. Seu lado vale +4 se você tiver cartas de 2 ou mais custos diferentes aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## 21. Insetoides
 
@@ -680,7 +680,7 @@ Encher a mesa. Família Presa. Clima bom: Calor Abrasador. Clima ruim: Nevasca.
 | Praga | Combo | 3 | – | Precisa de Operária da Colmeia em jogo. Cria 3 Larvas de força 1 aqui. |
 | Enxame Total | Combo | 4 | – | Precisa de Zangão em jogo. Suas cartas em jogo recebem +2. |
 | Calor Abrasador | Clima | 1 | – | Muda o clima. Efeitos que tiram força tiram 1 a mais. |
-| Savana Selvagem | Campo | 2 | – | Transforma este local. Família Presa: +1 por carta. Uma carta sozinha no seu lado tem +3. |
+| Colmeia de Âmbar | Campo | 2 | – | Transforma este local. Cartas da classe Insetoides têm +1 aqui. No fim do turno 3, nasce uma Larva no seu lado, se houver vaga. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## Locais
 
@@ -700,6 +700,34 @@ Encher a mesa. Família Presa. Clima bom: Calor Abrasador. Clima ruim: Nevasca.
 | Trono Vazio | Quem tiver mais cartas aqui recebe +3. |
 | Abrigo de Pedra | Cartas aqui não podem ser destruídas e ignoram todo efeito de clima. |
 | Ponte Quebrada | Só cabem 2 cartas por lado. As que já estavam aqui ficam. |
+
+## Terrenos de classe
+
+Cada deck traz o terreno da própria classe. Ele entra no lugar de um local.
+
+| Classe | Terreno | Efeito |
+|---|---|---|
+| Elfos | Cidade de Prata | Cartas da classe Elfos têm +1 aqui. No fim do turno, a carta inimiga mais forte aqui perde 1. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Fadas | Jardim Encantado | Cartas da classe Fadas têm +1 aqui. Quando você usa um feitiço, combo ou reação aqui, sua carta mais fraca aqui recebe +3. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Silvanos | Bosque Sagrado | Cartas da classe Silvanos têm +1 aqui. No fim do turno, sua carta mais fraca aqui recebe +1. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Tritões | Palácio de Coral | Cartas da classe Tritões têm +1 aqui. Seu lado vale +2 enquanto houver um clima ativo. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Krakens | Cemitério de Navios | Cartas da classe Krakens têm +1 aqui. Suas cartas de custo 5 ou mais têm +2 a mais aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Nagas | Templo da Serpente | Cartas da classe Nagas têm +1 aqui. No fim do turno, a carta inimiga mais fraca aqui perde 1. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Alienígenas | Planeta Distante | Cartas da classe Alienígenas têm +1 aqui. Seu lado vale +2 se o oponente tiver 2 ou mais cartas aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Autômatos | Fundição Eterna | Cartas da classe Autômatos têm +1 aqui. Cada criatura que você revela aqui recebe +2. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Cronomantes | Templo do Tempo | Cartas da classe Cronomantes têm +1 aqui. No fim do turno, você ganha +1 de mana para o próximo turno. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Humanos | Castelo da União | Cartas da classe Humanos têm +1 aqui. Seu lado vale +3 se você tiver 3 ou mais cartas aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Anões | Salão da Forja | Cartas da classe Anões têm +1 aqui. No fim dos turnos 2, 4 e 6, sua carta mais forte aqui recebe +1. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Gigantes | Pico Gelado | Cartas da classe Gigantes têm +1 aqui. Suas cartas de custo 4 ou mais têm +2 a mais aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Anjos | Palácio das Nuvens | Cartas da classe Anjos têm +1 aqui. No fim do turno, sua carta mais fraca aqui ganha Escudo. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Demônios | Fortaleza Infernal | Cartas da classe Demônios têm +1 aqui. Quando uma carta sua é destruída aqui, sua carta mais forte em jogo recebe +2. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Mortos-Vivos | Cemitério sem Paz | Cartas da classe Mortos-Vivos têm +1 aqui. Seu lado vale +2 para cada carta sua destruída na partida, até +6. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Dragões | Covil do Tesouro | Cartas da classe Dragões têm +1 aqui. Seu lado vale +2 se você tiver uma carta de custo 5 ou mais aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Elementais | Encontro dos Elementos | Cartas da classe Elementais têm +1 aqui. Seu lado vale +1 enquanto houver um clima ativo. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Gênios | Palácio do Oásis | Cartas da classe Gênios têm +1 aqui. Seu lado vale +2 se você tiver 4 ou mais cartas na mão. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Animalescos | Desfiladeiro da Alcateia | Cartas da classe Animalescos têm +1 aqui. No fim do turno, se você estiver perdendo aqui, sua carta mais forte aqui recebe +2. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Híbridos | Laboratório Tomado | Cartas da classe Híbridos têm +1 aqui. Seu lado vale +4 se você tiver cartas de 2 ou mais custos diferentes aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Insetoides | Colmeia de Âmbar | Cartas da classe Insetoides têm +1 aqui. No fim do turno 3, nasce uma Larva no seu lado, se houver vaga. O efeito só vale para quem tiver uma carta da classe aqui. |
 
 ## Decks mistos
 

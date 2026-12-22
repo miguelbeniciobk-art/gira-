@@ -49,11 +49,14 @@ São 7 famílias de 3 classes. Cada classe tem vantagem sobre 10 e desvantagem c
 
 Dentro da família, a primeira vence a segunda, a segunda vence a terceira e a terceira vence a primeira. Cada classe tem um **traço** próprio, um clima favorável (+1 em suas cartas) e um hostil (-1).
 
-**Cada classe tem 21 cartas:** 14 criaturas, 1 feitiço, 2 reações, 2 combos, 1 clima e 1 campo. A lista completa está em `docs/cartas.md`.
+**Cada classe tem 21 cartas:** 14 criaturas, 1 feitiço, 2 reações, 2 combos, 1 clima e 1 terreno da classe. A lista completa está em `docs/cartas.md`.
 
 ## 5. Clima e locais
 - **7 climas**, cada um com um efeito geral. A previsão dos turnos 3 e 5 aparece desde o começo.
 - **14 locais:** 7 campos de família e 7 neutros. São sorteados 3 por partida, sem repetir. O campo dá +1 a cada carta da família dele. Vale a família da própria carta, inclusive as da classe aliada. Um local só age depois de revelado.
+- **21 terrenos de classe:** a 21ª carta de cada deck. Troca um local pelo terreno. Toda carta da classe tem +1 ali, de quem quer que seja, e um efeito extra vale só para o lado que tiver uma carta da classe no local. Lista em `docs/cartas.md`. O campo da família continua disponível no construtor.
+- **Campo de batalha:** cada local e cada terreno tem paisagem e chão próprios, na mesa e no duelo em 3D.
+- **História:** 3 reinos com 7 classes cada, em `docs/historia.md`. É só contexto.
 - **Fenômeno:** campo de família com o clima certo dá mais +3 no local ao lado que tiver ali ao menos uma carta da família.
 - **Sem vaga:** se o lado encher durante a revelação, a criatura volta para a mão. Com a mão cheia, vai para o cemitério.
 

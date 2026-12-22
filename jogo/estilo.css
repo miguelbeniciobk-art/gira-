@@ -126,3 +126,17 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 .dois input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--suave);border-radius:8px;padding:10px;min-height:44px;max-width:100%}.dois [aria-pressed=true]{outline:2px solid var(--ac)}.erro{color:var(--mal);font-weight:700}.achadas{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.achadas button{width:100%;text-align:left;min-height:48px}
 #rede{position:fixed;left:8px;right:8px;top:8px;z-index:16;background:#2a1512;border:2px solid var(--mal);border-radius:8px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}#rede[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.dif{animation:some 1.4s linear forwards!important}}
+
+/* campo de batalha: a paisagem do local ao fundo da coluna e o chão dele embaixo, escurecidos para as cartas se destacarem */
+.local.cen{background:linear-gradient(#0a0706a8,#0a070633 30%,#0a070633 68%,#0a0706b0),var(--cen) 50% 40%/cover;box-shadow:inset 0 0 0 1px #ffffff24,inset 0 0 24px #000a}
+.local.cen.alvo{box-shadow:0 0 0 2px var(--ouro),inset 0 0 30px #e2b65c66}.local.cen.tranc{background:linear-gradient(#24465aa8,#24465aa8),var(--cen) 50% 40%/cover}
+.local.cen .tx{text-shadow:0 1px 3px #000}
+
+/* história */
+.lenda{max-width:1080px;margin:auto;padding:0 16px 40px}.lenda .abre{max-width:62ch;margin:6px 0 26px;font-size:19px;line-height:1.5}.lenda .abre p{margin:0 0 12px}
+.lenda section{margin:0 0 34px}.lenda header{position:relative;border-radius:12px;overflow:hidden;min-height:230px;display:grid;align-items:end;background:#120c0a}.lenda header img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lenda header div{position:relative;padding:70px 18px 16px;background:linear-gradient(#0000,#0b0706e8 55%)}.lenda header h2{margin:0;font-size:34px;color:var(--r)}.lenda header i{color:#f3e9dc}.lenda header p{margin:8px 0 0;max-width:68ch;line-height:1.45}
+.povos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:18px 26px;margin-top:18px}.povos article{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:start}
+.povos button{padding:0;width:84px;height:100px;min-height:0;border-radius:8px;overflow:hidden;background:#000;position:relative;box-shadow:0 0 0 2px var(--r)}.povos button img,.povos button .pin{width:100%;height:100%;object-fit:cover;display:block}
+.povos h3{margin:0;color:var(--r)}.povos small{color:var(--suave);font-size:15px}.povos p{margin:5px 0 0;line-height:1.42}.lenda .fecha{max-width:62ch;font-size:19px}
+@media(min-width:1040px){.modos{grid-template-columns:repeat(5,minmax(0,1fr))}.modos:has(.ouro){grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -1,8 +1,9 @@
 import sys,os,numpy as np,openvino as ov
 from PIL import Image,ImageFilter
 from trata import borra
+from furos import tampa,pronta
 def tex(png,base=None,N=1024):
-    im=Image.open(png).convert("RGB"); x=np.asarray(im.resize((1024,1024)),"float32")/255-.5; k=ov.compile_model("isnet.onnx","CPU")(x.transpose(2,0,1)[None])[0][0,0]; k=(k-k.min())/(k.max()-k.min())
+    im=Image.open(png).convert("RGB"); x=np.asarray(im.resize((1024,1024)),"float32")/255-.5; k=ov.compile_model("isnet.onnx","CPU")(x.transpose(2,0,1)[None])[0][0,0]; k=pronta(png,tampa((k-k.min())/(k.max()-k.min())))
     if base: z=x+.5; sat=(z.max(-1)-z.min(-1))/(z.max(-1)+.05); sat=borra(sat,3); k=np.where((np.arange(1024)[:,None]>base*1024)&(sat<.3),0,k)
     m=Image.fromarray((np.clip((k-.35)/.4,0,1)*255).astype("uint8")).resize(im.size,Image.LANCZOS); bb=m.point(lambda v:255*(v>100)).getbbox(); im=im.crop(bb); m=m.crop(bb); w,h=im.size; S=int(max(w,h)/.88)
     q=Image.new("RGB",(S,S),(60,30,28)); q.paste(im,((S-w)//2,(S-h)//2)); A=Image.new("L",(S,S)); A.paste(m,((S-w)//2,(S-h)//2)); q=q.resize((N,N),Image.LANCZOS); A=A.resize((N,N),Image.LANCZOS)

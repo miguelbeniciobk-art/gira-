@@ -2,6 +2,7 @@
 import sys,json,base64,io,numpy as np,trimesh,fast_simplification
 from PIL import Image,ImageFilter
 from pose import juntas
+from furos import tampa,pronta
 TEX=None; TEXH=None
 def rig(npz,tipo,png0,faces=None):
     faces=faces or (11000 if tipo=='dragao' else 19000)
@@ -19,7 +20,7 @@ def rig(npz,tipo,png0,faces=None):
     if tipo=='dragao': return dragao(V,F,C,Nn,U,VV,img,alfa,lo,hi,(u0,u1,v0,v1),m)
     # juntas: da imagem original 512x640 para a quadrada (mesma conta de tri.py)
     import openvino as ov
-    im=Image.open(png0).convert("RGB"); x=np.asarray(im.resize((1024,1024)),"float32")/255-.5; k=ov.compile_model("isnet.onnx","CPU")(x.transpose(2,0,1)[None])[0][0,0]; k=(k-k.min())/(k.max()-k.min()); M=Image.fromarray((np.clip((k-.35)/.4,0,1)*255).astype("uint8")).resize(im.size,Image.LANCZOS); bb=M.point(lambda v:255*(v>100)).getbbox()
+    im=Image.open(png0).convert("RGB"); x=np.asarray(im.resize((1024,1024)),"float32")/255-.5; k=ov.compile_model("isnet.onnx","CPU")(x.transpose(2,0,1)[None])[0][0,0]; k=pronta(png0,tampa((k-k.min())/(k.max()-k.min()))); M=Image.fromarray((np.clip((k-.35)/.4,0,1)*255).astype("uint8")).resize(im.size,Image.LANCZOS); bb=M.point(lambda v:255*(v>100)).getbbox()
     w,h=bb[2]-bb[0],bb[3]-bb[1]; S=int(max(w,h)/.88)
     J={}
     for n,(a,b) in juntas(tipo).items():
@@ -64,6 +65,9 @@ def rig(npz,tipo,png0,faces=None):
         for n,i in iN.items():
             if n[:3]=="asa": W[:,i]*=ac*np.clip((V[:,0]-q[0])*(-1 if "R" in n else 1)/(.02*H)+.3,0,1)
             elif n[:2] in("up","fo","ha","he","ne"): W[:,i]*=1-.97*ac*(D[:,[iN["asaR1"],iN["asaR2"],iN["asaL1"],iN["asaL2"]]].min(1)<1.6)
+    # o que está longe do braço (pele, saia, cauda) nunca segue a mão
+    for s in "RL":
+        for n,lim in(("fore",1.9),("hand",2.3)): W[:,iN[n+s]]*=1-np.clip((D[:,iN[n+s]]-lim)/.5,0,1)*.999
     # capa e panos: longe de todos os ossos ou atrás do corpo
     corpoZ=np.interp(V[:,1],[base,P["jR"][1],q[1],pe[1]],[(P["tR"][2]+P["tL"][2])/2,(P["jR"][2]+P["jL"][2])/2,q[2],pe[2]])
     capa=(np.clip((D.min(1)-1.75)/.6,0,1)*np.clip((corpoZ-V[:,2])/(.03*H)-1.2,0,1))*(V[:,1]<pe[1]-.05*H)
@@ -79,6 +83,20 @@ def fecha(V,F,C,Nn,U,VV,img,alfa,W,B,m,q,base,H,gira=False,tipo="humano"):
     import scipy.sparse as sp
     e=m.edges_unique; A=sp.coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),(len(V),)*2).tocsr(); A=sp.diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1))@A
     for _ in range(5): W=.45*W+.55*(A@W)
+    if not gira: # solta a mão do que ela encosta: remove as faces que ligariam um ao outro
+        from scipy.spatial.transform import Rotation as Ro
+        nm=[b[0] for b in B]; fora=np.zeros(len(F),bool)
+        for s_ in "RL":
+            I=[nm.index(n+s_) for n in("up","fore","hand")]; wa=W[:,I].sum(1); om=B[I[0]][2]; dv=(B[I[2]][3]-om); dv/=np.linalg.norm(dv)
+            for alvo in([0,0,1.],[-dv[0]*.8,.1,.6],[dv[0],.8,.3]): # à frente, cruzado e erguido
+                al=np.array(alvo)/np.linalg.norm(alvo); R=Ro.align_vectors([al],[dv])[0]; P=V+wa[:,None]*(R.apply(V-om)+om-V)
+                e0=np.stack([np.linalg.norm(V[F[:,k]]-V[F[:,(k+1)%3]],axis=1) for k in range(3)],1); e1=np.stack([np.linalg.norm(P[F[:,k]]-P[F[:,(k+1)%3]],axis=1) for k in range(3)],1)
+                longe=np.linalg.norm(V[F].mean(1)-om,axis=1)>.2*H; fora|=(e1/np.maximum(e0,.004*H)).max(1)>1.75
+                fora&=longe
+        F=F[~fora]; print("cortadas",int(fora.sum()))
+        if "kraken" in sys.argv: # sobras de tentáculo pintado ao redor dos pés
+            pe=np.min([np.linalg.norm(V-(b[2]+np.clip(((V-b[2])@(b[3]-b[2]))/((b[3]-b[2])@(b[3]-b[2])),0,1)[:,None]*(b[3]-b[2])),axis=1) for b in B if b[0][:4] in("foot","shin")],0); F=F[~((V[F][:,:,1].mean(1)<base+.09*H)&(pe[F].min(1)>.052*H))]
+        gr=trimesh.Trimesh(V,F,process=False); cc=trimesh.graph.connected_components(gr.face_adjacency,nodes=np.arange(len(F))); F=F[np.concatenate([c for c in cc if len(c)>max(140,.035*len(F))])]
     ix=np.argsort(-W,1)[:,:4]; ww=np.take_along_axis(W,ix,1); ww/=ww.sum(1,keepdims=True); ww=np.round(ww*255).astype(int); ww[:,0]+=255-ww.sum(1)
     # textura só onde a frente está à vista
     G=np.full((256,256),-9.); gx=np.clip((U(V[:,0])*255).astype(int),0,255); gy=np.clip((VV(V[:,1])*255).astype(int),0,255)

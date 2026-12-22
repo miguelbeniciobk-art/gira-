@@ -35,10 +35,22 @@ const Duelo3D = (() => {
   function cria(el, op = {}) {
     const calmo = !!op.calmo, R = new T.WebGLRenderer({ antialias: true, alpha: !!op.transparente }); R.outputEncoding = T.sRGBEncoding; R.setPixelRatio(Math.min(devicePixelRatio || 1, op.nitidez || 2)); el.prepend(R.domElement);
     const S = new T.Scene, cam = new T.PerspectiveCamera(34, 1, .1, 60); if (!op.transparente) { S.background = new T.Color('#170a0b'); S.fog = new T.Fog('#170a0b', 11, 24); }
-    S.add(new T.HemisphereLight('#ffe6cc', '#3a1a1c', .8)); const sol = new T.DirectionalLight('#ffdcb4', .85); sol.position.set(-2, 5, 5); S.add(sol); const contra = new T.DirectionalLight('#ff6a3a', .5); contra.position.set(0, 3, -5); S.add(contra);
+    const ceu = new T.HemisphereLight('#ffe6cc', '#3a1a1c', .8); S.add(ceu); const sol = new T.DirectionalLight('#ffdcb4', .85); sol.position.set(-2, 5, 5); S.add(sol); const contra = new T.DirectionalLight('#ff6a3a', .5); contra.position.set(0, 3, -5); S.add(contra);
     const luz = new T.PointLight('#ff9a40', 0, 7); S.add(luz);
     const chao = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({ roughness: .95, map: tela(1024, 1024, g => { let s = 9; const r = () => (s = s * 16807 % 2147483647) / 2147483647; g.fillStyle = '#2c1a1b'; g.fillRect(0, 0, 1024, 1024); for (let y = 0; y < 8; y++) for (let x = -1; x < 8; x++) { const a = 40 + r() * 18; g.fillStyle = `rgb(${a + 14},${a * .82},${a * .8})`; g.fillRect(x * 128 + (y % 2) * 64 + 3, y * 128 + 3, 122, 122); } for (let i = 0; i < 9000; i++) { g.fillStyle = r() > .5 ? '#ffffff08' : '#00000022'; g.fillRect(r() * 1024, r() * 1024, 3, 3); } }) }));
     chao.material.map.wrapS = chao.material.map.wrapT = T.RepeatWrapping; chao.material.map.repeat.set(5, 5); chao.rotation.x = -Math.PI / 2; S.add(chao);
+    // ---- campo de batalha: paisagem pintada em curva ao fundo e chão do lugar, que some aos poucos na pintura
+    let lugar = null; const tiraLugar = () => { if (!lugar) return; S.remove(lugar); lugar.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); lugar = null; chao.visible = true; };
+    const media = (im, y0, y1) => { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(im, 0, im.height * y0, im.width, im.height * (y1 - y0), 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return new T.Color(d[0] / 255, d[1] / 255, d[2] / 255); };
+    function cenario(l) { // { fundo, chao, brilho } com imagens já carregadas; null volta ao piso de pedra
+      tiraLugar(); const cor = new T.Color('#170a0b'); if (l?.fundo) {
+        lugar = new T.Group; const mapa = (im, f) => { const t = new T.Texture(im); t.encoding = T.sRGBEncoding; t.anisotropy = 8; t.needsUpdate = true; f?.(t); return t; }, R0 = 15, A = 1.35, alt = R0 * A * l.fundo.height / l.fundo.width, g = new T.CylinderGeometry(R0, R0, alt * 1.8, 64, 1, true, Math.PI - A * 1.25, A * 2.5); // passa das bordas espelhando a pintura
+        const f = new T.Mesh(g, new T.MeshBasicMaterial({ map: mapa(l.fundo, t => { t.wrapS = t.wrapT = T.MirroredRepeatWrapping; t.repeat.set(-2.5, 1.8); t.offset.x = 1.75; }), side: T.BackSide, fog: false, depthWrite: false })); f.material.color.setScalar(l.brilho || .82); f.position.set(0, alt * (.9 - .27), 3); f.renderOrder = -3; lugar.add(f);
+        if (l.chao) { const c = new T.Mesh(new T.CircleGeometry(11, 64), new T.MeshStandardMaterial({ map: mapa(l.chao, t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(5, 5); }), roughness: .9, transparent: true, depthWrite: false, fog: false })); c.material.bumpMap = c.material.map; c.material.bumpScale = .03; c.material.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCh;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvCh=position.xy;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vCh;').replace('#include <map_fragment>', '#include <map_fragment>\nfloat rc=length(vCh);diffuseColor.a*=1.-smoothstep(4.2,9.5,rc);diffuseColor.rgb*=mix(1.05,.55,smoothstep(1.5,7.,rc));'); }; c.rotation.x = -Math.PI / 2; c.renderOrder = -2; lugar.add(c); }
+        S.add(lugar); chao.visible = false; const alto = media(l.fundo, 0, .5), baixo = media(l.fundo, .6, 1); cor.copy(baixo).multiplyScalar(.6); const claro = c => { const m = Math.max(c.r, c.g, c.b, .01); return c.clone().multiplyScalar(1 / m).lerp(new T.Color(1, 1, 1), .45); }; ceu.color.copy(claro(alto)); ceu.groundColor.copy(baixo).multiplyScalar(.6); ceu.intensity = .95; contra.color.copy(claro(alto)); contra.intensity = .8;
+      } else { ceu.color.set('#ffe6cc'); ceu.groundColor.set('#3a1a1c'); ceu.intensity = .8; contra.color.set('#ff6a3a'); contra.intensity = .5; }
+      if (!op.transparente) { S.background = cor; S.fog.color.copy(cor); }
+    }
     const plano = (w, h, map, add) => new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, side: T.DoubleSide, blending: add ? T.AdditiveBlending : T.NormalBlending }));
 
     // ---- partículas: um só lote, posição e cor calculadas aqui e tamanho no sombreador
@@ -113,7 +125,7 @@ const Duelo3D = (() => {
       return { l, s, c, eb: 0, eg: 0, gv: 0, g, carta, cheia, som, aura, pivo, ...f, x0: 0, t: 0, nasce: 0, passo: 0, pose: { x: 0, y: 0, z: 0, gira: 0, b: 0, g: 0, a: 0, r: 0, f: 0, tom: 0, tz: 0 } };
     }
     const arruma = () => { const lg = A.map(a => a ? Math.max(W, a.w * .55) : W), meio = Math.max(.92, (lg[0] + lg[1]) / 4 + .22); for (const a of A) if (a) a.x0 = A[0] && A[1] ? -a.s * meio : 0; };
-    const boca = a => { if (a.bo) return (a.bo.tipo === 'dragao' ? a.bo.bocaP : a.bo.maoP).clone().applyMatrix4(a.bo.g.matrixWorld); const [bx, by] = a.c.boca || [.5, .82]; const lx = (bx - .5) * a.w, v = new T.Vector3(lx, by * a.h, .14 * a.h); a.pivo.updateWorldMatrix(true, true); return v.applyMatrix4(a.G.matrixWorld); };
+    const boca = a => { if (a.bo) return (a.bo.tipo === 'dragao' || a.c.cl === 'Nagas' ? a.bo.bocaP : a.bo.maoP).clone().applyMatrix4(a.bo.g.matrixWorld); const [bx, by] = a.c.boca || [.5, .82]; const lx = (bx - .5) * a.w, v = new T.Vector3(lx, by * a.h, .14 * a.h); a.pivo.updateWorldMatrix(true, true); return v.applyMatrix4(a.G.matrixWorld); };
     const peito = a => new T.Vector3(a.g.position.x + a.pivo.position.x, a.pivo.position.y + a.h * .52, .15);
 
     // ---- relógio e filas
@@ -259,8 +271,8 @@ const Duelo3D = (() => {
       if (o.morreu) { const cor = (GOLPES[b.c.cl] || GOLPES.Humanos).c, v = peito(b); estoura(v.x, v.y, .3, 40, 2.4, cor); await roda(.45, t => { b.nasce = 1 - sm(t / .45); }); }
       for (const x of [a, b]) Object.assign(x.pose, { x: 0, y: 0, z: 0, gira: 0, b: 0, g: 0, a: 0, r: 0, f: 0, tom: 0, tz: 0 }); enquadra();
     }
-    return { poe, golpe, pausa, pula, zera, quadros: () => feitos, nitidez: n => { R.setPixelRatio(Math.min(devicePixelRatio || 1, n)); mp.uniforms.esc.value = el.clientHeight * R.getPixelRatio() * 1.6; }, info: () => ({ ...R.info.memory, programas: R.info.programs.length, fila: fila.length }), el: R.domElement, gira: (dx, dy) => { yA = lim(yA + dx, -.6, .6); pA = lim(pA + dy, .04, .8); }, mira: m => { mx = m.x || 0; my = m.y || 0; }, tira: l => { if (!A[l]) return; some(A[l]); A[l] = null; arruma(); enquadra(); },
-      avanca: (s, cego) => { manual = true; for (let i = 0; i < Math.round(s * 60); i++) quadro(1 / 60, cego); if (!s) R.render(S, cam); }, atores: A, fim: () => { vivo = false; A.forEach(some); cancelAnimationFrame(pedido); R.dispose(); R.forceContextLoss(); R.domElement.remove(); } };
+    return { poe, golpe, cenario, pausa, pula, zera, quadros: () => feitos, nitidez: n => { R.setPixelRatio(Math.min(devicePixelRatio || 1, n)); mp.uniforms.esc.value = el.clientHeight * R.getPixelRatio() * 1.6; }, info: () => ({ ...R.info.memory, programas: R.info.programs.length, fila: fila.length }), el: R.domElement, gira: (dx, dy) => { yA = lim(yA + dx, -.6, .6); pA = lim(pA + dy, .04, .8); }, mira: m => { mx = m.x || 0; my = m.y || 0; }, tira: l => { if (!A[l]) return; some(A[l]); A[l] = null; arruma(); enquadra(); },
+      avanca: (s, cego) => { manual = true; for (let i = 0; i < Math.round(s * 60); i++) quadro(1 / 60, cego); if (!s) R.render(S, cam); }, atores: A, fim: () => { vivo = false; tiraLugar(); A.forEach(some); cancelAnimationFrame(pedido); R.dispose(); R.forceContextLoss(); R.domElement.remove(); } };
   }
   return { cria, GOLPES };
 })();

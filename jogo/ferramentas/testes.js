@@ -13,14 +13,42 @@ const joga = (G, p, ...x) => { const pl = [[], []]; pl[p] = x.map(([id, l]) => (
 const f = (G, l, p, c) => R.forca(G, l, p, c);
 const VAZIA = 'Cavaleiro Errante', FRACA = 'Ferreira da Vila'; // criaturas sem efeito ao revelar
 
-test('21 classes com 21 cartas: 14 criaturas, 1 feitiço, 2 reações, 2 combos, 1 clima, 1 campo', () => {
+test('história: 3 reinos com 7 classes, sem repetir nem esquecer nenhuma', () => {
+  const H = new Function(R.le('historia.js') + ';return HISTORIA')(); A.equal(H.reinos.length, 3); for (const r of H.reinos) { A.equal(Object.keys(r.classes).length, 7, r.n); A.ok(R.TERRENO[r.lugar]); }
+  A.deepEqual(H.reinos.flatMap(r => Object.keys(r.classes)).sort(), [...K].sort());
+});
+test('terrenos: um por classe, no deck, com +1 para a classe e efeito só para quem tem carta dela', () => {
+  A.equal(Object.keys(R.TERRENO).length, 21); for (const k of K) A.ok(R.CLASSE[k].deck[20] === R.TERRENOS[k][0] && R.TERRENO[R.CLASSE[k].deck[20]].cl === k, k);
+  const cena = (cl, ini = 'Gigantes', turno = 4) => { const G = R.novaPartida(cl, ini, 5); G.turno = turno; G.clima = null; G.fase = 'reacao'; G.loc.forEach((L, i) => { L.id = i ? 'Ruínas Silenciosas' : R.TERRENOS[cl][0]; L.rev = true; L.lado = [[], []]; }); return G; };
+  const poe = (G, p, id, b = 5, l = 0) => { const c = R.nova(G, id, b); G.loc[l].lado[p].push(c); return c; }, simples = (cl, min = 1, max = 9) => R.CLASSE[cl].deck.slice(0, 14).find(id => { const c = R.CARTA[id]; return !c.ef.length && c.cost >= min && c.cost <= max; }) || R.CLASSE[cl].deck.slice(0, 14).find(id => R.CARTA[id].cost >= min && R.CARTA[id].cost <= max);
+  for (const cl of K) { // +1 a mais do que no local neutro, e nada para carta de outra classe
+    const G = cena(cl), id = simples(cl, 1, 3), a = poe(G, 0, id), f0 = R.forca(G, 0, 0, a); G.loc[0].id = 'Ruínas Silenciosas'; A.equal(f0 - R.forca(G, 0, 0, a), 1, cl);
+    const outra = K.find(k => k !== cl), H = cena(cl, outra), x = poe(H, 1, simples(outra, 1, 3)), g = R.forca(H, 0, 1, x), t = R.total(H, 0, 1); H.loc[0].id = 'Ruínas Silenciosas'; A.deepEqual([g, t], [R.forca(H, 0, 1, x), R.total(H, 0, 1)], cl);
+  }
+  const extra = (cl, prepara) => { const G = cena(cl); prepara(G); const v = R.total(G, 0, 0), n = G.loc[0].lado[0].filter(c => R.CARTA[c.id].cl === cl).length; G.loc[0].id = 'Ruínas Silenciosas'; return v - R.total(G, 0, 0) - n; };
+  const um = (cl, a, b) => G => poe(G, 0, simples(cl, a, b)); const bota = (cl, n) => G => { for (let i = 0; i < n; i++) um(cl, 1, 3)(G); };
+  for (const cl of ['Tritões', 'Elementais']) { A.equal(extra(cl, bota(cl, 1)), 0); A.equal(extra(cl, G => { bota(cl, 1)(G); G.clima = 'Névoa'; }), R.TERRENOS[cl][2], cl); }
+  A.equal(extra('Krakens', um('Krakens', 5)), 2); A.equal(extra('Gigantes', um('Gigantes', 4)), 2); A.equal(extra('Gigantes', um('Gigantes', 1, 3)), 0); A.equal(extra('Dragões', um('Dragões', 5)), 2);
+  A.equal(extra('Humanos', bota('Humanos', 2)), 0); A.equal(extra('Humanos', bota('Humanos', 3)), 3); A.equal(extra('Alienígenas', G => { bota('Alienígenas', 1)(G); poe(G, 1, VAZIA); poe(G, 1, VAZIA); }), 2);
+  A.equal(extra('Gênios', G => { bota('Gênios', 1)(G); G.p[0].mao = G.p[0].mao.slice(0, 3); }), 0); A.equal(extra('Gênios', G => { bota('Gênios', 1)(G); while (G.p[0].mao.length < 4) G.p[0].mao.push(R.nova(G, VAZIA)); }), 2);
+  A.equal(extra('Mortos-Vivos', G => { bota('Mortos-Vivos', 1)(G); G.p[0].mortas = 2; }), 4); A.equal(extra('Mortos-Vivos', G => { bota('Mortos-Vivos', 1)(G); G.p[0].mortas = 9; }), 6);
+  A.equal(extra('Híbridos', G => { um('Híbridos', 1, 1)(G); um('Híbridos', 2, 2)(G); }), 4); A.equal(extra('Híbridos', bota('Híbridos', 1)), 0);
+  const fim = (cl, op = {}) => { const G = cena(cl, op.ini, op.turno), a = poe(G, 0, simples(cl, 1, 3), op.a ?? 3), z = poe(G, 1, VAZIA, op.z ?? 5), y = poe(G, 1, VAZIA, 9), w = poe(G, 1, VAZIA, 30, 1); const r = { G, a, z, y, w }; r.G.cl[0] = 'Humanos'; R.fimTurno(G); return r; }; // cl trocada para isolar o efeito do terreno
+  A.equal(fim('Elfos').y.m, -1); A.equal(fim('Elfos').z.m, 0); A.equal(fim('Nagas').z.m, -1); A.equal(fim('Silvanos').a.m, 1); A.equal(fim('Anões').a.m, 1); A.equal(fim('Anões', { turno: 3 }).a.m, 0); A.ok(fim('Anjos').a.esc);
+  A.equal(fim('Animalescos').a.m, 2); A.equal(fim('Animalescos', { a: 60 }).a.m, 0); A.equal(fim('Cronomantes').G.p[0].extra, 1); A.equal(fim('Cronomantes', { turno: 6 }).G.p[0].extra, 0);
+  A.equal(fim('Insetoides', { turno: 3 }).G.loc[0].lado[0].filter(c => c.id === 'Larva').length, 1); A.equal(fim('Insetoides').G.loc[0].lado[0].length, 1);
+  { const G = cena('Demônios'); G.cl[0] = 'Humanos'; const a = poe(G, 0, simples('Demônios', 1, 3), 2), b = poe(G, 0, VAZIA, 8); A.ok(R.destroi(G, a)); A.equal(b.m, 2); }
+  { const G = cena('Autômatos'); G.cl[0] = 'Humanos'; poe(G, 0, simples('Autômatos', 1, 3)); const c = R.nova(G, VAZIA); R.revela(G, 0, c, 0); A.equal(c.m, 2); }
+  { const G = cena('Fadas'); G.cl[0] = 'Humanos'; const a = poe(G, 0, simples('Fadas', 1, 3), 1), d = R.CLASSE.Fadas.deck.find(id => R.CARTA[id].ty === 'feitiço'); const H = structuredClone(G); H.loc[0].id = 'Ruínas Silenciosas'; R.revela(G, 0, R.nova(G, d), 0); R.revela(H, 0, R.nova(H, d), 0); A.equal(G.loc[0].lado[0].reduce((s, c) => s + c.m, 0) - H.loc[0].lado[0].reduce((s, c) => s + c.m, 0), 3); }
+});
+test('21 classes com 21 cartas: 14 criaturas, 1 feitiço, 2 reações, 2 combos, 1 clima, 1 terreno', () => {
   A.equal(K.length, 21);
   for (const k of K) {
     const D = R.CLASSE[k].deck, n = t => D.filter(id => R.CARTA[id].ty === t).length; A.equal(new Set(D).size, 21, k);
     A.deepEqual([n('criatura') + n('lendária'), n('lendária'), n('feitiço'), n('reação'), n('combo'), n('clima'), n('campo')], [14, 1, 1, 2, 2, 1, 1], k);
     for (const id of D) { const c = R.CARTA[id]; if (c.req) A.ok(D.includes(c.req) && !R.CARTA[c.req].magia, id); }
   }
-  A.equal(nomes.filter(n => !R.CARTA[n].ficha).length, 413);
+  A.equal(nomes.filter(n => !R.CARTA[n].ficha).length, 434);
 });
 test('vantagem: cada classe vence 10 e perde para 10, e vale +1 por local', () => {
   for (const a of K) { A.equal(K.filter(b => R.vence(a, b)).length, 10); for (const b of K) if (a !== b) A.notEqual(R.vence(a, b), R.vence(b, a)); }

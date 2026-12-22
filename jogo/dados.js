@@ -1,4 +1,4 @@
-// As 21 classes. Cada deck tem 21 cartas: 14 criaturas, 1 feitiço, 2 reações, 2 combos, 1 clima e 1 campo.
+// As 21 classes. Cada deck tem 21 cartas: 14 criaturas, 1 feitiço, 2 reações, 2 combos, 1 clima e 1 terreno.
 // Linha de carta: nome|custo|força|efeitos  (força "-" = feitiço, "r" = reação; 5º item = criatura exigida pelo combo)
 // Efeitos: "R" ao revelar, "C" contínuo, "F" fim de turno, "D" ao ser destruída, "K" palavra-chave. O texto da carta é gerado a partir do código em regras.js.
 const FAMILIAS = [
@@ -34,6 +34,31 @@ const CAMPOS = {
   'Trono Vazio': 'Quem tiver mais cartas aqui recebe +3.',
   'Abrigo de Pedra': 'Cartas aqui não podem ser destruídas e ignoram todo efeito de clima.',
   'Ponte Quebrada': 'Só cabem 2 cartas por lado. As que já estavam aqui ficam.',
+};
+// Terreno de cada classe, a 21ª carta do deck. Toda carta da classe tem +1 ali; o efeito extra só vale para o lado que tiver ao menos uma carta da classe.
+// classe: [nome, efeito, número, texto do efeito, texto curto para a mesa]. O efeito é aplicado em regras.js (forca, total, fimTurno, revela, destroi).
+const TERRENOS = {
+  Elfos: ['Cidade de Prata', 'fereForte', 1, 'No fim do turno, a carta inimiga mais forte aqui perde 1.', 'Fim do turno: inimiga mais forte -1.'],
+  Fadas: ['Jardim Encantado', 'magia', 3, 'Quando você usa um feitiço, combo ou reação aqui, sua carta mais fraca aqui recebe +3.', 'Usou magia aqui: a mais fraca ganha +3.'],
+  Silvanos: ['Bosque Sagrado', 'cresce', 1, 'No fim do turno, sua carta mais fraca aqui recebe +1.', 'Fim do turno: a mais fraca ganha +1.'],
+  Tritões: ['Palácio de Coral', 'clima', 2, 'Seu lado vale +2 enquanto houver um clima ativo.', 'Com clima ativo: +2.'],
+  Krakens: ['Cemitério de Navios', 'pesado', 5, 'Suas cartas de custo 5 ou mais têm +2 a mais aqui.', 'Custo 5 ou mais: +2 a mais.'],
+  Nagas: ['Templo da Serpente', 'fereFraca', 1, 'No fim do turno, a carta inimiga mais fraca aqui perde 1.', 'Fim do turno: inimiga mais fraca -1.'],
+  Alienígenas: ['Planeta Distante', 'cercado', 2, 'Seu lado vale +2 se o oponente tiver 2 ou mais cartas aqui.', 'Contra 2 ou mais cartas: +2.'],
+  Autômatos: ['Fundição Eterna', 'monta', 2, 'Cada criatura que você revela aqui recebe +2.', 'Criatura revelada aqui ganha +2.'],
+  Cronomantes: ['Templo do Tempo', 'mana', 1, 'No fim do turno, você ganha +1 de mana para o próximo turno.', 'Fim do turno: +1 de mana no próximo.'],
+  Humanos: ['Castelo da União', 'grupo', 3, 'Seu lado vale +3 se você tiver 3 ou mais cartas aqui.', 'Com 3 ou mais cartas: +3.'],
+  Anões: ['Salão da Forja', 'forja', 1, 'No fim dos turnos 2, 4 e 6, sua carta mais forte aqui recebe +1.', 'Turnos 2, 4 e 6: a mais forte ganha +1.'],
+  Gigantes: ['Pico Gelado', 'pesado', 4, 'Suas cartas de custo 4 ou mais têm +2 a mais aqui.', 'Custo 4 ou mais: +2 a mais.'],
+  Anjos: ['Palácio das Nuvens', 'escudo', 0, 'No fim do turno, sua carta mais fraca aqui ganha Escudo.', 'Fim do turno: Escudo na mais fraca.'],
+  Demônios: ['Fortaleza Infernal', 'pacto', 2, 'Quando uma carta sua é destruída aqui, sua carta mais forte em jogo recebe +2.', 'Perdeu uma aqui? A mais forte ganha +2.'],
+  'Mortos-Vivos': ['Cemitério sem Paz', 'mortas', 6, 'Seu lado vale +2 para cada carta sua destruída na partida, até +6.', '+2 por carta sua destruída, até +6.'],
+  Dragões: ['Covil do Tesouro', 'chefe', 2, 'Seu lado vale +2 se você tiver uma carta de custo 5 ou mais aqui.', 'Com carta de custo 5 ou mais: +2.'],
+  Elementais: ['Encontro dos Elementos', 'clima', 1, 'Seu lado vale +1 enquanto houver um clima ativo.', 'Com clima ativo: +1.'],
+  Gênios: ['Palácio do Oásis', 'mao', 4, 'Seu lado vale +2 se você tiver 4 ou mais cartas na mão.', 'Com 4 ou mais na mão: +2.'],
+  Animalescos: ['Desfiladeiro da Alcateia', 'caca', 2, 'No fim do turno, se você estiver perdendo aqui, sua carta mais forte aqui recebe +2.', 'Perdendo aqui: a mais forte ganha +2.'],
+  Híbridos: ['Laboratório Tomado', 'mistura', 4, 'Seu lado vale +4 se você tiver cartas de 2 ou mais custos diferentes aqui.', 'Com 2 custos diferentes: +4.'],
+  Insetoides: ['Colmeia de Âmbar', 'larva', 3, 'No fim do turno 3, nasce uma Larva no seu lado, se houver vaga.', 'Fim do turno 3: nasce uma Larva.'],
 };
 const DECKS = [
 { n: 'Elfos', f: 0, fav: 'Névoa', hos: 'Calor Abrasador', estilo: 'Precisão à distância', traco: 'Mira', tt: 'Em cada turno, a primeira carta que perder força por um efeito seu perde 1 a mais.', ficha: 'Broto', c: `
