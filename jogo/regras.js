@@ -271,6 +271,15 @@ function impede(G, p, c, l, plano = []) {
   if (!d.magia && L.lado[p].length + outros.filter(x => x.l === l && !CARTA[x.c.id].magia).length >= vagas(L)) return 'Não cabe mais nenhuma carta sua aqui.';
   return '';
 }
+// Combos que dá para fazer agora: a carta de combo com a criatura dela já na mesa ou no plano, ou as duas na mão, com mana e local livre para ambas.
+function combosProntos(G, p, plano = []) {
+  const mao = G.p[p].mao.filter(x => !plano.some(y => y.uid === x.uid)), cabe = (c, pl) => [0, 1, 2].find(l => !impede(G, p, c, l, pl));
+  return mao.filter(c => CARTA[c.id].ty === 'combo').map(c => {
+    if (cabe(c, plano) !== undefined) return [c];
+    const q = mao.find(x => x.id === CARTA[c.id].req), l = q && cabe(q, plano);
+    return l !== undefined && cabe(c, [...plano, { uid: q.uid, l }]) !== undefined ? [q, c] : null;
+  }).filter(Boolean);
+}
 function gasto(G, p, plano) {
   let n = 0;
   for (const x of plano) { const c = G.p[p].mao.find(y => y.uid === x.uid); if (c) n += custo(G, p, c); }

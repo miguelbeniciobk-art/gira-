@@ -334,6 +334,16 @@ test('rede: dobrar, fugir, revanche, anular e reconectar', () => {
   const e = ult(S, 1); S.manda(1, { t: 'plano', passo: e.passo, plano: [] }); S.manda(0, { t: 'anula' }); A.equal(S.A.partida().fim, null, 'não anula com o outro ligado'); S.A.caiu(); A.equal(S.cx[0].at(-1).ligado, false); const n = S.cx[1].length; S.A.ligou(); const v = S.cx[1].slice(n).at(-1); A.equal(v.feito, true); A.equal(v.G.id, S.A.partida().id);
   S.A.caiu(); S.manda(0, { t: 'anula' }); const z = ult(S, 0).G; A.equal(z.nula, true); const w = { frag: 5, vit: {}, G: null, pagas: [] }; R.Rede.acertaRede(w, z); A.equal(w.frag, 5);
 });
+test('combos prontos: só quando há mana e local livre para tudo', () => {
+  const G = mesa(); G.p[0].mao = []; G.p[0].en = 5; const q = mao(G, 0, 'Esqueleto Insone'), c = mao(G, 0, 'Noite dos Mortos'), ids = plano => R.combosProntos(G, 0, plano).map(v => v.map(x => x.id).join('+'));
+  A.deepEqual(ids(), ['Esqueleto Insone+Noite dos Mortos']); A.deepEqual(ids([{ uid: q.uid, l: 0 }]), ['Noite dos Mortos']); A.deepEqual(ids([{ uid: q.uid, l: 0 }, { uid: c.uid, l: 0 }]), []);
+  G.p[0].en = 4; A.deepEqual(ids(), []); G.p[0].en = 5; for (const l of [0, 1, 2]) for (let i = 0; i < 4; i++) poe(G, l, 0, VAZIA); A.deepEqual(ids(), [], 'mesa cheia'); G.loc[1].lado[0].pop(); A.equal(ids().length, 1); for (const L of G.loc) L.tranca[0] = G.turno; A.deepEqual(ids(), [], 'tudo trancado');
+});
+test('mana do turno mais 2, 2 cartas por turno, mão de 9, e a rede aceita um plano de 9 cartas', () => {
+  const G = R.novaPartida('Dragões', 'Humanos', 3); for (let t = 1; t <= 6; t++) { A.equal(G.p[0].en, t + 2); A.equal(G.p[0].mao.length, Math.min(9, 3 + 2 * t)); R.revelar(G, [[], []]); R.encerrar(G); }
+  const S = salaDeTeste(), P = S.A.partida(); for (const L of P.loc) L.id = 'Ruínas Silenciosas'; P.p[1].mao = Array.from({ length: 9 }, () => R.nova(P, VAZIA)); P.p[1].en = 99; const e = ult(S, 1); S.manda(1, { t: 'cheguei' }); A.equal(ult(S, 1).G.p[0].mao.length, 9);
+  S.manda(1, { t: 'plano', passo: e.passo, plano: P.p[1].mao.map((c, i) => ({ uid: c.uid, l: i % 3 })) }); S.manda(0, { t: 'plano', passo: e.passo, plano: [] }); A.equal(P.loc.reduce((s, L) => s + L.lado[1].length, 0), 9);
+});
 test('rede: o convidado também desconfia do anfitrião', () => {
   const S = salaDeTeste(), t = S.brutas[1].find(x => x.includes('"estado"')); A.ok(R.Rede.leEstado(t));
   for (const f of [m => { m.G.clima = '<img src=x>'; }, m => { m.G.p[0].mao[0].id = '<b>'; }, m => { m.hist[0].txt = '<script>'; }, m => { m.G.p[0].mao[0].b = '<b>'; }, m => { m.G.turno = 99; }, m => { m.G.p[1].mao = 1e9; }, m => { m.G.p[0].deck = -1; }, m => { m.q = [{ i: { p: 0, id: 'x', l: 0 }, n: 0, G: m.G }]; }, m => { m.G.id = '"><'; }, m => { m.G.cl = ['constructor', 'Elfos']; }, m => { m.pede = 'x'; }, m => { m.G.loc.pop(); }]) { const m = JSON.parse(t); f(m); A.equal(R.Rede.leEstado(JSON.stringify(m)), null, f.toString()); }
