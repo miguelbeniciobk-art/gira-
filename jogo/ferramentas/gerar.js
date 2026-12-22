@@ -1,16 +1,17 @@
 // Gera jogo/as-21-linhagens.html (arquivo único) e docs/cartas.md. Uso: node gerar.js [--privado]
 const fs = require('fs'), path = require('path'), R = require('./carrega.js');
-// Motor da cena de duelo. Quando estiver pronto: ['lib/three.min.js', 'boneco3d.js']. Vazio: o jogo segue só com a mesa.
-const DUELO = [];
+// Motor da cena de duelo. Vazio: o jogo segue só com a mesa.
+const DUELO = ['lib/three.min.js', 'boneco3d.js', 'duelo3d.js'];
 const scripts = ['arte/indice.js', 'dados.js', 'regras.js', 'fichas.js', 'arte.js', 'moldura.js', 'carta3d.js', ...DUELO, 'cena.js', 'nativo.js', 'rede.js', 'tela.js'].filter(f => fs.existsSync(path.join(R.dir, f))), TIPO = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
 const dado = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(f).toString('base64')}`;
 const fontes = R.le('fontes/fontes.css').replace(/url\(([\w-]+\.woff2)\)/g, (_, f) => `url(${dado(path.join(R.dir, 'fontes', f), 'font/woff2')})`);
 // Folhas e pacotes de arte vão como texto em base64, depois dos scripts: o jogo já aparece enquanto o resto chega.
 const ARTE = path.join(R.dir, 'arte'), dados = () => !fs.existsSync(ARTE) ? '' : fs.readdirSync(ARTE).sort().map(f => f.match(/^((?:mini|pac)-\w+)\.(?:webp|bin)$/)).filter(Boolean).map(m => `<script type="text/plain" class="arte-dado" id="${m[1]}">${fs.readFileSync(path.join(ARTE, m[0])).toString('base64')}</script>`).join('\n');
+const corpos = () => { const d = path.join(R.dir, 'corpos'); return !fs.existsSync(d) ? '' : fs.readdirSync(d).filter(f => f.endsWith('.json')).sort().map(f => `<script type="text/plain" id="corpo-${f.slice(0, -5)}">${fs.readFileSync(path.join(d, f), 'utf8').replace(/</g, '\\u003c')}</script>`).join('\n'); };
 // extra: script posto antes dos demais (só a versão privada usa)
 function pagina(extra = '') {
   let h = R.le('index.html').replace('<link rel="stylesheet" href="fontes/fontes.css">', () => `<style>\n${fontes}</style>`).replace('<link rel="stylesheet" href="estilo.css">', () => `<style>\n${R.le('estilo.css')}</style>`);
-  h = h.replace(/(<script src="[^"]+"><\/script>)+/, () => extra + scripts.map(f => `<script>\n${R.le(f)}</script>`).join('\n') + '\n' + dados());
+  h = h.replace(/(<script src="[^"]+"><\/script>)+/, () => extra + scripts.map(f => `<script>\n${R.le(f)}</script>`).join('\n') + '\n' + dados() + '\n' + corpos());
   if (/(src|href)="(?!https:)[^"#]/.test(h.replace(/<script[ >][\s\S]*?<\/script>/g, ''))) throw Error('sobrou dependência local'); return h;
 }
 const html = pagina();

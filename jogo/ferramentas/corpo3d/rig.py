@@ -2,8 +2,9 @@
 import sys,json,base64,io,numpy as np,trimesh,fast_simplification
 from PIL import Image,ImageFilter
 from pose import juntas
-TEX=None
-def rig(npz,tipo,png0,faces=11000):
+TEX=None; TEXH=None
+def rig(npz,tipo,png0,faces=None):
+    faces=faces or (11000 if tipo=='dragao' else 19000)
     d=np.load(npz); V=d["v"][:,[1,2,0]].astype(float); F=d["f"]; C=d["c"].astype(float)/255; img=d["img"]; alfa=d["alfa"]
     m=trimesh.Trimesh(V,F,process=False); cc=trimesh.graph.connected_components(m.face_adjacency,nodes=np.arange(len(F))); big=max(cc,key=len); F=F[big]
     V2,F2=fast_simplification.simplify(V.astype("f4"),F,target_count=faces); 
@@ -39,7 +40,12 @@ def rig(npz,tipo,png0,faces=11000):
     cab=pe+(P["nariz"]-pe)*.45; add("neck",2,pe,cab,.05); add("head",3,cab,topo,.085)
     for s in "RL":
         cl=len(B); add("clav"+s,2,pe+(P["o"+s]-pe)*.25,P["o"+s],.055); add("up"+s,cl,P["o"+s],P["c"+s],.05); add("fore"+s,cl+1,P["c"+s],P["m"+s],.042); mao=P["m"+s]+(P["m"+s]-P["c"+s])*.36; add("hand"+s,cl+2,P["m"+s],mao,.04)
-    for s in "RL":
+    if tipo=="naga": # corpo de serpente: segue o miolo da malha do quadril até o chão
+        ys=np.linspace(q[1]-.02*H,base+.03*H,6); pt=[]
+        for y in ys:
+            s=np.abs(V[:,1]-y)<.03*H; pt.append([np.median(V[s,0]),y,np.median(V[s,2])])
+        for i in range(5): add(f"serp{i}",0 if i==0 else len(B)-1,pt[i],pt[i+1],.1)
+    for s in "RL" if tipo!="naga" else "":
         t=len(B); add("thigh"+s,0,P["q"+s],P["j"+s],.072); an=P["t"+s].copy(); add("shin"+s,t,P["j"+s],an,.05); add("foot"+s,t+1,an,[an[0],base+.015*H,an[2]+.09*H],.045)
     if tipo=="anjo":
         for s,g in(("R",-1),("L",1)):
@@ -51,7 +57,8 @@ def rig(npz,tipo,png0,faces=11000):
     iN={b[0]:i for i,b in enumerate(B)}
     for s,g in(("R",-1),("L",1)): # um lado nunca puxa o outro
         lado=np.clip((V[:,0]-q[0])*-g/(.02*H)+1,0,1)
-        for n in("up","fore","hand","thigh","shin","foot","clav")+(("asa",) if 0 else ()): W[:,iN[n+s]]*=1-lado*.98
+        for n in("up","fore","hand","thigh","shin","foot","clav"):
+            if n+s in iN: W[:,iN[n+s]]*=1-lado*.98
     if tipo=="anjo": # penas: atrás do corpo e acima da cintura
         ac=np.clip((V[:,1]-(pe[1]-.16*H))/(.04*H),0,1)*np.clip(((pe[2]-.035*H)-V[:,2])/(.02*H)+.5,0,1)
         for n,i in iN.items():
@@ -61,7 +68,7 @@ def rig(npz,tipo,png0,faces=11000):
     corpoZ=np.interp(V[:,1],[base,P["jR"][1],q[1],pe[1]],[(P["tR"][2]+P["tL"][2])/2,(P["jR"][2]+P["jL"][2])/2,q[2],pe[2]])
     capa=(np.clip((D.min(1)-1.75)/.6,0,1)*np.clip((corpoZ-V[:,2])/(.03*H)-1.2,0,1))*(V[:,1]<pe[1]-.05*H)
     top=pe-[0,.08*H,.1*H]; yb=V[capa>.5,1].min() if (capa>.5).sum()>40 else None
-    if yb is not None:
+    if yb is not None and tipo!="naga":
         pt=[top+(np.array([q[0],yb,V[capa>.5,2].mean()])-top)*k for k in(0,.4,.72,1)]
         for i in range(3): B.append((f"capa{i}",2 if i==0 else nb+i-1,pt[i],pt[i+1],.1))
         k=np.clip((top[1]-V[:,1])/(top[1]-yb),0,1); Wc=np.stack([np.clip(1-np.abs(k-c)/.38,0,1) for c in(.15,.5,.88)],1)+1e-6; Wc/=Wc.sum(1,keepdims=True)
@@ -77,8 +84,11 @@ def fecha(V,F,C,Nn,U,VV,img,alfa,W,B,m,q,base,H,gira=False,tipo="humano"):
     G=np.full((256,256),-9.); gx=np.clip((U(V[:,0])*255).astype(int),0,255); gy=np.clip((VV(V[:,1])*255).astype(int),0,255)
     P3=V[F]; 
     for k in np.random.default_rng(0).dirichlet([1,1,1],60): c=np.einsum("j,ijk->ik",k,P3); a=np.clip((U(c[:,0])*255).astype(int),0,255);b=np.clip((VV(c[:,1])*255).astype(int),0,255); np.maximum.at(G,(b,a),c[:,2])
-    vis=np.clip((V[:,2]-G[gy,gx]+.06*H)/(.03*H),0,1); mix=np.clip((Nn[:,2]-.12)/.3,0,1)*vis
+    vis=np.clip((V[:,2]-G[gy,gx]+.06*H)/(.03*H),0,1); mix=np.clip((Nn[:,2]-(.12 if gira else .02))/(.3 if gira else .24),0,1)*vis
     a=(np.asarray(Image.fromarray(alfa).filter(ImageFilter.GaussianBlur(2)))/255.); mix*=np.clip((a[np.clip((VV(V[:,1])*511).astype(int),0,511),np.clip((U(V[:,0])*511).astype(int),0,511)]-.5)*3,0,1)
+    if TEXH is not None: # textura fina na frente; a cor das laterais é puxada para a da pintura
+        N=TEXH.shape[0]; uu=np.clip((U(V[:,0])*(N-1)).astype(int),0,N-1); vv=np.clip((VV(V[:,1])*(N-1)).astype(int),0,N-1); from PIL import Image as Im
+        sua=np.asarray(Im.fromarray(TEXH[...,:3]).filter(ImageFilter.GaussianBlur(5)),float)/255; t=sua[vv,uu]; k=(mix>.8)&(TEXH[vv,uu,3]>200); mt,mc=t[k].mean(0),C[k].mean(0); st,sc=t[k].std(0)+.02,C[k].std(0)+.02; C=np.clip((C-mc)*np.clip(st/sc,1,1.7)+mt*.94,0,1); img=TEXH[...,:3]
     if TEX is not None:
         from scipy.ndimage import distance_transform_edt,gaussian_filter,maximum_filter
         from scipy.spatial import cKDTree
@@ -119,4 +129,6 @@ def dragao(V,F,C,Nn,U,VV,img,alfa,lo,hi,cx,m):
 if __name__=="__main__":
     if sys.argv[2]=="dragao":
         from tex import tex; TEX=tex(sys.argv[3],float(sys.argv[4]) if len(sys.argv)>4 else None)
+    elif len(sys.argv)>3:
+        from tex import tex; TEXH=tex(sys.argv[3])
     r=rig(f"m3d/{sys.argv[1]}.npz",sys.argv[2],sys.argv[3] if len(sys.argv)>3 else None); s=json.dumps(r); open(f"m3d/{sys.argv[1]}.json","w").write(s); print(sys.argv[1],r["nv"],len(s)//1024,"KB",[(o["n"],o["a"]) for o in r["ossos"]][4:9])

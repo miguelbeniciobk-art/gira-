@@ -88,9 +88,9 @@ const Duelo3D = (() => {
       return { G, u, w, h };
     }
     // ---- personagem 3D com esqueleto (Boneco3D), quando a carta traz `corpo`
-    const ARMA = { Humanos: 'espada', Demônios: 'espada', Anjos: 'espada', Anões: 'martelo' }, LAM = { Demônios: '#ff5a30', Anjos: '#ffe9a0' };
+    const ARMA = { Humanos: 'espada', Demônios: 'espada', Anjos: 'espada', Anões: 'martelo', Tritões: 'tridente', Cronomantes: 'cajado', Elfos: 'arco' }, LAM = { Demônios: '#ff5a30', Anjos: '#ffe9a0' };
     async function corpo3d(c) {
-      const bo = await Boneco3D.cria(c.corpo, { arma: ARMA[c.cl], corArma: LAM[c.cl] }), G = new T.Group, dr = bo.tipo === 'dragao', h = dr ? Math.min(2.0, 1.2 * c.esc) : Math.min(2.3, 1.5 * c.esc); bo.g.scale.setScalar(h); G.add(bo.g); bo.repouso = dr ? '' : ARMA[c.cl] ? 'guarda' : 'punhos'; if (!dr) { bo.toca(bo.repouso, { ini: Math.random() }); } for (let i = 0; i < 6; i++) bo.passo(.03);
+      const bo = await Boneco3D.cria(c.corpo, { arma: ARMA[c.cl], corArma: LAM[c.cl], parte: { Nagas: 'cauda', Krakens: 'tentaculos', Alienígenas: 'olhos', Elementais: 'orbes' }[c.cl], asas: { Anjos: 'penas', Fadas: 'borboleta', Insetoides: 'inseto' }[c.cl] }), G = new T.Group, dr = bo.tipo === 'dragao', h = dr ? Math.min(2.0, 1.2 * c.esc) : Math.min(2.3, 1.5 * c.esc); bo.g.scale.setScalar(h); G.add(bo.g); bo.repouso = dr ? '' : ARMA[c.cl] && ARMA[c.cl] !== 'arco' ? 'guarda' : 'punhos'; if (!dr) { bo.toca(bo.repouso, { ini: Math.random() }); } for (let i = 0; i < 6; i++) bo.passo(.03);
       bo.G = G; bo.h = h; bo.w = h * (dr ? 1.3 : .55); G.traverse(m => { if (m.material && !bo.mats.includes(m.material)) bo.mats.push(m.material); }); return bo;
     }
     const RAS = 14, matRas = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }), rasto = [0, 1].map(() => { const g = new T.BufferGeometry, ix = []; g.setAttribute('position', new T.BufferAttribute(new Float32Array(RAS * 6), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(RAS * 6), 3)); for (let i = 0; i < RAS - 1; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(ix); const m = new T.Mesh(g, matRas); m.frustumCulled = false; m.visible = false; m.renderOrder = 4; S.add(m); return { m, L: [], a: 0 }; });
@@ -110,7 +110,7 @@ const Duelo3D = (() => {
       const pl = t => new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshStandardMaterial({ map: t, roughness: .55, transparent: true, emissive: '#fff', emissiveMap: t, emissiveIntensity: .28 }));
       const cx = new T.Mesh(new T.BoxGeometry(W, .05, H), new T.MeshStandardMaterial({ color: '#6b4a22', roughness: .5, metalness: .5 })), cheia = deita(pl(face(c)), .072), vaz = deita(pl(face(c, true)), .069), som = deita(plano(1.5, .8, mancha('#000000')), .078), aura = deita(plano(3.6, 3.6, mancha((GOLPES[c.cl] || GOLPES.Humanos).c[1]), true), .012); cx.position.y = .042;
       carta.add(cx, vaz, cheia); const pivo = new T.Group; pivo.add(f.G); g.add(aura, carta, som, pivo); som.scale.setScalar(lim(f.w / 1.5, .5, 1.5)); S.add(g);
-      return { l, s, c, eb: 0, eg: 0, g, carta, cheia, som, aura, pivo, ...f, x0: 0, t: 0, nasce: 0, passo: 0, pose: { x: 0, y: 0, z: 0, gira: 0, b: 0, g: 0, a: 0, r: 0, f: 0, tom: 0, tz: 0 } };
+      return { l, s, c, eb: 0, eg: 0, gv: 0, g, carta, cheia, som, aura, pivo, ...f, x0: 0, t: 0, nasce: 0, passo: 0, pose: { x: 0, y: 0, z: 0, gira: 0, b: 0, g: 0, a: 0, r: 0, f: 0, tom: 0, tz: 0 } };
     }
     const arruma = () => { const lg = A.map(a => a ? Math.max(W, a.w * .55) : W), meio = Math.max(.92, (lg[0] + lg[1]) / 4 + .22); for (const a of A) if (a) a.x0 = A[0] && A[1] ? -a.s * meio : 0; };
     const boca = a => { if (a.bo) return (a.bo.tipo === 'dragao' ? a.bo.bocaP : a.bo.maoP).clone().applyMatrix4(a.bo.g.matrixWorld); const [bx, by] = a.c.boca || [.5, .82]; const lx = (bx - .5) * a.w, v = new T.Vector3(lx, by * a.h, .14 * a.h); a.pivo.updateWorldMatrix(true, true); return v.applyMatrix4(a.G.matrixWorld); };
@@ -126,7 +126,7 @@ const Duelo3D = (() => {
         a.t += dt; const p = a.pose, k = 1 - Math.exp(-dt * 16), vo = a.c.voa ? sm((a.nasce - .55) / .45) : 0, u = a.u; a.g.position.x += (a.x0 - a.g.position.x) * (1 - Math.exp(-dt * 7));
         if (a.bo) { // corpo com esqueleto: sobe por dentro da carta, vira para o inimigo e se move por captura
           const b = a.bo, n = a.nasce, q = sm(n / .8); a.pivo.visible = n > 0; const cl = n < 1 ? [corta] : null; if (b.mats[0].clippingPlanes !== cl && !(cl && b.mats[0].clippingPlanes)) for (const m of b.mats) { m.clippingPlanes = cl; m.needsUpdate = true; }
-          a.pivo.position.set(p.x, .08 + p.y - (1 - q) * a.h * 1.02 + vo * (.42 + (calmo ? 0 : .07 * Math.sin(agora * 1.9 + a.l))), p.z + .1); a.pivo.rotation.set(0, 0, 0); b.g.rotation.y = a.s * ((b.tipo === 'dragao' ? 1.42 : 1.22) * sm((n - .55) / .45) + p.gira); b.g.scale.set(a.s * a.h, a.h, a.h);
+          a.pivo.position.set(p.x, .08 + p.y - (1 - q) * a.h * 1.02 + vo * (.42 + (calmo ? 0 : .07 * Math.sin(agora * 1.9 + a.l))), p.z + .1); a.pivo.rotation.set(0, 0, 0); b.g.rotation.y = a.s * ((b.tipo === 'dragao' ? 1.42 : .92) * sm((n - .55) / .45) + (a.gv += (p.gira - a.gv) * (1 - Math.exp(-dt * 9)))); b.g.scale.set(a.s * a.h, a.h, a.h);
           a.eb += (p.b - a.eb) * k; a.eg += (p.g - a.eg) * k; for (const o of b.tipo === 'dragao' ? ['hips'] : EIXO) { const e = b.extra[o] || (b.extra[o] = new T.Euler); e.set(a.eb * .75, a.eg * .5 * a.s, 0); } b.tom.value = p.tom * .7; b.asa = p.f; b.passo(calmo ? 0 : dt); if (b.arma) risca(a, dt);
           a.som.position.x = p.x; a.som.position.z = p.z + .15; a.som.material.opacity = n * (a.c.voa ? .55 : .85); a.aura.material.opacity = .13 + .5 * Math.sin(Math.PI * n); continue;
         }
@@ -168,12 +168,12 @@ const Duelo3D = (() => {
     // Corre até o inimigo e bate de verdade: o impacto cai no quadro em que a lâmina (ou a garra) desce.
     async function avanca3d(a, b, garra, acerta, cor) {
       const bo = a.bo, alcance = garra ? .42 : .74, alvo = b.x0 - a.x0 - a.s * (alcance * a.h * .72 + b.w * .22), p = a.pose; focoA = b.x0 * .5; zoomA = 1.2; const passo = Math.max(.42, Math.abs(alvo) / 3.4);
-      bo.toca('corre', { fade: .14, vel: 1.25 }); await roda(passo, t => { p.x = alvo * kf(t, [[0, 0], [passo * .3, .2], [passo, 1]]); });
+      bo.toca('corre', { fade: .14, vel: 1.25 }); p.gira = .3; await roda(passo, t => { p.x = alvo * kf(t, [[0, 0], [passo * .3, .2], [passo, 1]]); });
       const G = garra ? [['garra2', .25, .66, 1.15], ['garra', .8, 1.52, 1.2]] : [['corte1', .62, 1.14, 1.05], ['corte2', .42, .95, 1]];
       for (let i = 0; i < 2; i++) { const [n, ini, bate, vel] = G[i], tb = (bate - ini) / vel; bo.toca(n, { fade: i ? .2 : .16, vel, ini }); await roda(tb * .45, () => { }); a.risca = true; await roda(tb * .55, () => { }); const v = peito(b); v.x -= a.s * .18; v.z = .35;
         if (garra) { arco.position.copy(v); arco.position.z = .8; arco.scale.set(a.s * .85, .85, 1); arco.rotation.z = i ? 0 : .5; const m = arco.material.uniforms; m.g.value = 1; m.c0.value.set(cor[0]); m.c1.value.set(cor[1]); arco.visible = true; roda(.36, q => { m.p.value = 1 - (1 - q / .36) ** 2; m.a.value = 1 - sm((q - .2) / .16); }, () => { arco.visible = false; }); }
         estoura(v.x, v.y, v.z, i ? 30 : 16, 3.4, cor); acerta(i, !i); await roda(i ? .32 : .16, () => { }); a.risca = false; }
-      bo.toca('corre', { fade: .25, vel: -1.1 }); focoA = 0; zoomA = 1; await roda(.6, t => { p.x = alvo * (1 - sm(t / .6)); }); volta(a);
+      bo.toca('corre', { fade: .25, vel: -1.1 }); focoA = 0; zoomA = 1; await roda(.6, t => { p.x = alvo * (1 - sm(t / .6)); }); p.gira = 0; volta(a);
     }
     async function corpoACorpo(a, b, garra, acerta, cor) {
       if (a.bo) return avanca3d(a, b, garra, acerta, cor);
@@ -186,8 +186,8 @@ const Duelo3D = (() => {
     }
     const conjura = (a, dur, solta1, fim = .5) => a.bo ? conjura3d(a, dur, solta1, fim) : roda(dur + fim, t => { const p = a.pose; p.b = kf(t, [[0, 0], [solta1 * .8, -.3], [solta1 + .12, .34], [dur, .28], [dur + fim, 0]]); p.g = kf(t, [[0, 0], [solta1 * .8, -.25 * a.s], [solta1 + .1, .2 * a.s], [dur + fim, 0]]); p.a = kf(t, [[0, 0], [solta1 * .8, 1.2], [solta1 + .15, .5], [dur, .5], [dur + fim, 0]]); p.x = kf(t, [[0, 0], [solta1 * .8, -a.s * .12], [solta1 + .12, a.s * .12], [dur + fim, 0]]); p.f = kf(t, [[0, 0], [solta1 * .8, -.55], [solta1 + .15, .3], [dur + fim, 0]]); });
     function conjura3d(a, dur, s, fim) { // o gesto chega ao auge no instante em que o poder sai
-      const b = a.bo, p = a.pose, dr = b.tipo === 'dragao', G = b.arma ? ['corte1', .3, 1.0] : ['conjura', .2, .85]; if (!dr) b.toca(G[0], { fade: .2, ini: G[1], vel: (G[2] - G[1]) / Math.max(.3, s) }); let v = false; if (b.arma) a.risca = true;
-      return roda(dur + fim, t => { if (dr) { b.recuo = kf(t, [[0, 0], [s * .85, 1], [s + .1, 0]]); b.sopro = kf(t, [[s * .8, 0], [s + .12, 1], [dur, 1], [dur + fim, 0]]); p.x = a.s * kf(t, [[0, 0], [s * .85, -.14], [s + .12, .12], [dur, .06], [dur + fim, 0]]); } p.f = kf(t, [[0, 0], [s * .8, -.7], [s + .15, .5], [dur + fim, 0]]); if (t > dur * .8 && !v) { v = true; a.risca = false; if (!dr) volta(a, .4); } }, () => { a.risca = false; });
+      const b = a.bo, p = a.pose, dr = b.tipo === 'dragao', flecha = ARMA[a.c.cl] === 'arco', G = b.arma && !flecha ? ['corte1', .3, 1.0] : ['conjura', .2, .85]; if (flecha) b.extra.upL = b.extra.upL || new T.Euler; else if (!dr) b.toca(G[0], { fade: .2, ini: G[1], vel: (G[2] - G[1]) / Math.max(.3, s) }); let v = false; if (b.arma && !flecha) a.risca = true;
+      return roda(dur + fim, t => { if (flecha) { b.puxa = kf(t, [[0, 0], [s * .92, 1], [s, 0]]); } if (dr) { b.recuo = kf(t, [[0, 0], [s * .85, 1], [s + .1, 0]]); b.sopro = kf(t, [[s * .8, 0], [s + .12, 1], [dur, 1], [dur + fim, 0]]); p.x = a.s * kf(t, [[0, 0], [s * .85, -.14], [s + .12, .12], [dur, .06], [dur + fim, 0]]); } p.f = kf(t, [[0, 0], [s * .8, -.7], [s + .15, .5], [dur + fim, 0]]); if (t > dur * .8 && !v) { v = true; a.risca = false; if (!dr && !flecha) volta(a, .4); } }, () => { a.risca = false; });
     }
     const EF = {
       async sopro(a, b, cor, acerta) { // a cabeça recua, enche o peito e solta um jato contínuo pela boca
