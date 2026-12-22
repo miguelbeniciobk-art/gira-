@@ -16,7 +16,7 @@ const GOLPES = { // t: tipo; c: cores (do miolo quente até o fim); n: nome do g
   Silvanos: { t: 'brota', n: 'Raízes vivas', c: ['#cfe8a0', '#7a5a34', '#4a3420'], f: 'raiz' },
   Krakens: { t: 'brota', n: 'Tentáculos do abismo', c: ['#bff4ff', '#5a3f86', '#2a1b4a'], f: 'raiz' },
   Gigantes: { t: 'brota', n: 'Terremoto', c: ['#ffe9c8', '#8b7a68', '#5a4c40'], f: 'pedra' },
-  Anões: { t: 'soco', n: 'Punho rúnico', c: ['#fff0c0', '#ff9c30', '#a8440c'] },
+  Anões: { t: 'soco', n: 'Martelo rúnico', c: ['#fff0c0', '#ff9c30', '#a8440c'] },
   Tritões: { t: 'onda', n: 'Muralha de água', c: ['#f0ffff', '#4fc3e8', '#0e4f86'] },
   Anjos: { t: 'pilar', n: 'Julgamento de luz', c: ['#ffffff', '#ffe9a0', '#e0a83a'], alto: true },
   Demônios: { t: 'pilar', n: 'Fogo do inferno', c: ['#ffd0a0', '#ff3a1a', '#5a0610'] },
@@ -87,22 +87,33 @@ const Duelo3D = (() => {
       }
       return { G, u, w, h };
     }
+    // ---- personagem 3D com esqueleto (Boneco3D), quando a carta traz `corpo`
+    const ARMA = { Humanos: 'espada', Demônios: 'espada', Anjos: 'espada', Anões: 'martelo' }, LAM = { Demônios: '#ff5a30', Anjos: '#ffe9a0' };
+    async function corpo3d(c) {
+      const bo = await Boneco3D.cria(c.corpo, { arma: ARMA[c.cl], corArma: LAM[c.cl] }), G = new T.Group, dr = bo.tipo === 'dragao', h = dr ? Math.min(2.55, 1.5 * c.esc) : Math.min(2.3, 1.5 * c.esc); bo.g.scale.setScalar(h); G.add(bo.g); bo.repouso = dr ? '' : ARMA[c.cl] ? 'guarda' : 'punhos'; if (!dr) { bo.toca(bo.repouso, { ini: Math.random() }); } for (let i = 0; i < 6; i++) bo.passo(.03);
+      bo.G = G; bo.h = h; bo.w = h * (dr ? .85 : .55); G.traverse(m => { if (m.material && !bo.mats.includes(m.material)) bo.mats.push(m.material); }); return bo;
+    }
+    const RAS = 14, matRas = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }), rasto = [0, 1].map(() => { const g = new T.BufferGeometry, ix = []; g.setAttribute('position', new T.BufferAttribute(new Float32Array(RAS * 6), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(RAS * 6), 3)); for (let i = 0; i < RAS - 1; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(ix); const m = new T.Mesh(g, matRas); m.frustumCulled = false; m.visible = false; m.renderOrder = 4; S.add(m); return { m, L: [], a: 0 }; });
+    function risca(a, dt) { const r = rasto[a.l], b = a.bo; r.a += ((a.risca ? 1 : 0) - r.a) * (1 - Math.exp(-dt * 18)); r.L.unshift(b.base.x, b.base.y, b.base.z, b.ponta.x, b.ponta.y, b.ponta.z); r.L.length = Math.min(r.L.length, RAS * 6); r.m.visible = r.a > .02; if (!r.m.visible) return; const p = r.m.geometry.attributes.position, c = r.m.geometry.attributes.color, K = (GOLPES[a.c.cl] || GOLPES.Humanos).c; _c.set(K[1]); for (let i = 0; i < RAS; i++) { const j = Math.min(i * 6, r.L.length - 6), q = r.a * (1 - i / (RAS - 1)) ** 1.6 * .8; for (let k = 0; k < 6; k++) { p.array[i * 6 + k] = r.L[j + k]; c.array[i * 6 + k] = [_c.r, _c.g, _c.b][k % 3] * q * (k < 3 ? .1 : 1); } } p.needsUpdate = c.needsUpdate = true; }
+    const corta = new T.Plane(new T.Vector3(0, 1, 0), -.075); R.localClippingEnabled = true;
+    const volta = (a, fade = .3) => { if (a.bo && a.bo.repouso) a.bo.toca(a.bo.repouso, { fade }); };
+    const EIXO = ['spine', 'chest', 'neck', 'head', 'clavR', 'upR', 'foreR', 'handR', 'clavL', 'upL', 'foreL', 'handL'];
     function face(c, vazia) {
       return tela(615, 825, g => { g.fillStyle = '#1a0d0e'; g.fillRect(0, 0, 615, 825); g.drawImage(c.art, 18, 18, 579, 693); const cor = (GOLPES[c.cl] || GOLPES.Humanos).c[1];
         if (vazia) { g.fillStyle = '#0d0405cc'; g.fillRect(18, 18, 579, 693); g.strokeStyle = cor; for (const [r, l] of [[215, 7], [185, 3], [90, 3]]) { g.lineWidth = l; g.beginPath(); g.arc(307, 370, r, 0, 7); g.stroke(); } g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 7; i++) { const q = i * 3 * Math.PI * 2 / 7 - 1.57; g.lineTo(307 + 185 * Math.cos(q), 370 + 185 * Math.sin(q)); } g.stroke(); }
         g.strokeStyle = '#c8953c'; g.lineWidth = 16; g.strokeRect(8, 8, 599, 809); g.fillStyle = '#f8ece0'; g.textAlign = 'center'; let z = 48; do g.font = `700 ${z--}px Cormorant,Georgia,serif`; while (g.measureText(c.n).width > 560); g.fillText(c.n, 307, 775);
         for (const [x, k, n] of [[62, '#1f5fb5', c.c], [553, '#ef8420', c.p]]) { g.fillStyle = k; g.beginPath(); g.arc(x, 62, 46, 0, 7); g.fill(); g.fillStyle = k === '#ef8420' ? '#1c0d04' : '#fff'; g.font = '800 62px "Alegreya Sans",sans-serif'; g.fillText(n, x, 83); } });
     }
-    const A = [null, null], some = o => o && (S.remove(o.g), o.g.traverse(m => { m.geometry?.dispose(); if (m.material) { m.material.map?.dispose(); m.material.dispose(); } }));
-    function ator(l, c) {
-      const f = figura(c), g = new T.Group, s = l ? -1 : 1, deita = (m, y) => (m.rotation.x = -Math.PI / 2, m.position.y = y, m), carta = new T.Group;
+    const A = [null, null], some = o => o && (o.bo?.fim(), o.bo && (rasto[o.l].L.length = 0, rasto[o.l].a = 0, rasto[o.l].m.visible = false), S.remove(o.g), o.g.traverse(m => { m.geometry?.dispose(); if (m.material) { m.material.map?.dispose(); m.material.dispose(); } }));
+    function ator(l, c, bo) {
+      const f = bo ? { G: bo.G, h: bo.h, w: bo.w, u: null, bo } : figura(c), g = new T.Group, s = l ? -1 : 1, deita = (m, y) => (m.rotation.x = -Math.PI / 2, m.position.y = y, m), carta = new T.Group;
       const pl = t => new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshStandardMaterial({ map: t, roughness: .55, transparent: true, emissive: '#fff', emissiveMap: t, emissiveIntensity: .28 }));
       const cx = new T.Mesh(new T.BoxGeometry(W, .05, H), new T.MeshStandardMaterial({ color: '#6b4a22', roughness: .5, metalness: .5 })), cheia = deita(pl(face(c)), .072), vaz = deita(pl(face(c, true)), .069), som = deita(plano(1.5, .8, mancha('#000000')), .078), aura = deita(plano(3.6, 3.6, mancha((GOLPES[c.cl] || GOLPES.Humanos).c[1]), true), .012); cx.position.y = .042;
       carta.add(cx, vaz, cheia); const pivo = new T.Group; pivo.add(f.G); g.add(aura, carta, som, pivo); som.scale.setScalar(lim(f.w / 1.5, .5, 1.5)); S.add(g);
-      return { l, s, c, g, carta, cheia, som, aura, pivo, ...f, x0: 0, t: 0, nasce: 0, passo: 0, pose: { x: 0, y: 0, z: 0, gira: 0, b: 0, g: 0, a: 0, r: 0, f: 0, tom: 0, tz: 0 } };
+      return { l, s, c, eb: 0, eg: 0, g, carta, cheia, som, aura, pivo, ...f, x0: 0, t: 0, nasce: 0, passo: 0, pose: { x: 0, y: 0, z: 0, gira: 0, b: 0, g: 0, a: 0, r: 0, f: 0, tom: 0, tz: 0 } };
     }
     const arruma = () => { const lg = A.map(a => a ? Math.max(W, a.w * .55) : W), meio = Math.max(.92, (lg[0] + lg[1]) / 4 + .22); for (const a of A) if (a) a.x0 = A[0] && A[1] ? -a.s * meio : 0; };
-    const boca = a => { const [bx, by] = a.c.boca || [.5, .82]; const lx = (bx - .5) * a.w, v = new T.Vector3(lx, by * a.h, .14 * a.h); a.pivo.updateWorldMatrix(true, true); return v.applyMatrix4(a.G.matrixWorld); };
+    const boca = a => { if (a.bo) return (a.bo.tipo === 'dragao' ? a.bo.bocaP : a.bo.maoP).clone().applyMatrix4(a.bo.g.matrixWorld); const [bx, by] = a.c.boca || [.5, .82]; const lx = (bx - .5) * a.w, v = new T.Vector3(lx, by * a.h, .14 * a.h); a.pivo.updateWorldMatrix(true, true); return v.applyMatrix4(a.G.matrixWorld); };
     const peito = a => new T.Vector3(a.g.position.x + a.pivo.position.x, a.pivo.position.y + a.h * .52, .15);
 
     // ---- relógio e filas
@@ -113,6 +124,12 @@ const Duelo3D = (() => {
       agora += dt; for (let i = fila.length - 1; i >= 0; i--) { const f = fila[i]; f.t += dt; f.fn(Math.min(f.t, f.dur), dt); if (f.t >= f.dur) { fila.splice(i, 1); f.r(); } }
       for (const a of A) if (a) {
         a.t += dt; const p = a.pose, k = 1 - Math.exp(-dt * 16), vo = a.c.voa ? sm((a.nasce - .55) / .45) : 0, u = a.u; a.g.position.x += (a.x0 - a.g.position.x) * (1 - Math.exp(-dt * 7));
+        if (a.bo) { // corpo com esqueleto: sobe por dentro da carta, vira para o inimigo e se move por captura
+          const b = a.bo, n = a.nasce, q = sm(n / .8); a.pivo.visible = n > 0; const cl = n < 1 ? [corta] : null; if (b.mats[0].clippingPlanes !== cl && !(cl && b.mats[0].clippingPlanes)) for (const m of b.mats) { m.clippingPlanes = cl; m.needsUpdate = true; }
+          a.pivo.position.set(p.x, .08 + p.y - (1 - q) * a.h * 1.02 + vo * (.42 + (calmo ? 0 : .07 * Math.sin(agora * 1.9 + a.l))), p.z + .1); a.pivo.rotation.set(0, 0, 0); b.g.rotation.y = a.s * (1.22 * sm((n - .55) / .45) + p.gira); b.g.scale.set(a.s * a.h, a.h, a.h);
+          a.eb += (p.b - a.eb) * k; a.eg += (p.g - a.eg) * k; for (const o of b.tipo === 'dragao' ? ['hips'] : EIXO) { const e = b.extra[o] || (b.extra[o] = new T.Euler); e.set(a.eb * .75, a.eg * .5 * a.s, 0); } b.tom.value = p.tom * .7; b.asa = p.f; b.passo(calmo ? 0 : dt); if (b.arma) risca(a, dt);
+          a.som.position.x = p.x; a.som.position.z = p.z + .15; a.som.material.opacity = n * (a.c.voa ? .55 : .85); a.aura.material.opacity = .13 + .5 * Math.sin(Math.PI * n); continue;
+        }
         u.uT.value += dt; for (const [n, v] of [['uB', p.b], ['uG', p.g], ['uA', p.a], ['uR', p.r]]) u[n].value += (v - u[n].value) * k; u.uP.value += dt * 11;
         const bate = calmo ? 0 : Math.sin(agora * (a.c.esc > 1.5 ? 3.1 : 4.2) + a.l * 2); u.uF.value = a.c.asa ? .12 + bate * .42 + p.f : 0;
         const n = a.nasce, em = 1 + 2.0 * (n - 1) ** 3 + 1.0 * (n - 1) ** 2; a.pivo.visible = n > 0; a.pivo.rotation.set(-Math.PI / 2 * (1 - em), 0, p.tz); a.G.rotation.y = a.s * (.62 * sm((n - .6) / .4) + p.gira); a.G.scale.set(a.s * (.55 + .45 * n), .55 + .45 * n, .02 + .98 * sm(n * 1.3));
@@ -124,7 +141,7 @@ const Duelo3D = (() => {
       for (const n of ['position', 'cor', 'tam']) gp.attributes[n].needsUpdate = true;
       // câmera: acompanha quem age e abre para caber os dois
       const e = 1 - Math.exp(-dt * 4.2); foco += (focoA - foco) * e; zoom += (zoomA - zoom) * e; larg += (largA - larg) * e; alt += (altA - alt) * e; yaw += (yA + mx * .5 - yaw) * e * 1.6; pit += (pA + my * .22 - pit) * e * 1.6; vira += (viraA - vira) * e * 1.7; treme *= Math.exp(-dt * 6);
-      const w = el.clientWidth || 300, h = el.clientHeight || 300; if (R.domElement.clientWidth !== w || R.domElement.clientHeight !== h) { R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); mp.uniforms.esc.value = h * R.getPixelRatio() * 1.6; }
+      const w = el.clientWidth || 300, h = el.clientHeight || 300; if (R.domElement.clientWidth !== w || R.domElement.clientHeight !== h) { R.setSize(w, h, true); cam.aspect = w / h; cam.updateProjectionMatrix(); mp.uniforms.esc.value = h * R.getPixelRatio() * 1.6; }
       const tg = Math.tan(cam.fov * Math.PI / 360), r = Math.max(larg / (2 * tg * cam.aspect), alt * 2.75 / (2 * tg)) / zoom + .8, Y = yaw * (1 - vira), Q = pit * (1 - vira), tr = calmo ? 0 : treme * Math.sin(agora * 62); cam.position.set(foco + Math.sin(Y) * Math.cos(Q) * r, alt * .95 + Math.sin(Q) * r + tr, Math.cos(Y) * Math.cos(Q) * r); cam.lookAt(foco, alt * .8 + tr * .5, 0); clarao.quaternion.copy(cam.quaternion);
       if (!cego) { R.render(S, cam); feitos++; }
     }
@@ -138,7 +155,7 @@ const Duelo3D = (() => {
     const enquadra = () => { const v = A.filter(Boolean); if (!v.length) return; altA = Math.max(...v.map(a => a.h * .56 + (a.c.voa ? .42 : 0))); altA = Math.max(altA, .9); largA = v.length > 1 ? Math.abs(v[0].x0 - v[1].x0) + Math.max(W, v[0].w * .72) / 2 + Math.max(W, v[1].w * .72) / 2 + .1 : Math.max(2.3, v[0].w * 1.05); focoA = v.length > 1 ? (v[0].x0 - Math.max(W, v[0].w * .72) / 2 + v[1].x0 + Math.max(W, v[1].w * .72) / 2) / 2 : 0; zoomA = 1; };
 
     async function poe(l, c, o = {}) {
-      some(A[l]); const a = A[l] = ator(l, c); arruma(); a.g.position.x = a.x0; enquadra(); const cor = (GOLPES[c.cl] || GOLPES.Humanos).c, pesa = c.imp || .02;
+      const bo = c.corpo && window.Boneco3D !== null && typeof Boneco3D === 'object' ? await corpo3d(c) : null; some(A[l]); const a = A[l] = ator(l, c, bo); arruma(); a.g.position.x = a.x0; enquadra(); const cor = (GOLPES[c.cl] || GOLPES.Humanos).c, pesa = c.imp || .02;
       if (calmo || o.pronto) { a.nasce = 1; a.cheia.visible = false; return; }
       let caiu = false; await roda(.5, t => { const q = 1 - (1 - t / .5) ** 3; a.carta.position.set(0, (1 - q) * 2.6, (1 - q) * 2.4); a.carta.rotation.set((1 - q) * 1.1, 0, (1 - q) * a.s * .7); if (q > .97 && !caiu) { caiu = true; treme = pesa * 1.3; for (let i = 0; i < 18; i++) { const z = rnd(0, 6.28); solta(a.g.position.x + Math.cos(z) * .7, .06, Math.sin(z) * .9, Math.cos(z) * rnd(.6, 1.8), rnd(.1, .5), Math.sin(z) * rnd(.6, 1.8), rnd(.5, .9), .15, .5, ['#8a7468', '#5a4a44'], { luz: false, op: .35, at: 3 }); } } });
       a.carta.position.set(0, 0, 0); a.carta.rotation.set(0, 0, 0); await roda(1.15, (t, dt) => { a.cheia.material.opacity = 1 - lim(t / .3); a.cheia.visible = t < .3; a.nasce = lim((t - .1) / 1.0); a.pose.f = -.5 * Math.sin(Math.PI * a.nasce); luz.color.set(cor[1]); luz.position.set(a.g.position.x, .7, .6); luz.intensity = 2.2 * Math.sin(Math.PI * a.nasce); if (Math.random() < dt * 90 && t < .8) { const z = rnd(0, 6.28), r = rnd(.2, .65); solta(a.g.position.x + Math.cos(z) * r, .1, Math.sin(z) * r, 0, rnd(.8, 2.2), 0, rnd(.5, 1), rnd(.05, .12), .01, cor); } });
@@ -146,9 +163,20 @@ const Duelo3D = (() => {
     }
 
     // ---- golpes. Cada um devolve o instante do impacto; `acerta` cuida do alvo
-    function brilha(v, cor, tam, dur = .35) { clarao.material.color.set(cor); clarao.position.copy(v); clarao.visible = true; luz.color.set(cor); luz.position.set(v.x, v.y, v.z + .9); roda(dur, t => { const k = 1 - t / dur; clarao.material.opacity = k; clarao.scale.setScalar(tam * (1.3 - k * .5)); luz.intensity = 3 * k; }, () => { clarao.visible = false; luz.intensity = 0; }); }
+    function brilha(v, cor, tam, dur = .35) { clarao.material.color.set(cor); clarao.position.copy(v); clarao.visible = true; luz.color.set(cor); luz.position.set(v.x, v.y, v.z + .9); roda(dur, t => { const k = 1 - t / dur; clarao.material.opacity = k * .55; clarao.scale.setScalar(tam * (1.3 - k * .5)); luz.intensity = 1.5 * k; }, () => { clarao.visible = false; luz.intensity = 0; }); }
     const investe = (a, x, dur, t) => { a.pose.x = x; a.pose.r = .1 * Math.sin(Math.PI * lim(t / dur)); };
+    // Corre até o inimigo e bate de verdade: o impacto cai no quadro em que a lâmina (ou a garra) desce.
+    async function avanca3d(a, b, garra, acerta, cor) {
+      const bo = a.bo, alcance = garra ? .42 : .74, alvo = b.x0 - a.x0 - a.s * (alcance * a.h * .72 + b.w * .22), p = a.pose; focoA = b.x0 * .5; zoomA = 1.2; const passo = Math.max(.42, Math.abs(alvo) / 3.4);
+      bo.toca('corre', { fade: .14, vel: 1.25 }); await roda(passo, t => { p.x = alvo * kf(t, [[0, 0], [passo * .3, .2], [passo, 1]]); });
+      const G = garra ? [['garra2', .25, .66, 1.15], ['garra', .8, 1.52, 1.2]] : [['corte1', .62, 1.14, 1.05], ['corte2', .42, .95, 1]];
+      for (let i = 0; i < 2; i++) { const [n, ini, bate, vel] = G[i], tb = (bate - ini) / vel; bo.toca(n, { fade: i ? .2 : .16, vel, ini }); await roda(tb * .45, () => { }); a.risca = true; await roda(tb * .55, () => { }); const v = peito(b); v.x -= a.s * .18; v.z = .35;
+        if (garra) { arco.position.copy(v); arco.position.z = .8; arco.scale.set(a.s * .85, .85, 1); arco.rotation.z = i ? 0 : .5; const m = arco.material.uniforms; m.g.value = 1; m.c0.value.set(cor[0]); m.c1.value.set(cor[1]); arco.visible = true; roda(.36, q => { m.p.value = 1 - (1 - q / .36) ** 2; m.a.value = 1 - sm((q - .2) / .16); }, () => { arco.visible = false; }); }
+        estoura(v.x, v.y, v.z, i ? 30 : 16, 3.4, cor); acerta(i, !i); await roda(i ? .32 : .16, () => { }); a.risca = false; }
+      bo.toca('corre', { fade: .25, vel: -1.1 }); focoA = 0; zoomA = 1; await roda(.6, t => { p.x = alvo * (1 - sm(t / .6)); }); volta(a);
+    }
     async function corpoACorpo(a, b, garra, acerta, cor) {
+      if (a.bo) return avanca3d(a, b, garra, acerta, cor);
       const alvo = (b.x0 - a.x0) * 1 - a.s * (.42 + (b.w * .16 + a.w * .16)), L = a.c.braco || a.s; let deu = false; focoA = b.x0 * .55; zoomA = 1.16;
       await roda(1.75, t => {
         const p = a.pose; p.x = kf(t, [[.0, 0], [.22, -a.s * .16], [.62, alvo], [.95, alvo + a.s * .05], [1.65, 0]]); p.y = garra ? .55 * Math.sin(Math.PI * lim((t - .3) / .36)) : .05 * Math.abs(Math.sin(t * 13)) * (t > .22 && t < 1.6 ? 1 : 0); p.r = garra ? kf(t, [[.2, 0], [.35, .16], [.6, .02], [1, 0], [1.2, .08], [1.6, 0]]) : kf(t, [[.2, 0], [.3, .13], [.55, .1], [.68, .02], [.95, 0], [1.1, .1], [1.6, 0]]);
@@ -156,7 +184,11 @@ const Duelo3D = (() => {
         if (t > .58 && !deu) { deu = true; const v = peito(b); v.x -= a.s * .15; v.z = .75; arco.position.copy(v); arco.scale.set(a.s, 1, 1); arco.rotation.z = garra ? 0 : -.35 * a.s; const m = arco.material.uniforms; m.g.value = garra ? 1 : 0; m.c0.value.set(cor[0]); m.c1.value.set(cor[1]); arco.visible = true; roda(.42, q => { m.p.value = 1 - (1 - q / .42) ** 2; m.a.value = 1 - sm((q - .24) / .18); }, () => { arco.visible = false; }); espera(.09).then(() => { estoura(v.x, v.y, v.z - .3, 26, 3.4, cor); acerta(1); }); }
       });
     }
-    const conjura = (a, dur, solta1, fim = .5) => roda(dur + fim, t => { const p = a.pose; p.b = kf(t, [[0, 0], [solta1 * .8, -.3], [solta1 + .12, .34], [dur, .28], [dur + fim, 0]]); p.g = kf(t, [[0, 0], [solta1 * .8, -.25 * a.s], [solta1 + .1, .2 * a.s], [dur + fim, 0]]); p.a = kf(t, [[0, 0], [solta1 * .8, 1.2], [solta1 + .15, .5], [dur, .5], [dur + fim, 0]]); p.x = kf(t, [[0, 0], [solta1 * .8, -a.s * .12], [solta1 + .12, a.s * .12], [dur + fim, 0]]); p.f = kf(t, [[0, 0], [solta1 * .8, -.55], [solta1 + .15, .3], [dur + fim, 0]]); });
+    const conjura = (a, dur, solta1, fim = .5) => a.bo ? conjura3d(a, dur, solta1, fim) : roda(dur + fim, t => { const p = a.pose; p.b = kf(t, [[0, 0], [solta1 * .8, -.3], [solta1 + .12, .34], [dur, .28], [dur + fim, 0]]); p.g = kf(t, [[0, 0], [solta1 * .8, -.25 * a.s], [solta1 + .1, .2 * a.s], [dur + fim, 0]]); p.a = kf(t, [[0, 0], [solta1 * .8, 1.2], [solta1 + .15, .5], [dur, .5], [dur + fim, 0]]); p.x = kf(t, [[0, 0], [solta1 * .8, -a.s * .12], [solta1 + .12, a.s * .12], [dur + fim, 0]]); p.f = kf(t, [[0, 0], [solta1 * .8, -.55], [solta1 + .15, .3], [dur + fim, 0]]); });
+    function conjura3d(a, dur, s, fim) { // o gesto chega ao auge no instante em que o poder sai
+      const b = a.bo, p = a.pose, dr = b.tipo === 'dragao', G = b.arma ? ['corte1', .3, 1.0] : ['conjura', .2, .85]; if (!dr) b.toca(G[0], { fade: .2, ini: G[1], vel: (G[2] - G[1]) / Math.max(.3, s) }); let v = false; if (b.arma) a.risca = true;
+      return roda(dur + fim, t => { if (dr) { b.recuo = kf(t, [[0, 0], [s * .85, 1], [s + .1, 0]]); b.sopro = kf(t, [[s * .8, 0], [s + .12, 1], [dur, 1], [dur + fim, 0]]); p.x = a.s * kf(t, [[0, 0], [s * .85, -.14], [s + .12, .12], [dur, .06], [dur + fim, 0]]); } p.f = kf(t, [[0, 0], [s * .8, -.7], [s + .15, .5], [dur + fim, 0]]); if (t > dur * .8 && !v) { v = true; a.risca = false; if (!dr) volta(a, .4); } }, () => { a.risca = false; });
+    }
     const EF = {
       async sopro(a, b, cor, acerta) { // a cabeça recua, enche o peito e solta um jato contínuo pela boca
         let ac = 0, ult = -9; const corpo = conjura(a, 1.75, .55); zoomA = 1.06;
@@ -180,13 +212,14 @@ const Duelo3D = (() => {
         await espera(.75); for (let i = 0; i < 4; i++) { acerta(i === 3 ? 1 : 0, i === 0); estoura(v.x + rnd(-.2, .2), v.y + rnd(-.3, .3), .5, 6, 1.8, cor); await espera(.18); } await corpo;
       },
       async brota(a, b, cor, acerta, G) {
-        const corpo = roda(1.7, t => { const p = a.pose; p.y = kf(t, [[0, 0], [.35, .32], [.5, 0], [1.7, 0]]); p.b = kf(t, [[0, 0], [.35, -.3], [.55, .5], [1.1, .3], [1.7, 0]]); p.a = kf(t, [[0, 0], [.35, 1.3], [.55, -.6], [1.7, 0]]); }); await espera(.5); treme = .1; const v = peito(b), g = new T.Group, n = 9, pedra = G.f === 'pedra'; S.add(g);
+        const corpo = a.bo ? conjura3d(a, 1.2, .5, .5) : roda(1.7, t => { const p = a.pose; p.y = kf(t, [[0, 0], [.35, .32], [.5, 0], [1.7, 0]]); p.b = kf(t, [[0, 0], [.35, -.3], [.55, .5], [1.1, .3], [1.7, 0]]); p.a = kf(t, [[0, 0], [.35, 1.3], [.55, -.6], [1.7, 0]]); }); await espera(.5); treme = .1; const v = peito(b), g = new T.Group, n = 9, pedra = G.f === 'pedra'; S.add(g);
         const mt = new T.MeshStandardMaterial({ color: new T.Color(cor[1]).convertSRGBToLinear(), roughness: .85, flatShading: pedra, emissive: new T.Color(cor[2]).convertSRGBToLinear(), emissiveIntensity: .6 }), I = []; for (let i = 0; i < n; i++) { const an = i / n * 6.28 + rnd(-.2, .2), r = rnd(.28, .62), h = rnd(.7, 1.35) * Math.max(.8, b.h * .62); let m; if (pedra) m = new T.Mesh(new T.ConeGeometry(rnd(.14, .24), h, 5), mt); else { const cv = new T.CatmullRomCurve3([0, .3, .6, 1].map((k, j) => new T.Vector3(-Math.cos(an) * k * k * .55 + (j % 2 ? .06 : -.06), k * h - h / 2, -Math.sin(an) * k * k * .4))); m = new T.Mesh(new T.TubeGeometry(cv, 18, .075, 7), mt); const p = m.geometry.attributes.position, N = 8; for (let k = 0; k < p.count; k++) { const s = Math.floor(k / N) / 18, c = cv.getPoint(Math.min(1, s)), e = 1 - s * .85; p.setXYZ(k, c.x + (p.getX(k) - c.x) * e, c.y + (p.getY(k) - c.y) * e, c.z + (p.getZ(k) - c.z) * e); } m.geometry.computeVertexNormals(); } m.position.set(v.x + Math.cos(an) * r, -h, .15 + Math.sin(an) * r * .8); if (pedra) m.rotation.z = -Math.cos(an) * .3; g.add(m); I.push({ m, h, d: rnd(0, .16), f: rnd(0, 6) }); }
         const x0 = a.g.position.x; for (let i = 0; i < 26; i++) solta(x0 + (v.x - x0) * i / 26, .06, .2 + rnd(-.1, .1), rnd(-.3, .3), rnd(.8, 2.2), rnd(-.3, .3), rnd(.4, .8), .22, .5, ['#8a7468', '#3a2c28'], { luz: false, op: .5, g: 2 });
         let ok = false; await roda(1.25, t => { for (const i of I) { const k = t < .9 ? 1 - Math.exp(-Math.max(0, t - i.d) * 13) : 1 - sm((t - .9) / .35); i.m.position.y = -i.h * .55 + k * i.h; if (!pedra) i.m.rotation.set(Math.sin(agora * 7 + i.f) * .1, 0, Math.cos(agora * 6 + i.f) * .12); } if (t > .12 && !ok) { ok = true; treme = .12; estoura(v.x, .2, .4, 24, 3, [cor[0], cor[1], cor[2]]); acerta(1); } }); larga(g); g.children.forEach(m => m.geometry.dispose()); mt.dispose(); await corpo;
       },
       async soco(a, b, cor, acerta) { // salta, soca o chão e a runa corre até o alvo
-        const corpo = roda(1.8, t => { const p = a.pose; p.y = kf(t, [[0, 0], [.18, -.04], [.45, .75], [.62, 0], [1.8, 0]]); p.x = kf(t, [[.18, 0], [.6, a.s * .35], [1.1, a.s * .35], [1.7, 0]]); p.b = kf(t, [[0, 0], [.18, .3], [.42, -.45], [.62, .75], [1.05, .6], [1.6, 0]]); p.a = kf(t, [[0, 0], [.42, 1.6], [.62, -.9], [1.05, -.7], [1.6, 0]]); p.r = kf(t, [[0, 0], [.4, .1], [.6, 0]]); }); await espera(.61); treme = .16; const x0 = a.g.position.x + a.pose.x + a.s * .3, v = peito(b), an = plano(1, 1, tela(256, 256, g => { g.strokeStyle = '#fff'; g.lineWidth = 9; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.stroke(); g.lineWidth = 4; g.beginPath(); g.arc(128, 128, 88, 0, 7); g.stroke(); for (let i = 0; i < 14; i++) { g.save(); g.translate(128, 128); g.rotate(i * .4488); g.beginPath(); g.moveTo(-5, -108); g.lineTo(6, -100); g.lineTo(-5, -92); g.stroke(); g.restore(); } }), true); an.material.color.set(cor[1]); an.rotation.x = -Math.PI / 2; an.position.set(x0, .1, .2); S.add(an); brilha(new T.Vector3(x0, .25, .4), cor[1], 2.6);
+        if (a.bo) a.bo.toca('corte1', { ini: .52, vel: 1.05, fade: .15 }); if (a.bo) { a.risca = true; espera(.8).then(() => { a.risca = false; }); espera(1.1).then(() => volta(a, .4)); }
+        const corpo = a.bo ? roda(1.6, t => { a.pose.x = a.s * kf(t, [[0, 0], [.6, .3], [1.1, .3], [1.6, 0]]); }) : roda(1.8, t => { const p = a.pose; p.y = kf(t, [[0, 0], [.18, -.04], [.45, .75], [.62, 0], [1.8, 0]]); p.x = kf(t, [[.18, 0], [.6, a.s * .35], [1.1, a.s * .35], [1.7, 0]]); p.b = kf(t, [[0, 0], [.18, .3], [.42, -.45], [.62, .75], [1.05, .6], [1.6, 0]]); p.a = kf(t, [[0, 0], [.42, 1.6], [.62, -.9], [1.05, -.7], [1.6, 0]]); p.r = kf(t, [[0, 0], [.4, .1], [.6, 0]]); }); await espera(.61); treme = .16; const x0 = a.g.position.x + a.pose.x + a.s * .3, v = peito(b), an = plano(1, 1, tela(256, 256, g => { g.strokeStyle = '#fff'; g.lineWidth = 9; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.stroke(); g.lineWidth = 4; g.beginPath(); g.arc(128, 128, 88, 0, 7); g.stroke(); for (let i = 0; i < 14; i++) { g.save(); g.translate(128, 128); g.rotate(i * .4488); g.beginPath(); g.moveTo(-5, -108); g.lineTo(6, -100); g.lineTo(-5, -92); g.stroke(); g.restore(); } }), true); an.material.color.set(cor[1]); an.rotation.x = -Math.PI / 2; an.position.set(x0, .1, .2); S.add(an); brilha(new T.Vector3(x0, .25, .4), cor[1], 2.6);
         let ok = false; await roda(.75, t => { const k = 1 - (1 - t / .75) ** 2; an.scale.setScalar(.4 + k * 5.4); an.material.opacity = 1 - k; an.rotation.z = k * 1.2; const x = x0 + (v.x - x0) * lim(t / .26); if (t < .3) for (let j = 0; j < 5; j++) solta(x + rnd(-.12, .12), .08, .2 + rnd(-.2, .2), rnd(-.3, .3), rnd(1.4, 3.6), rnd(-.3, .3), rnd(.3, .6), .16, .03, cor); if (t > .26 && !ok) { ok = true; estoura(v.x, .4, .4, 46, 3.6, cor); acerta(1); } }); larga(an); await corpo;
       },
       async onda(a, b, cor, acerta) {
@@ -211,10 +244,10 @@ const Duelo3D = (() => {
 
     async function golpe(l, o = {}) {
       const a = A[l], b = A[1 - l]; if (!a || !b) return; const G = GOLPES[a.c.cl] || GOLPES.Humanos, bloq = o.bloqueou ?? !!b.c.defende, perda = o.perda || 0; let ergueu = null;
-      const mostra = () => { const y = b.pivo.position.y + b.h + .3; rotulo(bloq ? 'Bloqueou!' : perda ? `−${perda}` : G.n, bloq ? '#8fd8ff' : '#ff5548'); num.position.set(b.g.position.x * (bloq ? .55 : .9), y, .8); num.material.opacity = 1; num.visible = true; return roda(1.25, t => { num.position.set(b.g.position.x * (bloq ? .55 : .9), y + sm(t / .5) * .22, .8); num.material.opacity = 1 - sm((t - .85) / .4); }, () => { num.visible = false; }); };
+      const mostra = () => { const y = Math.min(b.pivo.position.y + b.h + .3, altA * 1.62); rotulo(bloq ? 'Bloqueou!' : perda ? `−${perda}` : G.n, bloq ? '#8fd8ff' : '#ff5548'); num.position.set(b.g.position.x * (bloq ? .55 : .9), y, .8); num.material.opacity = 1; num.visible = true; return roda(1.25, t => { num.position.set(b.g.position.x * (bloq ? .55 : .9), y + sm(t / .5) * .22, .8); num.material.opacity = 1 - sm((t - .85) / .4); }, () => { num.visible = false; }); };
       if (calmo) { await mostra(); return; }
       if (bloq) { // o defensor firma os pés e ergue o escudo antes do impacto
-        matEsc.uniforms.c.value.set((GOLPES[b.c.cl] || GOLPES.Anões).c[1]); esc.visible = true; esc.scale.setScalar(Math.max(.8, b.h * .72)); ergueu = roda(.35, t => { const k = sm(t / .35); matEsc.uniforms.a.value = k; b.pose.b = .22 * k; b.pose.a = 1.2 * k; b.pose.r = .03 * k; b.pose.y = -.03 * k; });
+        matEsc.uniforms.c.value.set((GOLPES[b.c.cl] || GOLPES.Anões).c[1]); if (b.bo && b.bo.repouso) b.bo.toca('escudo', { fade: .16, vel: 1.6 }); esc.visible = true; esc.scale.setScalar(Math.max(.8, b.h * .72)); ergueu = roda(.35, t => { const k = sm(t / .35); matEsc.uniforms.a.value = k; b.pose.b = .22 * k; b.pose.a = 1.2 * k; b.pose.r = .03 * k; b.pose.y = -.03 * k; });
         fila.push({ t: 0, dur: 1e9, esc: true, r() { }, fn: (t, dt) => { matEsc.uniforms.t.value += dt; matEsc.uniforms.h.value *= Math.exp(-dt * 4.5); const v = peito(b); esc.position.set(v.x - b.s * -1 * (.52 + b.w * .12) + b.pose.x * 0, v.y, .5); esc.rotation.y = b.s * .85; } });
       }
       let ultimo = Promise.resolve(); const acerta = (final = 1, primeiro = true) => {
@@ -222,7 +255,7 @@ const Duelo3D = (() => {
         ultimo = roda(final ? .95 : .3, t => { const p = b.pose, d = final ? .95 : .3, k = kf(t, [[0, 0], [.07, 1], [d * .45, .55], [d, 0]]) * f; p.x = s * .34 * k; p.b = (bloq ? .22 : 0) - .75 * k; p.g = -.35 * s * k * Math.cos(t * 9); p.tz = -s * .13 * k; p.r = .07 * k; p.tom = bloq ? 0 : kf(t, [[0, 0], [.04, 1], [.34, 0]]) * (final ? 1 : .5); p.f = -.4 * k; }); if (final) mostra();
       };
       if (ergueu) await ergueu; await EF[G.t](a, b, G.c, acerta, G); await ultimo;
-      if (bloq) { await roda(.35, t => { const k = 1 - sm(t / .35); matEsc.uniforms.a.value = k; b.pose.b = .22 * k; b.pose.a = 1.2 * k; b.pose.r = .03 * k; b.pose.y = -.03 * k; }); esc.visible = false; for (let i = fila.length - 1; i >= 0; i--) if (fila[i].esc) fila.splice(i, 1); }
+      if (bloq) { volta(b, .35); await roda(.35, t => { const k = 1 - sm(t / .35); matEsc.uniforms.a.value = k; b.pose.b = .22 * k; b.pose.a = 1.2 * k; b.pose.r = .03 * k; b.pose.y = -.03 * k; }); esc.visible = false; for (let i = fila.length - 1; i >= 0; i--) if (fila[i].esc) fila.splice(i, 1); }
       if (o.morreu) { const cor = (GOLPES[b.c.cl] || GOLPES.Humanos).c, v = peito(b); estoura(v.x, v.y, .3, 40, 2.4, cor); await roda(.45, t => { b.nasce = 1 - sm(t / .45); }); }
       for (const x of [a, b]) Object.assign(x.pose, { x: 0, y: 0, z: 0, gira: 0, b: 0, g: 0, a: 0, r: 0, f: 0, tom: 0, tz: 0 }); enquadra();
     }
