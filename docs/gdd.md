@@ -1,4 +1,4 @@
-# As 21 Linhagens – GDD
+# O Reino da Conquista – GDD
 
 Jogo de cartas para navegador e Android, contra a IA ou para dois jogadores, cada um no seu aparelho. Une a mana, as reações e as palavras-chave de *Magic* com os 6 turnos, 3 locais e a soma de força de *Marvel Snap*. Nomes, regras e mundo são próprios. Entrega: um único arquivo HTML, em `jogo/as-21-linhagens.html`.
 
@@ -118,3 +118,4 @@ Medidas por simulação IA contra IA: cada classe entre 44% e 56% de vitórias; 
 - **Personagens em pé** sobre a carta na mesa e **visão do campo**: ao tocar em um local, os seus aparecem de costas e os inimigos de frente.
 - **Cartas misturadas:** cada deck é sorteado com cartas de todas as classes. A classe líder dá o traço e a vantagem.
 - **Explicações:** cada carta mostra o que faz, como usar e quem é.
+- **Quatro locais:** abrem nos turnos 1 a 4. Vence quem ganhar mais locais. Com empate no fim do turno 6, abre o quinto local e há um turno 7 de desempate; se ainda empatar, decide a força total. Onde este documento falar em 3 locais, vale esta regra.

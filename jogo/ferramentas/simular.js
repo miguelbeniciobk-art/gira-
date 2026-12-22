@@ -11,7 +11,7 @@ function joga(G) {
     R.encerrar(G);
   }
   for (const [p, id] of G.jogou || []) { const o = T[id] ??= [0, 0]; o[1]++; o[0] += G.fim === p ? 1 : G.fim === 2 ? .5 : 0; }
-  jogos++; return G.fim;
+  jogos++; if (G.turno > 6) globalThis.desemp = (globalThis.desemp || 0) + 1; return G.fim;
 }
 for (let r = 0; r < N; r++) for (const a of K) for (const b of K) {
   if (a === b) continue; const w = joga(R.novaPartida(a, b, s += 7919)); P[a]++; P[b]++;
@@ -22,5 +22,5 @@ for (const A of R.ARQUETIPOS) { let v = 0, n = 0; for (let i = 0; i < 6; i++) fo
 // Terreno: quanto vence quem o jogou, comparado à média da própria classe
 const pct = k => (W[k] / P[k] * 100).toFixed(1);
 console.log(K.map(k => [k, pct(k)]).sort((x, y) => y[1] - x[1]).map(x => x.join(' ')).join(', '));
-console.log(`${jogos} partidas em ${((Date.now() - t0) / 1000).toFixed(0)} s; vantagem vence ${(van / dec * 100).toFixed(1)}%; ${emp} empates; ${(reag / jogos).toFixed(2)} reações por partida; nunca usadas: ${Object.keys(R.CARTA).filter(k => !R.CARTA[k].ficha && !usadas.has(k)).join(', ') || 'nenhuma'}`);
+console.log(`${jogos} partidas em ${((Date.now() - t0) / 1000).toFixed(0)} s; vantagem vence ${(van / dec * 100).toFixed(1)}%; ${emp} empates; ${((globalThis.desemp || 0) / jogos * 100).toFixed(1)}% com desempate; ${(reag / jogos).toFixed(2)} reações por partida; nunca usadas: ${Object.keys(R.CARTA).filter(k => !R.CARTA[k].ficha && !usadas.has(k)).join(', ') || 'nenhuma'}`);
 console.log(JSON.stringify({ W, P, van, dec, arq, T }));

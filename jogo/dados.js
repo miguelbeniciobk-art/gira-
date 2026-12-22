@@ -85,7 +85,7 @@ Tiro Perfeito|4|-|R abate|Mestra dos Arcos` },
 Fada Ladina|1|1|K Ímpeto;R caro 1
 Pirilampo Curioso|1|2|
 Colecionadora de Dentes|1|1|R barato 1
-Tecelã de Sonhos|2|2|R fere 1
+Tecelã de Sonhos|2|1|R fere 1
 Duende Trapaceiro|2|2|R empurra
 Dama das Pétalas|2|2|R fraca 2
 Cavaleiro de Libélula|3|3|K Ímpeto;R tranca
@@ -95,7 +95,7 @@ Bruxa do Cogumelo|4|4|R devolve
 Bailarina da Aurora|4|4|C viz 1
 Guardiã do Anel|5|6|K Escudo;C aqui 1
 Príncipe da Meia-Noite|5|6|R clona
-Titânea, Rainha dos Enganos|6|8|R rouba 4
+Titânea, Rainha dos Enganos|6|6|R rouba 4
 Pó de Sono|2|r|R fereU 1;R tranca
 Troca de Rostos|3|r|R devolveU
 Pó de Estrelas|2|-|R aqui 1
@@ -105,7 +105,7 @@ Pegadinha Real|4|-|R rouba 6|Duende Trapaceiro` },
 Broto Teimoso|1|1|F cresce 1
 Semente Errante|1|1|K Ímpeto;R criaL 1
 Musgo Andante|1|1|
-Flor Carnívora|2|3|R mata 2
+Flor Carnívora|2|1|R mata 2
 Espinheiro|2|3|K Escudo
 Cogumelo Gigante|2|2|F cresce 1
 Dríade Paciente|3|3|R fraca 2
@@ -128,13 +128,13 @@ Cavalo-Marinho|1|1|R eu 2 clima
 Guardiã do Recife|2|1|C imune
 Lanceiro da Maré|2|1|R empurra
 Cantora de Conchas|2|1|R eu 3 clima
-Domador de Arraias|3|3|R fraca 1
+Domador de Arraias|3|4|R fraca 1
 Sacerdotisa da Espuma|3|2|C aqui 1
 Mergulhador de Elite|3|3|
 Capitão do Coral|4|3|R todos 1
 Tubarão de Guerra|4|5|K Ímpeto;R fere 2
 Profeta da Chuva|5|5|R favoravel
-Guarda Real do Abismo|5|8|K Escudo
+Guarda Real do Abismo|5|9|K Escudo
 Nerissa, Voz do Oceano|6|7|R empurra;R todos 1
 Onda de Retorno|3|r|R devolveU
 Bênção do Coral|1|-|R fraca 2
@@ -149,7 +149,7 @@ Tentáculo Errante|2|3|R fere 1
 Água-Viva Gigante|2|3|
 Peixe-Lanterna|2|2|R energia 1
 Caranguejo Titã|3|5|K Escudo
-Moreia Ancestral|3|3|R mata 3
+Moreia Ancestral|3|6|R mata 3
 Devorador de Navios|4|4|R sac 4
 Lula das Fendas|4|6|
 Baleia Fantasma|5|8|
@@ -165,17 +165,17 @@ Banquete Submerso|3|-|R energia 3|Peixe-Lanterna` },
 Víbora do Templo|1|1|K Ímpeto;R fere 1
 Encantadora de Serpentes|1|2|
 Ladrão de Escamas|1|1|R caro 1
-Dançarina Venenosa|2|2|R fere 1
+Dançarina Venenosa|2|4|R fere 1
 Coletor de Peçonha|2|2|
 Áspide Dourada|2|1|C inis 1
-Sacerdote da Muda|3|3|R limpa;R fraca 1
+Sacerdote da Muda|3|5|R limpa;R fraca 1
 Naja de Guerra|3|3|K Ímpeto;R fere 2
 Lutador de Quatro Braços|3|5|
-Medusa Exilada|4|4|R tranca
+Medusa Exilada|4|5|R tranca
 Basilisco|4|4|R mata 4
 Rainha das Areias|5|5|R chuva 1
 Constritora Imperial|5|7|K Escudo;R fere 2
-Vashtra, Mãe das Presas|6|8|C inis 2
+Vashtra, Mãe das Presas|6|9|C inis 2
 Cuspe Ácido|1|r|R fereU 2
 Troca de Pele|2|r|R limpa;R aqui 1
 Nuvem Tóxica|3|-|R chuva 1
@@ -206,7 +206,7 @@ Parafuso Vivo|1|1|C por aliado 1
 Aranha de Engrenagens|1|2|R compra 1
 Pombo-Correio de Lata|1|3|K Ímpeto
 Sentinela de Latão|2|2|C imune
-Mecânico-Chefe|2|2|R fraca 2
+Mecânico-Chefe|2|4|R fraca 2
 Lampião Ambulante|2|3|
 Montador Duplo|3|3|R cria 1
 Cão de Guarda a Vapor|3|4|
@@ -231,11 +231,11 @@ Gato de Sete Eras|2|3|D volta 2
 Colecionador de Minutos|3|3|R compra 1
 Viajante Perdida|3|4|R barato 2
 Guarda do Pêndulo|3|4|K Escudo
-Astrônoma do Fim|4|4|R favoravel
+Astrônoma do Fim|4|3|R favoravel
 Eco do Futuro|4|4|R clona
 Paradoxo Vivo|5|4|F cresce 3
 Juiz das Eras|5|7|
-Aeon, Guardião das Horas|6|8|R revive
+Aeon, Guardião das Horas|6|7|R revive
 Rebobinar|3|r|R devolveU
 Instante Congelado|2|r|R fereU 2;R tranca
 Envelhecer|2|-|R fere 3
@@ -247,14 +247,14 @@ Camponesa Corajosa|1|1|R cria 1
 Escudeiro|1|1|C por aliado 1
 Capitã da Guarda|2|1|K Escudo;R fraca 2
 Arqueiro da Torre|2|2|R fere 1
-Ferreira da Vila|2|2|
-Estandarte Real|3|2|C aqui 1
+Ferreira da Vila|2|1|
+Estandarte Real|3|1|C aqui 1
 Cavaleiro Errante|3|2|K Ímpeto
-Médica de Campo|3|3|R limpa;R fraca 1
+Médica de Campo|3|1|R limpa;R fraca 1
 General Veterano|4|3|R todos 1
 Milícia Popular|4|3|R cria 2
 Paladina da Alvorada|5|7|C imune
-Batalhão de Ferro|5|4|R criaL 2
+Batalhão de Ferro|5|1|R criaL 2
 Rainha Helena, a Unificadora|6|7|R todos 1
 Grito de Guerra|2|r|R escudo;R aqui 1
 Convocação|2|r|R cria 2
@@ -268,7 +268,7 @@ Bode de Carga|1|1|K Ímpeto;R mao 1
 Ferreiro das Profundezas|2|2|R fraca 2
 Escudeiro de Pedra|2|2|C imune
 Cervejeira|2|2|
-Joalheiro de Runas|3|4|R forte 2
+Joalheiro de Runas|3|6|R forte 2
 Guarda do Portão|3|4|K Escudo
 Caçadora de Trolls|3|3|R fere 2
 Mestre Armeiro|4|4|R mao 2
@@ -294,7 +294,7 @@ Pastor de Montanhas|4|6|
 Ciclope Caçador|4|5|R fere 2
 Ogro do Desfiladeiro|5|7|
 Gêmeos Trovão|5|5|R criaL 2
-Titã de Gelo|6|10|
+Titã de Gelo|6|11|
 Ymra, a Avalanche|6|9|R chuva 2
 Arremesso de Rocha|2|r|R fereU 3
 Rugido do Pico|2|r|R espinho 2
@@ -305,17 +305,17 @@ Pisão|4|-|R abate|Troll da Ponte` },
 Querubim|1|2|R fraca 1
 Mensageira Alada|1|1|K Ímpeto
 Guardião da Vela|1|1|C imune
-Sentinela Alada|2|2|C imune
+Sentinela Alada|2|1|C imune
 Cantora do Coro|2|1|C aqui 1
 Portador da Lança|2|3|K Escudo
 Curandeira Celeste|3|1|R limpa;R fraca 2
-Anjo da Guarda|3|4|C aqui 1
+Anjo da Guarda|3|3|C aqui 1
 Vingador Dourado|3|3|R eu 3 perde
-Arauto da Aurora|4|4|R favoravel
+Arauto da Aurora|4|2|R favoravel
 Trono de Asas|4|4|C viz 1
 Arcanjo da Balança|5|6|R fere 2
 Hoste Celestial|5|5|R criaL 2
-Serafiel, Lâmina da Aurora|6|8|C imune;C aqui 1
+Serafiel, Lâmina da Aurora|6|5|C imune;C aqui 1
 Luz Restauradora|1|r|R limpa;R escudo
 Escudo Sagrado|2|r|R escudos;R fraca 2
 Bênção Geral|3|-|R todos 1
@@ -325,17 +325,17 @@ Coro da Alvorada|4|-|R todos 2|Cantora do Coro` },
 Diabrete Cobrador|1|3|
 Alma Penhorada|1|2|D dor 2
 Imp Gêmeo|1|2|R cria 1
-Carrasco das Brasas|2|4|R sac 3
+Carrasco das Brasas|2|5|R sac 3
 Tentadora|2|2|R empurra
 Cão do Inferno|2|4|K Ímpeto
 Colecionador de Dívidas|3|4|R caro 2
 Cultista Fiel|3|4|D dor 2
 Devorador de Almas|3|3|C por morta 1
-Cavaleiro do Flagelo|4|5|R sac 5
+Cavaleiro do Flagelo|4|6|R sac 5
 Duquesa da Ruína|4|5|R mata 4
 Barão das Chamas|5|8|K Escudo;R fere 2
 Besta do Abismo|5|7|R sac 5
-Azhkar, Senhor dos Contratos|6|9|C por morta 2
+Azhkar, Senhor dos Contratos|6|11|C por morta 2
 Contrato de Sangue|1|-|R sac 0;R compra 2
 Fogo Infernal|2|r|R fereU 3
 Oferenda|2|r|R sac 0;R mataU 6
@@ -352,8 +352,8 @@ Múmia Guardiã|3|5|K Escudo
 Fantasma Inquieto|3|4|D volta 3
 Ladra de Túmulos|3|4|C por morta 1
 Cavaleiro da Cripta|4|7|R mata 3
-Abominação Costurada|4|4|R sac 5
-Lorde Vampiro|5|8|R rouba 3
+Abominação Costurada|4|3|R sac 5
+Lorde Vampiro|5|7|R rouba 3
 Procissão Fúnebre|5|5|R criaL 2
 Morgath, o Rei sem Túmulo|6|9|R revive;C por morta 1
 Reanimar|3|-|R revive
@@ -367,12 +367,12 @@ Kobold Tesoureiro|1|1|R energia 1
 Salamandra|1|1|
 Filhote de Brasa|2|1|R fere 1
 Guardiã do Ninho|2|1|K Escudo
-Cultista do Dragão|2|1|R barato 2
+Cultista do Dragão|2|3|R barato 2
 Draco Veloz|3|3|K Ímpeto
-Serpe Flamejante|3|1|R fere 2
+Serpe Flamejante|3|5|R fere 2
 Wyrm da Montanha|4|5|
-Dragão de Cobre|4|4|R energia 1
-Dragoa Matriarca|5|6|R chuva 1
+Dragão de Cobre|4|5|R energia 1
+Dragoa Matriarca|5|7|R chuva 1
 Dragão Ancião|5|7|
 Devorador do Sol|6|11|
 Vermithrax, o Céu em Chamas|6|8|R chuva 2
@@ -385,10 +385,10 @@ Revoada|4|-|R todos 2|Guardiã do Ninho` },
 Centelha Viva|1|1|K Ímpeto;C clima 2
 Gota Primordial|1|1|
 Sopro de Vento|1|1|K Ímpeto;R empurra
-Pedra Rolante|2|1|
+Pedra Rolante|2|2|
 Dançarina das Chamas|2|1|C clima 2
-Espírito da Geada|2|2|R tranca
-Golem de Tempestade|3|3|C clima 2
+Espírito da Geada|2|1|R tranca
+Golem de Tempestade|3|4|C clima 2
 Onda Consciente|3|3|R empurra
 Coração de Magma|3|3|R fere 2
 Ciclone|4|4|R chuva 1
@@ -409,7 +409,7 @@ Tapete Voador|2|2|K Ímpeto;R empurra
 Espírito da Lâmpada|2|2|R compra 1
 Odalisca de Vento|2|3|
 Mercador de Desejos|3|3|R barato 2
-Djinn das Dunas|3|5|
+Djinn das Dunas|3|6|
 Contadora de Histórias|3|2|C por mao 1
 Ifrit do Deserto|4|5|R fere 3
 Vizir Astuto|4|3|R clona
@@ -435,7 +435,7 @@ Gorila Ancião|4|4|C aqui 1
 Leão de Batalha|4|5|R eu 3 perde
 Mamute|5|8|K Escudo
 Alcateia da Noite|5|5|R cria 2
-Fenra, Alfa das Alfas|6|8|R todos 1
+Fenra, Alfa das Alfas|6|7|R todos 1
 Uivo da Alcateia|2|-|R aqui 1
 Bote|2|r|R fereU 3
 Rastro de Sangue|3|r|R mataU 5
@@ -445,17 +445,17 @@ Instinto Primitivo|4|-|R dobra|Rinoceronte` },
 Sapo-Morcego|1|4|
 Gosma Adaptável|1|2|F cresce 1
 Rato de Laboratório|1|1|R mao 1
-Quimera Jovem|2|1|R eu 2 perde
+Quimera Jovem|2|2|R eu 2 perde
 Homem-Peixe|2|3|
 Harpia|2|2|K Ímpeto;R empurra
 Grifo Errante|3|5|K Escudo
 Minotauro|3|3|R fere 1
 Camaleão Humano|3|2|R espelho
-Centauro Capitão|4|4|R todos 1
+Centauro Capitão|4|5|R todos 1
 Mantícora|4|4|R fere 2
 Esfinge|5|5|R compra 2
 Hidra de Três Cabeças|5|4|F cresce 3
-Kaimera, a Mil Faces|6|7|R espelho;R eu 3
+Kaimera, a Mil Faces|6|8|R espelho;R eu 3
 Mutação Forçada|2|-|R forte 3
 Enxerto|1|r|R escudo;R fraca 1
 Laboratório Secreto|2|r|R copiaU;R fereU 1
@@ -465,17 +465,17 @@ Quebra de Espécie|3|-|R rouba 5|Harpia` },
 Formiga Operária|1|2|C por aliado 1
 Operária da Colmeia|1|2|R cria 1
 Besouro Couraçado|1|2|
-Vespa Ferroadora|2|3|K Ímpeto;R fere 1
+Vespa Ferroadora|2|2|K Ímpeto;R fere 1
 Casulo|2|1|D volta 4
-Aranha Tecelã|2|3|R tranca
-Louva-Deus Ceifador|3|3|R sac 4
-Zangão|3|4|R criaL 1
+Aranha Tecelã|2|1|R tranca
+Louva-Deus Ceifador|3|2|R sac 4
+Zangão|3|3|R criaL 1
 Escaravelho Dourado|3|3|K Escudo
-Centopeia Gigante|4|3|C por aliado 1
+Centopeia Gigante|4|2|C por aliado 1
 Mariposa Lunar|4|4|C aqui 1
 Nuvem de Gafanhotos|5|4|R cria 3
-Escorpião Imperador|5|7|R fere 2
-Xil'Tha, a Rainha-Mãe|6|7|R criaL 1;C viz 1
+Escorpião Imperador|5|3|R fere 2
+Xil'Tha, a Rainha-Mãe|6|6|R criaL 1;C viz 1
 Metamorfose|2|-|R fraca 3
 Nuvem de Ferrões|2|r|R espinho 2
 Feromônio|2|r|R cria 1;R aqui 1
@@ -486,5 +486,5 @@ Enxame Total|4|-|R todos 2|Zangão` },
 // Arquétipos de referência: decks mistos de 21 cartas que orientam o equilíbrio e que a IA também usa.
 const ARQUETIPOS = [
   { n: 'Controle', cl: 'Elfos', al: 'Nagas', d: 'Enfraquecer, reagir e vencer com poucas cartas grandes.', deck: ['Batedora do Musgo', 'Víbora do Templo', 'Guarda da Copa', 'Dançarina Venenosa', 'Duelista de Marfim', 'Naja de Guerra', 'Mestra dos Arcos', 'Basilisco', 'Medusa Exilada', 'Guardião do Bosque', 'Rainha das Areias', 'Ilyra, a Última Flecha', 'Vashtra, Mãe das Presas', 'Flecha Sussurrante', 'Emboscada Verde', 'Cuspe Ácido', 'Canto da Seiva', 'Chuva de Mil Flechas', 'Tiro Perfeito', 'Mordida Fatal', 'Névoa'] },
-  { n: 'Invocação rápida', cl: 'Insetoides', al: 'Humanos', d: 'Encher a mesa cedo e fortalecer o grupo.', deck: ['Formiga Operária', 'Operária da Colmeia', 'Rainha Helena, a Unificadora', 'Camponesa Corajosa', 'Escudeiro', 'Cavaleiro Errante', 'Vespa Ferroadora', 'Capitã da Guarda', 'Zangão', 'Estandarte Real', 'Escaravelho Dourado', 'Centopeia Gigante', 'General Veterano', 'Milícia Popular', 'Batalhão de Ferro', "Xil'Tha, a Rainha-Mãe", 'Feromônio', 'Carga Final', 'Praga', 'Enxame Total', 'Escorpião Imperador'] },
+  { n: 'Invocação rápida', cl: 'Insetoides', al: 'Humanos', d: 'Encher a mesa cedo e fortalecer o grupo.', deck: ['Formiga Operária', 'Operária da Colmeia', 'Rainha Helena, a Unificadora', 'Camponesa Corajosa', 'Escudeiro', 'Cavaleiro Errante', 'Vespa Ferroadora', 'Capitã da Guarda', 'Zangão', 'Estandarte Real', 'Escaravelho Dourado', 'Centopeia Gigante', 'Ferreira da Vila', 'Milícia Popular', 'Batalhão de Ferro', "Xil'Tha, a Rainha-Mãe", 'Feromônio', 'Carga Final', 'Praga', 'Nuvem de Ferrões', 'Escorpião Imperador'] },
 ];

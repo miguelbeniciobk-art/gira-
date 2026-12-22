@@ -60,7 +60,7 @@ final class Bluetooth {
 
     private void abre() throws IOException {
         if (!rede.aberta()) return; fechaPorta();
-        final BluetoothServerSocket s = ap.listenUsingRfcommWithServiceRecord("As 21 Linhagens", SERVICO); porta = s; final Semaphore vagas = new Semaphore(3);
+        final BluetoothServerSocket s = ap.listenUsingRfcommWithServiceRecord("O Reino da Conquista", SERVICO); porta = s; final Semaphore vagas = new Semaphore(3);
         Thread t = new Thread("bluetooth") { @Override public void run() {
             while (porta == s) {
                 final BluetoothSocket c; try { c = s.accept(); } catch (IOException e) { break; }

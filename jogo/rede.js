@@ -46,11 +46,11 @@ const Rede = (() => {
     const G = montaVisao(m.G, hist); if (!G) return null; const q = [];
     for (const x of m.q) {
       if (!objeto(x) || !objeto(x.i) || !inteiro(x.n, 0, hist.length)) return null; const i = x.i, V = montaVisao(x.G, hist.slice(0, x.n)); if (!V) return null;
-      if (sim(i.fim)) q.push({ i: { fim: true }, G: V }); else if (temNo(CARTA, i.id) && [0, 1].includes(i.p) && inteiro(i.l, 0, 2)) q.push({ i: { p: i.p, id: i.id, l: i.l, reacao: sim(i.reacao) }, G: V }); else return null;
+      if (sim(i.fim)) q.push({ i: { fim: true }, G: V }); else if (temNo(CARTA, i.id) && [0, 1].includes(i.p) && inteiro(i.l, 0, EXTRA - 1)) q.push({ i: { p: i.p, id: i.id, l: i.l, reacao: sim(i.reacao) }, G: V }); else return null;
     }
     return { t: 'estado', passo: m.passo, pede: m.pede, feito: sim(m.feito), opFeito: sim(m.opFeito), ligado: sim(m.ligado), rev: [sim(m.rev?.[0]), sim(m.rev?.[1])], novo: ['dobrou', 'opDobrou', 'semAlvo'].includes(m.novo) ? m.novo : '', G, q };
   }
-  const jogada = x => objeto(x) && inteiro(x.uid, 1) && inteiro(x.l, 0, 2) ? { uid: x.uid, l: x.l } : null;
+  const jogada = x => objeto(x) && inteiro(x.uid, 1) && inteiro(x.l, 0, EXTRA - 1) ? { uid: x.uid, l: x.l } : null;
   function leDeck(m) { // null = inválido
     if (m.aleatorio === true) return { aleatorio: true }; if (m.misto === true) return { misto: true };
     if (!temNo(CLASSE, m.cl) || !(m.al === '' || (temNo(CLASSE, m.al) && m.al !== m.cl)) || !Array.isArray(m.ids) || m.ids.length !== DECK_N || !m.ids.every(id => temNo(CARTA, id))) return null;

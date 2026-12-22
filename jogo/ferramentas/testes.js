@@ -35,7 +35,7 @@ test('terrenos: um por classe, no deck, com +1 para a classe e efeito só para q
   A.equal(extra('Híbridos', G => { um('Híbridos', 1, 1)(G); um('Híbridos', 2, 2)(G); }), 4); A.equal(extra('Híbridos', bota('Híbridos', 1)), 0);
   const fim = (cl, op = {}) => { const G = cena(cl, op.ini, op.turno), a = poe(G, 0, simples(cl, 1, 3), op.a ?? 3), z = poe(G, 1, VAZIA, op.z ?? 5), y = poe(G, 1, VAZIA, 9), w = poe(G, 1, VAZIA, 30, 1); const r = { G, a, z, y, w }; r.G.cl[0] = 'Humanos'; R.fimTurno(G); return r; }; // cl trocada para isolar o efeito do terreno
   A.equal(fim('Elfos').y.m, -1); A.equal(fim('Elfos').z.m, 0); A.equal(fim('Nagas').z.m, -1); A.equal(fim('Silvanos').a.m, 1); A.equal(fim('Anões').a.m, 1); A.equal(fim('Anões', { turno: 3 }).a.m, 0); A.ok(fim('Anjos').a.esc);
-  A.equal(fim('Animalescos').a.m, 2); A.equal(fim('Animalescos', { a: 60 }).a.m, 0); A.equal(fim('Cronomantes').G.p[0].extra, 1); A.equal(fim('Cronomantes', { turno: 6 }).G.p[0].extra, 0);
+  A.equal(fim('Animalescos').a.m, 2); A.equal(fim('Animalescos', { a: 60 }).a.m, 0); A.equal(fim('Cronomantes').G.p[0].extra, 1); A.equal(fim('Cronomantes', { turno: 6 }).G.p[0].extra, 1, 'vale para o turno de desempate');
   A.equal(fim('Insetoides', { turno: 3 }).G.loc[0].lado[0].filter(c => c.id === 'Larva').length, 1); A.equal(fim('Insetoides').G.loc[0].lado[0].length, 1);
   { const G = cena('Demônios'); G.cl[0] = 'Humanos'; const a = poe(G, 0, simples('Demônios', 1, 3), 2), b = poe(G, 0, VAZIA, 8); A.ok(R.destroi(G, a)); A.equal(b.m, 2); }
   { const G = cena('Autômatos'); G.cl[0] = 'Humanos'; poe(G, 0, simples('Autômatos', 1, 3)); const c = R.nova(G, VAZIA); R.revela(G, 0, c, 0); A.equal(c.m, 2); }
@@ -123,7 +123,7 @@ test('clima: favorável +1, hostil -1, e previsão nos turnos 3 e 5', () => {
 test('campo de família +1 e Fenômeno +3', () => {
   const G = mesa({ a: 'Elfos', b: 'Elfos', locais: ['Floresta Ancestral', 'Ruínas Silenciosas', 'Ruínas Silenciosas'] }), c = poe(G, 0, 0, 'Cavaleira do Cervo', 5); A.equal(f(G, 0, 0, c), 6); G.clima = 'Névoa'; A.equal(R.total(G, 0, 0), 5 + 1 + 1 + 3);
 });
-test('locais aparecem nos turnos 1, 2 e 3', () => { const G = R.novaPartida('Humanos', 'Anões', 5); for (let t = 1; t <= 3; t++) { A.deepEqual([...G.loc.map(L => L.rev)], [true, t > 1, t > 2]); R.revelar(G, [[], []]); R.encerrar(G); } });
+test('locais aparecem nos turnos 1 a 4', () => { const G = R.novaPartida('Humanos', 'Anões', 5); for (let t = 1; t <= 4; t++) { A.deepEqual([...G.loc.map(L => L.rev)], [true, t > 1, t > 2, t > 3]); R.revelar(G, [[], []]); R.encerrar(G); } });
 test('fim no turno 6: locais, desempate por força total e empate', () => {
   const fim = (...x) => { const G = mesa({ turno: 6 }); for (const [l, p, b] of x) poe(G, l, p, VAZIA, b); joga(G, 0); R.encerrar(G); return G.fim; };
   A.equal(fim([0, 0, 1], [1, 0, 1], [2, 1, 50]), 0); A.equal(fim([0, 0, 3], [1, 1, 9]), 1); A.equal(fim([0, 0, 3], [1, 1, 3]), 2); A.equal(fim(), 2);
@@ -138,7 +138,7 @@ test('partida aleatória: dois decks válidos, nunca iguais, e todos podem sair'
   const [a, b] = R.sorteiaDois(), G = R.novaPartida(a.cl, b.cl, 9, a.deck, b.deck); A.deepEqual([...G.p[0].deck, ...G.p[0].mao.map(c => c.id)].sort(), [...a.deck].sort());
 });
 test('IA: joga e reage dentro das regras, sem ver a mão do oponente', () => {
-  for (let i = 0; i < 25; i++) { const [a, b] = R.sorteiaDois(), G = R.novaPartida(a.cl, b.cl, i, a.deck, b.deck); while (G.fim === null) { R.turnoIA(G, 6); for (const J of G.p) A.ok(J.en >= 0 && J.mao.length <= R.MAO_MAX); } A.equal(G.turno, 6); }
+  for (let i = 0; i < 25; i++) { const [a, b] = R.sorteiaDois(), G = R.novaPartida(a.cl, b.cl, i, a.deck, b.deck); while (G.fim === null) { R.turnoIA(G, 6); for (const J of G.p) A.ok(J.en >= 0 && J.mao.length <= R.MAO_MAX); } A.equal(G.turno, G.loc.length === 5 ? 7 : 6); }
 });
 
 /* ---------- traços, climas, locais ---------- */
@@ -290,7 +290,7 @@ function passoRobo(S, p) { const m = ult(S, p); if (m.feito || m.pede === 'esper
 const ateOFim = S => { for (let i = 0; i < 60 && ult(S, 0).pede !== 'fim'; i++) { passoRobo(S, 0); passoRobo(S, 1); } A.equal(ult(S, 0).pede, 'fim'); A.equal(ult(S, 1).pede, 'fim'); };
 test('rede: partidas inteiras, com placar igual e espelhado dos dois lados', () => {
   let reag = 0; for (let i = 0; i < 12; i++) {
-    const S = salaDeTeste(); ateOFim(S); const G = S.A.partida(), a = ult(S, 0).G, b = ult(S, 1).G; A.equal(G.turno, 6); A.equal(a.fim, G.fim); A.equal(b.fim, G.fim === 2 ? 2 : 1 - G.fim);
+    const S = salaDeTeste(); ateOFim(S); const G = S.A.partida(), a = ult(S, 0).G, b = ult(S, 1).G; A.equal(G.turno, G.loc.length === 5 ? 7 : 6); A.equal(a.fim, G.fim); A.equal(b.fim, G.fim === 2 ? 2 : 1 - G.fim);
     for (let l = 0; l < 3; l++) { A.equal(R.total(a, l, 0), R.total(G, l, 0)); A.equal(R.total(b, l, 0), R.total(G, l, 1)); A.equal(R.total(b, l, 1), R.total(G, l, 0)); } A.equal(R.valor(b), R.valor(G)); reag += G.hist.filter(h => /reage/.test(h.txt)).length;
   } A.ok(reag > 0);
 });
@@ -381,3 +381,10 @@ test('deck misturado: 21 cartas diferentes, várias classes e o combo com a sua 
   }
 });
 test('toda carta de classe tem a sua história', () => { for (const c of Object.values(R.CARTA)) if (c.cl && c.ty !== 'campo') A.ok(R.LENDA[c.n]?.length > 10, c.n); });
+
+test('empate em locais no turno 6: abre o quinto local e há um só turno de desempate', () => {
+  const nova = () => { const G = R.novaPartida('Humanos', 'Humanos', 9); while (G.turno < 6) { R.revelar(G, [[], []]); R.encerrar(G); } for (const L of G.loc) { L.id = 'Ruínas Silenciosas'; L.lado = [[], []]; } G.clima = null; return G; }, passa = G => { R.revelar(G, [[], []]); R.encerrar(G); };
+  let G = nova(); poe(G, 0, 0, VAZIA, 9); poe(G, 1, 1, VAZIA, 3); passa(G); A.equal(G.fim, null); A.equal(G.turno, 7); A.equal(G.loc.length, 5); A.ok(G.loc[4].rev); A.equal(new Set(G.loc.map(L => L.id)).has(G.loc[4].id), true); A.equal(G.fase, 'acao'); A.equal(R.valor(G), 2);
+  A.ok(R.partidaValida(JSON.parse(JSON.stringify(G)))); A.equal(R.iaDobra(G), false); const c = mao(G, 0, VAZIA); G.p[0].en = 9; A.equal(R.impede(G, 0, c, 4), ''); passa(G); A.notEqual(G.fim, null); A.equal(G.turno, 7);
+  G = nova(); poe(G, 0, 0, VAZIA, 9); passa(G); A.equal(G.fim, 0); A.equal(G.turno, 6); A.equal(G.loc.length, 4);
+});

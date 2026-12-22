@@ -155,6 +155,11 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 .info small{color:var(--suave);font-size:.94em}.info strong,.grade strong{color:var(--ouro)}.grade .quemq{color:var(--suave)}.amptx h3{margin:12px 0 0;font:800 17px/1.1 var(--s);color:var(--ouro)}.amptx h3+p{margin-top:2px}
 .c3d .ef{position:absolute;inset:auto 7% 13.5%;margin:0;padding:22px 6px 4px;font:600 min(4.7cqw,18px)/1.18 var(--s);text-align:center;text-shadow:0 1px 3px #000;background:linear-gradient(#0000,#0c0807e0 30%);pointer-events:none}
 
+/* quatro locais, ou cinco no desempate */
+.locais.l4{grid-template-columns:repeat(4,minmax(0,1fr))}.locais.l5{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.l5>:last-child{animation:abre .8s cubic-bezier(.2,.8,.2,1)}@keyframes abre{from{transform:scaleX(0);opacity:0}}
+.mini .f,.mini .c{min-width:21px!important;height:21px!important;line-height:21px!important;font-size:16px!important;padding:0 2px}.mini .volta{width:22px;height:22px;line-height:22px;font-size:14px}
+@media(max-width:699px){.l4 .lugar b{font-size:16px}.l5 .lugar b{font-size:14px;letter-spacing:-.01em}.l4 .lugar,.l5 .lugar{padding-inline:1px}.l5 .pt{min-width:36px}}
+
 /* história */
 .lenda{max-width:1080px;margin:auto;padding:0 16px 40px}.lenda .abre{max-width:62ch;margin:6px 0 26px;font-size:19px;line-height:1.5}.lenda .abre p{margin:0 0 12px}
 .lenda section{margin:0 0 34px}.lenda header{position:relative;border-radius:12px;overflow:hidden;min-height:230px;display:grid;align-items:end;background:#120c0a}.lenda header img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

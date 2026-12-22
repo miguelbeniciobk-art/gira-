@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.linhagens" android:versionCode="2" android:versionName="1.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.linhagens" android:versionCode="3" android:versionName="1.2">
   <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34" />
   <!-- Wi-Fi e IP -->
   <uses-permission android:name="android.permission.INTERNET" />
@@ -17,7 +17,7 @@
   <uses-feature android:name="android.hardware.wifi" android:required="false" />
   <uses-feature android:name="android.hardware.location" android:required="false" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-  <application android:label="As 21 Linhagens" android:icon="@mipmap/icone" android:theme="@style/Jogo" android:allowBackup="false" android:usesCleartextTraffic="false" android:hardwareAccelerated="true">
+  <application android:label="O Reino da Conquista" android:icon="@mipmap/icone" android:theme="@style/Jogo" android:allowBackup="false" android:usesCleartextTraffic="false" android:hardwareAccelerated="true">
     <!-- girar não recria a tela. monta.sh acrescenta "density" (Android 7), que a plataforma 23 não conhece. -->
     <activity android:name=".Tela" android:exported="true" android:launchMode="singleTask" android:screenOrientation="unspecified" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale|locale|layoutDirection" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>

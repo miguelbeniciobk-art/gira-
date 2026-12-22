@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>As 21 Linhagens</title>
-<meta name="claude:search" content="Jogo de cartas rápido em português, no estilo de Marvel Snap: três locais, seis turnos e jogadas simultâneas contra o computador. A pessoa escolhe uma de 21 classes de fantasia, cada uma com um deck de 21 cartas, e disputa campos e climas. Pinturas sombrias e realistas, com personagens em pé sobre as cartas.">
+<html lang="pt-BR"><head><meta charset="utf-8"><title>O Reino da Conquista</title>
+<meta name="claude:search" content="Jogo de cartas rápido em português, no estilo de Marvel Snap: quatro locais, seis turnos e jogadas simultâneas contra o computador. A pessoa escolhe uma de 21 classes de fantasia, cada uma com um deck de 21 cartas, e disputa campos e climas. Pinturas sombrias e realistas, com personagens em pé sobre as cartas.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14100f">
 <style>
 /* Cormorant e Alegreya Sans, licença SIL OFL 1.1 (LICENCA-OFL.txt). Só o recorte latino. */
@@ -167,6 +167,11 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 .info small{color:var(--suave);font-size:.94em}.info strong,.grade strong{color:var(--ouro)}.grade .quemq{color:var(--suave)}.amptx h3{margin:12px 0 0;font:800 17px/1.1 var(--s);color:var(--ouro)}.amptx h3+p{margin-top:2px}
 .c3d .ef{position:absolute;inset:auto 7% 13.5%;margin:0;padding:22px 6px 4px;font:600 min(4.7cqw,18px)/1.18 var(--s);text-align:center;text-shadow:0 1px 3px #000;background:linear-gradient(#0000,#0c0807e0 30%);pointer-events:none}
 
+/* quatro locais, ou cinco no desempate */
+.locais.l4{grid-template-columns:repeat(4,minmax(0,1fr))}.locais.l5{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.l5>:last-child{animation:abre .8s cubic-bezier(.2,.8,.2,1)}@keyframes abre{from{transform:scaleX(0);opacity:0}}
+.mini .f,.mini .c{min-width:21px!important;height:21px!important;line-height:21px!important;font-size:16px!important;padding:0 2px}.mini .volta{width:22px;height:22px;line-height:22px;font-size:14px}
+@media(max-width:699px){.l4 .lugar b{font-size:16px}.l5 .lugar b{font-size:14px;letter-spacing:-.01em}.l4 .lugar,.l5 .lugar{padding-inline:1px}.l5 .pt{min-width:36px}}
+
 /* história */
 .lenda{max-width:1080px;margin:auto;padding:0 16px 40px}.lenda .abre{max-width:62ch;margin:6px 0 26px;font-size:19px;line-height:1.5}.lenda .abre p{margin:0 0 12px}
 .lenda section{margin:0 0 34px}.lenda header{position:relative;border-radius:12px;overflow:hidden;min-height:230px;display:grid;align-items:end;background:#120c0a}.lenda header img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -176,8 +181,8 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 .povos h3{margin:0;color:var(--r)}.povos small{color:var(--suave);font-size:15px}.povos p{margin:5px 0 0;line-height:1.42}.lenda .fecha{max-width:62ch;font-size:19px}
 @media(min-width:1040px){.modos{grid-template-columns:repeat(5,minmax(0,1fr))}.modos:has(.ouro){grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body>
-<main id="app"><h1>As 21 Linhagens</h1></main>
-<script>if (!window.structuredClone || !Object.hasOwn) document.getElementById("app").innerHTML = "<h1>As 21 Linhagens</h1><p>Seu navegador é antigo demais para o jogo. No Android, atualize o Chrome e o Android System WebView na Play Store.</p>";</script>
+<main id="app"><h1>O Reino da Conquista</h1></main>
+<script>if (!window.structuredClone || !Object.hasOwn) document.getElementById("app").innerHTML = "<h1>O Reino da Conquista</h1><p>Seu navegador é antigo demais para o jogo. No Android, atualize o Chrome e o Android System WebView na Play Store.</p>";</script>
 <div id="aviso" role="status"></div>
 <div id="rede" role="status" hidden></div>
 <div id="destaque" hidden></div>
@@ -275,7 +280,7 @@ Tiro Perfeito|4|-|R abate|Mestra dos Arcos` },
 Fada Ladina|1|1|K Ímpeto;R caro 1
 Pirilampo Curioso|1|2|
 Colecionadora de Dentes|1|1|R barato 1
-Tecelã de Sonhos|2|2|R fere 1
+Tecelã de Sonhos|2|1|R fere 1
 Duende Trapaceiro|2|2|R empurra
 Dama das Pétalas|2|2|R fraca 2
 Cavaleiro de Libélula|3|3|K Ímpeto;R tranca
@@ -285,7 +290,7 @@ Bruxa do Cogumelo|4|4|R devolve
 Bailarina da Aurora|4|4|C viz 1
 Guardiã do Anel|5|6|K Escudo;C aqui 1
 Príncipe da Meia-Noite|5|6|R clona
-Titânea, Rainha dos Enganos|6|8|R rouba 4
+Titânea, Rainha dos Enganos|6|6|R rouba 4
 Pó de Sono|2|r|R fereU 1;R tranca
 Troca de Rostos|3|r|R devolveU
 Pó de Estrelas|2|-|R aqui 1
@@ -295,7 +300,7 @@ Pegadinha Real|4|-|R rouba 6|Duende Trapaceiro` },
 Broto Teimoso|1|1|F cresce 1
 Semente Errante|1|1|K Ímpeto;R criaL 1
 Musgo Andante|1|1|
-Flor Carnívora|2|3|R mata 2
+Flor Carnívora|2|1|R mata 2
 Espinheiro|2|3|K Escudo
 Cogumelo Gigante|2|2|F cresce 1
 Dríade Paciente|3|3|R fraca 2
@@ -318,13 +323,13 @@ Cavalo-Marinho|1|1|R eu 2 clima
 Guardiã do Recife|2|1|C imune
 Lanceiro da Maré|2|1|R empurra
 Cantora de Conchas|2|1|R eu 3 clima
-Domador de Arraias|3|3|R fraca 1
+Domador de Arraias|3|4|R fraca 1
 Sacerdotisa da Espuma|3|2|C aqui 1
 Mergulhador de Elite|3|3|
 Capitão do Coral|4|3|R todos 1
 Tubarão de Guerra|4|5|K Ímpeto;R fere 2
 Profeta da Chuva|5|5|R favoravel
-Guarda Real do Abismo|5|8|K Escudo
+Guarda Real do Abismo|5|9|K Escudo
 Nerissa, Voz do Oceano|6|7|R empurra;R todos 1
 Onda de Retorno|3|r|R devolveU
 Bênção do Coral|1|-|R fraca 2
@@ -339,7 +344,7 @@ Tentáculo Errante|2|3|R fere 1
 Água-Viva Gigante|2|3|
 Peixe-Lanterna|2|2|R energia 1
 Caranguejo Titã|3|5|K Escudo
-Moreia Ancestral|3|3|R mata 3
+Moreia Ancestral|3|6|R mata 3
 Devorador de Navios|4|4|R sac 4
 Lula das Fendas|4|6|
 Baleia Fantasma|5|8|
@@ -355,17 +360,17 @@ Banquete Submerso|3|-|R energia 3|Peixe-Lanterna` },
 Víbora do Templo|1|1|K Ímpeto;R fere 1
 Encantadora de Serpentes|1|2|
 Ladrão de Escamas|1|1|R caro 1
-Dançarina Venenosa|2|2|R fere 1
+Dançarina Venenosa|2|4|R fere 1
 Coletor de Peçonha|2|2|
 Áspide Dourada|2|1|C inis 1
-Sacerdote da Muda|3|3|R limpa;R fraca 1
+Sacerdote da Muda|3|5|R limpa;R fraca 1
 Naja de Guerra|3|3|K Ímpeto;R fere 2
 Lutador de Quatro Braços|3|5|
-Medusa Exilada|4|4|R tranca
+Medusa Exilada|4|5|R tranca
 Basilisco|4|4|R mata 4
 Rainha das Areias|5|5|R chuva 1
 Constritora Imperial|5|7|K Escudo;R fere 2
-Vashtra, Mãe das Presas|6|8|C inis 2
+Vashtra, Mãe das Presas|6|9|C inis 2
 Cuspe Ácido|1|r|R fereU 2
 Troca de Pele|2|r|R limpa;R aqui 1
 Nuvem Tóxica|3|-|R chuva 1
@@ -396,7 +401,7 @@ Parafuso Vivo|1|1|C por aliado 1
 Aranha de Engrenagens|1|2|R compra 1
 Pombo-Correio de Lata|1|3|K Ímpeto
 Sentinela de Latão|2|2|C imune
-Mecânico-Chefe|2|2|R fraca 2
+Mecânico-Chefe|2|4|R fraca 2
 Lampião Ambulante|2|3|
 Montador Duplo|3|3|R cria 1
 Cão de Guarda a Vapor|3|4|
@@ -421,11 +426,11 @@ Gato de Sete Eras|2|3|D volta 2
 Colecionador de Minutos|3|3|R compra 1
 Viajante Perdida|3|4|R barato 2
 Guarda do Pêndulo|3|4|K Escudo
-Astrônoma do Fim|4|4|R favoravel
+Astrônoma do Fim|4|3|R favoravel
 Eco do Futuro|4|4|R clona
 Paradoxo Vivo|5|4|F cresce 3
 Juiz das Eras|5|7|
-Aeon, Guardião das Horas|6|8|R revive
+Aeon, Guardião das Horas|6|7|R revive
 Rebobinar|3|r|R devolveU
 Instante Congelado|2|r|R fereU 2;R tranca
 Envelhecer|2|-|R fere 3
@@ -437,14 +442,14 @@ Camponesa Corajosa|1|1|R cria 1
 Escudeiro|1|1|C por aliado 1
 Capitã da Guarda|2|1|K Escudo;R fraca 2
 Arqueiro da Torre|2|2|R fere 1
-Ferreira da Vila|2|2|
-Estandarte Real|3|2|C aqui 1
+Ferreira da Vila|2|1|
+Estandarte Real|3|1|C aqui 1
 Cavaleiro Errante|3|2|K Ímpeto
-Médica de Campo|3|3|R limpa;R fraca 1
+Médica de Campo|3|1|R limpa;R fraca 1
 General Veterano|4|3|R todos 1
 Milícia Popular|4|3|R cria 2
 Paladina da Alvorada|5|7|C imune
-Batalhão de Ferro|5|4|R criaL 2
+Batalhão de Ferro|5|1|R criaL 2
 Rainha Helena, a Unificadora|6|7|R todos 1
 Grito de Guerra|2|r|R escudo;R aqui 1
 Convocação|2|r|R cria 2
@@ -458,7 +463,7 @@ Bode de Carga|1|1|K Ímpeto;R mao 1
 Ferreiro das Profundezas|2|2|R fraca 2
 Escudeiro de Pedra|2|2|C imune
 Cervejeira|2|2|
-Joalheiro de Runas|3|4|R forte 2
+Joalheiro de Runas|3|6|R forte 2
 Guarda do Portão|3|4|K Escudo
 Caçadora de Trolls|3|3|R fere 2
 Mestre Armeiro|4|4|R mao 2
@@ -484,7 +489,7 @@ Pastor de Montanhas|4|6|
 Ciclope Caçador|4|5|R fere 2
 Ogro do Desfiladeiro|5|7|
 Gêmeos Trovão|5|5|R criaL 2
-Titã de Gelo|6|10|
+Titã de Gelo|6|11|
 Ymra, a Avalanche|6|9|R chuva 2
 Arremesso de Rocha|2|r|R fereU 3
 Rugido do Pico|2|r|R espinho 2
@@ -495,17 +500,17 @@ Pisão|4|-|R abate|Troll da Ponte` },
 Querubim|1|2|R fraca 1
 Mensageira Alada|1|1|K Ímpeto
 Guardião da Vela|1|1|C imune
-Sentinela Alada|2|2|C imune
+Sentinela Alada|2|1|C imune
 Cantora do Coro|2|1|C aqui 1
 Portador da Lança|2|3|K Escudo
 Curandeira Celeste|3|1|R limpa;R fraca 2
-Anjo da Guarda|3|4|C aqui 1
+Anjo da Guarda|3|3|C aqui 1
 Vingador Dourado|3|3|R eu 3 perde
-Arauto da Aurora|4|4|R favoravel
+Arauto da Aurora|4|2|R favoravel
 Trono de Asas|4|4|C viz 1
 Arcanjo da Balança|5|6|R fere 2
 Hoste Celestial|5|5|R criaL 2
-Serafiel, Lâmina da Aurora|6|8|C imune;C aqui 1
+Serafiel, Lâmina da Aurora|6|5|C imune;C aqui 1
 Luz Restauradora|1|r|R limpa;R escudo
 Escudo Sagrado|2|r|R escudos;R fraca 2
 Bênção Geral|3|-|R todos 1
@@ -515,17 +520,17 @@ Coro da Alvorada|4|-|R todos 2|Cantora do Coro` },
 Diabrete Cobrador|1|3|
 Alma Penhorada|1|2|D dor 2
 Imp Gêmeo|1|2|R cria 1
-Carrasco das Brasas|2|4|R sac 3
+Carrasco das Brasas|2|5|R sac 3
 Tentadora|2|2|R empurra
 Cão do Inferno|2|4|K Ímpeto
 Colecionador de Dívidas|3|4|R caro 2
 Cultista Fiel|3|4|D dor 2
 Devorador de Almas|3|3|C por morta 1
-Cavaleiro do Flagelo|4|5|R sac 5
+Cavaleiro do Flagelo|4|6|R sac 5
 Duquesa da Ruína|4|5|R mata 4
 Barão das Chamas|5|8|K Escudo;R fere 2
 Besta do Abismo|5|7|R sac 5
-Azhkar, Senhor dos Contratos|6|9|C por morta 2
+Azhkar, Senhor dos Contratos|6|11|C por morta 2
 Contrato de Sangue|1|-|R sac 0;R compra 2
 Fogo Infernal|2|r|R fereU 3
 Oferenda|2|r|R sac 0;R mataU 6
@@ -542,8 +547,8 @@ Múmia Guardiã|3|5|K Escudo
 Fantasma Inquieto|3|4|D volta 3
 Ladra de Túmulos|3|4|C por morta 1
 Cavaleiro da Cripta|4|7|R mata 3
-Abominação Costurada|4|4|R sac 5
-Lorde Vampiro|5|8|R rouba 3
+Abominação Costurada|4|3|R sac 5
+Lorde Vampiro|5|7|R rouba 3
 Procissão Fúnebre|5|5|R criaL 2
 Morgath, o Rei sem Túmulo|6|9|R revive;C por morta 1
 Reanimar|3|-|R revive
@@ -557,12 +562,12 @@ Kobold Tesoureiro|1|1|R energia 1
 Salamandra|1|1|
 Filhote de Brasa|2|1|R fere 1
 Guardiã do Ninho|2|1|K Escudo
-Cultista do Dragão|2|1|R barato 2
+Cultista do Dragão|2|3|R barato 2
 Draco Veloz|3|3|K Ímpeto
-Serpe Flamejante|3|1|R fere 2
+Serpe Flamejante|3|5|R fere 2
 Wyrm da Montanha|4|5|
-Dragão de Cobre|4|4|R energia 1
-Dragoa Matriarca|5|6|R chuva 1
+Dragão de Cobre|4|5|R energia 1
+Dragoa Matriarca|5|7|R chuva 1
 Dragão Ancião|5|7|
 Devorador do Sol|6|11|
 Vermithrax, o Céu em Chamas|6|8|R chuva 2
@@ -575,10 +580,10 @@ Revoada|4|-|R todos 2|Guardiã do Ninho` },
 Centelha Viva|1|1|K Ímpeto;C clima 2
 Gota Primordial|1|1|
 Sopro de Vento|1|1|K Ímpeto;R empurra
-Pedra Rolante|2|1|
+Pedra Rolante|2|2|
 Dançarina das Chamas|2|1|C clima 2
-Espírito da Geada|2|2|R tranca
-Golem de Tempestade|3|3|C clima 2
+Espírito da Geada|2|1|R tranca
+Golem de Tempestade|3|4|C clima 2
 Onda Consciente|3|3|R empurra
 Coração de Magma|3|3|R fere 2
 Ciclone|4|4|R chuva 1
@@ -599,7 +604,7 @@ Tapete Voador|2|2|K Ímpeto;R empurra
 Espírito da Lâmpada|2|2|R compra 1
 Odalisca de Vento|2|3|
 Mercador de Desejos|3|3|R barato 2
-Djinn das Dunas|3|5|
+Djinn das Dunas|3|6|
 Contadora de Histórias|3|2|C por mao 1
 Ifrit do Deserto|4|5|R fere 3
 Vizir Astuto|4|3|R clona
@@ -625,7 +630,7 @@ Gorila Ancião|4|4|C aqui 1
 Leão de Batalha|4|5|R eu 3 perde
 Mamute|5|8|K Escudo
 Alcateia da Noite|5|5|R cria 2
-Fenra, Alfa das Alfas|6|8|R todos 1
+Fenra, Alfa das Alfas|6|7|R todos 1
 Uivo da Alcateia|2|-|R aqui 1
 Bote|2|r|R fereU 3
 Rastro de Sangue|3|r|R mataU 5
@@ -635,17 +640,17 @@ Instinto Primitivo|4|-|R dobra|Rinoceronte` },
 Sapo-Morcego|1|4|
 Gosma Adaptável|1|2|F cresce 1
 Rato de Laboratório|1|1|R mao 1
-Quimera Jovem|2|1|R eu 2 perde
+Quimera Jovem|2|2|R eu 2 perde
 Homem-Peixe|2|3|
 Harpia|2|2|K Ímpeto;R empurra
 Grifo Errante|3|5|K Escudo
 Minotauro|3|3|R fere 1
 Camaleão Humano|3|2|R espelho
-Centauro Capitão|4|4|R todos 1
+Centauro Capitão|4|5|R todos 1
 Mantícora|4|4|R fere 2
 Esfinge|5|5|R compra 2
 Hidra de Três Cabeças|5|4|F cresce 3
-Kaimera, a Mil Faces|6|7|R espelho;R eu 3
+Kaimera, a Mil Faces|6|8|R espelho;R eu 3
 Mutação Forçada|2|-|R forte 3
 Enxerto|1|r|R escudo;R fraca 1
 Laboratório Secreto|2|r|R copiaU;R fereU 1
@@ -655,17 +660,17 @@ Quebra de Espécie|3|-|R rouba 5|Harpia` },
 Formiga Operária|1|2|C por aliado 1
 Operária da Colmeia|1|2|R cria 1
 Besouro Couraçado|1|2|
-Vespa Ferroadora|2|3|K Ímpeto;R fere 1
+Vespa Ferroadora|2|2|K Ímpeto;R fere 1
 Casulo|2|1|D volta 4
-Aranha Tecelã|2|3|R tranca
-Louva-Deus Ceifador|3|3|R sac 4
-Zangão|3|4|R criaL 1
+Aranha Tecelã|2|1|R tranca
+Louva-Deus Ceifador|3|2|R sac 4
+Zangão|3|3|R criaL 1
 Escaravelho Dourado|3|3|K Escudo
-Centopeia Gigante|4|3|C por aliado 1
+Centopeia Gigante|4|2|C por aliado 1
 Mariposa Lunar|4|4|C aqui 1
 Nuvem de Gafanhotos|5|4|R cria 3
-Escorpião Imperador|5|7|R fere 2
-Xil'Tha, a Rainha-Mãe|6|7|R criaL 1;C viz 1
+Escorpião Imperador|5|3|R fere 2
+Xil'Tha, a Rainha-Mãe|6|6|R criaL 1;C viz 1
 Metamorfose|2|-|R fraca 3
 Nuvem de Ferrões|2|r|R espinho 2
 Feromônio|2|r|R cria 1;R aqui 1
@@ -676,11 +681,12 @@ Enxame Total|4|-|R todos 2|Zangão` },
 // Arquétipos de referência: decks mistos de 21 cartas que orientam o equilíbrio e que a IA também usa.
 const ARQUETIPOS = [
   { n: 'Controle', cl: 'Elfos', al: 'Nagas', d: 'Enfraquecer, reagir e vencer com poucas cartas grandes.', deck: ['Batedora do Musgo', 'Víbora do Templo', 'Guarda da Copa', 'Dançarina Venenosa', 'Duelista de Marfim', 'Naja de Guerra', 'Mestra dos Arcos', 'Basilisco', 'Medusa Exilada', 'Guardião do Bosque', 'Rainha das Areias', 'Ilyra, a Última Flecha', 'Vashtra, Mãe das Presas', 'Flecha Sussurrante', 'Emboscada Verde', 'Cuspe Ácido', 'Canto da Seiva', 'Chuva de Mil Flechas', 'Tiro Perfeito', 'Mordida Fatal', 'Névoa'] },
-  { n: 'Invocação rápida', cl: 'Insetoides', al: 'Humanos', d: 'Encher a mesa cedo e fortalecer o grupo.', deck: ['Formiga Operária', 'Operária da Colmeia', 'Rainha Helena, a Unificadora', 'Camponesa Corajosa', 'Escudeiro', 'Cavaleiro Errante', 'Vespa Ferroadora', 'Capitã da Guarda', 'Zangão', 'Estandarte Real', 'Escaravelho Dourado', 'Centopeia Gigante', 'General Veterano', 'Milícia Popular', 'Batalhão de Ferro', "Xil'Tha, a Rainha-Mãe", 'Feromônio', 'Carga Final', 'Praga', 'Enxame Total', 'Escorpião Imperador'] },
+  { n: 'Invocação rápida', cl: 'Insetoides', al: 'Humanos', d: 'Encher a mesa cedo e fortalecer o grupo.', deck: ['Formiga Operária', 'Operária da Colmeia', 'Rainha Helena, a Unificadora', 'Camponesa Corajosa', 'Escudeiro', 'Cavaleiro Errante', 'Vespa Ferroadora', 'Capitã da Guarda', 'Zangão', 'Estandarte Real', 'Escaravelho Dourado', 'Centopeia Gigante', 'Ferreira da Vila', 'Milícia Popular', 'Batalhão de Ferro', "Xil'Tha, a Rainha-Mãe", 'Feromônio', 'Carga Final', 'Praga', 'Nuvem de Ferrões', 'Escorpião Imperador'] },
 ];
 </script>
 <script>
 // Motor de regras, sem tela. G é JSON puro.
+const LOCAIS = 4, EXTRA = LOCAIS + 1; // locais da partida; com empate no turno 6 abre mais um e há um turno de desempate
 const TURNOS = 6, VAGAS = 4, MAO_MAX = 9, VANTAGEM = 1;
 const MANA_EXTRA = 2, COMPRA = 2; // mana do turno = turno + MANA_EXTRA; cartas compradas por turno
 const CLASSE = {}, CARTA = {};
@@ -780,7 +786,7 @@ function forca(G, l, p, c) {
     else if (e.op === 'morta') n += e.n * G.p[p].mortas; else if (e.op === 'mao') n += e.n * G.p[p].mao.length;
     else if (e.op === 'clima' && G.clima) n += e.n; else if (e.op === 'so' && meu.length === 1) n += e.n; else if (e.op === 'cheio' && meu.length >= vagas(L)) n += e.n;
   }
-  for (let k = 0; k < 3; k++) for (const x of G.loc[k].lado[p]) if (x !== c) for (const e of CARTA[x.id].ef) if (e.q === 'C' && (k === l ? e.op === 'aqui' : e.op === 'viz')) n += e.n;
+  for (let k = 0; k < G.loc.length; k++) for (const x of G.loc[k].lado[p]) if (x !== c) for (const e of CARTA[x.id].ef) if (e.q === 'C' && (k === l ? e.op === 'aqui' : e.op === 'viz')) n += e.n;
   if (!imune) for (const x of seu) for (const e of CARTA[x.id].ef) if (e.q === 'C' && e.op === 'inis') n -= e.n;
   if (G.clima && !abrigada(L)) {
     const k = climaCl(G.cl[p], G.clima), ganha = Math.max(0, k); let perde = Math.max(0, -k);
@@ -818,7 +824,7 @@ function total(G, l, p) {
 }
 function placar(G) {
   let v = [0, 0], t = [0, 0];
-  for (let l = 0; l < 3; l++) { const a = total(G, l, 0), b = total(G, l, 1); t[0] += a; t[1] += b; if (a > b) v[0]++; if (b > a) v[1]++; }
+  for (let l = 0; l < G.loc.length; l++) { const a = total(G, l, 0), b = total(G, l, 1); t[0] += a; t[1] += b; if (a > b) v[0]++; if (b > a) v[1]++; }
   const d = v[0] - v[1] || t[0] - t[1];
   return { v, t, lider: d > 0 ? 0 : d < 0 ? 1 : 2 };
 }
@@ -844,7 +850,7 @@ function comForcas(G, faz) {
 // true se a carta ignora o efeito; um Escudo quebra ao ser usado.
 function protege(G, c) { if (tem(c, 'imune')) return true; if (!c.esc) return false; c.esc = false; anota(G, `O Escudo de ${c.id} quebra.`); return true; }
 function compra(G, p, n) { while (n-- > 0) { const J = G.p[p]; if (!J.deck.length || J.mao.length >= MAO_MAX) return; J.mao.push(nova(G, J.deck.shift())); } }
-function onde(G, c) { for (let l = 0; l < 3; l++) for (const p of [0, 1]) if (G.loc[l].lado[p].includes(c)) return { l, p }; return null; }
+function onde(G, c) { for (let l = 0; l < G.loc.length; l++) for (const p of [0, 1]) if (G.loc[l].lado[p].includes(c)) return { l, p }; return null; }
 function da(G, p, c, n) {
   if (!c || n <= 0) return;
   if (tr(G, p, 'Anões') && !G.p[p].forjou) { n++; G.p[p].forjou = true; }
@@ -861,7 +867,7 @@ const pior = (G, l, p, L) => L.reduce((a, c) => !a || forca(G, l, p, c) < forca(
 const melhor = (G, l, p, L) => L.reduce((a, c) => !a || forca(G, l, p, c) > forca(G, l, p, a) ? c : a, null);
 function noJogo(G, p, menos, sinal, clima) { // a mais forte (1) ou mais fraca (-1) em jogo; efeitos de clima pulam o Abrigo
   let r = null, v = 0;
-  for (let l = 0; l < 3; l++) for (const c of G.loc[l].lado[p]) { if (c === menos || (clima && abrigada(G.loc[l]))) continue; const f = forca(G, l, p, c) * sinal; if (!r || f > v) { r = c; v = f; } }
+  for (let l = 0; l < G.loc.length; l++) for (const c of G.loc[l].lado[p]) { if (c === menos || (clima && abrigada(G.loc[l]))) continue; const f = forca(G, l, p, c) * sinal; if (!r || f > v) { r = c; v = f; } }
   return r;
 }
 function destroi(G, c) {
@@ -895,7 +901,7 @@ const reveladas = (G, l, p) => G.revel[1 - p].filter(x => x.l === l).map(x => G.
 const ultima = (G, l, p) => reveladas(G, l, p).pop();
 const sai = (G, l, q, x) => { G.loc[l].lado[q] = G.loc[l].lado[q].filter(y => y !== x); };
 function mover(G, l, q, x) {
-  const para = [0, 1, 2].filter(k => k !== l && livre(G, k, q)); if (!x || !para.length || protege(G, x)) return;
+  const para = G.loc.map((_, i) => i).filter(k => k !== l && livre(G, k, q)); if (!x || !para.length || protege(G, x)) return;
   sai(G, l, q, x); G.loc[para[sorte(G, para.length)]].lado[q].push(x);
 }
 function devolver(G, l, q, x) {
@@ -918,7 +924,7 @@ const FAZ = {
   sac(G, l, p, c, n) { const x = pior(G, l, p, G.loc[l].lado[p].filter(x => x !== c && !tem(x, 'imune') && !x.esc)); if (x && destroi(G, x) && n) da(G, p, c, n); },
   compra(G, l, p, c, n) { compra(G, p, n); },
   cria(G, l, p, c, n) { while (n--) poe(G, l, p, nova(G, CLASSE[CARTA[c.id].cl].ficha)); },
-  criaL(G, l, p, c, n) { for (let k = 0; k < 3; k++) if (k !== l) poe(G, k, p, nova(G, CLASSE[CARTA[c.id].cl].ficha, n)); },
+  criaL(G, l, p, c, n) { for (let k = 0; k < G.loc.length; k++) if (k !== l) poe(G, k, p, nova(G, CLASSE[CARTA[c.id].cl].ficha, n)); },
   tranca(G, l, p) { G.loc[l].tranca[1 - p] = G.turno + 1; },
   empurra(G, l, p) { mover(G, l, 1 - p, melhor(G, l, 1 - p, G.loc[l].lado[1 - p].filter(x => !tem(x, 'imune')))); },
   devolve(G, l, p) { devolver(G, l, 1 - p, pior(G, l, 1 - p, G.loc[l].lado[1 - p].filter(x => !tem(x, 'imune')))); },
@@ -964,7 +970,7 @@ function impede(G, p, c, l, plano = []) {
 }
 // Combos que dá para fazer agora: a carta de combo com a criatura dela já na mesa ou no plano, ou as duas na mão, com mana e local livre para ambas.
 function combosProntos(G, p, plano = []) {
-  const mao = G.p[p].mao.filter(x => !plano.some(y => y.uid === x.uid)), cabe = (c, pl) => [0, 1, 2].find(l => !impede(G, p, c, l, pl));
+  const mao = G.p[p].mao.filter(x => !plano.some(y => y.uid === x.uid)), cabe = (c, pl) => G.loc.map((_, i) => i).find(l => !impede(G, p, c, l, pl));
   return mao.filter(c => CARTA[c.id].ty === 'combo').map(c => {
     if (cabe(c, plano) !== undefined) return [c];
     const q = mao.find(x => x.id === CARTA[c.id].req), l = q && cabe(q, plano);
@@ -1055,7 +1061,7 @@ function muda(G, p, c, l) {
   const foto = () => JSON.stringify([S.clima, S.loc.map((L, k) => [L.lado, total(S, k, 0), total(S, k, 1), fim ? 0 : L.tranca]), fim ? 0 : [S.p.map(x => [x.mao, x.extra]), J.deck.length]]);
   const a = foto(); revela(S, p, structuredClone(c), l); return foto() !== a;
 }
-const reacoes = (G, p) => G.p[p].mao.flatMap(c => [0, 1, 2].filter(l => podeReagir(G, p, c, l)).map(l => ({ uid: c.uid, l })));
+const reacoes = (G, p) => G.p[p].mao.flatMap(c => G.loc.map((_, i) => i).filter(l => podeReagir(G, p, c, l)).map(l => ({ uid: c.uid, l })));
 function reagir(G, p, r, quadro = semQuadro) {
   const c = r && G.p[p].mao.find(x => x.uid === r.uid); if (!c || !podeReagir(G, p, c, r.l)) return false;
   G.p[p].en -= custo(G, p, c); G.p[p].mao = G.p[p].mao.filter(x => x !== c); G.reagiu[p] = true;
@@ -1064,6 +1070,9 @@ function reagir(G, p, r, quadro = semQuadro) {
 function encerrar(G, quadro = semQuadro) {
   if (G.fase !== 'reacao') return;
   comForcas(G, () => fimTurno(G)); quadro(G, { fim: true });
+  if (G.turno === TURNOS && G.loc.length === LOCAIS) { const s = placar(G); if (s.v[0] === s.v[1]) { // empate em locais: abre o quinto e joga-se mais um turno
+    const T = embaralha(G, Object.keys(CAMPOS).filter(n => !G.loc.some(x => x.id === n))); G.loc.push(novoLocal(T[0])); anota(G, `Empate de ${s.v[0]} a ${s.v[1]} em locais: abre o quinto local e há um turno de desempate.`); return comForcas(G, () => inicio(G));
+  } }
   if (G.turno >= TURNOS) { const s = placar(G); G.fim = s.lider; G.fase = 'fim'; anota(G, `Fim da partida: ${s.v[0]} a ${s.v[1]} em locais, ${s.t[0]} a ${s.t[1]} em força.`); return; }
   comForcas(G, () => inicio(G));
 }
@@ -1080,7 +1089,7 @@ function fimTurno(G) {
       if (t.op === 'fereForte') tiraF(G, p, melhor(G, l, 1 - p, I), t.n);
       if (t.op === 'fereFraca') tiraF(G, p, pior(G, l, 1 - p, I), t.n);
       if (t.op === 'escudo') { const x = pior(G, l, p, M.filter(c => !c.esc && !tem(c, 'imune'))); if (x) x.esc = true; }
-      if (t.op === 'mana' && G.turno < TURNOS) G.p[p].extra += t.n;
+      if (t.op === 'mana') G.p[p].extra += t.n;
       if (t.op === 'larva' && G.turno === t.n) poe(G, l, p, nova(G, 'Larva'));
     }
   }
@@ -1088,10 +1097,10 @@ function fimTurno(G) {
     if (tr(G, p, 'Silvanos')) da(G, p, noJogo(G, p, null, -1), 1);
     if (tr(G, p, 'Nagas')) tiraF(G, p, noJogo(G, 1 - p, null, 1), 1);
     if (tr(G, p, 'Anjos')) { const x = G.loc.flatMap(L => L.lado[p]).filter(c => c.m < 0).sort((a, b) => a.m - b.m)[0]; if (x) x.m = 0; }
-    if (tr(G, p, 'Animalescos')) for (let l = 0; l < 3; l++) if (total(G, l, p) < total(G, l, 1 - p)) da(G, p, melhor(G, l, p, G.loc[l].lado[p]), 1);
+    if (tr(G, p, 'Animalescos')) for (let l = 0; l < G.loc.length; l++) if (total(G, l, p) < total(G, l, 1 - p)) da(G, p, melhor(G, l, p, G.loc[l].lado[p]), 1);
   }
   if (G.clima === 'Sol Pleno') for (const p of [0, 1]) da(G, p, noJogo(G, p, null, -1, true), 1);
-  const expostas = [0, 1, 2].filter(l => !abrigada(G.loc[l])).flatMap(l => [0, 1].flatMap(p => G.loc[l].lado[p].map(c => ({ c, f: forca(G, l, p, c) }))));
+  const expostas = G.loc.map((_, i) => i).filter(l => !abrigada(G.loc[l])).flatMap(l => [0, 1].flatMap(p => G.loc[l].lado[p].map(c => ({ c, f: forca(G, l, p, c) }))));
   if (G.clima === 'Tempestade' && expostas.length) { const v = Math.max(...expostas.map(x => x.f)), T = expostas.filter(x => x.f === v); tiraF(G, null, T[sorte(G, T.length)].c, 1); }
   if (G.clima === 'Chuva de Meteoros' && expostas.length) tiraF(G, null, expostas[sorte(G, expostas.length)].c, 2);
 }
@@ -1099,7 +1108,7 @@ function inicio(G) {
   const T = ++G.turno;
   for (const J of G.p) { J.mirou = J.forjou = J.insistiu = J.pactuou = false; J.en = T + MANA_EXTRA + J.extra; J.extra = 0; }
   G.fase = 'acao'; G.revel = [[], []]; G.reagiu = [false, false]; G.jogadas = [[], []];
-  if (T <= 3) { G.loc[T - 1].rev = true; anota(G, `Local revelado: ${G.loc[T - 1].id}.`); }
+  const novo = T > TURNOS ? LOCAIS : T - 1; if (G.loc[novo] && !G.loc[novo].rev) { G.loc[novo].rev = true; anota(G, `Local revelado: ${G.loc[novo].id}.`); }
   if (T === 3 || T === 5) mudaClima(G, G.prev[T === 3 ? 0 : 1]);
   for (const p of [0, 1]) {
     if (tr(G, p, 'Cronomantes') && T >= 3) G.p[p].en++;
@@ -1112,12 +1121,13 @@ function inicio(G) {
   }
 }
 function embaralha(G, D) { for (let i = D.length - 1; i > 0; i--) { const j = sorte(G, i + 1); [D[i], D[j]] = [D[j], D[i]]; } return D; }
+const novoLocal = id => ({ id, rev: false, lado: [[], []], tranca: [0, 0], usou: [false, false] });
 // da e db são os decks (listas de 21 nomes); sem eles, vale o deck padrão da classe.
 function novaPartida(a, b, seed, da = CLASSE[a].deck, db = CLASSE[b].deck) {
   const G = { v: 3, hist: [], seed: seed >>> 0, uid: 1, turno: 0, cl: [a, b], clima: null, prev: [], loc: [], p: [], jogadas: [[], []], fim: null, aposta: 1, dobrou: [0, 0] };
   for (let i = 0; i < 5; i++) sorte(G, 2);
   const w = embaralha(G, Object.keys(CLIMAS)); G.prev = [w[0], w[1]];
-  G.loc = embaralha(G, Object.keys(CAMPOS)).slice(0, 3).map(id => ({ id, rev: false, lado: [[], []], tranca: [0, 0], usou: [false, false] }));
+  G.loc = embaralha(G, Object.keys(CAMPOS)).slice(0, LOCAIS).map(novoLocal);
   for (const d of [da, db]) G.p.push({ deck: embaralha(G, [...d]), mao: [], en: 0, extra: 0, cem: [], mortas: 0 });
   compra(G, 0, 3); compra(G, 1, 3); inicio(G); return G;
 }
@@ -1125,8 +1135,9 @@ function novaPartida(a, b, seed, da = CLASSE[a].deck, db = CLASSE[b].deck) {
 /* ---------- oponente ---------- */
 function chance(G, p) { // estimativa de vitória, de 0 a 1
   if (G.fim !== null) return G.fim === p ? 1 : G.fim === 2 ? .5 : 0;
-  const k = 1.5 + (TURNOS - G.turno) * 1.3, w = [0, 1, 2].map(l => 1 / (1 + Math.exp((total(G, l, 1 - p) - total(G, l, p)) / k)));
-  return w[0] * w[1] + w[0] * w[2] + w[1] * w[2] - 2 * w[0] * w[1] * w[2];
+  const k = 1.5 + Math.max(0, TURNOS - G.turno) * 1.3, w = G.loc.map((_, l) => 1 / (1 + Math.exp((total(G, l, 1 - p) - total(G, l, p)) / k)));
+  let D = [1]; for (const x of w) { const N = Array(D.length + 1).fill(0); D.forEach((q, i) => { N[i] += q * (1 - x); N[i + 1] += q * x; }); D = N; } // chance de vencer 0, 1, 2… locais; empate vale metade
+  return D.reduce((s, q, i) => s + q * (i * 2 > w.length ? 1 : i * 2 === w.length ? .5 : 0), 0);
 }
 // Cópia da partida com só o que o jogador p pode saber: da mão inimiga fica o tamanho, e o acaso usa outra semente.
 function vista(G, p, seed) {
@@ -1143,7 +1154,7 @@ function planoIA(G, p, amostras = 45) {
     S.p[p].en -= gasto(G, p, plano); const guardada = J.mao.some(c => CARTA[c.id].ty === 'reação' && custo(S, p, c) <= S.p[p].en) ? .025 : 0;
     for (const x of u) revela(S, p, x.c, x.l);
     fimTurno(S);
-    for (let l = 0; l < 3; l++) { c0 += (total(S, l, p) - total(S, l, 1 - p)) * .006; if (S.turno < 5 && S.loc[l].tranca[1 - p]) c0 += .02; }
+    for (let l = 0; l < G.loc.length; l++) { c0 += (total(S, l, p) - total(S, l, 1 - p)) * .006; if (S.turno < 5 && S.loc[l].tranca[1 - p]) c0 += .02; }
     if (S.prev && (S.turno === 2 || S.turno === 4) && plano.some(x => CARTA[G.p[p].mao.find(y => y.uid === x.uid).id].ty === 'clima')) c0 -= .05; // o clima previsto já vai trocar no próximo turno
     return chance(S, p) + c0 + guardada + (S.turno < TURNOS ? J.mao.length * .012 + J.extra * .025 + J.mao.reduce((s, c) => s + c.b * .002 - c.c * .01, 0) - S.p[1 - p].mao.length * .01 : 0);
   };
@@ -1151,7 +1162,7 @@ function planoIA(G, p, amostras = 45) {
   for (let i = 0; i < amostras; i++) {
     const plano = [];
     for (let k = 0; k < 6; k++) {
-      const op = []; for (const c of G.p[p].mao) if (!plano.some(x => x.uid === c.uid)) for (let l = 0; l < 3; l++) if (!impede(G, p, c, l, plano)) op.push({ uid: c.uid, l, w: 1 + CARTA[c.id].cost });
+      const op = []; for (const c of G.p[p].mao) if (!plano.some(x => x.uid === c.uid)) for (let l = 0; l < G.loc.length; l++) if (!impede(G, p, c, l, plano)) op.push({ uid: c.uid, l, w: 1 + CARTA[c.id].cost });
       if (!op.length) break;
       let r = sorte(base, op.reduce((s, o) => s + o.w, 0)); const o = op.find(o => (r -= o.w) < 0) || op[0]; plano.push({ uid: o.uid, l: o.l });
       const n = nota(plano); if (n > bn) { bn = n; best = [...plano]; }
@@ -1163,7 +1174,7 @@ function planoIA(G, p, amostras = 45) {
 function reacaoIA(G, p) {
   const op = reacoes(G, p); if (!op.length) return null;
   const nota = x => [11, 5003, 90001, 700027].reduce((s, seed) => { // média de alguns acasos possíveis
-    const S = vista(G, p, seed); if (x) reagir(S, p, x); fimTurno(S); let d = 0; for (let l = 0; l < 3; l++) d += total(S, l, p) - total(S, l, 1 - p); return s + chance(S, p) + d * .006;
+    const S = vista(G, p, seed); if (x) reagir(S, p, x); fimTurno(S); let d = 0; for (let l = 0; l < G.loc.length; l++) d += total(S, l, p) - total(S, l, 1 - p); return s + chance(S, p) + d * .006;
   }, 0) / 4;
   let best = null, bn = nota(null) + (G.turno < TURNOS ? .02 : 1e-9);
   for (const x of op) { const n = nota(x); if (n > bn) { bn = n; best = x; } }
@@ -1198,14 +1209,14 @@ function acerta(salvo, G, fuga) {
 const inteiro = (n, a = 0, b = 1e9) => Number.isInteger(n) && n >= a && n <= b, temNo = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
 function partidaValida(G, terminada) { // uma partida salva só volta se cada campo fizer sentido
   try {
-    const bool = x => typeof x === 'boolean', lista = f => x => Array.isArray(x) && x.every(f), par = f => x => lista(f)(x) && x.length === 2, local = x => inteiro(x, 0, 2), txt = x => typeof x === 'string' && !/[<>&]/.test(x);
+    const bool = x => typeof x === 'boolean', lista = f => x => Array.isArray(x) && x.every(f), par = f => x => lista(f)(x) && x.length === 2, local = x => inteiro(x, 0, G.loc.length - 1), txt = x => typeof x === 'string' && !/[<>&]/.test(x);
     const carta = c => inteiro(c.uid, 1) && temNo(CARTA, c.id) && [c.b, c.m, c.c].every(n => inteiro(n, -999, 9999)) && bool(c.esc);
     return !!(G.v === 3 && (terminada ? inteiro(G.fim, 0, 2) && G.fase === 'fim' && G.pago === true && inteiro(G.mudou) : G.fim === null && !G.pago && ['acao', 'reacao'].includes(G.fase))
-      && inteiro(G.turno, 1, TURNOS) && inteiro(G.seed, 0, 4294967295) && inteiro(G.uid, 1) && par(k => temNo(CLASSE, k))(G.cl) && (G.clima === null || temNo(CLIMAS, G.clima)) && par(w => temNo(CLIMAS, w))(G.prev)
+      && inteiro(G.turno, 1, G.loc.length > LOCAIS ? TURNOS + 1 : TURNOS) && inteiro(G.seed, 0, 4294967295) && inteiro(G.uid, 1) && par(k => temNo(CLASSE, k))(G.cl) && (G.clima === null || temNo(CLIMAS, G.clima)) && par(w => temNo(CLIMAS, w))(G.prev)
       && par(x => inteiro(x, 0, 1))(G.dobrou) && par(bool)(G.reagiu) && par(lista(x => local(x.l) && inteiro(x.uid, 1)))(G.revel) && par(lista(x => local(x.l)))(G.jogadas)
-      && G.loc.length === 3 && G.loc.every(L => ehLocal(L.id) && bool(L.rev) && par(lista(c => carta(c) && !CARTA[c.id].magia))(L.lado) && L.lado.every(x => x.length <= VAGAS) && par(x => inteiro(x, 0, 9))(L.tranca) && par(bool)(L.usou))
+      && [LOCAIS, EXTRA].includes(G.loc.length) && G.loc.every(L => ehLocal(L.id) && bool(L.rev) && par(lista(c => carta(c) && !CARTA[c.id].magia))(L.lado) && L.lado.every(x => x.length <= VAGAS) && par(x => inteiro(x, 0, 9))(L.tranca) && par(bool)(L.usou))
       && par(J => lista(id => temNo(CARTA, id))(J.deck) && lista(carta)(J.mao) && J.mao.length <= MAO_MAX && lista(x => temNo(CARTA, x.id) && inteiro(x.b, -999, 9999))(J.cem) && inteiro(J.en, 0, 99) && inteiro(J.extra, 0, 99) && inteiro(J.mortas))(G.p)
-      && lista(h => inteiro(h.t, 0, TURNOS) && [0, 1, null].includes(h.p) && txt(h.txt))(G.hist) && (G.nomeOp === undefined || txt(G.nomeOp)));
+      && lista(h => inteiro(h.t, 0, TURNOS + 1) && [0, 1, null].includes(h.p) && txt(h.txt))(G.hist) && (G.nomeOp === undefined || txt(G.nomeOp)));
   } catch { return false; }
 }
 // Aceita qualquer coisa vinda do navegador e devolve um salvo utilizável. res = última partida terminada ainda na tela.
@@ -2450,11 +2461,11 @@ const Rede = (() => {
     const G = montaVisao(m.G, hist); if (!G) return null; const q = [];
     for (const x of m.q) {
       if (!objeto(x) || !objeto(x.i) || !inteiro(x.n, 0, hist.length)) return null; const i = x.i, V = montaVisao(x.G, hist.slice(0, x.n)); if (!V) return null;
-      if (sim(i.fim)) q.push({ i: { fim: true }, G: V }); else if (temNo(CARTA, i.id) && [0, 1].includes(i.p) && inteiro(i.l, 0, 2)) q.push({ i: { p: i.p, id: i.id, l: i.l, reacao: sim(i.reacao) }, G: V }); else return null;
+      if (sim(i.fim)) q.push({ i: { fim: true }, G: V }); else if (temNo(CARTA, i.id) && [0, 1].includes(i.p) && inteiro(i.l, 0, EXTRA - 1)) q.push({ i: { p: i.p, id: i.id, l: i.l, reacao: sim(i.reacao) }, G: V }); else return null;
     }
     return { t: 'estado', passo: m.passo, pede: m.pede, feito: sim(m.feito), opFeito: sim(m.opFeito), ligado: sim(m.ligado), rev: [sim(m.rev?.[0]), sim(m.rev?.[1])], novo: ['dobrou', 'opDobrou', 'semAlvo'].includes(m.novo) ? m.novo : '', G, q };
   }
-  const jogada = x => objeto(x) && inteiro(x.uid, 1) && inteiro(x.l, 0, 2) ? { uid: x.uid, l: x.l } : null;
+  const jogada = x => objeto(x) && inteiro(x.uid, 1) && inteiro(x.l, 0, EXTRA - 1) ? { uid: x.uid, l: x.l } : null;
   function leDeck(m) { // null = inválido
     if (m.aleatorio === true) return { aleatorio: true }; if (m.misto === true) return { misto: true };
     if (!temNo(CLASSE, m.cl) || !(m.al === '' || (temNo(CLASSE, m.al) && m.al !== m.cl)) || !Array.isArray(m.ids) || m.ids.length !== DECK_N || !m.ids.every(id => temNo(CARTA, id))) return null;
@@ -2604,9 +2615,9 @@ function poeFiguras() {
 function arruma() {
   if (!$('.mesa')) return; const lug = [...app.querySelectorAll('.lugar')], L = $('.locais'); L.style.removeProperty('--hl'); L.style.setProperty('--hl', Math.max(...lug.map(e => e.offsetHeight)) + 'px');
   const lados = [...app.querySelectorAll('.lado')], W = lados[0].clientWidth, H = Math.min(...lados.map(e => e.clientHeight));
-  for (const e of lados) { // sempre com lugar para 4 cartas, em 2 x 2 ou no formato que couber melhor: assim as cartas não mudam de tamanho
-    const n = Math.max(VAGAS, e.children.length); let m = { w: 0 }; for (let c = 2; c <= 4; c++) { const w = Math.min(W / c, H / Math.ceil(n / c) / 1.2, 150); if (w > m.w + 1) m = { w, c }; } if (e.children.length === 1) m = { w: Math.min(W * .78, H / 1.2, 150, m.w * 1.45), c: 1 };
-    e.style.setProperty('--w', Math.floor(m.w - 4) + 'px'); e.classList.toggle('comnome', m.w >= 84); e.style.setProperty('--larg', Math.floor(m.w) * m.c + 2 + 'px');
+  for (const e of lados) { // até 2 cartas ficam grandes; de 3 em diante vale o formato que couber melhor
+    const n = e.children.length <= 2 ? 2 : Math.max(VAGAS, e.children.length); let m = { w: 0 }; for (let c = 1; c <= 4; c++) { const w = Math.min(W / c, H / Math.ceil(n / c) / 1.2, 150); if (w > m.w + 1) m = { w, c }; } if (e.children.length === 1) m = { w: Math.min(W * .78, H / 1.2, 150, m.w * 1.45), c: 1 };
+    e.style.setProperty('--w', Math.floor(m.w - 4) + 'px'); e.classList.toggle('comnome', m.w >= 84); e.classList.toggle('mini', m.w < 54); e.style.setProperty('--larg', Math.floor(m.w) * m.c + 2 + 'px');
   }
   const M = $('.mao'), C = [...M.children], w = Math.min(M.clientHeight / 1.2 - 8, 124), passo = C.length > 1 ? Math.min(w + 8, (M.clientWidth - w - 8) / (C.length - 1)) : 0, x0 = (M.clientWidth - w - passo * (C.length - 1)) / 2;
   C.forEach((e, i) => { e.style.width = w + 'px'; e.style.left = x0 + i * passo + 'px'; e.style.setProperty('--z', i + 1); }); M.classList.toggle('junta', passo < w * .8);
@@ -2622,7 +2633,7 @@ const cabeca = (tit, sub, volta) => `<div class="topo"><div><h1>${tit}</h1><p>${
 function menu() { G = null; ({ inicio: telaInicial, construtor, galeria, historia, dois: telaDois })[vista](); }
 function telaInicial() {
   const leque = ['Vermithrax, o Céu em Chamas', 'Serafiel, Lâmina da Aurora', 'Ghorruum, o Fundo do Mar', 'Ilyra, a Última Flecha', 'Azhkar, Senhor dos Contratos'];
-  app.innerHTML = cabeca('As 21 Linhagens', 'Três locais, seis turnos e um clima que muda tudo.') + `<div class="inicio"><div class="leque" aria-hidden="true">${leque.map(id => `<div><span class="quadro">${Arte.url(id) ? `<img src="${Arte.url(id)}" alt="">` : img(id)}<b>${id}</b></span></div>`).join('')}</div>
+  app.innerHTML = cabeca('O Reino da Conquista', 'Quatro locais, seis turnos e um clima que muda tudo.') + `<div class="inicio"><div class="leque" aria-hidden="true">${leque.map(id => `<div><span class="quadro">${Arte.url(id) ? `<img src="${Arte.url(id)}" alt="">` : img(id)}<b>${id}</b></span></div>`).join('')}</div>
   <div class="modos">${salvo.G ? '<button class="ouro" data-a="voltar"><b>Continuar partida</b><span>Volta ao turno em que você parou</span></button>' : ''}
   <button data-a="aleatoria"><b>Partida aleatória</b><span>O jogo sorteia o seu deck e o do oponente</span></button>
   <button data-a="misto"><b>Cartas misturadas</b><span>Os dois decks vêm com cartas de todas as classes, sorteadas</span></button>
@@ -2696,13 +2707,13 @@ function mantemFoco(desenha) {
   focoGuardado = e ? null : chave; if (e) e.focus({ preventScroll: true });
 }
 function regras() {
-  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 3 locais. No fim, quem tiver mais força em 2 locais vence.</li><li>Jogue quantas cartas a sua mana pagar. Você começa com 3 de mana e ganha 1 a mais por turno, até 8. O que sobra não acumula. A cada turno você compra 2 cartas e guarda até ${MAO_MAX} na mão.</li><li>Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Mudou de ideia? Toque na carta que você pôs, arraste-a de volta ou use Recolher. Isso vale só para as cartas do turno atual: depois de Confirmar jogada, elas ficam na mesa até o fim.</li><li>O relógio dá 10 segundos nos turnos 1 a 5 e 20 segundos no turno 6. Quando zera, vale o que estiver na mesa. Contra o computador, ele para enquanto você lê uma carta.</li><li>Toque em um local para ver o campo de batalha: seus personagens de costas e os inimigos de frente.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Combo: jogue a criatura pedida e a carta de combo, no mesmo turno se quiser. Quando dá para fazer um, as cartas brilham na sua mão.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Todo deck tem o terreno da própria classe: jogue-o para trocar um local e dar vantagem às suas cartas ali.</li><li>Um campo de família dá +1 às cartas dessa família. Com o clima certo, vira um Fenômeno: mais +3 no local para quem tiver uma carta da família ali.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li><li>Para ver uma carta grande, em 3D e com o verso, toque nela na mesa ou segure o dedo nela na mão.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
+  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 4 locais. No fim, vence quem tiver mais força em mais locais. Se der empate, abre o quinto local e há um turno 7 de desempate; se ainda empatar, decide a força total.</li><li>Jogue quantas cartas a sua mana pagar. Você começa com 3 de mana e ganha 1 a mais por turno, até 8. O que sobra não acumula. A cada turno você compra 2 cartas e guarda até ${MAO_MAX} na mão.</li><li>Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Mudou de ideia? Toque na carta que você pôs, arraste-a de volta ou use Recolher. Isso vale só para as cartas do turno atual: depois de Confirmar jogada, elas ficam na mesa até o fim.</li><li>O relógio dá 10 segundos nos turnos 1 a 5 e 20 segundos no turno 6. Quando zera, vale o que estiver na mesa. Contra o computador, ele para enquanto você lê uma carta.</li><li>Toque em um local para ver o campo de batalha: seus personagens de costas e os inimigos de frente.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Combo: jogue a criatura pedida e a carta de combo, no mesmo turno se quiser. Quando dá para fazer um, as cartas brilham na sua mão.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Todo deck tem o terreno da própria classe: jogue-o para trocar um local e dar vantagem às suas cartas ali.</li><li>Um campo de família dá +1 às cartas dessa família. Com o clima certo, vira um Fenômeno: mais +3 no local para quem tiver uma carta da família ali.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li><li>Para ver uma carta grande, em 3D e com o verso, toque nela na mesa ou segure o dedo nela na mão.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
 }
 
 /* ---------- partida ---------- */
 function jogo(S = G, revel = null) { mantemFoco(() => desenhaJogo(S, revel)); }
 function desenhaJogo(S, revel) {
-  const T = [0, 1, 2], c = sel && S.p[0].mao.find(x => x.uid === sel), agora = {}, J = S.p[0], acabou = S.fim !== null && !ocupado, reag = S.fase === 'reacao' && !ocupado, par = S.fim !== null || ocupado, livre0 = J.en - gasto(S, 0, plano), pode = reag ? reacoes(S, 0) : [];
+  const T = S.loc.map((_, l) => l), c = sel && S.p[0].mao.find(x => x.uid === sel), agora = {}, J = S.p[0], acabou = S.fim !== null && !ocupado, reag = S.fase === 'reacao' && !ocupado, par = S.fim !== null || ocupado, livre0 = J.en - gasto(S, 0, plano), pode = reag ? reacoes(S, 0) : [];
   const van = vence(S.cl[0], S.cl[1]), comb = par || reag ? [] : combosProntos(S, 0, plano), brilha = new Set(comb.flat().map(x => x.uid)), aguarda = !!net && net.aguarda && !revel, tranc = L => L.tranca[0] === S.turno && !ocupado && S.fim === null;
   const carta = (l, p, x) => { const f = forca(S, l, p, x), cl = !(x.uid in antes) ? 'novo' : antes[x.uid] !== f ? 'muda' : ''; agora[x.uid] = f; return peca(x, f, { dif: x.uid in antes ? f - antes[x.uid] : 0, cls: cl, at: `data-info="${x.id}" data-f="${f}"` }); };
   const magiaPl = x => cartaH(x.id, { base: x.b, custo: custo(S, 0, x), cls: 'plano', at: `data-tira="${x.uid}"` });
@@ -2710,13 +2721,13 @@ function desenhaJogo(S, revel) {
   <div class="barra"><div class="quem"><div class="av">${retrato(S.cl[1])}</div><div class="tq"><b>${S.nomeOp || S.cl[1]}</b><small>${S.p[1].mao.length} na mão${S.dobrou[1] ? ', dobrou' : ''}</small></div></div>
   <button class="aposta" data-a="dobra" ${S.dobrou[0] || par || S.turno >= TURNOS ? 'disabled' : ''}>${valor(S)}<small>${S.dobrou[0] ? 'Dobrado' : S.turno >= TURNOS ? 'Final' : 'Dobrar'}</small></button>
   <button class="sec clima" data-a="clima"><b>${S.clima || 'Céu limpo'}</b><small>${S.turno < 3 ? `Turno 3: ${S.prev[0]}` : S.turno < 5 ? `Turno 5: ${S.prev[1]}` : 'Até o fim'}</small></button></div>
-  <div class="locais">${T.map(l => {
+  <div class="locais l${T.length}">${T.map(l => {
     const L = S.loc[l], a = total(S, l, 0), b = total(S, l, 1), pl = plano.filter(x => x.l === l).map(x => J.mao.find(y => y.uid === x.uid)).filter(Boolean), fen = fenomeno(S, L), ok = c && !par && (reag ? pode.some(r => r.uid === c.uid && r.l === l) : !impede(S, 0, c, l, plano));
     return `<div class="local ${ok ? 'alvo' : ''} ${tranc(L) ? 'tranc' : ''} ${L.rev ? 'cen' : ''}" ${L.rev ? `style="--cen:url('${Arte.cenario(L.id)}');--chao:url('${Arte.cenario(L.id, 'chao')}')"` : ''} data-l="${l}"><div class="lado ini">${L.lado[1].map(x => carta(l, 1, x)).join('')}</div>
-    <div class="meio"><span class="pt a ${b > a ? 'g' : ''}">${b}</span><button class="lugar" data-loc="${l}"><span class="im">${L.rev ? img(L.id) : ''}</span><b>${L.rev ? L.id : 'Oculto'}</b><span class="tx">${tranc(L) ? 'Trancado para você neste turno' : L.rev ? (fen ? `${fen}! ` : '') + (CURTO[L.id] || `${TERRENO[L.id].cl}: ${TERRENO[L.id].curto}`) : `Aparece no turno ${l + 1}`}</span></button><span class="pt b ${a > b ? 'g' : ''}">${a}</span></div>
+    <div class="meio"><span class="pt a ${b > a ? 'g' : ''}">${b}</span><button class="lugar" data-loc="${l}"><span class="im">${L.rev ? img(L.id) : ''}</span><b>${L.rev ? L.id : 'Oculto'}</b><span class="tx">${tranc(L) ? 'Trancado para você neste turno' : L.rev ? (fen ? `${fen}! ` : '') + (CURTO[L.id] || `${TERRENO[L.id].cl}: ${TERRENO[L.id].curto}`) : `Turno ${l + 1}`}</span></button><span class="pt b ${a > b ? 'g' : ''}">${a}</span></div>
     <div class="lado">${L.lado[0].map(x => carta(l, 0, x)).join('')}${pl.map(x => CARTA[x.id].magia ? magiaPl(x) : peca(x, x.b, { custo: custo(S, 0, x), cls: 'plano', at: `data-tira="${x.uid}"` })).join('')}</div></div>`;
   }).join('')}</div>
-  <div class="painel">${previa(S)}<div class="info" aria-live="polite">${revel || (aguarda ? '<b>Esperando o oponente.</b> Sua escolha já foi enviada.' : '') || (!info && reag ? `<b>Reagir?</b> Você tem ${J.en} de mana sobrando. Escolha uma Reação acesa e um local aceso, ou siga sem reagir.` : '') || (info ? `${info.erro ? `<span class="x">${info.erro}</span> ` : ''}<b>${info.id}.</b> ${CARTA[info.id] && !info.txt ? `<small>${fichaCurta(info.id)}.</small> <strong>O que faz:</strong> ` : ''}${info.txt || descreve(info.id)}` : `<b>Turno ${S.turno} de ${TURNOS}.</b> ${plano.length && !par ? `Você já pôs ${plano.length} ${plano.length === 1 ? 'carta' : 'cartas'}. Mudou de ideia? Toque na carta com ✕ para ela voltar à mão. ` : S.turno === 1 && !par ? 'Toque em uma carta e depois em um local. Gaste até ' + J.en + ' de mana. ' : ''}${comb.length ? `<b class="cb">Combo pronto:</b> ${comb[0].map(x => x.id).join(' e ')}. ` : ''}${van ? `Sua classe tem vantagem: +${VANTAGEM} em cada local.` : S.cl[0] === S.cl[1] ? 'Sem vantagem de classe.' : `O oponente tem vantagem: +${VANTAGEM} em cada local.`} <b>${CLASSE[S.cl[0]].traco}:</b> ${CLASSE[S.cl[0]].tt}`)}</div>${info && CARTA[info.id] && !revel ? '<button class="sec ver" data-a="ampliar">Ver carta</button>' : ''}</div>
+  <div class="painel">${previa(S)}<div class="info" aria-live="polite">${revel || (aguarda ? '<b>Esperando o oponente.</b> Sua escolha já foi enviada.' : '') || (!info && reag ? `<b>Reagir?</b> Você tem ${J.en} de mana sobrando. Escolha uma Reação acesa e um local aceso, ou siga sem reagir.` : '') || (info ? `${info.erro ? `<span class="x">${info.erro}</span> ` : ''}<b>${info.id}.</b> ${CARTA[info.id] && !info.txt ? `<small>${fichaCurta(info.id)}.</small> <strong>O que faz:</strong> ` : ''}${info.txt || descreve(info.id)}` : `<b>${S.turno > TURNOS ? 'Turno de desempate! Tudo ou nada no quinto local.' : `Turno ${S.turno} de ${TURNOS}.`}</b> ${plano.length && !par ? `Você já pôs ${plano.length} ${plano.length === 1 ? 'carta' : 'cartas'}. Mudou de ideia? Toque na carta com ✕ para ela voltar à mão. ` : S.turno === 1 && !par ? 'Toque em uma carta e depois em um local. Gaste até ' + J.en + ' de mana. ' : ''}${comb.length ? `<b class="cb">Combo pronto:</b> ${comb[0].map(x => x.id).join(' e ')}. ` : ''}${van ? `Sua classe tem vantagem: +${VANTAGEM} em cada local.` : S.cl[0] === S.cl[1] ? 'Sem vantagem de classe.' : `O oponente tem vantagem: +${VANTAGEM} em cada local.`} <b>${CLASSE[S.cl[0]].traco}:</b> ${CLASSE[S.cl[0]].tt}`)}</div>${info && CARTA[info.id] && !revel ? '<button class="sec ver" data-a="ampliar">Ver carta</button>' : ''}</div>
   <div class="tempo" id="tempo" role="timer" hidden><i></i><b></b></div>
   <div class="mao">${J.mao.filter(x => !plano.some(y => y.uid === x.uid)).map(x => cartaH(x.id, { base: x.b, custo: custo(S, 0, x), cls: (x.uid === sel ? 'sel1 ' : '') + (brilha.has(x.uid) ? 'comb ' : '') + (!par && (reag ? !pode.some(r => r.uid === x.uid) : !brilha.has(x.uid) && semLugar(S, x)) ? 'nao' : ''), at: `data-mao="${x.uid}"` })).join('')}</div>
   <div class="pe">${reag ? `<button class="fim passa" data-a="fim">Não reagir</button>${net ? '<button class="sec" data-a="fugir">Sair</button>' : ''}<span class="en" aria-label="Mana ${livre0}">${livre0}</span><span class="janela">Janela de reação</span>`
@@ -2732,7 +2743,7 @@ const CURTO = { 'Floresta Ancestral': 'Fim do turno: a mais fraca ganha +1.', 'F
 let telaLarga = matchMedia('(min-width:1040px) and (min-height:560px)'); telaLarga.addEventListener?.('change', () => { if (G && !ocupado) jogo(); });
 function previa(S) { if (!telaLarga.matches) return ''; const id = info && (CARTA[info.id] || ehLocal(info.id) || CLIMAS[info.id]) ? info.id : CLASSE[S.cl[0]].deck[13], u = Arte.url(id); return `<div class="previa">${u ? `<img src="${u}" alt="">` : img(id)}</div>`; }
 function historico(S) {
-  let t = 0; return (S.hist || []).map(h => `${h.t !== t ? `<h4>Turno ${t = h.t}</h4>` : ''}<p class="${h.p === 0 ? 'eu' : h.p === 1 ? 'ele' : ''}">${h.p === null ? '' : /^re(vela|age)/.test(h.txt) ? `<b>${h.p ? 'Oponente' : 'Você'}</b> ` : `<b>${h.p ? 'Do oponente' : 'Sua'}:</b> `}${h.txt.startsWith('Força: ') ? h.txt.slice(7) : h.txt}</p>`).join('');
+  let t = 0; return (S.hist || []).map(h => `${h.t !== t ? `<h4>${(t = h.t) > TURNOS ? 'Desempate' : `Turno ${t}`}</h4>` : ''}<p class="${h.p === 0 ? 'eu' : h.p === 1 ? 'ele' : ''}">${h.p === null ? '' : /^re(vela|age)/.test(h.txt) ? `<b>${h.p ? 'Oponente' : 'Você'}</b> ` : `<b>${h.p ? 'Do oponente' : 'Sua'}:</b> `}${h.txt.startsWith('Força: ') ? h.txt.slice(7) : h.txt}</p>`).join('');
 }
 const frags = n => `${n} ${n === 1 ? 'fragmento' : 'fragmentos'}`;
 async function aviso(t, ms = 1000) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); await espera(ms); a.classList.remove('on'); }
@@ -2830,11 +2841,11 @@ async function fechaTurno(rea, segue) { // etapas 2 e 3: reações e fim do turn
   acerta(salvo, G);
   salvarG(); if (!await anima(q, r, de)) return;
   ocupado = false; jogo(); if (G.fim !== null) return resultado();
-  await aviso(G.clima !== clima ? `Turno ${G.turno}: ${G.clima}` : `Turno ${G.turno}`, 900);
+  await aviso(G.clima !== clima ? `Turno ${G.turno}: ${G.clima}` : G.turno > TURNOS ? 'Empate! Abriu o quinto local' : `Turno ${G.turno}`, 900);
 }
 // Tela de fim de partida: a lendária de quem venceu e o placar de cada local.
 function telaFim({ t, tom, extra, botoes }) {
-  const pl = placar(G), cls = G.nula ? [] : G.fim === 2 ? [0, 1] : [G.fim], len = cls.map(p => CLASSE[G.cl[p]].deck[13]), ops = [0, 1, 2].map(l => { const a = total(G, l, 0), b = total(G, l, 1); return `<li class="${a > b ? 'eu' : b > a ? 'ele' : ''}"><span class="lo">${G.loc[l].rev ? G.loc[l].id : 'Local oculto'}</span><b>${a}</b><span class="x">${a > b ? 'Seu' : b > a ? 'Do oponente' : 'Empatado'}</span><b>${b}</b></li>`; }).join('');
+  const pl = placar(G), cls = G.nula ? [] : G.fim === 2 ? [0, 1] : [G.fim], len = cls.map(p => CLASSE[G.cl[p]].deck[13]), ops = G.loc.map((_, l) => { const a = total(G, l, 0), b = total(G, l, 1); return `<li class="${a > b ? 'eu' : b > a ? 'ele' : ''}"><span class="lo">${G.loc[l].rev ? G.loc[l].id : 'Local oculto'}</span><b>${a}</b><span class="x">${a > b ? 'Seu' : b > a ? 'Do oponente' : 'Empatado'}</span><b>${b}</b></li>`; }).join('');
   abre(`<div class="fimbg n${len.length}" aria-hidden="true">${len.map(id => `<div>${Arte.url(id) ? `<img src="${Arte.url(id)}" alt="">` : img(id)}</div>`).join('')}</div><div class="fimtx"><h2>${t}</h2>${len.length ? `<p class="venc">${G.fim === 2 ? 'Nenhuma linhagem cedeu.' : `${len[0]}${G.fim === 0 ? ' honra a sua linhagem.' : ' fica com o campo.'}`}</p>` : ''}
   <ul class="placar"><li class="cab"><span class="lo">Locais ${pl.v[0]} a ${pl.v[1]}</span><b>Você</b><span class="x"></span><b>Oponente</b></li>${ops}<li class="soma"><span class="lo">Força total</span><b>${pl.t[0]}</b><span class="x"></span><b>${pl.t[1]}</b></li></ul>${pl.v[0] === pl.v[1] && G.fim !== 2 && !G.nula && !G.fugiu && !G.opFugiu ? '<p>Empate em locais: decide a força total.</p>' : ''}${extra}<div class="ac">${botoes}</div></div>`, 'fimd ' + tom);
 }
@@ -2844,7 +2855,7 @@ function resultado() {
   telaFim({ t: G.fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota', tom: G.fugiu ? 'fuga' : g ? 'vit' : G.fim === 2 ? 'emp' : 'der', extra: saldo(G.fim === 2 ? 0 : G.mudou), botoes: `<button data-a="${['aleatoria', 'misto'].includes(G.modo) ? G.modo : 'jogar'}">Jogar de novo</button><button class="sec" data-a="menu">Tela inicial</button><button class="sec" data-a="fecha">Ver a mesa</button>` });
 }
 // Motivo para nenhum local aceitar a carta agora; '' se pelo menos um aceita.
-const semLugar = (S, c) => { const e = impede(S, 0, c, undefined, plano); if (e) return e; const L = [0, 1, 2].map(l => impede(S, 0, c, l, plano)); return L.every(Boolean) ? 'Não há lugar para esta carta: seus locais estão cheios ou trancados.' : ''; };
+const semLugar = (S, c) => { const e = impede(S, 0, c, undefined, plano); if (e) return e; const L = S.loc.map((_, l) => impede(S, 0, c, l, plano)); return L.every(Boolean) ? 'Não há lugar para esta carta: seus locais estão cheios ou trancados.' : ''; };
 const motivo = c => G.fase !== 'reacao' ? semLugar(G, c) : CARTA[c.id].ty !== 'reação' ? 'Agora só Reações.' : reacoes(G, 0).some(r => r.uid === c.uid) ? '' : custo(G, 0, c) > G.p[0].en ? 'Falta mana para esta carta.' : 'Esta reação não tem alvo agora.';
 function tenta(uid, l) {
   const c = G.p[0].mao.find(x => x.uid === uid); if (!c || ocupado) return;
@@ -2901,7 +2912,7 @@ async function trata(m) {
   net.aguarda = m.pede === 'espera' || (m.feito && m.pede !== 'fim'); ocupado = net.aguarda; if (m.pede === 'reacao' && novo) reagDesde = Date.now(); jogo();
   if (m.pede === 'fim') return resultadoRede();
   if (m.novo === 'opDobrou') aviso('O oponente dobrou a aposta!', 1200); else if (m.novo === 'dobrou') aviso('Aposta dobrada!', 900); else if (m.novo === 'semAlvo') aviso('Sua reação ficou sem alvo e voltou para a mão', 1600);
-  else if (outra) aviso(`${G.cl[0]} contra ${G.cl[1]}`, 1300); else if (m.pede === 'reacao' && novo) aviso('Quer reagir?', 800); else if (turno !== G.turno) aviso(G.clima !== clima ? `Turno ${G.turno}: ${G.clima}` : `Turno ${G.turno}`, 900);
+  else if (outra) aviso(`${G.cl[0]} contra ${G.cl[1]}`, 1300); else if (m.pede === 'reacao' && novo) aviso('Quer reagir?', 800); else if (turno !== G.turno) aviso(G.clima !== clima ? `Turno ${G.turno}: ${G.clima}` : G.turno > TURNOS ? 'Empate! Abriu o quinto local' : `Turno ${G.turno}`, 900);
 }
 let relogio = 0;
 function marcaQueda(caiu) { // faixa com contagem; depois de 60 s, oferece encerrar

@@ -25,7 +25,7 @@ function privada() {
 }
 const m = s => s[0].toUpperCase() + s.slice(1);
 const V = n => Object.keys(R.CLASSE).filter(x => R.vence(n, x)).join(', ');
-let md = '# As 21 Linhagens – todas as cartas\n\nGerado por `jogo/ferramentas/gerar.js` a partir de `jogo/dados.js`. Não edite à mão.\n';
+let md = '# O Reino da Conquista – todas as cartas\n\nGerado por `jogo/ferramentas/gerar.js` a partir de `jogo/dados.js`. Não edite à mão.\n';
 md += '\n## Palavras-chave\n\n' + Object.entries(R.CHAVES).map(([k, v]) => `- **${k}:** ${v}`).join('\n') + '\n';
 for (const k of Object.values(R.CLASSE)) md += `\n## ${k.i + 1}. ${k.n}\n\n${k.estilo}. Família ${R.FAMILIAS[k.f].n}. Clima bom: ${k.fav}. Clima ruim: ${k.hos}.\n\n**${k.traco}:** ${k.tt}\n\n**Vence:** ${V(k.n)}\n\n| Carta | Tipo | Custo | Força | Texto |\n|---|---|---|---|---|\n` +
   k.deck.map(id => { const c = R.CARTA[id]; return `| ${id} | ${m(c.ty)} | ${c.cost} | ${c.magia ? '–' : c.p} | ${c.req ? `Precisa de ${c.req} em jogo. ` : ''}${c.txt || 'Sem efeito, só força.'} |`; }).join('\n') + '\n';
