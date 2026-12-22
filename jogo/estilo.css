@@ -77,3 +77,4 @@ select{font:700 16px 'Alegreya Sans',sans-serif;min-height:44px;border-radius:12
 dialog{border:0;border-radius:20px;background:var(--fundo2);color:var(--ink);padding:22px;width:min(460px,92vw);max-height:88vh;overflow:auto}dialog::backdrop{background:#1d0410b0}
 dialog .gr{width:150px;margin:0 auto 14px}dialog .gr .n{font-size:17px}dialog p{margin:8px 0}dialog .ac{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}dialog ol{padding-left:20px;margin:10px 0}dialog li{margin:6px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.dif{opacity:1}}
+.pe .passa{flex:0 1 auto;order:-1}.janela{flex:1;text-align:right;color:var(--ouro);font-weight:700}dialog h2:focus{outline:none}

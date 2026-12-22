@@ -11,7 +11,7 @@ Ao fim do turno 6, vence quem tiver mais força em mais locais. Se houver empate
 1. **Início:** a mana passa a ser igual ao número do turno, mais os bônus. Cada jogador compra 1 carta. Nos turnos 1, 2 e 3, um local é revelado. Nos turnos 3 e 5, o clima previsto entra.
 2. **Ação:** os dois jogam cartas ao mesmo tempo, sem ver a jogada do outro. Reações não podem ser jogadas aqui.
 3. **Revelação:** quem está ganhando revela primeiro (sorteio, se empatado). Cartas com Ímpeto dos dois lados vêm antes de todas as outras.
-4. **Janela de reação:** se sobrou mana e há na mão uma Reação que possa pagar e que tenha alvo, o jogo pergunta se o jogador quer usá-la e em qual local. É no máximo 1 por turno. A IA segue a mesma regra e decide depois do jogador.
+4. **Janela de reação:** se sobrou mana e há na mão uma Reação que possa pagar e que mude algo, o jogo pergunta se o jogador quer usá-la e em qual local. É no máximo 1 por turno. A IA segue a mesma regra e decide depois do jogador.
 5. **Fim:** resolvem os efeitos de fim de turno, de clima e de local. No turno 6, o resultado sai sozinho.
 
 A mana que sobra não passa para o turno seguinte. Mão inicial: 3 cartas, mais 1 no turno 1. Mão máxima: 8. Cabem 4 cartas por lado em cada local.
@@ -53,8 +53,9 @@ Dentro da família, a primeira vence a segunda, a segunda vence a terceira e a t
 
 ## 5. Clima e locais
 - **7 climas**, cada um com um efeito geral. A previsão dos turnos 3 e 5 aparece desde o começo.
-- **14 locais:** 7 campos de família (+1 para cartas da família) e 7 neutros. São sorteados 3 por partida.
-- **Fenômeno:** campo de família com o clima certo dá mais +3 no local para quem é da família.
+- **14 locais:** 7 campos de família e 7 neutros. São sorteados 3 por partida, sem repetir. O campo dá +1 a cada carta da família dele. Vale a família da própria carta, inclusive as da classe aliada. Um local só age depois de revelado.
+- **Fenômeno:** campo de família com o clima certo dá mais +3 no local ao lado que tiver ali ao menos uma carta da família.
+- **Sem vaga:** se o lado encher durante a revelação, a criatura volta para a mão. Com a mão cheia, vai para o cemitério.
 
 ## 6. Modos de jogo e construtor de decks
 A tela inicial oferece dois modos:
@@ -80,10 +81,12 @@ Todas as cartas podem ser vistas em uma **galeria**, com ilustração, custo, fo
 A IA sorteia entre os 21 decks de classe e os 2 arquétipos, a menos que o jogador escolha o oponente.
 
 ## 7. Aposta
-A partida vale 1 fragmento. Cada jogador pode dobrar uma vez, e o turno 6 dobra de novo. Fugir custa o valor atual da aposta.
+A partida vale 1 fragmento. Cada jogador pode dobrar uma vez, e o turno 6 dobra de novo. Fugir custa o valor atual da aposta, e começar outra partida com uma em andamento conta como fuga. Guardar a partida e sair não custa nada. Ninguém fica com menos de zero fragmentos.
 
 ## 8. Interface
 Modo escuro. Três colunas com força do jogador e da IA, efeito do local e turno em que ele aparece. Clique ou arraste para jogar. Ganho de força aparece em verde e perda em vermelho. O histórico da partida fica em um painel lateral no computador e em um painel que abre por botão no celular.
+
+**Arte:** pinturas realistas e sombrias, uma por carta. Ao abrir uma carta, na galeria ou na partida, ela aparece grande em 3D: a figura se desloca em relação ao fundo e a moldura inclina com o dedo, o mouse ou o giroscópio do celular. O giroscópio é opcional e ligado por botão.
 
 ## 9. Metas de equilíbrio
 Medidas por simulação IA contra IA: cada classe entre 44% e 56% de vitórias; quem tem vantagem de classe vence até 62%; toda carta é usada em alguma partida.

@@ -28,15 +28,15 @@ const CAMPOS = {
   'Vulcão Desperto': 'No fim do turno 5, destrói a carta mais fraca de cada lado aqui.',
   'Savana Selvagem': 'Uma carta sozinha no seu lado tem +3.',
   'Ruínas Silenciosas': 'Sem efeito.',
-  'Olho do Furacão': 'O clima vale em dobro aqui.',
+  'Olho do Furacão': 'O bônus e a perda de força que o clima dá às cartas valem em dobro aqui. Raio e meteoro não mudam.',
   'Torre dos Ecos': 'Efeitos "Ao Revelar" de cartas acontecem duas vezes aqui.',
   'Pântano Esquecido': 'Cartas têm -1 aqui.',
   'Trono Vazio': 'Quem tiver mais cartas aqui recebe +3.',
-  'Abrigo de Pedra': 'Cartas aqui não podem ser destruídas nem afetadas pelo clima.',
-  'Ponte Quebrada': 'Só cabem 2 cartas por lado.',
+  'Abrigo de Pedra': 'Cartas aqui não podem ser destruídas e ignoram todo efeito de clima.',
+  'Ponte Quebrada': 'Só cabem 2 cartas por lado. As que já estavam aqui ficam.',
 };
 const DECKS = [
-{ n: 'Elfos', f: 0, fav: 'Névoa', hos: 'Calor Abrasador', estilo: 'Precisão à distância', traco: 'Mira', tt: 'O primeiro efeito seu que tira força em cada turno tira 1 a mais.', ficha: 'Broto', c: `
+{ n: 'Elfos', f: 0, fav: 'Névoa', hos: 'Calor Abrasador', estilo: 'Precisão à distância', traco: 'Mira', tt: 'Em cada turno, a primeira carta que perder força por um efeito seu perde 1 a mais.', ficha: 'Broto', c: `
 Vigia do Orvalho|1|1|
 Batedora do Musgo|1|1|K Ímpeto;R fere 1
 Aprendiz de Arqueira|1|1|R eu 2 ini
@@ -259,10 +259,10 @@ Arsenal Completo|4|-|R todos 2|Mestre Armeiro` },
 { n: 'Gigantes', f: 3, fav: 'Nevasca', hos: 'Calor Abrasador', estilo: 'Força bruta e direta', traco: 'Passo Pesado', tt: 'Suas cartas de custo 4 ou mais têm +1 de força.', ficha: 'Pedregulho', c: `
 Gigante Bebê|1|1|
 Cabra-Montesa|1|1|R energia 1
-Eremita da Gruta|1|1|C so 3
+Eremita da Gruta|1|2|C so 3
 Atirador de Pedras|2|3|K Ímpeto;R fere 1
 Ogro Desajeitado|2|3|
-Tamboreira das Alturas|2|2|R mao 1
+Tamboreira das Alturas|2|3|R mao 1
 Troll da Ponte|3|4|K Escudo
 Guardião do Passo|3|4|C so 2
 Pastor de Montanhas|4|6|
@@ -316,7 +316,7 @@ Fogo Infernal|2|r|R fereU 3
 Oferenda|2|r|R sac 0;R mataU 6
 Portão do Inferno|3|-|R cria 3|Diabrete Cobrador
 Pacto Selado|4|-|R abate|Tentadora` },
-{ n: 'Mortos-Vivos', f: 4, fav: 'Névoa', hos: 'Sol Pleno', estilo: 'Morrer e voltar mais forte', traco: 'Insistência', tt: 'A primeira carta sua destruída em cada turno volta para sua mão com +2 de força e custando 1 a menos.', ficha: 'Ossinhos', c: `
+{ n: 'Mortos-Vivos', f: 4, fav: 'Névoa', hos: 'Sol Pleno', estilo: 'Morrer e voltar mais forte', traco: 'Insistência', tt: 'A primeira criatura sua destruída em cada turno, sem contar fichas, volta para sua mão com +2 de força e custando 1 a menos.', ficha: 'Ossinho', c: `
 Esqueleto Insone|1|2|
 Coveiro|1|1|R sac 2
 Mão Rastejante|1|2|D volta 2
@@ -360,10 +360,10 @@ Revoada|4|-|R todos 2|Guardiã do Ninho` },
 Centelha Viva|1|1|K Ímpeto;C clima 2
 Gota Primordial|1|2|
 Sopro de Vento|1|1|K Ímpeto;R empurra
-Pedra Rolante|2|1|
+Pedra Rolante|2|2|
 Dançarina das Chamas|2|1|C clima 2
-Espírito da Geada|2|1|R tranca
-Golem de Tempestade|3|3|C clima 2
+Espírito da Geada|2|2|R tranca
+Golem de Tempestade|3|4|C clima 2
 Onda Consciente|3|3|R empurra
 Coração de Magma|3|3|R fere 2
 Ciclone|4|4|R chuva 1
@@ -461,5 +461,5 @@ Enxame Total|4|-|R todos 2|Zangão` },
 // Arquétipos de referência: decks mistos de 21 cartas que orientam o equilíbrio e que a IA também usa.
 const ARQUETIPOS = [
   { n: 'Controle', cl: 'Elfos', al: 'Nagas', d: 'Enfraquecer, reagir e vencer com poucas cartas grandes.', deck: ['Batedora do Musgo', 'Víbora do Templo', 'Guarda da Copa', 'Dançarina Venenosa', 'Duelista de Marfim', 'Naja de Guerra', 'Mestra dos Arcos', 'Basilisco', 'Medusa Exilada', 'Guardião do Bosque', 'Rainha das Areias', 'Ilyra, a Última Flecha', 'Vashtra, Mãe das Presas', 'Flecha Sussurrante', 'Emboscada Verde', 'Cuspe Ácido', 'Canto da Seiva', 'Chuva de Mil Flechas', 'Tiro Perfeito', 'Mordida Fatal', 'Névoa'] },
-  { n: 'Invocação rápida', cl: 'Insetoides', al: 'Humanos', d: 'Encher a mesa cedo e fortalecer o grupo.', deck: ['Formiga Operária', 'Operária da Colmeia', 'Besouro Couraçado', 'Camponesa Corajosa', 'Escudeiro', 'Recruta da Muralha', 'Vespa Ferroadora', 'Capitã da Guarda', 'Zangão', 'Estandarte Real', 'Escaravelho Dourado', 'Centopeia Gigante', 'Mariposa Lunar', 'General Veterano', 'Nuvem de Gafanhotos', "Xil'Tha, a Rainha-Mãe", 'Feromônio', 'Grito de Guerra', 'Praga', 'Enxame Total', 'Calor Abrasador'] },
+  { n: 'Invocação rápida', cl: 'Insetoides', al: 'Humanos', d: 'Encher a mesa cedo e fortalecer o grupo.', deck: ['Formiga Operária', 'Operária da Colmeia', 'Besouro Couraçado', 'Camponesa Corajosa', 'Escudeiro', 'Recruta da Muralha', 'Vespa Ferroadora', 'Capitã da Guarda', 'Zangão', 'Estandarte Real', 'Escaravelho Dourado', 'Centopeia Gigante', 'Mariposa Lunar', 'Milícia Popular', 'Nuvem de Gafanhotos', "Xil'Tha, a Rainha-Mãe", 'Feromônio', 'Grito de Guerra', 'Praga', 'Enxame Total', 'Calor Abrasador'] },
 ];

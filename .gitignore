@@ -5,3 +5,10 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Arte com foto pessoal, chaves de assinatura e saídas do app: nunca vão para o repositório
+/jogo/privado/
+*.keystore
+*.jks
+*.apk
+/jogo/android/build/

@@ -83,6 +83,7 @@ select{font:700 16px 'Alegreya Sans',sans-serif;min-height:44px;border-radius:12
 dialog{border:0;border-radius:20px;background:var(--fundo2);color:var(--ink);padding:22px;width:min(460px,92vw);max-height:88vh;overflow:auto}dialog::backdrop{background:#1d0410b0}
 dialog .gr{width:150px;margin:0 auto 14px}dialog .gr .n{font-size:17px}dialog p{margin:8px 0}dialog .ac{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}dialog ol{padding-left:20px;margin:10px 0}dialog li{margin:6px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.dif{opacity:1}}
+.pe .passa{flex:0 1 auto;order:-1}.janela{flex:1;text-align:right;color:var(--ouro);font-weight:700}dialog h2:focus{outline:none}
 </style></head><body>
 <main id="app"><h1>As 21 Linhagens</h1></main>
 <div id="aviso" role="status"></div>
@@ -118,15 +119,15 @@ const CAMPOS = {
   'Vulcão Desperto': 'No fim do turno 5, destrói a carta mais fraca de cada lado aqui.',
   'Savana Selvagem': 'Uma carta sozinha no seu lado tem +3.',
   'Ruínas Silenciosas': 'Sem efeito.',
-  'Olho do Furacão': 'O clima vale em dobro aqui.',
+  'Olho do Furacão': 'O bônus e a perda de força que o clima dá às cartas valem em dobro aqui. Raio e meteoro não mudam.',
   'Torre dos Ecos': 'Efeitos "Ao Revelar" de cartas acontecem duas vezes aqui.',
   'Pântano Esquecido': 'Cartas têm -1 aqui.',
   'Trono Vazio': 'Quem tiver mais cartas aqui recebe +3.',
-  'Abrigo de Pedra': 'Cartas aqui não podem ser destruídas nem afetadas pelo clima.',
-  'Ponte Quebrada': 'Só cabem 2 cartas por lado.',
+  'Abrigo de Pedra': 'Cartas aqui não podem ser destruídas e ignoram todo efeito de clima.',
+  'Ponte Quebrada': 'Só cabem 2 cartas por lado. As que já estavam aqui ficam.',
 };
 const DECKS = [
-{ n: 'Elfos', f: 0, fav: 'Névoa', hos: 'Calor Abrasador', estilo: 'Precisão à distância', traco: 'Mira', tt: 'O primeiro efeito seu que tira força em cada turno tira 1 a mais.', ficha: 'Broto', c: `
+{ n: 'Elfos', f: 0, fav: 'Névoa', hos: 'Calor Abrasador', estilo: 'Precisão à distância', traco: 'Mira', tt: 'Em cada turno, a primeira carta que perder força por um efeito seu perde 1 a mais.', ficha: 'Broto', c: `
 Vigia do Orvalho|1|1|
 Batedora do Musgo|1|1|K Ímpeto;R fere 1
 Aprendiz de Arqueira|1|1|R eu 2 ini
@@ -349,10 +350,10 @@ Arsenal Completo|4|-|R todos 2|Mestre Armeiro` },
 { n: 'Gigantes', f: 3, fav: 'Nevasca', hos: 'Calor Abrasador', estilo: 'Força bruta e direta', traco: 'Passo Pesado', tt: 'Suas cartas de custo 4 ou mais têm +1 de força.', ficha: 'Pedregulho', c: `
 Gigante Bebê|1|1|
 Cabra-Montesa|1|1|R energia 1
-Eremita da Gruta|1|1|C so 3
+Eremita da Gruta|1|2|C so 3
 Atirador de Pedras|2|3|K Ímpeto;R fere 1
 Ogro Desajeitado|2|3|
-Tamboreira das Alturas|2|2|R mao 1
+Tamboreira das Alturas|2|3|R mao 1
 Troll da Ponte|3|4|K Escudo
 Guardião do Passo|3|4|C so 2
 Pastor de Montanhas|4|6|
@@ -406,7 +407,7 @@ Fogo Infernal|2|r|R fereU 3
 Oferenda|2|r|R sac 0;R mataU 6
 Portão do Inferno|3|-|R cria 3|Diabrete Cobrador
 Pacto Selado|4|-|R abate|Tentadora` },
-{ n: 'Mortos-Vivos', f: 4, fav: 'Névoa', hos: 'Sol Pleno', estilo: 'Morrer e voltar mais forte', traco: 'Insistência', tt: 'A primeira carta sua destruída em cada turno volta para sua mão com +2 de força e custando 1 a menos.', ficha: 'Ossinhos', c: `
+{ n: 'Mortos-Vivos', f: 4, fav: 'Névoa', hos: 'Sol Pleno', estilo: 'Morrer e voltar mais forte', traco: 'Insistência', tt: 'A primeira criatura sua destruída em cada turno, sem contar fichas, volta para sua mão com +2 de força e custando 1 a menos.', ficha: 'Ossinho', c: `
 Esqueleto Insone|1|2|
 Coveiro|1|1|R sac 2
 Mão Rastejante|1|2|D volta 2
@@ -450,10 +451,10 @@ Revoada|4|-|R todos 2|Guardiã do Ninho` },
 Centelha Viva|1|1|K Ímpeto;C clima 2
 Gota Primordial|1|2|
 Sopro de Vento|1|1|K Ímpeto;R empurra
-Pedra Rolante|2|1|
+Pedra Rolante|2|2|
 Dançarina das Chamas|2|1|C clima 2
-Espírito da Geada|2|1|R tranca
-Golem de Tempestade|3|3|C clima 2
+Espírito da Geada|2|2|R tranca
+Golem de Tempestade|3|4|C clima 2
 Onda Consciente|3|3|R empurra
 Coração de Magma|3|3|R fere 2
 Ciclone|4|4|R chuva 1
@@ -551,20 +552,21 @@ Enxame Total|4|-|R todos 2|Zangão` },
 // Arquétipos de referência: decks mistos de 21 cartas que orientam o equilíbrio e que a IA também usa.
 const ARQUETIPOS = [
   { n: 'Controle', cl: 'Elfos', al: 'Nagas', d: 'Enfraquecer, reagir e vencer com poucas cartas grandes.', deck: ['Batedora do Musgo', 'Víbora do Templo', 'Guarda da Copa', 'Dançarina Venenosa', 'Duelista de Marfim', 'Naja de Guerra', 'Mestra dos Arcos', 'Basilisco', 'Medusa Exilada', 'Guardião do Bosque', 'Rainha das Areias', 'Ilyra, a Última Flecha', 'Vashtra, Mãe das Presas', 'Flecha Sussurrante', 'Emboscada Verde', 'Cuspe Ácido', 'Canto da Seiva', 'Chuva de Mil Flechas', 'Tiro Perfeito', 'Mordida Fatal', 'Névoa'] },
-  { n: 'Invocação rápida', cl: 'Insetoides', al: 'Humanos', d: 'Encher a mesa cedo e fortalecer o grupo.', deck: ['Formiga Operária', 'Operária da Colmeia', 'Besouro Couraçado', 'Camponesa Corajosa', 'Escudeiro', 'Recruta da Muralha', 'Vespa Ferroadora', 'Capitã da Guarda', 'Zangão', 'Estandarte Real', 'Escaravelho Dourado', 'Centopeia Gigante', 'Mariposa Lunar', 'General Veterano', 'Nuvem de Gafanhotos', "Xil'Tha, a Rainha-Mãe", 'Feromônio', 'Grito de Guerra', 'Praga', 'Enxame Total', 'Calor Abrasador'] },
+  { n: 'Invocação rápida', cl: 'Insetoides', al: 'Humanos', d: 'Encher a mesa cedo e fortalecer o grupo.', deck: ['Formiga Operária', 'Operária da Colmeia', 'Besouro Couraçado', 'Camponesa Corajosa', 'Escudeiro', 'Recruta da Muralha', 'Vespa Ferroadora', 'Capitã da Guarda', 'Zangão', 'Estandarte Real', 'Escaravelho Dourado', 'Centopeia Gigante', 'Mariposa Lunar', 'Milícia Popular', 'Nuvem de Gafanhotos', "Xil'Tha, a Rainha-Mãe", 'Feromônio', 'Grito de Guerra', 'Praga', 'Enxame Total', 'Calor Abrasador'] },
 ];
 </script>
 <script>
 // Motor de regras, sem tela. G é JSON puro.
 const TURNOS = 6, VAGAS = 4, MAO_MAX = 8, VANTAGEM = 1;
 const CLASSE = {}, CARTA = {};
+const plural = s => s.replace(/^\S+/, w => w.endsWith('m') ? w.slice(0, -1) + 'ns' : w + 's'); // Filhote de Víbora -> Filhotes de Víbora
 const ESPECIAIS = { // efeito -> texto; n é o número do efeito
   eu: n => `Recebe +${n}`, aqui: n => `Suas outras cartas aqui recebem +${n}`, todos: n => `Suas outras cartas em jogo recebem +${n}`,
   fraca: n => `Sua carta mais fraca em jogo recebe +${n}`, forte: n => `Sua carta mais forte em jogo recebe +${n}`, mao: n => `As criaturas na sua mão recebem +${n}`,
   fere: n => `A carta inimiga mais forte aqui perde ${n}`, chuva: n => `Todas as cartas inimigas aqui perdem ${n}`, praga: n => `Todas as cartas inimigas em jogo perdem ${n}`,
   mata: n => `Destrói a carta inimiga mais forte aqui com força ${n} ou menos`, abate: () => 'Destrói a carta inimiga mais forte aqui',
   sac: n => 'Destrói sua carta mais fraca aqui' + (n ? `. Se destruir, recebe +${n}` : ''), compra: n => `Compre ${n} carta${n > 1 ? 's' : ''}`,
-  cria: (n, f) => `Cria ${n} ${f} de força 1 aqui`, criaL: (n, f) => `Cria 1 ${f} de força ${n} em cada um dos outros locais`,
+  cria: (n, f) => `Cria ${n} ${n > 1 ? plural(f) : f} de força 1 aqui`, criaL: (n, f) => `Cria 1 ${f} de força ${n} em cada um dos outros locais`,
   tranca: () => 'O oponente não pode jogar aqui no próximo turno', empurra: () => 'Move a carta inimiga mais forte daqui para outro local',
   devolve: () => 'Devolve a carta inimiga mais fraca daqui para a mão do dono', energia: n => `Você tem +${n} de mana no próximo turno`,
   barato: n => `Uma carta sorteada da sua mão custa ${n} a menos`, caro: n => `Uma carta sorteada da mão inimiga custa ${n} a mais`,
@@ -597,7 +599,7 @@ function lerEfeitos(cod) {
 function textoDe(ef, ficha, magia) {
   return ef.map(e => {
     if (e.q === 'K') return e.op + '.'; if (e.op === 'imune') return 'Indestrutível.';
-    if (e.q === 'R') return (magia ? '' : 'Ao Revelar: ') + (magia ? ESPECIAIS[e.op](e.n, ficha).replace('uas outras cartas', 'uas cartas') : ESPECIAIS[e.op](e.n, ficha)) + (e.se ? ' ' + CONDS[e.se] : '') + '.';
+    if (e.q === 'R') return (magia ? '' : 'Ao Revelar: ') + (magia ? ESPECIAIS[e.op](e.n, ficha).replace('uas outras cartas', 'uas cartas') : ESPECIAIS[e.op](e.n, ficha).replace(/^(Destrói s|S)ua carta mais fra|^Sua carta mais for/, m => m.replace('ua carta', 'ua outra carta'))) + (e.se ? ' ' + CONDS[e.se] : '') + '.';
     if (e.q === 'C') return 'Constante: ' + CONTINUOS[e.op](e.n) + '.';
     if (e.q === 'F') return `No fim de cada turno, recebe +${e.n}.`;
     return e.op === 'volta' ? `Ao ser destruída, volta para sua mão com +${e.n}.` : `Ao ser destruída, suas outras cartas aqui recebem +${e.n}.`;
@@ -620,7 +622,7 @@ FAMILIAS.forEach((f, i) => { CARTA[f.campo] = { n: f.campo, ty: 'campo', fam: i,
 const reserva = (cl, al) => [...new Set([...CLASSE[cl].deck, ...(al && al !== cl ? CLASSE[al].deck : [])])];
 const DECK_N = 21;
 function erroDeck(cl, al, deck) {
-  if (deck.length !== DECK_N) return deck.length < DECK_N ? `Faltam ${DECK_N - deck.length}` : `Tire ${deck.length - DECK_N}`;
+  if (deck.length !== DECK_N) return deck.length < DECK_N ? `${DECK_N - deck.length > 1 ? 'Faltam' : 'Falta'} ${DECK_N - deck.length}` : `Tire ${deck.length - DECK_N}`;
   const R = reserva(cl, al); return new Set(deck).size !== DECK_N ? 'Há cartas repetidas' : deck.some(id => !R.includes(id)) ? 'Há cartas de outra classe' : '';
 }
 
@@ -632,7 +634,10 @@ const tr = (G, p, cl) => G.cl[p] === cl;
 const tem = (c, op) => CARTA[c.id].ef.some(e => e.q === 'C' && e.op === op);
 const famDe = n => FAMILIAS.findIndex(f => f.campo === n);
 function sorte(G, n) { G.seed = (Math.imul(G.seed, 1664525) + 1013904223) >>> 0; return Math.floor(G.seed / 4294967296 * n); }
-const vagas = L => L.id === 'Ponte Quebrada' ? 2 : VAGAS;
+const vagas = L => L.rev && L.id === 'Ponte Quebrada' ? 2 : VAGAS;
+const abrigada = L => L.rev && L.id === 'Abrigo de Pedra'; // cartas aqui ignoram todo efeito de clima e não são destruídas
+// A família é a da classe da própria carta. No deck dos Híbridos, toda carta é nativa.
+const nativa = (G, p, c, f) => CLASSE[CARTA[c.id].cl].f === f || tr(G, p, 'Híbridos');
 const climaCl = (cl, w) => (CLASSE[cl].fav === w ? 1 : 0) - (CLASSE[cl].hos === w ? 1 : 0);
 
 // Força de uma carta em jogo, com tudo o que está valendo agora.
@@ -646,17 +651,17 @@ function forca(G, l, p, c) {
   }
   for (let k = 0; k < 3; k++) for (const x of G.loc[k].lado[p]) if (x !== c) for (const e of CARTA[x.id].ef) if (e.q === 'C' && (k === l ? e.op === 'aqui' : e.op === 'viz')) n += e.n;
   if (!imune) for (const x of seu) for (const e of CARTA[x.id].ef) if (e.q === 'C' && e.op === 'inis') n -= e.n;
-  if (G.clima && L.id !== 'Abrigo de Pedra') {
-    let w = climaCl(G.cl[p], G.clima); if (G.clima === 'Nevasca' && d.cost === 1) w--;
-    if (L.id === 'Olho do Furacão') w *= 2;
-    n += imune ? Math.max(0, w) : w;
+  if (G.clima && !abrigada(L)) {
+    const k = climaCl(G.cl[p], G.clima), ganha = Math.max(0, k); let perde = Math.max(0, -k);
+    if (G.clima === 'Nevasca' && d.cost === 1) perde++;
+    n += (ganha - (imune ? 0 : perde)) * (L.rev && L.id === 'Olho do Furacão' ? 2 : 1);
   }
   if (tr(G, p, 'Gigantes') && d.cost >= 4) n++;
   if (tr(G, p, 'Krakens') && d.cost >= 5) n++;
-  if (tr(G, p, 'Insetoides') && d.ficha) n++;
+  if (tr(G, p, 'Insetoides') && c.id === CLASSE.Insetoides.ficha) n++;
   if (L.rev) {
     const f = famDe(L.id);
-    if (f >= 0 && (f === CLASSE[G.cl[p]].f || tr(G, p, 'Híbridos'))) n++;
+    if (f >= 0 && nativa(G, p, c, f)) n++;
     if (L.id === 'Fossa Abissal' && d.cost >= 5) n += 2;
     if (L.id === 'Cidadela de Ferro' && d.cost <= 2) n++;
     if (L.id === 'Savana Selvagem' && meu.length === 1) n += 3;
@@ -671,7 +676,7 @@ function total(G, l, p) {
   if (tr(G, p, 'Humanos') && M.length >= 4) n += 3;
   if (tr(G, p, 'Elementais') && G.clima && M.length) n++;
   if (L.rev && L.id === 'Trono Vazio' && M.length > L.lado[1 - p].length) n += 3;
-  if (fenomeno(G, L) && (famDe(L.id) === CLASSE[G.cl[p]].f || tr(G, p, 'Híbridos'))) n += 3;
+  if (fenomeno(G, L) && M.some(c => nativa(G, p, c, famDe(L.id)))) n += 3;
   return n;
 }
 function placar(G) {
@@ -702,19 +707,20 @@ function da(G, p, c, n) {
 function tiraF(G, por, c, n) {
   if (!c || n <= 0 || protege(G, c)) return;
   if (por !== null && tr(G, por, 'Elfos') && !G.p[por].mirou) { n++; G.p[por].mirou = true; }
-  if (G.clima === 'Calor Abrasador') n++;
+  const o = onde(G, c);
+  if (G.clima === 'Calor Abrasador' && !(o && abrigada(G.loc[o.l]))) n++;
   c.m -= n;
 }
 const pior = (G, l, p, L) => L.reduce((a, c) => !a || forca(G, l, p, c) < forca(G, l, p, a) ? c : a, null);
 const melhor = (G, l, p, L) => L.reduce((a, c) => !a || forca(G, l, p, c) > forca(G, l, p, a) ? c : a, null);
-function noJogo(G, p, menos, sinal) { // a mais forte (1) ou mais fraca (-1) em jogo
+function noJogo(G, p, menos, sinal, clima) { // a mais forte (1) ou mais fraca (-1) em jogo; efeitos de clima pulam o Abrigo
   let r = null, v = 0;
-  for (let l = 0; l < 3; l++) for (const c of G.loc[l].lado[p]) { if (c === menos) continue; const f = forca(G, l, p, c) * sinal; if (!r || f > v) { r = c; v = f; } }
+  for (let l = 0; l < 3; l++) for (const c of G.loc[l].lado[p]) { if (c === menos || (clima && abrigada(G.loc[l]))) continue; const f = forca(G, l, p, c) * sinal; if (!r || f > v) { r = c; v = f; } }
   return r;
 }
 function destroi(G, c) {
   const o = onde(G, c); if (!o) return false; const { l, p } = o, L = G.loc[l], J = G.p[p];
-  if (G.clima === 'Névoa' || (L.rev && L.id === 'Abrigo de Pedra') || protege(G, c)) return false;
+  if (G.clima === 'Névoa' || abrigada(L) || protege(G, c)) return false;
   L.lado[p] = L.lado[p].filter(x => x !== c); J.mortas++; anota(G, `${c.id} é destruída.`, p);
   const d = CARTA[c.id]; let voltou = false;
   for (const e of d.ef) if (e.q === 'D') {
@@ -728,7 +734,7 @@ function destroi(G, c) {
   if (tr(G, p, 'Demônios') && !J.pactuou) { J.pactuou = true; compra(G, p, 1); }
   if (tr(G, p, 'Insetoides')) L.lado[p].push(nova(G, 'Larva'));
   if (L.rev && L.id === 'Catedral do Crepúsculo') for (const x of L.lado[p]) da(G, p, x, 2);
-  if (G.clima === 'Lua de Sangue') da(G, p, noJogo(G, p, null, 1), 2);
+  if (G.clima === 'Lua de Sangue') da(G, p, noJogo(G, p, null, 1, true), 2);
   return true;
 }
 function mudaClima(G, w) {
@@ -794,6 +800,7 @@ const FAZ = {
 };
 
 /* ---------- jogadas ---------- */
+const campoEmJogo = (G, id) => G.loc.some(L => L.rev && L.id === id);
 const emJogo = (G, p, id) => G.loc.some(L => L.lado[p].some(c => c.id === id));
 // plano: [{uid,l}] já colocado neste turno. Devolve '' se a carta pode ir para o local l.
 function impede(G, p, c, l, plano = []) {
@@ -801,6 +808,7 @@ function impede(G, p, c, l, plano = []) {
   if (d.ty === 'reação') return 'Reações só entram depois da revelação, se sobrar mana.';
   if (custo(G, p, c) > G.p[p].en - gasto(G, p, plano.filter(x => x.uid !== c.uid))) return 'Falta mana para esta carta.';
   if (d.ty === 'combo' && !emJogo(G, p, d.req) && !outros.some(x => x.c.id === d.req)) return `Este combo precisa de ${d.req} em jogo.`;
+  if (d.ty === 'campo' && campoEmJogo(G, d.n)) return 'Este campo já está em jogo.';
   if (l === undefined) return '';
   const L = G.loc[l];
   if (L.tranca[p] === G.turno) return 'Este local está trancado para você neste turno.';
@@ -815,13 +823,21 @@ function gasto(G, p, plano) {
 function revela(G, p, c, l) {
   const L = G.loc[l], d = CARTA[c.id], q = 1 - p;
   anota(G, `${d.ty === 'reação' ? 'reage com' : 'revela'} ${d.n} em ${L.rev ? L.id : `local ${l + 1}`}.`, p);
-  if (d.ty !== 'reação') G.revel[p].push({ l, uid: c.uid });
+  if (d.magia && d.ty !== 'reação') G.revel[p].push({ l, uid: c.uid });
   if (d.ty === 'clima') mudaClima(G, d.n);
-  else if (d.ty === 'campo') { L.id = d.n; L.rev = true; }
-  else {
+  else if (d.ty === 'campo') {
+    if (campoEmJogo(G, d.n)) return anota(G, `${d.n} já está em jogo: sem efeito.`);
+    const igual = G.loc.find(x => x.id === d.n); // ainda oculto: sorteia outro para não repetir local
+    if (igual) { const T = Object.keys(CAMPOS).filter(n => !G.loc.some(x => x.id === n)); igual.id = T[sorte(G, T.length)]; }
+    L.id = d.n; L.rev = true;
+  } else {
     if (!d.magia) {
       const tinha = L.lado[p].length;
-      if (!poe(G, l, p, c)) { G.p[p].cem.push({ id: c.id, b: c.b }); return; }
+      if (!poe(G, l, p, c)) { // o lado encheu durante a revelação
+        const J = G.p[p]; if (J.mao.length < MAO_MAX) { J.mao.push(c); anota(G, `Sem vaga: ${c.id} volta para a mão.`, p); } else { J.cem.push({ id: c.id, b: c.b }); anota(G, `Sem vaga e mão cheia: ${c.id} vai para o cemitério.`, p); }
+        return;
+      }
+      G.revel[p].push({ l, uid: c.uid });
       if (tr(G, p, 'Autômatos') && tinha) da(G, p, c, 1);
     } else if (d.ty === 'combo' && !emJogo(G, p, d.req)) return; // a criatura do combo saiu de jogo antes
     const vezes = L.rev && L.id === 'Torre dos Ecos' ? 2 : 1;
@@ -833,7 +849,7 @@ function revela(G, p, c, l) {
     }
     if (tr(G, p, 'Dragões') && d.cost >= 4) tiraF(G, p, pior(G, l, q, L.lado[q]), 2);
   }
-  if (L.rev && L.id === 'Cratera Estelar' && !L.usou[p]) { L.usou[p] = true; compra(G, p, 1); }
+  if (d.ty !== 'reação' && L.rev && L.id === 'Cratera Estelar' && !L.usou[p]) { L.usou[p] = true; compra(G, p, 1); }
 }
 /* O turno tem três etapas, para a tela poder perguntar no meio:
    1. revelar(G, planos): as jogadas saem da mão e são reveladas. G.fase vira 'reacao'.
@@ -865,13 +881,20 @@ function podeReagir(G, p, c, l) {
     if (e.op === 'mataU') return tf(u) && forca(G, l, 1 - p, u) <= e.n;
     if (e.op === 'copiaU') return !!u;
     if (e.op === 'espinho') return reveladas(G, l, p).some(tf);
+    if (e.op === 'tranca') return !!u;
     if (PRECISA_ALVO.includes(e.op)) return tf(u);
     if (d.ef.some(x => PRECISA_ALVO.includes(x.op))) return false;
     if (e.op === 'cria') return livre(G, l, p);
     if (e.op === 'escudo' || e.op === 'escudos' || e.op === 'aqui') return meus.length > 0;
     if (e.op === 'fraca' || e.op === 'forte') return G.loc.some(L => L.lado[p].length);
     return e.op === 'favoravel' && G.clima !== CLASSE[G.cl[p]].fav;
-  });
+  }) && muda(G, p, c, l);
+}
+// A reação só é oferecida se mudar algo que ainda importe. Testa numa cópia, sem ver a mão inimiga.
+function muda(G, p, c, l) {
+  const S = vista(G, p, 1), J = S.p[p], fim = S.turno >= TURNOS; J.mao = J.mao.filter(x => x.uid !== c.uid);
+  const foto = () => JSON.stringify([S.clima, S.loc.map((L, k) => [L.lado, total(S, k, 0), total(S, k, 1), fim ? 0 : L.tranca]), fim ? 0 : [S.p.map(x => [x.mao, x.extra]), J.deck.length]]);
+  const a = foto(); revela(S, p, structuredClone(c), l); return foto() !== a;
 }
 const reacoes = (G, p) => G.p[p].mao.flatMap(c => [0, 1, 2].filter(l => podeReagir(G, p, c, l)).map(l => ({ uid: c.uid, l })));
 function reagir(G, p, r, quadro = semQuadro) {
@@ -898,9 +921,10 @@ function fimTurno(G) {
     if (tr(G, p, 'Anjos')) { const x = G.loc.flatMap(L => L.lado[p]).filter(c => c.m < 0).sort((a, b) => a.m - b.m)[0]; if (x) x.m = 0; }
     if (tr(G, p, 'Animalescos')) for (let l = 0; l < 3; l++) if (total(G, l, p) < total(G, l, 1 - p)) da(G, p, melhor(G, l, p, G.loc[l].lado[p]), 1);
   }
-  if (G.clima === 'Sol Pleno') for (const p of [0, 1]) da(G, p, noJogo(G, p, null, -1), 1);
-  if (G.clima === 'Tempestade') { let r = null, v = -99; for (let l = 0; l < 3; l++) for (const p of [0, 1]) for (const c of G.loc[l].lado[p]) { const f = forca(G, l, p, c); if (f > v) { v = f; r = c; } } tiraF(G, null, r, 1); }
-  if (G.clima === 'Chuva de Meteoros') { const T = G.loc.flatMap(L => [...L.lado[0], ...L.lado[1]]); if (T.length) tiraF(G, null, T[sorte(G, T.length)], 2); }
+  if (G.clima === 'Sol Pleno') for (const p of [0, 1]) da(G, p, noJogo(G, p, null, -1, true), 1);
+  const expostas = [0, 1, 2].filter(l => !abrigada(G.loc[l])).flatMap(l => [0, 1].flatMap(p => G.loc[l].lado[p].map(c => ({ c, f: forca(G, l, p, c) }))));
+  if (G.clima === 'Tempestade' && expostas.length) { const v = Math.max(...expostas.map(x => x.f)), T = expostas.filter(x => x.f === v); tiraF(G, null, T[sorte(G, T.length)].c, 1); }
+  if (G.clima === 'Chuva de Meteoros' && expostas.length) tiraF(G, null, expostas[sorte(G, expostas.length)].c, 2);
 }
 function inicio(G) {
   const T = ++G.turno;
@@ -911,6 +935,8 @@ function inicio(G) {
   for (const p of [0, 1]) {
     if (tr(G, p, 'Cronomantes') && T >= 3) G.p[p].en++;
     compra(G, p, 1); if (tr(G, p, 'Gênios') && T % 2 === 0) compra(G, p, 1);
+  }
+  for (const p of [0, 1]) { // só depois que os dois compraram
     if (tr(G, p, 'Alienígenas') && T === 4 && G.p[p].mao.length < MAO_MAX) {
       const M = G.p[1 - p].mao.filter(c => !CARTA[c.id].magia); if (M.length) { const n = nova(G, M.reduce((a, c) => c.b > a.b ? c : a).id); n.c = -1; G.p[p].mao.push(n); }
     }
@@ -933,12 +959,17 @@ function chance(G, p) { // estimativa de vitória, de 0 a 1
   const k = 1.5 + (TURNOS - G.turno) * 1.3, w = [0, 1, 2].map(l => 1 / (1 + Math.exp((total(G, l, 1 - p) - total(G, l, p)) / k)));
   return w[0] * w[1] + w[0] * w[2] + w[1] * w[2] - 2 * w[0] * w[1] * w[2];
 }
-const clone = G => { const { hist, ...r } = G; return structuredClone(r); }; // sem histórico: as simulações não anotam nada
+// Cópia da partida com só o que o jogador p pode saber: da mão inimiga fica o tamanho, e o acaso usa outra semente.
+function vista(G, p, seed) {
+  const { hist, ...r } = G, q = 1 - p, P = [...G.p];
+  P[q] = { ...G.p[q], deck: [], mao: G.p[q].mao.map((_, i) => ({ uid: -1 - i, id: 'Broto', b: 1, m: 0, c: 0, esc: false })) };
+  const S = structuredClone({ ...r, p: P }); S.seed = seed >>> 0; embaralha(S, S.p[p].deck); return S;
+}
+const iaDobra = G => !G.dobrou[1] && G.turno >= 3 && G.turno < TURNOS && chance(G, 1) > .8;
 function planoIA(G, p, amostras = 45) {
-  // Só usa o que o jogador p pode ver: a mão e o baralho inimigos ficam escondidos da simulação.
-  const base = clone(G); base.p[1 - p].mao = []; base.p[1 - p].deck = []; embaralha(base, base.p[p].deck);
+  const semente = G.uid * 7919 + G.turno * 104729 + p, base = vista(G, p, semente);
   const nota = plano => {
-    const S = structuredClone(base), J = S.p[p]; let c0 = 0;
+    const S = structuredClone(base), J = S.p[p]; S.seed = semente; let c0 = 0;
     const u = plano.map(x => ({ c: J.mao.find(y => y.uid === x.uid), l: x.l })); J.mao = J.mao.filter(c => !plano.some(x => x.uid === c.uid)); S.jogadas = [[], []];
     S.p[p].en -= gasto(G, p, plano); const guardada = J.mao.some(c => CARTA[c.id].ty === 'reação' && custo(S, p, c) <= S.p[p].en) ? .025 : 0;
     for (const x of u) revela(S, p, x.c, x.l);
@@ -960,9 +991,12 @@ function planoIA(G, p, amostras = 45) {
 }
 // Reação da IA: usa se melhorar a posição o bastante para valer a carta. null = não reage.
 function reacaoIA(G, p) {
-  const nota = x => { const S = clone(G); S.p[1 - p].mao = []; if (x) reagir(S, p, x); fimTurno(S); let d = 0; for (let l = 0; l < 3; l++) d += total(S, l, p) - total(S, l, 1 - p); return chance(S, p) + d * .006; };
+  const op = reacoes(G, p); if (!op.length) return null;
+  const nota = x => [11, 5003, 90001, 700027].reduce((s, seed) => { // média de alguns acasos possíveis
+    const S = vista(G, p, seed); if (x) reagir(S, p, x); fimTurno(S); let d = 0; for (let l = 0; l < 3; l++) d += total(S, l, p) - total(S, l, 1 - p); return s + chance(S, p) + d * .006;
+  }, 0) / 4;
   let best = null, bn = nota(null) + (G.turno < TURNOS ? .02 : 1e-9);
-  for (const x of reacoes(G, p)) { const n = nota(x); if (n > bn) { bn = n; best = x; } }
+  for (const x of op) { const n = nota(x); if (n > bn) { bn = n; best = x; } }
   return best;
 }
 // Turno inteiro de IA contra IA, para testes e simulação.
@@ -971,6 +1005,47 @@ function turnoIA(G, amostras) { revelar(G, [planoIA(G, 0, amostras), planoIA(G, 
 const PRONTOS = [...ARQUETIPOS.map(a => ({ n: a.n, cl: a.cl, al: a.al, deck: a.deck, d: a.d })), ...Object.values(CLASSE).map(k => ({ n: k.n, cl: k.n, al: '', deck: k.deck, d: k.estilo }))];
 function sorteiaDeck(menos, rnd = Math.random) { const L = PRONTOS.filter(o => o.n !== menos); return L[Math.floor(rnd() * L.length)]; }
 function sorteiaDois(rnd = Math.random) { const a = sorteiaDeck(null, rnd); return [a, sorteiaDeck(a.n, rnd)]; }
+
+/* ---------- aposta e progresso salvo ---------- */
+// Aposta: 1 fragmento; dobra para cada jogador que dobrou e dobra de novo no turno final.
+const valor = G => (1 << G.dobrou[0] + G.dobrou[1]) * (G.turno >= TURNOS ? 2 : 1);
+// Acerta os fragmentos de uma partida, uma única vez. fuga = true: conta como derrota pelo valor atual. Devolve quanto mudou.
+function acerta(salvo, G, fuga) {
+  if (G.pago || (!fuga && G.fim === null)) return 0;
+  const v = valor(G), tinha = salvo.frag; G.pago = true; if (fuga) { G.fim = 1; G.fase = 'fim'; G.fugiu = true; }
+  if (G.fim === 0) { salvo.frag += v; salvo.vit[G.cl[0]] = (salvo.vit[G.cl[0]] || 0) + 1; } else if (G.fim === 1) salvo.frag = Math.max(0, tinha - v);
+  salvo.G = null; return G.mudou = Math.abs(salvo.frag - tinha);
+}
+const inteiro = (n, a = 0, b = 1e9) => Number.isInteger(n) && n >= a && n <= b, temNo = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
+function partidaValida(G, terminada) { // uma partida salva só volta se cada campo fizer sentido
+  try {
+    const bool = x => typeof x === 'boolean', lista = f => x => Array.isArray(x) && x.every(f), par = f => x => lista(f)(x) && x.length === 2, local = x => inteiro(x, 0, 2), txt = x => typeof x === 'string' && !/[<>&]/.test(x);
+    const carta = c => inteiro(c.uid, 1) && temNo(CARTA, c.id) && [c.b, c.m, c.c].every(n => inteiro(n, -999, 9999)) && bool(c.esc);
+    return !!(G.v === 3 && (terminada ? inteiro(G.fim, 0, 2) && G.fase === 'fim' && G.pago === true && inteiro(G.mudou) : G.fim === null && !G.pago && ['acao', 'reacao'].includes(G.fase))
+      && inteiro(G.turno, 1, TURNOS) && inteiro(G.seed, 0, 4294967295) && inteiro(G.uid, 1) && par(k => temNo(CLASSE, k))(G.cl) && (G.clima === null || temNo(CLIMAS, G.clima)) && par(w => temNo(CLIMAS, w))(G.prev)
+      && par(x => inteiro(x, 0, 1))(G.dobrou) && par(bool)(G.reagiu) && par(lista(x => local(x.l) && inteiro(x.uid, 1)))(G.revel) && par(lista(x => local(x.l)))(G.jogadas)
+      && G.loc.length === 3 && G.loc.every(L => temNo(CAMPOS, L.id) && bool(L.rev) && par(lista(c => carta(c) && !CARTA[c.id].magia))(L.lado) && L.lado.every(x => x.length <= VAGAS) && par(x => inteiro(x, 0, 9))(L.tranca) && par(bool)(L.usou))
+      && par(J => lista(id => temNo(CARTA, id))(J.deck) && lista(carta)(J.mao) && J.mao.length <= MAO_MAX && lista(x => temNo(CARTA, x.id) && inteiro(x.b, -999, 9999))(J.cem) && inteiro(J.en, 0, 99) && inteiro(J.extra, 0, 99) && inteiro(J.mortas))(G.p)
+      && lista(h => inteiro(h.t, 0, TURNOS) && [0, 1, null].includes(h.p) && txt(h.txt))(G.hist) && (G.nomeOp === undefined || txt(G.nomeOp)));
+  } catch { return false; }
+}
+// Aceita qualquer coisa vinda do navegador e devolve um salvo utilizável. res = última partida terminada ainda na tela.
+function limpaSalvo(x) {
+  const o = x && typeof x === 'object' ? x : {}, S = { frag: inteiro(o.frag) ? o.frag : 0, vit: {}, cl: temNo(CLASSE, o.cl) ? o.cl : 'Dragões', op: PRONTOS.some(d => d.n === o.op) ? o.op : '', G: partidaValida(o.G) ? o.G : null, res: partidaValida(o.res, true) ? o.res : null, plano: [], decks: {} };
+  if (S.G && Array.isArray(o.plano)) S.plano = planoValido(S.G, o.plano);
+  for (const k of Object.keys(CLASSE)) {
+    if (o.vit && inteiro(o.vit[k], 1)) S.vit[k] = o.vit[k];
+    const d = o.decks && o.decks[k]; if (!d || !Array.isArray(d.ids)) continue;
+    const al = temNo(CLASSE, d.al) && d.al !== k ? d.al : '', R = reserva(k, al); S.decks[k] = { al, ids: [...new Set(d.ids)].filter(id => R.includes(id)) };
+  }
+  return S;
+}
+// Refaz um plano jogada a jogada e descarta o que não vale mais (combo sem criatura, sem mana, sem vaga).
+function planoValido(G, plano) {
+  const ok = []; if (G.fase !== 'acao') return ok;
+  for (const x of plano) { const c = x && inteiro(x.l, 0, 2) && !ok.some(y => y.uid === x.uid) && G.p[0].mao.find(y => y.uid === x.uid); if (c && !impede(G, 0, c, x.l, ok)) ok.push({ uid: x.uid, l: x.l }); }
+  return ok;
+}
 </script>
 <script>
 // Ilustrações em SVG. Luz vem da esquerda: cada forma tem base e um plano de sombra à direita.
@@ -1075,15 +1150,14 @@ function paisagem(id) {
 'use strict'; // as funções deste bloco não podem vazar e cobrir as de regras.js
 {
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg'), CH = 'linhagens-v3';
-let salvo = { frag: 0, vit: {}, cl: 'Dragões', op: '', G: null, decks: {} }; try { salvo = { ...salvo, ...JSON.parse(localStorage.getItem(CH) || '{}') }; } catch { }
+let lido = null; try { lido = JSON.parse(localStorage.getItem(CH)); } catch { }
+const salvo = limpaSalvo(lido);
 const guarda = () => { try { localStorage.setItem(CH, JSON.stringify(salvo)); } catch { } };
 let G = null, plano = [], sel = null, info = null, ocupado = false, antes = {}, rodada = 0, hist = false, vista = 'inicio', filtro = { cl: '', ty: '' }, par2 = null;
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const nomes = Object.keys(CLASSE);
-if (salvo.G && salvo.G.v !== 3) salvo.G = null;
-if (!CLASSE[salvo.cl]) salvo.cl = 'Dragões';
 // Deck salvo de cada classe principal: { al: aliada, ids: [nomes] }
-const deckDe = cl => { const d = salvo.decks[cl]; return d && Array.isArray(d.ids) ? { al: d.al, ids: d.ids.filter(id => reserva(cl, d.al).includes(id)) } : { al: '', ids: [...CLASSE[cl].deck] }; };
+const deckDe = cl => salvo.decks[cl] || { al: '', ids: [...CLASSE[cl].deck] };
 const cache = {}, img = id => (cache[id] ??= arte(id));
 
 function cartaH(id, o = {}) {
@@ -1137,14 +1211,23 @@ function mostraSorteio() {
   app.innerHTML = cabeca('Decks sorteados', `${vence(par2[0].cl, par2[1].cl) ? 'Sua classe tem vantagem' : par2[0].cl === par2[1].cl ? 'Mesma classe principal, sem vantagem' : 'O oponente tem vantagem de classe'}. Toque em uma carta para ler.`, true) + `<div class="acsort"><button data-a="comecar">Começar partida</button><button class="sec" data-a="aleatoria">Sortear de novo</button></div><div class="sorteio">${lado(par2[0], 'Você')}${lado(par2[1], 'Oponente')}</div>`; scrollTo(0, 0);
 }
 function gravaDeck(al, ids) { salvo.decks[salvo.cl] = { al, ids }; guarda(); const y = scrollY; menu(); scrollTo(0, y); }
-function abre(h) { dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); }
+function abre(h) { dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; const t = dlg.querySelector('h2'); t.tabIndex = -1; t.focus({ preventScroll: true }); }
+// Cada redesenho troca os botões: devolve o foco ao mesmo controle ou, se ele sumiu, ao próximo útil.
+let focoGuardado = null;
+function mantemFoco(desenha) {
+  const a = document.activeElement, k = a && app.contains(a) && ['mao', 'tira', 'loc', 'a', 'info'].find(k => a.dataset[k] !== undefined), chave = k ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : focoGuardado;
+  desenha(); if (!chave) return;
+  const e = [chave, ...(ocupado ? [] : ['.local.alvo .lugar', '.mao .carta:not(.nao)', '.fim'])].map(s => $(s)).find(x => x && !x.disabled);
+  focoGuardado = e ? null : chave; if (e) e.focus({ preventScroll: true });
+}
 function regras() {
-  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 3 locais. No fim, quem tiver mais força em 2 locais vence.</li><li>Sua mana é igual ao número do turno e não acumula. Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Um campo de família dá +1 às cartas dela. Com o clima certo, vira um Fenômeno e dá mais +3 no local.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
+  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 3 locais. No fim, quem tiver mais força em 2 locais vence.</li><li>Sua mana é igual ao número do turno e não acumula. Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Um campo de família dá +1 às cartas dessa família. Com o clima certo, vira um Fenômeno: mais +3 no local para quem tiver uma carta da família ali.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
 }
 
 /* ---------- partida ---------- */
-function jogo(S = G, revel = null) {
-  const T = [0, 1, 2], c = sel && S.p[0].mao.find(x => x.uid === sel), agora = {}, J = S.p[0], reag = S.fase === 'reacao' && !ocupado, par = S.fim !== null || ocupado, livre0 = J.en - gasto(S, 0, plano), pode = reag ? reacoes(S, 0) : [];
+function jogo(S = G, revel = null) { mantemFoco(() => desenhaJogo(S, revel)); }
+function desenhaJogo(S, revel) {
+  const T = [0, 1, 2], c = sel && S.p[0].mao.find(x => x.uid === sel), agora = {}, J = S.p[0], acabou = S.fim !== null && !ocupado, reag = S.fase === 'reacao' && !ocupado, par = S.fim !== null || ocupado, livre0 = J.en - gasto(S, 0, plano), pode = reag ? reacoes(S, 0) : [];
   const van = vence(S.cl[0], S.cl[1]);
   const carta = (l, p, x) => { const f = forca(S, l, p, x), cl = !(x.uid in antes) ? 'novo' : antes[x.uid] !== f ? 'muda' : ''; agora[x.uid] = f; return cartaH(x.id, { f, semCusto: true, esc: x.esc, dif: x.uid in antes ? f - antes[x.uid] : 0, cls: cl, at: `data-info="${x.id}"` }); };
   app.innerHTML = `<div class="mesa ${hist ? 'comhist' : ''}"><div class="jogo ${reag ? 'reagindo' : ''}"><div class="ceu">${S.clima ? svg(fundo(CLIMA_ART[S.clima][0], '#3a0d22')) : ''}</div>
@@ -1159,7 +1242,9 @@ function jogo(S = G, revel = null) {
   }).join('')}</div>
   <div class="info" aria-live="polite">${revel || (!info && reag ? `<b>Reagir?</b> Você tem ${J.en} de mana sobrando. Escolha uma Reação acesa e um local aceso, ou siga sem reagir.` : '') || (info ? `<b>${info.id}.</b> ${info.txt || descreve(info.id)} ${info.erro ? `<span class="x">${info.erro}</span>` : ''}` : `<b>Turno ${S.turno} de ${TURNOS}.</b> ${van ? `Sua classe tem vantagem: +${VANTAGEM} em cada local.` : S.cl[0] === S.cl[1] ? 'Sem vantagem de classe.' : `O oponente tem vantagem: +${VANTAGEM} em cada local.`} <b>${CLASSE[S.cl[0]].traco}:</b> ${CLASSE[S.cl[0]].tt}`)}</div>
   <div class="mao">${J.mao.filter(x => !plano.some(y => y.uid === x.uid)).map(x => cartaH(x.id, { base: x.b, custo: custo(S, 0, x), cls: (x.uid === sel ? 'sel1 ' : '') + (!par && (reag ? !pode.some(r => r.uid === x.uid) : impede(S, 0, x, undefined, plano)) ? 'nao' : ''), at: `data-mao="${x.uid}"` })).join('')}</div>
-  <div class="pe"><button class="sec" data-a="fugir" ${par ? 'disabled' : ''}>Fugir</button><button class="sec bhist" data-a="hist">Histórico</button><span class="en" aria-label="Mana ${livre0}">${par ? S.turno : livre0}</span><button class="fim" data-a="fim" ${par ? 'disabled' : ''}>${reag ? 'Não reagir' : 'Encerrar turno'}</button></div></div>
+  <div class="pe">${reag ? `<button class="fim passa" data-a="fim">Não reagir</button><span class="en" aria-label="Mana ${livre0}">${livre0}</span><span class="janela">Janela de reação</span>`
+    : acabou ? '<button class="sec" data-a="verres">Resultado</button><button class="sec bhist" data-a="hist">Histórico</button><button class="fim" data-a="menu">Tela inicial</button>'
+    : `<button class="sec" data-a="fugir" ${par ? 'disabled' : ''}>Sair</button><button class="sec bhist" data-a="hist">Histórico</button><span class="en" aria-label="Mana ${livre0}">${par ? S.turno : livre0}</span><button class="fim" data-a="fim" ${par ? 'disabled' : ''}>Encerrar turno</button>`}</div></div>
   <aside class="hist" aria-label="Histórico da partida"><header><h3>Histórico</h3><button class="sec" data-a="hist">Fechar</button></header><div class="rola">${historico(S)}</div></aside></div>`;
   const ro = $('.rola'); ro.scrollTop = ro.scrollHeight;
   antes = agora;
@@ -1167,10 +1252,14 @@ function jogo(S = G, revel = null) {
 function historico(S) {
   let t = 0; return (S.hist || []).map(h => `${h.t !== t ? `<h4>Turno ${t = h.t}</h4>` : ''}<p class="${h.p === 0 ? 'eu' : h.p === 1 ? 'ele' : ''}">${h.p === null ? '' : /^re(vela|age)/.test(h.txt) ? `<b>${h.p ? 'Oponente' : 'Você'}</b> ` : `<b>${h.p ? 'Do oponente' : 'Sua'}:</b> `}${h.txt}</p>`).join('');
 }
-// Aposta: 1 fragmento, dobra por jogador que dobrou e dobra no turno final.
-const valor = S => (1 << S.dobrou[0] + S.dobrou[1]) * (S.turno >= TURNOS ? 2 : 1);
+const frags = n => `${n} ${n === 1 ? 'fragmento' : 'fragmentos'}`;
 async function aviso(t, ms = 1000) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); await espera(ms); a.classList.remove('on'); }
+let pedida = null, reagDesde = 0; // pedida: partida nova à espera da confirmação de abandonar a atual
 function comecaCom(eu, op, modo) { // eu e op: { n, cl, deck }
+  if (salvo.G) {
+    pedida = [eu, op, modo]; const v = Math.min(salvo.frag, valor(salvo.G));
+    return abre(`<h2>Abandonar a partida atual?</h2><p>Você tem uma partida no turno ${salvo.G.turno}. Começar outra conta como fuga: ${v ? `você perde ${frags(v)}` : 'você não tem fragmentos a perder'}.</p><div class="ac"><button class="ouro" data-a="abandona">Abandonar e começar</button><button class="sec" data-a="volta1">Continuar a atual</button><button class="sec" data-a="fecha">Cancelar</button></div>`);
+  }
   rodada++; G = novaPartida(eu.cl, op.cl, Date.now(), eu.deck, op.deck); G.modo = modo; G.nomeOp = op.n === op.cl ? op.cl : `${op.n} (${op.cl})`;
   plano = []; sel = info = null; antes = {}; ocupado = false; salvarG(); scrollTo(0, 0); jogo(); aviso(`${eu.n} contra ${op.n}`, 1300);
 }
@@ -1178,7 +1267,8 @@ function comeca() {
   const D = deckDe(salvo.cl); if (erroDeck(salvo.cl, D.al, D.ids)) { vista = 'construtor'; return menu(); }
   comecaCom({ n: salvo.cl, cl: salvo.cl, deck: D.ids }, PRONTOS.find(o => o.n === salvo.op) || sorteiaDeck(salvo.cl), 'escolha');
 }
-const salvarG = () => { salvo.G = G.fim === null ? structuredClone(G) : null; guarda(); };
+const salvarG = () => { const c = structuredClone(G); salvo.G = G.fim === null ? c : null; salvo.res = G.fim === null ? null : c; salvo.plano = plano; guarda(); };
+const gravaPlano = () => { salvo.plano = plano; guarda(); };
 // Anima os quadros de uma etapa já resolvida. Devolve false se a pessoa saiu da partida no meio.
 async function anima(q, r) {
   for (const x of q) {
@@ -1190,46 +1280,51 @@ async function anima(q, r) {
 }
 const filma = q => (S, i) => q.push({ i, G: structuredClone(S) });
 async function fimT() { // etapa 1: as jogadas saem e são reveladas
-  if (ocupado || !G || G.fim !== null) return; if (G.fase === 'reacao') return fechaTurno(null);
-  ocupado = true; const r = rodada, meu = plano, pi = planoIA(G, 1), q = []; sel = info = null; plano = [];
-  const dobra = !G.dobrou[1] && G.turno >= 3 && G.turno < TURNOS && chance(G, 1) > .8; if (dobra) G.dobrou[1] = 1;
+  if (ocupado || !G || G.fim !== null) return;
+  if (G.fase === 'reacao') return Date.now() - reagDesde < 600 ? undefined : fechaTurno(null); // evita que um clique repetido em Encerrar turno recuse a reação
+  ocupado = true; const r = rodada, meu = plano, pi = planoIA(G, 1), q = [], dobra = iaDobra(G); sel = info = null;
+  if (dobra) { G.dobrou[1] = 1; jogo(); } // mostra a aposta nova antes de revelar
+  plano = [];
   revelar(G, [meu, pi], filma(q)); salvarG(); // salvo já revelado: recarregar a página não refaz o turno
   if (dobra) await aviso('O oponente dobrou a aposta!', 1200);
   if (!await anima(q, r)) return;
-  if (reacoes(G, 0).length) { ocupado = false; jogo(); return aviso('Quer reagir?', 800); }
+  if (reacoes(G, 0).length) { ocupado = false; reagDesde = Date.now(); jogo(); return aviso('Quer reagir?', 800); }
   fechaTurno(null, true);
 }
 async function fechaTurno(rea, segue) { // etapas 2 e 3: reações e fim do turno
   if (ocupado && !segue) return; ocupado = true; const r = rodada, q = [], clima = G.clima; sel = info = null;
   if (rea) reagir(G, 0, rea, filma(q)); reagir(G, 1, reacaoIA(G, 1), filma(q)); encerrar(G, filma(q));
-  if (G.fim !== null) { const v = valor(G), tinha = salvo.frag; if (G.fim === 0) { salvo.frag += v; salvo.vit[G.cl[0]] = (salvo.vit[G.cl[0]] || 0) + 1; } else if (G.fim === 1) salvo.frag = Math.max(0, salvo.frag - v); G.mudou = Math.abs(salvo.frag - tinha); }
+  acerta(salvo, G);
   salvarG(); if (!await anima(q, r)) return;
-  ocupado = false; jogo(); if (G.fim !== null) return resultado(false);
+  ocupado = false; jogo(); if (G.fim !== null) return resultado();
   await aviso(G.clima !== clima ? `Turno ${G.turno}: ${G.clima}` : `Turno ${G.turno}`, 900);
 }
-function resultado(fugiu) {
-  const v = fugiu ? fugiu.v : G.mudou, pl = placar(G), g = G.fim === 0;
-  abre(`<h2>${fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota'}</h2><p>${fugiu ? v ? `Você perde ${v} ${v > 1 ? 'fragmentos' : 'fragmento'}.` : 'Você não tinha fragmentos a perder.' : `Locais: ${pl.v[0]} a ${pl.v[1]}. Força total: ${pl.t[0]} a ${pl.t[1]}.`}</p>${fugiu || G.fim === 2 || !v ? '' : `<p class="frag">${g ? 'Ganhou' : 'Perdeu'} ${v} ${v > 1 ? 'fragmentos' : 'fragmento'} do Coração</p>`}<p>Total: ${salvo.frag}</p><div class="ac"><button data-a="${G.modo === 'aleatoria' ? 'aleatoria' : 'jogar'}">Jogar de novo</button><button class="sec" data-a="menu">Tela inicial</button>${fugiu ? '' : '<button class="sec" data-a="fecha">Ver a mesa</button>'}</div>`);
+function resultado() {
+  const fugiu = G.fugiu, v = G.mudou, pl = placar(G), g = G.fim === 0;
+  abre(`<h2>${fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota'}</h2><p>${fugiu ? v ? `Você perde ${frags(v)}.` : 'Você não tinha fragmentos a perder.' : `Locais: ${pl.v[0]} a ${pl.v[1]}. Força total: ${pl.t[0]} a ${pl.t[1]}.`}</p>${fugiu || G.fim === 2 || !v ? '' : `<p class="frag">${g ? 'Ganhou' : 'Perdeu'} ${frags(v)} do Coração</p>`}<p>Total: ${salvo.frag}</p><div class="ac"><button data-a="${G.modo === 'aleatoria' ? 'aleatoria' : 'jogar'}">Jogar de novo</button><button class="sec" data-a="menu">Tela inicial</button><button class="sec" data-a="fecha">Ver a mesa</button></div>`);
 }
 const motivo = c => G.fase !== 'reacao' ? impede(G, 0, c, undefined, plano) : CARTA[c.id].ty !== 'reação' ? 'Agora só Reações.' : reacoes(G, 0).some(r => r.uid === c.uid) ? '' : custo(G, 0, c) > G.p[0].en ? 'Falta mana para esta carta.' : 'Esta reação não tem alvo agora.';
 function tenta(uid, l) {
   const c = G.p[0].mao.find(x => x.uid === uid); if (!c || ocupado) return;
   if (G.fase === 'reacao') { if (podeReagir(G, 0, c, l)) return fechaTurno({ uid, l }); info = { id: c.id, erro: motivo(c) || 'Esta reação não tem alvo aqui.' }; return jogo(); }
   const e = impede(G, 0, c, l, plano);
-  if (e) info = { id: c.id, erro: e }; else { plano.push({ uid, l }); sel = null; info = null; } jogo();
+  if (e) info = { id: c.id, erro: e }; else { plano.push({ uid, l }); sel = null; info = null; gravaPlano(); } jogo();
 }
 const ACAO = {
-  regras, fecha: () => { dlg.close(); if (G && G.fim !== null) { const b = $('.fim'); b.disabled = false; b.textContent = 'Tela inicial'; b.dataset.a = 'menu'; } }, menu: () => { rodada++; ocupado = false; if (dlg.open) dlg.close(); vista = 'inicio'; menu(); scrollTo(0, 0); },
-  jogar: () => { if (dlg.open) dlg.close(); comeca(); }, voltar: () => { rodada++; G = structuredClone(salvo.G); plano = []; sel = info = null; antes = {}; ocupado = false; scrollTo(0, 0); jogo(); if (G.fase === 'reacao' && !reacoes(G, 0).length) fechaTurno(null); },
+  regras, fecha: () => dlg.close(), verres: () => resultado(), menu: () => { rodada++; salvo.res = null; guarda(); ocupado = false; if (dlg.open) dlg.close(); vista = 'inicio'; menu(); scrollTo(0, 0); },
+  jogar: () => { if (dlg.open) dlg.close(); comeca(); }, voltar: () => { rodada++; G = structuredClone(salvo.G); plano = [...salvo.plano]; sel = info = null; antes = {}; ocupado = false; scrollTo(0, 0); jogo(); if (G.fase === 'reacao' && !reacoes(G, 0).length) fechaTurno(null); },
   fim: fimT, dobra: () => { if (ocupado) return; G.dobrou[0] = 1; salvarG(); jogo(); aviso('Aposta dobrada!', 900); },
   hist: () => { hist = !hist; $('.mesa').classList.toggle('comhist', hist); },
   aleatoria: () => { if (dlg.open) dlg.close(); ocupado = false; mostraSorteio(); }, comecar: () => comecaCom(par2[0], par2[1], 'aleatoria'),
   padrao: () => gravaDeck('', [...CLASSE[salvo.cl].deck]), limpar: () => gravaDeck(deckDe(salvo.cl).al, []),
   clima: () => { info = G.clima ? { id: G.clima, txt: CLIMAS[G.clima] } : { id: 'Céu limpo', txt: 'Nenhum clima ativo ainda.' }; if (!ocupado) jogo(); },
-  fugir: () => abre(`<h2>Fugir da partida?</h2><p>Você perde ${valor(G)} ${valor(G) > 1 ? 'fragmentos' : 'fragmento'} em vez de arriscar o final.</p><div class="ac"><button class="ouro" data-a="foge">Fugir</button><button class="sec" data-a="fecha">Continuar jogando</button></div>`),
-  foge: () => { const v = Math.min(salvo.frag, valor(G)); rodada++; salvo.frag = Math.max(0, salvo.frag - v); salvo.G = null; guarda(); resultado({ v }); },
+  fugir: () => { const v = Math.min(salvo.frag, valor(G)); abre(`<h2>Sair da partida</h2><p>Guarde a partida para continuar depois, sem custo. Ou fuja: ${v ? `você perde ${frags(v)}` : 'você não tem fragmentos a perder'} e ela termina agora.</p><div class="ac"><button data-a="deixa">Guardar e sair</button><button class="ouro" data-a="foge">Fugir</button><button class="sec" data-a="fecha">Continuar jogando</button></div>`); },
+  deixa: () => { gravaPlano(); ACAO.menu(); },
+  foge: () => { if (!G || G.fim !== null) return; rodada++; plano = []; acerta(salvo, G, true); salvarG(); jogo(); resultado(); },
+  abandona: () => { if (!pedida || !salvo.G) return; acerta(salvo, salvo.G, true); guarda(); dlg.close(); comecaCom(...pedida); pedida = null; }, volta1: () => { dlg.close(); ACAO.voltar(); },
 };
-dlg.addEventListener('cancel', e => { if (dlg.querySelector('[data-a=menu]')) e.preventDefault(); });
+dlg.addEventListener('close', () => { if (G && document.activeElement === document.body) $('.fim')?.focus({ preventScroll: true }); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && hist && !dlg.open && $('.mesa')) ACAO.hist(); });
 let arr = null, solto = 0;
 document.addEventListener('click', e => {
   if (Date.now() - solto < 80) return;
@@ -1242,10 +1337,9 @@ document.addEventListener('click', e => {
   if (d.pega) { const D = deckDe(salvo.cl), tem = D.ids.includes(d.pega); gravaDeck(D.al, tem ? D.ids.filter(x => x !== d.pega) : [...D.ids, d.pega]); return $(`[data-pega="${CSS.escape(d.pega)}"]`).focus({ preventScroll: true }); }
   if (!G || ocupado) return;
   if (d.mao) { const u = +d.mao, c = G.p[0].mao.find(x => x.uid === u); if (G.fim !== null) return; sel = sel === u ? null : u; info = sel ? { id: c.id, erro: motivo(c) } : null; return jogo(); }
-  if (d.tira) { plano = plano.filter(x => x.uid !== +d.tira); // um combo pode ter perdido sua criatura, ou vagas
-    let ok = []; for (const x of plano) { const c = G.p[0].mao.find(y => y.uid === x.uid); if (!impede(G, 0, c, x.l, ok)) ok.push(x); } plano = ok; info = null; return jogo(); }
+  if (d.tira) { plano = planoValido(G, plano.filter(x => x.uid !== +d.tira)); info = null; gravaPlano(); return jogo(); }
   const col = t.closest('[data-l]'); if (sel && col && G.fim === null) return tenta(sel, +col.dataset.l);
-  if (d.info) info = { id: d.info }; else if (d.loc) { const L = G.loc[d.loc]; info = L.rev ? { id: L.id, txt: `${CAMPOS[L.id]}${famDe(L.id) >= 0 ? ` Cartas da família ${FAMILIAS[famDe(L.id)].n} têm +1. Com ${FAMILIAS[famDe(L.id)].clima}, vira ${FAMILIAS[famDe(L.id)].fen}: +3 para a família.` : ''}` } : { id: 'Local oculto', txt: `Aparece no turno ${+d.loc + 1}. Você já pode jogar aqui.` }; } else return; jogo();
+  if (d.info) info = { id: d.info }; else if (d.loc) { const L = G.loc[d.loc]; info = L.rev ? { id: L.id, txt: `${CAMPOS[L.id]}${famDe(L.id) >= 0 ? ` Cartas da família ${FAMILIAS[famDe(L.id)].n} têm +1. Com ${FAMILIAS[famDe(L.id)].clima}, vira ${FAMILIAS[famDe(L.id)].fen}: +3 no local para quem tiver uma carta da família aqui.` : ''}` } : { id: 'Local oculto', txt: `Aparece no turno ${+d.loc + 1}. Você já pode jogar aqui.` }; } else return; jogo();
 });
 document.addEventListener('change', e => { const i = e.target.id, v = e.target.value;
   if (i === 'op') { salvo.op = v; guarda(); }
@@ -1263,7 +1357,7 @@ document.addEventListener('pointermove', e => {
 });
 document.addEventListener('pointerup', e => { const a = arr; arr = null; if (!a || !a.f) return; a.f.remove(); solto = Date.now(); const col = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-l]'); sel = null; if (col) tenta(a.uid, +col.dataset.l); else jogo(); });
 document.addEventListener('pointercancel', () => { if (arr?.f) arr.f.remove(); arr = null; });
-menu();
+if (salvo.res) { G = structuredClone(salvo.res); jogo(); resultado(); } else menu();
 }
 </script>
 </body></html>

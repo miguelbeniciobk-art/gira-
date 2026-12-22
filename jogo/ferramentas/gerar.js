@@ -10,7 +10,7 @@ let md = '# As 21 Linhagens – todas as cartas\n\nGerado por `jogo/ferramentas/
 md += '\n## Palavras-chave\n\n' + Object.entries(R.CHAVES).map(([k, v]) => `- **${k}:** ${v}`).join('\n') + '\n';
 for (const k of Object.values(R.CLASSE)) md += `\n## ${k.i + 1}. ${k.n}\n\n${k.estilo}. Família ${R.FAMILIAS[k.f].n}. Clima bom: ${k.fav}. Clima ruim: ${k.hos}.\n\n**${k.traco}:** ${k.tt}\n\n**Vence:** ${V(k.n)}\n\n| Carta | Tipo | Custo | Força | Texto |\n|---|---|---|---|---|\n` +
   k.deck.map(id => { const c = R.CARTA[id]; return `| ${id} | ${m(c.ty)} | ${c.cost} | ${c.magia ? '–' : c.p} | ${c.req ? `Precisa de ${c.req} em jogo. ` : ''}${c.txt || 'Sem efeito, só força.'} |`; }).join('\n') + '\n';
-md += '\n## Locais\n\n| Local | Efeito |\n|---|---|\n' + Object.entries(R.CAMPOS).map(([n, t]) => { const f = R.FAMILIAS.find(f => f.campo === n); return `| ${n} | ${t}${f ? ` Família ${f.n}: +1 por carta. Com ${f.clima}, vira ${f.fen}: mais +3 no local.` : ''} |`; }).join('\n') + '\n';
+md += '\n## Locais\n\n| Local | Efeito |\n|---|---|\n' + Object.entries(R.CAMPOS).map(([n, t]) => { const f = R.FAMILIAS.find(f => f.campo === n); return `| ${n} | ${t}${f ? ` Família ${f.n}: +1 por carta. Com ${f.clima}, vira ${f.fen}: mais +3 no local para quem tiver uma carta da família ali.` : ''} |`; }).join('\n') + '\n';
 md += '\n## Decks mistos\n' + R.ARQUETIPOS.map(a => `\n**${a.n}** (${a.cl} e ${a.al}). ${a.d}\n\n${a.deck.join(', ')}.\n`).join('');
 const saidas = [[path.join(R.dir, 'as-21-linhagens.html'), html], [path.join(R.dir, '..', 'docs', 'cartas.md'), md]];
 module.exports = saidas;
