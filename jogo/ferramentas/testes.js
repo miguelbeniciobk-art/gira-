@@ -364,4 +364,12 @@ test('a tela não redefine funções das regras', () => {
   const nomesDe = s => [...s.matchAll(/^(?:async )?function (\w+)|^const (\w+) =/gm)].map(m => m[1] || m[2]), regras = new Set([...nomesDe(R.le('regras.js')), ...nomesDe(R.le('arte.js')), ...nomesDe(R.le('dados.js')), ...nomesDe(R.le('rede.js')), ...nomesDe(R.le('nativo.js'))]);
   A.deepEqual(nomesDe(R.le('tela.js')).filter(n => regras.has(n)), []); A.match(R.le('tela.js'), /^'use strict'/);
 });
+test('ficha nunca prende a vaga: sai para dar lugar a uma carta', () => {
+  const G = mesa(); poe(G, 0, 0, VAZIA); for (let i = 0; i < 3; i++) poe(G, 0, 0, 'Larva', 5 + i); const c = mao(G, 0, VAZIA); A.equal(R.impede(G, 0, c, 0), '');
+  R.revelar(G, [[{ uid: c.uid, l: 0 }], []]); const L = G.loc[0].lado[0]; A.equal(L.length, 4); A.ok(L.some(x => x.uid === c.uid)); A.deepEqual(L.filter(x => x.id === 'Larva').map(x => x.b).sort(), [6, 7]);
+});
+test('histórico diz quanto cada carta ganhou ou perdeu', () => {
+  const G = mesa({ a: 'Gigantes' }); G.hist = []; const alvo = poe(G, 1, 1, VAZIA, 9), n = G.hist.length, f0 = R.forca(G, 1, 1, alvo); joga(G, 0, [nomes.find(id => R.CARTA[id].ef.length === 1 && R.CARTA[id].ef[0].op === 'fere' && !R.CARTA[id].magia && !R.CARTA[id].ef[0].se), 1]);
+  const d = R.forca(G, 1, 1, alvo) - f0; A.ok(d < 0); A.ok(G.hist.slice(n).some(h => h.p === 1 && h.txt.startsWith('Força: ') && h.txt.includes(`${VAZIA} ${d}`)));
+});
 test('arquivo único e lista de cartas estão em dia', () => { for (const [arq, t] of require('./gerar.js')) A.equal(fs.readFileSync(arq, 'utf8') === t, true, `rode gerar.js: ${arq}`); });

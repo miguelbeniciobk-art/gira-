@@ -150,10 +150,10 @@ Poucas cartas, todas enormes. Família Maré. Clima bom: Tempestade. Clima ruim:
 |---|---|---|---|---|
 | Lula Vampira | Criatura | 1 | 1 | Ímpeto. Ao Revelar: A carta inimiga mais forte aqui perde 1. |
 | Polvo Espião | Criatura | 1 | 3 | Ao Revelar: Uma carta sorteada da sua mão custa 1 a menos. |
-| Ovo das Profundezas | Criatura | 1 | 0 | Ao Revelar: Você tem +1 de mana no próximo turno. |
+| Ovo das Profundezas | Criatura | 1 | 0 | Ao Revelar: Dá +1 de mana no próximo turno a quem jogou. |
 | Tentáculo Errante | Criatura | 2 | 3 | Ao Revelar: A carta inimiga mais forte aqui perde 1. |
 | Água-Viva Gigante | Criatura | 2 | 3 | Sem efeito, só força. |
-| Peixe-Lanterna | Criatura | 2 | 2 | Ao Revelar: Você tem +1 de mana no próximo turno. |
+| Peixe-Lanterna | Criatura | 2 | 2 | Ao Revelar: Dá +1 de mana no próximo turno a quem jogou. |
 | Caranguejo Titã | Criatura | 3 | 5 | Escudo. |
 | Moreia Ancestral | Criatura | 3 | 3 | Ao Revelar: Destrói a carta inimiga mais forte aqui com força 3 ou menos. |
 | Devorador de Navios | Criatura | 4 | 4 | Ao Revelar: Destrói sua outra carta mais fraca aqui. Se destruir, recebe +4. |
@@ -166,7 +166,7 @@ Poucas cartas, todas enormes. Família Maré. Clima bom: Tempestade. Clima ruim:
 | Tinta Negra | Reação | 1 | – | Todas as suas cartas aqui ganham Escudo. |
 | Pressão Abissal | Feitiço | 3 | – | Todas as cartas inimigas aqui perdem 1. |
 | O Mar se Abre | Combo | 4 | – | Precisa de Tentáculo Errante em jogo. Destrói a carta inimiga mais forte aqui. |
-| Banquete Submerso | Combo | 3 | – | Precisa de Peixe-Lanterna em jogo. Você tem +3 de mana no próximo turno. |
+| Banquete Submerso | Combo | 3 | – | Precisa de Peixe-Lanterna em jogo. Dá +3 de mana no próximo turno a quem jogou. |
 | Tempestade | Clima | 1 | – | Muda o clima. No fim do turno, um raio tira 1 da carta mais forte em jogo. |
 | Cemitério de Navios | Campo | 2 | – | Transforma este local. Cartas da classe Krakens têm +1 aqui. Suas cartas de custo 5 ou mais têm +2 a mais aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
 
@@ -279,7 +279,7 @@ Mana e cartas adiantadas. Família Estrela. Clima bom: Chuva de Meteoros. Clima 
 | Aprendiz do Relógio | Criatura | 1 | 2 | Ao Revelar: Uma carta sorteada da sua mão custa 1 a menos. |
 | Grão de Areia | Criatura | 1 | 2 | No fim de cada turno, recebe +1. |
 | Mensageira do Ontem | Criatura | 1 | 2 | Ímpeto. |
-| Relojoeiro Cego | Criatura | 2 | 2 | Ao Revelar: Você tem +1 de mana no próximo turno. |
+| Relojoeiro Cego | Criatura | 2 | 2 | Ao Revelar: Dá +1 de mana no próximo turno a quem jogou. |
 | Duelista do Amanhã | Criatura | 2 | 2 | Ímpeto. |
 | Gato de Sete Eras | Criatura | 2 | 3 | Ao ser destruída, volta para sua mão com +2. |
 | Colecionador de Minutos | Criatura | 3 | 3 | Ao Revelar: Compre 1 carta. |
@@ -293,7 +293,7 @@ Mana e cartas adiantadas. Família Estrela. Clima bom: Chuva de Meteoros. Clima 
 | Rebobinar | Reação | 3 | – | Devolve à mão do dono a última carta revelada aqui pelo oponente. |
 | Instante Congelado | Reação | 2 | – | A última carta revelada aqui pelo oponente perde 2. O oponente não pode jogar aqui no próximo turno. |
 | Envelhecer | Feitiço | 2 | – | A carta inimiga mais forte aqui perde 3. |
-| Laço Temporal | Combo | 3 | – | Precisa de Relojoeiro Cego em jogo. Suas cartas em jogo recebem +1. Você tem +1 de mana no próximo turno. |
+| Laço Temporal | Combo | 3 | – | Precisa de Relojoeiro Cego em jogo. Suas cartas em jogo recebem +1. Dá +1 de mana no próximo turno a quem jogou. |
 | Paradoxo | Combo | 4 | – | Precisa de Duelista do Amanhã em jogo. Dobra a força da sua carta mais forte aqui. |
 | Chuva de Meteoros | Clima | 1 | – | Muda o clima. No fim do turno, um meteoro tira 2 de uma carta sorteada. |
 | Templo do Tempo | Campo | 2 | – | Transforma este local. Cartas da classe Cronomantes têm +1 aqui. No fim do turno, você ganha +1 de mana para o próximo turno. O efeito só vale para quem tiver uma carta da classe aqui. |
@@ -315,12 +315,12 @@ Número e união. Família Reino. Clima bom: Sol Pleno. Clima ruim: Nevasca.
 | Arqueiro da Torre | Criatura | 2 | 2 | Ao Revelar: A carta inimiga mais forte aqui perde 1. |
 | Ferreira da Vila | Criatura | 2 | 2 | Sem efeito, só força. |
 | Estandarte Real | Criatura | 3 | 2 | Constante: Suas outras cartas aqui têm +1. |
-| Cavaleiro Errante | Criatura | 3 | 3 | Ímpeto. |
+| Cavaleiro Errante | Criatura | 3 | 2 | Ímpeto. |
 | Médica de Campo | Criatura | 3 | 3 | Ao Revelar: Suas cartas enfraquecidas voltam à força normal. Ao Revelar: Sua outra carta mais fraca em jogo recebe +1. |
 | General Veterano | Criatura | 4 | 3 | Ao Revelar: Suas outras cartas em jogo recebem +1. |
 | Milícia Popular | Criatura | 4 | 3 | Ao Revelar: Cria 2 Soldados de força 1 aqui. |
 | Paladina da Alvorada | Criatura | 5 | 7 | Indestrutível. |
-| Batalhão de Ferro | Criatura | 5 | 5 | Ao Revelar: Cria 1 Soldado de força 2 em cada um dos outros locais. |
+| Batalhão de Ferro | Criatura | 5 | 4 | Ao Revelar: Cria 1 Soldado de força 2 em cada um dos outros locais. |
 | Rainha Helena, a Unificadora | Lendária | 6 | 7 | Ao Revelar: Suas outras cartas em jogo recebem +1. |
 | Grito de Guerra | Reação | 2 | – | Sua carta mais forte aqui ganha Escudo. Suas cartas aqui recebem +1. |
 | Convocação | Reação | 2 | – | Cria 2 Soldados de força 1 aqui. |
@@ -373,7 +373,7 @@ Força bruta e direta. Família Reino. Clima bom: Nevasca. Clima ruim: Calor Abr
 | Carta | Tipo | Custo | Força | Texto |
 |---|---|---|---|---|
 | Gigante Bebê | Criatura | 1 | 1 | Sem efeito, só força. |
-| Cabra-Montesa | Criatura | 1 | 2 | Ao Revelar: Você tem +1 de mana no próximo turno. |
+| Cabra-Montesa | Criatura | 1 | 2 | Ao Revelar: Dá +1 de mana no próximo turno a quem jogou. |
 | Eremita da Gruta | Criatura | 1 | 2 | Constante: Tem +3 se for sua única carta aqui. |
 | Atirador de Pedras | Criatura | 2 | 4 | Ímpeto. Ao Revelar: A carta inimiga mais forte aqui perde 1. |
 | Ogro Desajeitado | Criatura | 2 | 3 | Sem efeito, só força. |
@@ -404,14 +404,14 @@ Proteger e fortalecer. Família Véu. Clima bom: Sol Pleno. Clima ruim: Lua de S
 
 | Carta | Tipo | Custo | Força | Texto |
 |---|---|---|---|---|
-| Querubim | Criatura | 1 | 1 | Ao Revelar: Sua outra carta mais fraca em jogo recebe +1. |
+| Querubim | Criatura | 1 | 2 | Ao Revelar: Sua outra carta mais fraca em jogo recebe +1. |
 | Mensageira Alada | Criatura | 1 | 1 | Ímpeto. |
 | Guardião da Vela | Criatura | 1 | 1 | Indestrutível. |
 | Sentinela Alada | Criatura | 2 | 2 | Indestrutível. |
 | Cantora do Coro | Criatura | 2 | 1 | Constante: Suas outras cartas aqui têm +1. |
-| Portador da Lança | Criatura | 2 | 2 | Escudo. |
+| Portador da Lança | Criatura | 2 | 3 | Escudo. |
 | Curandeira Celeste | Criatura | 3 | 1 | Ao Revelar: Suas cartas enfraquecidas voltam à força normal. Ao Revelar: Sua outra carta mais fraca em jogo recebe +2. |
-| Anjo da Guarda | Criatura | 3 | 3 | Constante: Suas outras cartas aqui têm +1. |
+| Anjo da Guarda | Criatura | 3 | 4 | Constante: Suas outras cartas aqui têm +1. |
 | Vingador Dourado | Criatura | 3 | 3 | Ao Revelar: Recebe +3 se você estiver perdendo aqui. |
 | Arauto da Aurora | Criatura | 4 | 4 | Ao Revelar: Muda o clima para o que favorece sua classe. |
 | Trono de Asas | Criatura | 4 | 4 | Constante: Suas cartas nos outros locais têm +1. |
@@ -501,7 +501,7 @@ Guardar mana e devastar. Família Chama. Clima bom: Calor Abrasador. Clima ruim:
 | Carta | Tipo | Custo | Força | Texto |
 |---|---|---|---|---|
 | Ovo Fumegante | Criatura | 1 | 0 | No fim de cada turno, recebe +1. |
-| Kobold Tesoureiro | Criatura | 1 | 1 | Ao Revelar: Você tem +1 de mana no próximo turno. |
+| Kobold Tesoureiro | Criatura | 1 | 1 | Ao Revelar: Dá +1 de mana no próximo turno a quem jogou. |
 | Salamandra | Criatura | 1 | 1 | Sem efeito, só força. |
 | Filhote de Brasa | Criatura | 2 | 1 | Ao Revelar: A carta inimiga mais forte aqui perde 1. |
 | Guardiã do Ninho | Criatura | 2 | 1 | Escudo. |
@@ -509,13 +509,13 @@ Guardar mana e devastar. Família Chama. Clima bom: Calor Abrasador. Clima ruim:
 | Draco Veloz | Criatura | 3 | 3 | Ímpeto. |
 | Serpe Flamejante | Criatura | 3 | 1 | Ao Revelar: A carta inimiga mais forte aqui perde 2. |
 | Wyrm da Montanha | Criatura | 4 | 5 | Sem efeito, só força. |
-| Dragão de Cobre | Criatura | 4 | 4 | Ao Revelar: Você tem +1 de mana no próximo turno. |
+| Dragão de Cobre | Criatura | 4 | 4 | Ao Revelar: Dá +1 de mana no próximo turno a quem jogou. |
 | Dragoa Matriarca | Criatura | 5 | 6 | Ao Revelar: Todas as cartas inimigas aqui perdem 1. |
 | Dragão Ancião | Criatura | 5 | 7 | Sem efeito, só força. |
 | Devorador do Sol | Criatura | 6 | 11 | Sem efeito, só força. |
 | Vermithrax, o Céu em Chamas | Lendária | 6 | 8 | Ao Revelar: Todas as cartas inimigas aqui perdem 2. |
 | Sopro de Fogo | Reação | 2 | – | Cada carta que o oponente revelou aqui neste turno perde 2. |
-| Tesouro Escondido | Feitiço | 1 | – | Você tem +2 de mana no próximo turno. |
+| Tesouro Escondido | Feitiço | 1 | – | Dá +2 de mana no próximo turno a quem jogou. |
 | Escamas de Aço | Reação | 2 | – | Sua carta mais forte aqui ganha Escudo. Sua carta mais forte em jogo recebe +2. |
 | Fúria Ancestral | Combo | 4 | – | Precisa de Filhote de Brasa em jogo. Todas as cartas inimigas aqui perdem 3. |
 | Revoada | Combo | 4 | – | Precisa de Guardiã do Ninho em jogo. Suas cartas em jogo recebem +2. |
@@ -604,7 +604,7 @@ Atacar onde está perdendo. Família Presa. Clima bom: Lua de Sangue. Clima ruim
 | Pantera Sombria | Criatura | 2 | 5 | Ímpeto. |
 | Urso Guerreiro | Criatura | 3 | 4 | Ao Revelar: Recebe +1 se você estiver perdendo aqui. |
 | Tigre Emboscador | Criatura | 3 | 4 | Ímpeto. Ao Revelar: A carta inimiga mais forte aqui perde 2. |
-| Rinoceronte | Criatura | 3 | 5 | Sem efeito, só força. |
+| Rinoceronte | Criatura | 3 | 4 | Sem efeito, só força. |
 | Gorila Ancião | Criatura | 4 | 4 | Constante: Suas outras cartas aqui têm +1. |
 | Leão de Batalha | Criatura | 4 | 5 | Ao Revelar: Recebe +3 se você estiver perdendo aqui. |
 | Mamute | Criatura | 5 | 8 | Escudo. |
@@ -660,7 +660,7 @@ Encher a mesa. Família Presa. Clima bom: Calor Abrasador. Clima ruim: Nevasca.
 
 | Carta | Tipo | Custo | Força | Texto |
 |---|---|---|---|---|
-| Formiga Operária | Criatura | 1 | 3 | Constante: Tem +1 para cada outra carta sua aqui. |
+| Formiga Operária | Criatura | 1 | 2 | Constante: Tem +1 para cada outra carta sua aqui. |
 | Operária da Colmeia | Criatura | 1 | 2 | Ao Revelar: Cria 1 Larva de força 1 aqui. |
 | Besouro Couraçado | Criatura | 1 | 2 | Sem efeito, só força. |
 | Vespa Ferroadora | Criatura | 2 | 3 | Ímpeto. Ao Revelar: A carta inimiga mais forte aqui perde 1. |
@@ -668,8 +668,8 @@ Encher a mesa. Família Presa. Clima bom: Calor Abrasador. Clima ruim: Nevasca.
 | Aranha Tecelã | Criatura | 2 | 3 | Ao Revelar: O oponente não pode jogar aqui no próximo turno. |
 | Louva-Deus Ceifador | Criatura | 3 | 3 | Ao Revelar: Destrói sua outra carta mais fraca aqui. Se destruir, recebe +4. |
 | Zangão | Criatura | 3 | 4 | Ao Revelar: Cria 1 Larva de força 1 em cada um dos outros locais. |
-| Escaravelho Dourado | Criatura | 3 | 4 | Escudo. |
-| Centopeia Gigante | Criatura | 4 | 4 | Constante: Tem +1 para cada outra carta sua aqui. |
+| Escaravelho Dourado | Criatura | 3 | 3 | Escudo. |
+| Centopeia Gigante | Criatura | 4 | 3 | Constante: Tem +1 para cada outra carta sua aqui. |
 | Mariposa Lunar | Criatura | 4 | 4 | Constante: Suas outras cartas aqui têm +1. |
 | Nuvem de Gafanhotos | Criatura | 5 | 4 | Ao Revelar: Cria 3 Larvas de força 1 aqui. |
 | Escorpião Imperador | Criatura | 5 | 7 | Ao Revelar: A carta inimiga mais forte aqui perde 2. |

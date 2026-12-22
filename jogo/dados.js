@@ -249,12 +249,12 @@ Capitã da Guarda|2|1|K Escudo;R fraca 2
 Arqueiro da Torre|2|2|R fere 1
 Ferreira da Vila|2|2|
 Estandarte Real|3|2|C aqui 1
-Cavaleiro Errante|3|3|K Ímpeto
+Cavaleiro Errante|3|2|K Ímpeto
 Médica de Campo|3|3|R limpa;R fraca 1
 General Veterano|4|3|R todos 1
 Milícia Popular|4|3|R cria 2
 Paladina da Alvorada|5|7|C imune
-Batalhão de Ferro|5|5|R criaL 2
+Batalhão de Ferro|5|4|R criaL 2
 Rainha Helena, a Unificadora|6|7|R todos 1
 Grito de Guerra|2|r|R escudo;R aqui 1
 Convocação|2|r|R cria 2
@@ -302,14 +302,14 @@ Refeição Farta|2|-|R forte 3
 Terremoto|4|-|R praga 1|Pastor de Montanhas
 Pisão|4|-|R abate|Troll da Ponte` },
 { n: 'Anjos', f: 4, fav: 'Sol Pleno', hos: 'Lua de Sangue', estilo: 'Proteger e fortalecer', traco: 'Graça', tt: 'No fim do turno, sua carta mais enfraquecida volta à força normal.', ficha: 'Pena de Luz', c: `
-Querubim|1|1|R fraca 1
+Querubim|1|2|R fraca 1
 Mensageira Alada|1|1|K Ímpeto
 Guardião da Vela|1|1|C imune
 Sentinela Alada|2|2|C imune
 Cantora do Coro|2|1|C aqui 1
-Portador da Lança|2|2|K Escudo
+Portador da Lança|2|3|K Escudo
 Curandeira Celeste|3|1|R limpa;R fraca 2
-Anjo da Guarda|3|3|C aqui 1
+Anjo da Guarda|3|4|C aqui 1
 Vingador Dourado|3|3|R eu 3 perde
 Arauto da Aurora|4|4|R favoravel
 Trono de Asas|4|4|C viz 1
@@ -430,7 +430,7 @@ Loba Prateada|2|2|C por aliado 1
 Pantera Sombria|2|5|K Ímpeto
 Urso Guerreiro|3|4|R eu 1 perde
 Tigre Emboscador|3|4|K Ímpeto;R fere 2
-Rinoceronte|3|5|
+Rinoceronte|3|4|
 Gorila Ancião|4|4|C aqui 1
 Leão de Batalha|4|5|R eu 3 perde
 Mamute|5|8|K Escudo
@@ -462,7 +462,7 @@ Laboratório Secreto|2|r|R copiaU;R fereU 1
 Evolução Perfeita|4|-|R dobra|Quimera Jovem
 Quebra de Espécie|3|-|R rouba 5|Harpia` },
 { n: 'Insetoides', f: 6, fav: 'Calor Abrasador', hos: 'Nevasca', estilo: 'Encher a mesa', traco: 'Colmeia', tt: 'Quando uma carta sua é destruída, uma Larva nasce no lugar. Suas Larvas têm +1.', ficha: 'Larva', c: `
-Formiga Operária|1|3|C por aliado 1
+Formiga Operária|1|2|C por aliado 1
 Operária da Colmeia|1|2|R cria 1
 Besouro Couraçado|1|2|
 Vespa Ferroadora|2|3|K Ímpeto;R fere 1
@@ -470,8 +470,8 @@ Casulo|2|1|D volta 4
 Aranha Tecelã|2|3|R tranca
 Louva-Deus Ceifador|3|3|R sac 4
 Zangão|3|4|R criaL 1
-Escaravelho Dourado|3|4|K Escudo
-Centopeia Gigante|4|4|C por aliado 1
+Escaravelho Dourado|3|3|K Escudo
+Centopeia Gigante|4|3|C por aliado 1
 Mariposa Lunar|4|4|C aqui 1
 Nuvem de Gafanhotos|5|4|R cria 3
 Escorpião Imperador|5|7|R fere 2

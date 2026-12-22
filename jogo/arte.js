@@ -29,7 +29,8 @@ const Arte = (() => {
   // Campo de batalha de um local: endereço da paisagem ('fundo') ou do chão ('chao'). '' quando não há.
   const NC = Object.keys(CAMPOS); function cenario(id, tipo = 'fundo') {
     const i = NC.indexOf(id), t = NT.indexOf(id); if (i < 0 && t < 0) return ''; const n = (t < 0 ? tipo : tipo === 'chao' ? 'chao' : 'terra') + String(t < 0 ? i : tipo === 'chao' ? CHAO[t] : t).padStart(2, '0'); if (urls.has(n)) return urls.get(n);
-    const s = document.getElementById('cen-' + n), u = s ? blob(bytes(s.textContent)) : document.querySelector('[id^="cen-"]') ? '' : `cenarios/${n}.webp`; urls.set(n, u); return u;
+    const s = document.getElementById('cen-' + n); if (!s && document.readyState === 'loading') return ''; // os cenários ainda não foram lidos
+    const u = s ? blob(bytes(s.textContent)) : document.querySelector('[id^="cen-"]') ? '' : `cenarios/${n}.webp`; urls.set(n, u); return u;
   }
   async function carrega() {
     if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));

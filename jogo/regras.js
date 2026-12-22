@@ -11,7 +11,7 @@ const ESPECIAIS = { // efeito -> texto; n é o número do efeito
   sac: n => 'Destrói sua carta mais fraca aqui' + (n ? `. Se destruir, recebe +${n}` : ''), compra: n => `Compre ${n} carta${n > 1 ? 's' : ''}`,
   cria: (n, f) => `Cria ${n} ${n > 1 ? plural(f) : f} de força 1 aqui`, criaL: (n, f) => `Cria 1 ${f} de força ${n} em cada um dos outros locais`,
   tranca: () => 'O oponente não pode jogar aqui no próximo turno', empurra: () => 'Move a carta inimiga mais forte daqui para outro local',
-  devolve: () => 'Devolve a carta inimiga mais fraca daqui para a mão do dono', energia: n => `Você tem +${n} de mana no próximo turno`,
+  devolve: () => 'Devolve a carta inimiga mais fraca daqui para a mão do dono', energia: n => `Dá +${n} de mana no próximo turno a quem jogou`,
   barato: n => `Uma carta sorteada da sua mão custa ${n} a menos`, caro: n => `Uma carta sorteada da mão inimiga custa ${n} a mais`,
   revive: () => 'Traz de volta para cá sua criatura destruída mais forte', espelho: () => 'Fica com a força da carta inimiga mais forte aqui, se for maior',
   rouba: n => `Toma a carta inimiga mais forte aqui com força ${n} ou menos`, clona: () => 'Coloca na sua mão uma cópia da carta inimiga mais forte aqui',
@@ -150,6 +150,15 @@ function custo(G, p, c) {
 /* ---------- operações ---------- */
 const nova = (G, id, b = CARTA[id].p) => ({ uid: G.uid++, id, b, m: 0, c: 0, esc: CARTA[id].kw.includes('Escudo') });
 const anota = (G, txt, p = null) => { if (G.hist) G.hist.push({ t: G.turno, p, txt }); };
+// Faz uma etapa e anota no histórico quanto cada carta que já estava na mesa ganhou ou perdeu de força.
+function comForcas(G, faz) {
+  const mede = () => new Map(G.loc.flatMap((L, l) => [0, 1].flatMap(p => L.lado[p].map(c => [c.uid, { p, id: c.id, f: forca(G, l, p, c) }]))));
+  const A = G.hist && mede(); faz(); if (!A) return; const B = mede();
+  for (const p of [0, 1]) {
+    const v = []; for (const [u, b] of B) { const a = A.get(u); if (a && b.p === p && a.f !== b.f) v.push(`${b.id} ${b.f > a.f ? '+' : ''}${b.f - a.f}`); }
+    if (v.length) { let t = v.slice(0, 6).join(', '); if (v.length > 6) t += ` e mais ${v.length - 6}`; anota(G, `Força: ${t.slice(0, 180)}.`, p); }
+  }
+}
 // true se a carta ignora o efeito; um Escudo quebra ao ser usado.
 function protege(G, c) { if (tem(c, 'imune')) return true; if (!c.esc) return false; c.esc = false; anota(G, `O Escudo de ${c.id} quebra.`); return true; }
 function compra(G, p, n) { while (n-- > 0) { const J = G.p[p]; if (!J.deck.length || J.mao.length >= MAO_MAX) return; J.mao.push(nova(G, J.deck.shift())); } }
@@ -268,7 +277,7 @@ function impede(G, p, c, l, plano = []) {
   if (l === undefined) return '';
   const L = G.loc[l];
   if (L.tranca[p] === G.turno) return 'Este local está trancado para você neste turno.';
-  if (!d.magia && L.lado[p].length + outros.filter(x => x.l === l && !CARTA[x.c.id].magia).length >= vagas(L)) return 'Não cabe mais nenhuma carta sua aqui.';
+  if (!d.magia && L.lado[p].filter(x => !CARTA[x.id].ficha).length + outros.filter(x => x.l === l && !CARTA[x.c.id].magia).length >= vagas(L)) return 'Não cabe mais nenhuma carta sua aqui.';
   return '';
 }
 // Combos que dá para fazer agora: a carta de combo com a criatura dela já na mesa ou no plano, ou as duas na mão, com mana e local livre para ambas.
@@ -297,6 +306,7 @@ function revela(G, p, c, l) {
     L.id = d.n; L.rev = true;
   } else {
     if (!d.magia) {
+      if (!livre(G, l, p)) { const f = pior(G, l, p, L.lado[p].filter(x => CARTA[x.id].ficha)); if (f) { sai(G, l, p, f); anota(G, `${f.id} sai para dar lugar a ${c.id}.`, p); } } // ficha nunca prende a vaga
       const tinha = L.lado[p].length;
       if (!poe(G, l, p, c)) { // o lado encheu durante a revelação
         const J = G.p[p]; if (J.mao.length < MAO_MAX) { J.mao.push(c); anota(G, `Sem vaga: ${c.id} volta para a mão.`, p); } else { J.cem.push({ id: c.id, b: c.b }); anota(G, `Sem vaga e mão cheia: ${c.id} vai para o cemitério.`, p); }
@@ -336,7 +346,7 @@ function revelar(G, planos, quadro = semQuadro) {
   G.jogadas = usa.map(u => u.map(x => ({ l: x.l })));
   const pl = placar(G).lider, prim = pl === 2 ? sorte(G, 2) : pl, ordem = [...usa[prim], ...usa[1 - prim]], imp = x => CARTA[x.c.id].kw.includes('Ímpeto');
   G.fase = 'reacao'; G.prim = prim;
-  for (const x of [...ordem.filter(imp), ...ordem.filter(x => !imp(x))]) { revela(G, x.p, x.c, x.l); quadro(G, { p: x.p, id: x.c.id, l: x.l, uid: x.c.uid }); }
+  for (const x of [...ordem.filter(imp), ...ordem.filter(x => !imp(x))]) { comForcas(G, () => revela(G, x.p, x.c, x.l)); quadro(G, { p: x.p, id: x.c.id, l: x.l, uid: x.c.uid }); }
 }
 const PRECISA_ALVO = ['fereU', 'devolveU', 'moveU', 'mataU', 'copiaU', 'espinho'];
 function podeReagir(G, p, c, l) {
@@ -367,13 +377,13 @@ const reacoes = (G, p) => G.p[p].mao.flatMap(c => [0, 1, 2].filter(l => podeReag
 function reagir(G, p, r, quadro = semQuadro) {
   const c = r && G.p[p].mao.find(x => x.uid === r.uid); if (!c || !podeReagir(G, p, c, r.l)) return false;
   G.p[p].en -= custo(G, p, c); G.p[p].mao = G.p[p].mao.filter(x => x !== c); G.reagiu[p] = true;
-  revela(G, p, c, r.l); quadro(G, { p, id: c.id, l: r.l, uid: c.uid, reacao: true }); return true;
+  comForcas(G, () => revela(G, p, c, r.l)); quadro(G, { p, id: c.id, l: r.l, uid: c.uid, reacao: true }); return true;
 }
 function encerrar(G, quadro = semQuadro) {
   if (G.fase !== 'reacao') return;
-  fimTurno(G); quadro(G, { fim: true });
+  comForcas(G, () => fimTurno(G)); quadro(G, { fim: true });
   if (G.turno >= TURNOS) { const s = placar(G); G.fim = s.lider; G.fase = 'fim'; anota(G, `Fim da partida: ${s.v[0]} a ${s.v[1]} em locais, ${s.t[0]} a ${s.t[1]} em força.`); return; }
-  inicio(G);
+  comForcas(G, () => inicio(G));
 }
 function fimTurno(G) {
   for (const p of [0, 1]) for (const L of G.loc) for (const c of L.lado[p]) for (const e of CARTA[c.id].ef) if (e.q === 'F') da(G, p, c, e.n);
@@ -452,6 +462,7 @@ function planoIA(G, p, amostras = 45) {
     for (const x of u) revela(S, p, x.c, x.l);
     fimTurno(S);
     for (let l = 0; l < 3; l++) { c0 += (total(S, l, p) - total(S, l, 1 - p)) * .006; if (S.turno < 5 && S.loc[l].tranca[1 - p]) c0 += .02; }
+    if (S.prev && (S.turno === 2 || S.turno === 4) && plano.some(x => CARTA[G.p[p].mao.find(y => y.uid === x.uid).id].ty === 'clima')) c0 -= .05; // o clima previsto já vai trocar no próximo turno
     return chance(S, p) + c0 + guardada + (S.turno < TURNOS ? J.mao.length * .012 + J.extra * .025 + J.mao.reduce((s, c) => s + c.b * .002 - c.c * .01, 0) - S.p[1 - p].mao.length * .01 : 0);
   };
   let best = [], bn = nota([]);
