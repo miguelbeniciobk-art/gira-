@@ -65,10 +65,10 @@ test('todos os efeitos rodam em mesa vazia e em mesa cheia sem quebrar', () => {
     for (const L of G.loc) for (const p of [0, 1]) { A.ok(L.lado[p].length <= 4, id); for (const c of L.lado[p]) A.ok(Number.isFinite(f(G, G.loc.indexOf(L), p, c)), id); }
   }
 });
-test('mana: igual ao turno, não acumula e limita as jogadas', () => {
-  const G = R.novaPartida('Humanos', 'Anões', 3); A.equal(G.p[0].en, 1); A.equal(G.p[0].mao.length, 4);
-  R.revelar(G, [[], []]); R.encerrar(G); A.equal(G.turno, 2); A.equal(G.p[0].en, 2); A.equal(G.p[0].mao.length, 5);
-  const c = mao(G, 0, VAZIA); A.match(R.impede(G, 0, c, 0), /mana/); R.revelar(G, [[{ uid: c.uid, l: 0 }], []]); A.equal(G.loc[0].lado[0].length, 0);
+test('mana: turno mais 2, não acumula e limita as jogadas', () => {
+  const G = R.novaPartida('Humanos', 'Anões', 3); A.equal(G.p[0].en, 3); A.equal(G.p[0].mao.length, 5);
+  R.revelar(G, [[], []]); R.encerrar(G); A.equal(G.turno, 2); A.equal(G.p[0].en, 4); A.equal(G.p[0].mao.length, 7);
+  G.p[0].en = 2; const c = mao(G, 0, VAZIA); A.match(R.impede(G, 0, c, 0), /mana/); R.revelar(G, [[{ uid: c.uid, l: 0 }], []]); A.equal(G.loc[0].lado[0].length, 0);
   const M = mesa(); M.p[0].en = 4; joga(M, 0, [VAZIA, 0]); A.equal(M.p[0].en, 1);
 });
 test('a mesma carta não pode ser jogada duas vezes no plano', () => {
@@ -158,7 +158,7 @@ const TRACO = {
     const I = mesa({ a: 'Alienígenas', turno: 4 }); limpaDeck(I); mao(I, 1, id); vira(I); A.equal(I.p[0].mao.length, 0);
   },
   Autômatos() { const G = mesa({ a: 'Autômatos' }); joga(G, 0, [VAZIA, 0], [VAZIA, 0], [VAZIA, 1]); A.deepEqual([...G.loc[0].lado[0].map(c => c.m), G.loc[1].lado[0][0].m], [0, 1, 0]); },
-  Cronomantes() { for (const [t, e] of [[1, 2], [2, 4], [4, 6]]) { const G = mesa({ a: 'Cronomantes', turno: t }); vira(G); A.equal(G.p[0].en, e); A.equal(G.p[1].en, t + 1); } },
+  Cronomantes() { for (const [t, e] of [[1, 4], [2, 6], [4, 8]]) { const G = mesa({ a: 'Cronomantes', turno: t }); vira(G); A.equal(G.p[0].en, e); A.equal(G.p[1].en, t + 3); } },
   Humanos() { const G = mesa(); for (let i = 0; i < 3; i++) poe(G, 0, 0, VAZIA, 1); A.equal(R.total(G, 0, 0), 3); poe(G, 0, 0, VAZIA, 1); A.equal(R.total(G, 0, 0), 7); },
   Anões() { const G = mesa({ a: 'Anões' }), x = poe(G, 0, 0, VAZIA, 5); R.FAZ.aqui(G, 0, 0, null, 1); A.equal(x.m, 2); R.FAZ.aqui(G, 0, 0, null, 1); A.equal(x.m, 3); },
   Gigantes() { const G = mesa({ a: 'Gigantes' }); A.equal(f(G, 0, 0, poe(G, 0, 0, boba(4), 5)), 6); A.equal(f(G, 1, 0, poe(G, 1, 0, boba(3), 5)), 5); },
@@ -169,7 +169,7 @@ const TRACO = {
   },
   Dragões() { for (const [c, m] of [[4, -2], [3, 0]]) { const G = mesa({ a: 'Dragões' }), id = nomes.find(n => R.CARTA[n].cost === c && !R.CARTA[n].magia && !R.CARTA[n].ficha && !R.CARTA[n].ef.length), x = poe(G, 0, 1, VAZIA, 3), y = poe(G, 0, 1, VAZIA, 8); R.revela(G, 0, R.nova(G, id || boba(c)), 0); if (id) A.deepEqual([x.m, y.m], [m, 0], id); else A.equal(c, 0, 'sem carta simples de custo ' + c); } },
   Elementais() { const G = mesa({ a: 'Elementais' }); poe(G, 0, 0, VAZIA, 5); A.equal(R.total(G, 0, 0), 5); G.clima = 'Lua de Sangue'; A.equal(R.total(G, 0, 0), 6); A.equal(R.total(G, 1, 0), 0); },
-  Gênios() { for (const [t, n] of [[1, 2], [2, 1], [3, 2], [5, 2]]) { const G = mesa({ a: 'Gênios', turno: t }); G.p[0].deck = [VAZIA, VAZIA, VAZIA]; vira(G); A.equal(G.p[0].mao.length, n, 'turno ' + (t + 1)); } },
+  Gênios() { for (const [t, n] of [[1, 3], [2, 2], [3, 3], [5, 3]]) { const G = mesa({ a: 'Gênios', turno: t }); G.p[0].deck = [VAZIA, VAZIA, VAZIA]; vira(G); A.equal(G.p[0].mao.length, n, 'turno ' + (t + 1)); } },
   Animalescos() { const G = mesa({ a: 'Animalescos' }), x = poe(G, 0, 0, VAZIA, 5), y = poe(G, 0, 0, VAZIA, 2), z = poe(G, 1, 0, VAZIA, 5); poe(G, 0, 1, VAZIA, 20); R.fimTurno(G); A.deepEqual([x.m, y.m, z.m], [1, 0, 0]); },
   Híbridos() { const G = mesa({ a: 'Híbridos', b: 'Híbridos', locais: ['Fossa Abissal', 'Ruínas Silenciosas', 'Ruínas Silenciosas'] }); A.equal(f(G, 0, 0, poe(G, 0, 0, VAZIA, 5)), 6); G.clima = 'Tempestade'; A.equal(R.total(G, 0, 0), 9); },
   Insetoides() { const G = mesa({ a: 'Insetoides' }); R.destroi(G, poe(G, 0, 0, VAZIA)); const L = G.loc[0].lado[0]; A.equal(L.length, 1); A.equal(L[0].id, 'Larva'); A.equal(f(G, 0, 0, L[0]), L[0].b + 1); A.equal(f(G, 1, 0, poe(G, 1, 0, 'Soldado', 1)), 1, 'só Larva ganha +1'); },

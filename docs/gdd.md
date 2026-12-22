@@ -8,13 +8,13 @@ Jogo de cartas para navegador, 1 jogador contra IA. Une a mana, as reações e a
 Ao fim do turno 6, vence quem tiver mais força em mais locais. Se houver empate em locais, vence a maior soma total de força. Se ela também empatar, a partida termina empatada.
 
 ## 2. Fluxo do turno
-1. **Início:** a mana passa a ser igual ao número do turno, mais os bônus. Cada jogador compra 1 carta. Nos turnos 1, 2 e 3, um local é revelado. Nos turnos 3 e 5, o clima previsto entra.
+1. **Início:** a mana passa a ser o número do turno mais 2 (de 3 a 8), mais os bônus. Cada jogador compra 2 cartas. Não há limite de cartas por turno: só a mana e as vagas limitam. Nos turnos 1, 2 e 3, um local é revelado. Nos turnos 3 e 5, o clima previsto entra.
 2. **Ação:** os dois jogam cartas ao mesmo tempo, sem ver a jogada do outro. Reações não podem ser jogadas aqui.
 3. **Revelação:** quem está ganhando revela primeiro (sorteio, se empatado). Cartas com Ímpeto dos dois lados vêm antes de todas as outras.
 4. **Janela de reação:** se sobrou mana e há na mão uma Reação que possa pagar e que mude algo, o jogo pergunta se o jogador quer usá-la e em qual local. É no máximo 1 por turno. A IA segue a mesma regra e decide depois do jogador.
 5. **Fim:** resolvem os efeitos de fim de turno, de clima e de local. No turno 6, o resultado sai sozinho.
 
-A mana que sobra não passa para o turno seguinte. Mão inicial: 3 cartas, mais 1 no turno 1. Mão máxima: 8. Cabem 4 cartas por lado em cada local.
+A mana que sobra não passa para o turno seguinte. Mão inicial: 3 cartas, mais 2 no turno 1. Mão máxima: 8. Cabem 4 cartas por lado em cada local.
 
 ## 3. Cartas
 Toda carta mostra custo (azul), força (laranja), nome, tipo, palavras-chave e texto.

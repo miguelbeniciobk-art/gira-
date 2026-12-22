@@ -130,7 +130,8 @@ const Duelo3D = (() => {
 
     // ---- relógio e filas
     let agora = 0, vivo = true, manual = false, ult = 0; const fila = []; const roda = (dur, fn, fim) => new Promise(r => fila.push({ t: 0, dur, fn, r: () => { fim?.(); r(); } })); const espera = s => roda(s, () => { });
-    let yaw = 0, pit = .2, yA = 0, pA = .2, mx = 0, my = 0, foco = 0, zoom = 1, focoA = 0, zoomA = 1, larg = 3, largA = 3, alt = .9, altA = .9, treme = 0, vira = 0, viraA = 0;
+    let yaw = 0, pit = .44, yA = 0, pA = .44, // câmera aérea: olha do alto e desce de cima quando a cena abre
+       mx = 0, my = 0, foco = 0, zoom = 1, focoA = 0, zoomA = 1, larg = 3, largA = 3, alt = .9, altA = .9, treme = 0, vira = 0, viraA = 0;
 
     function quadro(dt, cego) {
       agora += dt; for (let i = fila.length - 1; i >= 0; i--) { const f = fila[i]; f.t += dt; f.fn(Math.min(f.t, f.dur), dt); if (f.t >= f.dur) { fila.splice(i, 1); f.r(); } }
@@ -167,6 +168,7 @@ const Duelo3D = (() => {
     const enquadra = () => { const v = A.filter(Boolean); if (!v.length) return; altA = Math.max(...v.map(a => a.h * .56 + (a.c.voa ? .42 : 0))); altA = Math.max(altA, .9); largA = v.length > 1 ? Math.abs(v[0].x0 - v[1].x0) + Math.max(W, v[0].w * .72) / 2 + Math.max(W, v[1].w * .72) / 2 + .1 : Math.max(2.3, v[0].w * 1.05); focoA = v.length > 1 ? (v[0].x0 - Math.max(W, v[0].w * .72) / 2 + v[1].x0 + Math.max(W, v[1].w * .72) / 2) / 2 : 0; zoomA = 1; };
 
     async function poe(l, c, o = {}) {
+      if (!calmo && !A[0] && !A[1]) pit = 1.2; // cena vazia: a câmera começa no alto e desce
       const bo = c.corpo && window.Boneco3D !== null && typeof Boneco3D === 'object' ? await corpo3d(c) : null; some(A[l]); const a = A[l] = ator(l, c, bo); arruma(); a.g.position.x = a.x0; enquadra(); const cor = (GOLPES[c.cl] || GOLPES.Humanos).c, pesa = c.imp || .02;
       if (calmo || o.pronto) { a.nasce = 1; a.cheia.visible = false; return; }
       let caiu = false; await roda(.5, t => { const q = 1 - (1 - t / .5) ** 3; a.carta.position.set(0, (1 - q) * 2.6, (1 - q) * 2.4); a.carta.rotation.set((1 - q) * 1.1, 0, (1 - q) * a.s * .7); if (q > .97 && !caiu) { caiu = true; treme = pesa * 1.3; for (let i = 0; i < 18; i++) { const z = rnd(0, 6.28); solta(a.g.position.x + Math.cos(z) * .7, .06, Math.sin(z) * .9, Math.cos(z) * rnd(.6, 1.8), rnd(.1, .5), Math.sin(z) * rnd(.6, 1.8), rnd(.5, .9), .15, .5, ['#8a7468', '#5a4a44'], { luz: false, op: .35, at: 3 }); } } });

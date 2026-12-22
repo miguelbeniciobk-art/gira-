@@ -1,5 +1,6 @@
 // Motor de regras, sem tela. G é JSON puro.
-const TURNOS = 6, VAGAS = 4, MAO_MAX = 8, VANTAGEM = 1;
+const TURNOS = 6, VAGAS = 4, MAO_MAX = 9, VANTAGEM = 1;
+const MANA_EXTRA = 2, COMPRA = 2; // mana do turno = turno + MANA_EXTRA; cartas compradas por turno
 const CLASSE = {}, CARTA = {};
 const plural = s => s.replace(/^\S+/, w => w.endsWith('m') ? w.slice(0, -1) + 'ns' : w + 's'); // Filhote de Víbora -> Filhotes de Víbora
 const ESPECIAIS = { // efeito -> texto; n é o número do efeito
@@ -395,13 +396,13 @@ function fimTurno(G) {
 }
 function inicio(G) {
   const T = ++G.turno;
-  for (const J of G.p) { J.mirou = J.forjou = J.insistiu = J.pactuou = false; J.en = T + J.extra; J.extra = 0; }
+  for (const J of G.p) { J.mirou = J.forjou = J.insistiu = J.pactuou = false; J.en = T + MANA_EXTRA + J.extra; J.extra = 0; }
   G.fase = 'acao'; G.revel = [[], []]; G.reagiu = [false, false]; G.jogadas = [[], []];
   if (T <= 3) { G.loc[T - 1].rev = true; anota(G, `Local revelado: ${G.loc[T - 1].id}.`); }
   if (T === 3 || T === 5) mudaClima(G, G.prev[T === 3 ? 0 : 1]);
   for (const p of [0, 1]) {
     if (tr(G, p, 'Cronomantes') && T >= 3) G.p[p].en++;
-    compra(G, p, 1); if (tr(G, p, 'Gênios') && T % 2 === 0) compra(G, p, 1);
+    compra(G, p, COMPRA); if (tr(G, p, 'Gênios') && T % 2 === 0) compra(G, p, 1);
   }
   for (const p of [0, 1]) { // só depois que os dois compraram
     if (tr(G, p, 'Alienígenas') && T === 4 && G.p[p].mao.length < MAO_MAX) {

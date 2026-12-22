@@ -76,20 +76,11 @@ select{font:700 16px var(--s);min-height:44px;border-radius:8px;border:1px solid
 .local{display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);border-radius:10px;padding:2px;background:#0c090866;position:relative}
 .local.alvo{box-shadow:0 0 0 2px var(--ouro),inset 0 0 26px #e2b65c40;cursor:pointer}.local.tranc{background:#4c7f9b55}
 .lado{min-height:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:0;width:100%;height:100%;overflow:visible}
-.peca{position:relative;width:var(--w,50px);height:var(--h,60px);margin:0 var(--sob,0);background:none;padding:0;min-height:0;border-radius:6px;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.lado .carta{width:calc(var(--w)*.86);height:calc(var(--w)*1.03);margin:0 calc(var(--w)*.02);align-self:center}.lado .carta .n{display:none}
-.peca .im{position:absolute;left:5%;right:5%;bottom:2px;height:min(96%,calc(var(--w)*1.08));border-radius:6px;overflow:hidden;box-shadow:0 3px 8px #000b}
-.peca.em .im{left:0;right:0;bottom:0;height:calc(var(--w)*.98);transform-origin:50% 100%;transform:perspective(calc(var(--w)*3)) rotateX(56deg);filter:brightness(.72)}
-.fig{position:absolute;left:50%;bottom:calc(var(--w)*.13);width:calc(var(--w)*1.24);height:calc(var(--h)*(.62 + var(--e)*.42));transform:translateX(-50%);pointer-events:none;z-index:1}
-.fig::before{content:'';position:absolute;left:18%;right:18%;bottom:-4%;height:calc(var(--w)*.17);background:radial-gradient(closest-side,#000d,#0000);border-radius:50%}
-.fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-.peca.voa .fig{bottom:calc(var(--w)*.26)}.peca.voa .fig::before{bottom:calc(var(--w)*-.17);opacity:.6}.peca.voa .fig img{animation:paira 3.6s ease-in-out infinite}
-@keyframes paira{50%{transform:translateY(-5%)}}
+.lado .carta .n{display:none}
 .peca .f{right:0;bottom:-1px;min-width:26px;height:26px;border-radius:13px;font-size:19px;line-height:26px;z-index:3}.peca .c{left:0;bottom:-1px;z-index:3;background:var(--custo);color:#fff}
 .peca.esc::after{content:'';position:absolute;left:1px;bottom:1px;width:22px;height:25px;z-index:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 25'%3E%3Cpath d='M11 1 21 5V12Q20 20 11 24 2 20 1 12V5Z' fill='%2329576e' stroke='%238fdcff' stroke-width='2'/%3E%3C/svg%3E")}
 .peca.plano{filter:sepia(.25) brightness(.85);outline:2px dashed var(--ouro);outline-offset:-1px}.carta.plano{outline:2px dashed var(--ouro);outline-offset:1px}
-.peca.novo .fig,.peca.novo:not(.em) .im{animation:ergue .5s cubic-bezier(.2,.9,.3,1.1)}.peca.muda .f{animation:pulsa .5s}
-@keyframes ergue{from{transform:translateX(-50%) perspective(300px) rotateX(-80deg) scale(.5);opacity:0;transform-origin:50% 100%}}.peca.novo:not(.em) .im{animation-name:cai}@keyframes cai{from{transform:translateY(-16px) scale(1.25);opacity:0}}@keyframes pulsa{40%{transform:scale(1.6)}}
+@keyframes pulsa{40%{transform:scale(1.6)}}
 .dif{position:absolute;left:50%;top:26%;translate:-50% 0;font:800 30px/1 var(--s);text-shadow:0 0 5px #000,0 0 2px #000,0 2px 3px #000;pointer-events:none;opacity:0;z-index:5;animation:sobe 1.2s ease-out}.dif.mais{color:var(--mais)}.dif.menos{color:var(--mal)}
 @keyframes sobe{0%{opacity:0;transform:translateY(10px) scale(.6)}20%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-16px)}}@keyframes some{0%,80%{opacity:1}100%{opacity:0}}
 .meio{position:relative;margin:13px 0;height:var(--hl,auto)}.lugar{position:relative;border-radius:8px;overflow:hidden;min-height:max(64px,100%);display:grid;align-content:center;justify-items:center;gap:3px;text-align:center;padding:15px 3px 14px;color:#fff;background:#2b211d;width:100%;box-shadow:inset 0 0 0 1px var(--fio)}
@@ -98,6 +89,7 @@ select{font:700 16px var(--s);min-height:44px;border-radius:8px;border:1px solid
 .pt{position:absolute;left:50%;transform:translateX(-50%);z-index:2;min-width:42px;height:26px;border-radius:13px;font:800 20px/26px var(--s);text-align:center;background:#0c0908;color:#fff;pointer-events:none;box-shadow:0 0 0 1px var(--fio)}
 .pt.g{background:var(--ouro);color:#1d120a}.pt.a.g{background:#b8432b;color:#fff}.pt.a{top:-13px}.pt.b{bottom:-13px}
 .painel{display:flex;gap:6px;align-items:stretch}.info{flex:1;height:60px;overflow-y:auto;background:var(--fundo2);border-radius:8px;padding:6px 10px;font-size:15px;line-height:1.2;box-shadow:inset 0 0 0 1px var(--fio)}.info b{font-weight:800}.info .x{color:var(--mal);font-weight:700}.painel .ver{flex:none;width:64px;padding:4px;font-size:15px}.reagindo .info{box-shadow:0 0 0 2px var(--ouro)}
+.mao .comb:not(.sel1){animation:chama 1.6s ease-in-out infinite}@keyframes chama{0%,100%{box-shadow:0 0 0 2px #4fd8c0,0 0 6px #4fd8c0}50%{box-shadow:0 0 0 3px #8ffbe6,0 0 20px #4fd8c0}}.info .cb{color:#6fe6d0}
 .mao{position:relative}.mao .carta{position:absolute;bottom:2px;z-index:var(--z);touch-action:none;transition:transform .12s;transform-origin:50% 100%}.mao .sel1{z-index:20;transform:translateY(-4px) scale(1.1)}@media(hover:hover){.mao .carta:hover{z-index:21}}
 .pe{display:flex;gap:7px;align-items:center}.pe button{min-height:48px;padding:8px 12px}.pe .en{flex:none;width:50px;height:50px;border-radius:50%;background:var(--custo);font:800 26px/50px var(--s);text-align:center}.pe .fim{flex:1;font-size:19px}.pe .passa{flex:0 1 auto;order:-1}.janela{flex:1;text-align:right;color:var(--ouro);font-weight:700}
 .previa{display:none}
@@ -139,10 +131,18 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 #rede{position:fixed;left:8px;right:8px;top:8px;z-index:16;background:#2a1512;border:2px solid var(--mal);border-radius:8px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}#rede[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.dif{animation:some 1.4s linear forwards!important}}
 
-/* campo de batalha: a paisagem do local ao fundo da coluna e o chão dele embaixo, escurecidos para as cartas se destacarem */
-.local.cen{background:linear-gradient(#0a0706a8,#0a070633 30%,#0a070633 68%,#0a0706b0),var(--cen) 50% 40%/cover;box-shadow:inset 0 0 0 1px #ffffff24,inset 0 0 24px #000a}
-.local.cen.alvo{box-shadow:0 0 0 2px var(--ouro),inset 0 0 30px #e2b65c66}.local.cen.tranc{background:linear-gradient(#24465aa8,#24465aa8),var(--cen) 50% 40%/cover}
-.local.cen .tx{text-shadow:0 1px 3px #000}
+/* mesa vista de cima, como quem olha do alto: o chão de cada local embaixo das cartas e a paisagem dele na placa do meio */
+.locais{grid-template-rows:minmax(0,1fr);transform:perspective(1100px) rotateX(9deg);transform-origin:50% 60%}
+.peca{position:relative;width:var(--w,50px);height:calc(var(--w,50px)*1.2 - 1px);margin:2px;background:none;padding:0;min-height:0;border-radius:7px;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 5px 4px #000b)}
+.lado .carta{width:var(--w);height:calc(var(--w)*1.2 - 1px);margin:2px}.lado .carta .n{display:none}
+.peca .im{position:absolute;inset:0;border-radius:7px;overflow:hidden}
+.lado{justify-content:center;align-content:flex-start;max-width:var(--larg);margin:0 auto}.lado.ini{flex-wrap:wrap-reverse}
+.local.cen{background:radial-gradient(90% 60% at 50% 50%,#0000 30%,#0009),linear-gradient(#0a070640,#0a070640),var(--chao) 50% 50%/clamp(260px,34vw,520px);box-shadow:inset 0 0 0 1px #ffffff2e,inset 0 0 30px #000c}
+.local.cen.alvo{box-shadow:0 0 0 2px var(--ouro),0 0 22px #e2b65c88,inset 0 0 34px #e2b65c66}.local.cen.tranc{background:linear-gradient(#24465ab0,#24465ab0),var(--chao) 50% 50%/clamp(260px,34vw,520px)}
+.local.cen .lugar .im{background:var(--cen) 50% 40%/cover}.local.cen .lugar .im>*{display:none}.local.cen .lugar .im::after{background:linear-gradient(#0c090855,#0c0908b8)}.local.cen .tx,.local.cen .lugar b{text-shadow:0 1px 4px #000,0 0 2px #000}
+/* a carta cai do alto, da altura da câmera */
+.peca.novo{animation:cai .5s cubic-bezier(.3,0,.5,1)}.peca.muda .f{animation:pulsa .5s}
+@keyframes cai{0%{transform:scale(2.1) rotate(-5deg);opacity:0;filter:drop-shadow(0 60px 26px #0008)}65%{transform:scale(1);opacity:1}78%{transform:scale(1.07)}100%{transform:none}}
 
 /* história */
 .lenda{max-width:1080px;margin:auto;padding:0 16px 40px}.lenda .abre{max-width:62ch;margin:6px 0 26px;font-size:19px;line-height:1.5}.lenda .abre p{margin:0 0 12px}
@@ -249,13 +249,13 @@ Chuva de Mil Flechas|3|-|R praga 1|Guarda da Copa
 Tiro Perfeito|4|-|R abate|Mestra dos Arcos` },
 { n: 'Fadas', f: 0, fav: 'Névoa', hos: 'Tempestade', estilo: 'Truques e feitiços baratos', traco: 'Travessura', tt: 'Seus feitiços e reações custam 1 a menos.', ficha: 'Fagulha', c: `
 Fada Ladina|1|1|K Ímpeto;R caro 1
-Pirilampo Curioso|1|3|
-Colecionadora de Dentes|1|2|R barato 1
-Tecelã de Sonhos|2|3|R fere 1
-Duende Trapaceiro|2|3|R empurra
-Dama das Pétalas|2|3|R fraca 2
-Cavaleiro de Libélula|3|4|K Ímpeto;R tranca
-Alquimista do Orvalho|3|4|R mao 1
+Pirilampo Curioso|1|2|
+Colecionadora de Dentes|1|1|R barato 1
+Tecelã de Sonhos|2|2|R fere 1
+Duende Trapaceiro|2|2|R empurra
+Dama das Pétalas|2|2|R fraca 2
+Cavaleiro de Libélula|3|3|K Ímpeto;R tranca
+Alquimista do Orvalho|3|3|R mao 1
 Gêmeas do Espelho|3|3|R cria 2
 Bruxa do Cogumelo|4|4|R devolve
 Bailarina da Aurora|4|4|C viz 1
@@ -271,9 +271,9 @@ Pegadinha Real|4|-|R rouba 6|Duende Trapaceiro` },
 Broto Teimoso|1|1|F cresce 1
 Semente Errante|1|1|K Ímpeto;R criaL 1
 Musgo Andante|1|1|
-Flor Carnívora|2|2|R mata 2
-Espinheiro|2|2|K Escudo
-Cogumelo Gigante|2|1|F cresce 1
+Flor Carnívora|2|3|R mata 2
+Espinheiro|2|3|K Escudo
+Cogumelo Gigante|2|2|F cresce 1
 Dríade Paciente|3|3|R fraca 2
 Trepadeira Faminta|3|1|C por inimigo 1
 Urso de Casca|3|4|
@@ -309,7 +309,7 @@ Maré Viva|4|-|R chuva 2|Lanceiro da Maré
 Coro dos Mares|3|-|R todos 1;R compra 1|Cantora de Conchas` },
 { n: 'Krakens', f: 1, fav: 'Tempestade', hos: 'Sol Pleno', estilo: 'Poucas cartas, todas enormes', traco: 'Profundezas', tt: 'Suas cartas de custo 5 ou mais custam 1 a menos e têm +1 de força.', ficha: 'Tentáculo', c: `
 Lula Vampira|1|1|K Ímpeto;R fere 1
-Polvo Espião|1|2|R barato 1
+Polvo Espião|1|3|R barato 1
 Ovo das Profundezas|1|0|R energia 1
 Tentáculo Errante|2|3|R fere 1
 Água-Viva Gigante|2|3|
@@ -331,7 +331,7 @@ Banquete Submerso|3|-|R energia 3|Peixe-Lanterna` },
 Víbora do Templo|1|1|K Ímpeto;R fere 1
 Encantadora de Serpentes|1|2|
 Ladrão de Escamas|1|1|R caro 1
-Dançarina Venenosa|2|1|R fere 1
+Dançarina Venenosa|2|2|R fere 1
 Coletor de Peçonha|2|2|
 Áspide Dourada|2|1|C inis 1
 Sacerdote da Muda|3|3|R limpa;R fraca 1
@@ -348,20 +348,20 @@ Nuvem Tóxica|3|-|R chuva 1
 Ninho de Víboras|4|-|R cria 2;R chuva 1|Encantadora de Serpentes
 Mordida Fatal|3|-|R mata 7|Naja de Guerra` },
 { n: 'Alienígenas', f: 2, fav: 'Chuva de Meteoros', hos: 'Tempestade', estilo: 'Copiar e abduzir', traco: 'Estranheza', tt: 'No início do turno 4, copia para sua mão a carta mais forte da mão inimiga, com custo 1 a menos.', ficha: 'Clone', c: `
-Sonda Curiosa|1|1|R compra 1
+Sonda Curiosa|1|2|R compra 1
 Drone de Coleta|1|1|K Ímpeto
-Larva Estelar|1|1|F cresce 1
-Batedor de Zeta|2|1|R clona
-Tradutor Universal|2|1|R barato 1
-Parasita Mental|2|1|R fere 2
-Cientista de Órion|3|3|R mao 1
-Metamorfo|3|2|R espelho
+Larva Estelar|1|2|F cresce 1
+Batedor de Zeta|2|2|R clona
+Tradutor Universal|2|2|R barato 1
+Parasita Mental|2|2|R fere 2
+Cientista de Órion|3|4|R mao 1
+Metamorfo|3|3|R espelho
 Guarda da Nave|3|2|K Escudo
-Hipnotizador Cinzento|4|3|R rouba 3
+Hipnotizador Cinzento|4|4|R rouba 3
 Ceifador de Mundos|4|4|R fere 2
-Nave-Mãe|5|5|R criaL 2
+Nave-Mãe|5|6|R criaL 2
 Titã Biomecânico|5|8|
-O Observador|6|7|R rouba 6
+O Observador|6|8|R rouba 6
 Raio de Abdução|3|r|R devolveU
 Sinal Cósmico|1|-|R compra 1
 Campo de Gravidade|2|r|R moveU
@@ -371,7 +371,7 @@ Colheita Planetária|3|-|R mao 2;R fere 2|Cientista de Órion` },
 Parafuso Vivo|1|1|C por aliado 1
 Aranha de Engrenagens|1|2|R compra 1
 Pombo-Correio de Lata|1|3|K Ímpeto
-Sentinela de Latão|2|3|C imune
+Sentinela de Latão|2|2|C imune
 Mecânico-Chefe|2|2|R fraca 2
 Lampião Ambulante|2|3|
 Montador Duplo|3|3|R cria 1
@@ -388,9 +388,9 @@ Atualização Geral|3|-|R todos 1
 Linha de Produção|3|-|R cria 2;R aqui 1|Montador Duplo
 Fusão de Núcleos|4|-|R dobra|Sentinela de Latão` },
 { n: 'Cronomantes', f: 2, fav: 'Chuva de Meteoros', hos: 'Lua de Sangue', estilo: 'Mana e cartas adiantadas', traco: 'Ampulheta', tt: 'Você tem 1 de mana extra a partir do turno 3.', ficha: 'Eco', c: `
-Aprendiz do Relógio|1|1|R barato 1
-Grão de Areia|1|1|F cresce 1
-Mensageira do Ontem|1|1|K Ímpeto
+Aprendiz do Relógio|1|2|R barato 1
+Grão de Areia|1|2|F cresce 1
+Mensageira do Ontem|1|2|K Ímpeto
 Relojoeiro Cego|2|2|R energia 1
 Duelista do Amanhã|2|2|K Ímpeto
 Gato de Sete Eras|2|3|D volta 2
@@ -408,16 +408,16 @@ Envelhecer|2|-|R fere 3
 Laço Temporal|3|-|R todos 1;R energia 1|Relojoeiro Cego
 Paradoxo|4|-|R dobra|Duelista do Amanhã` },
 { n: 'Humanos', f: 3, fav: 'Sol Pleno', hos: 'Nevasca', estilo: 'Número e união', traco: 'União', tt: 'Cada local com 4 cartas suas vale +3.', ficha: 'Soldado', c: `
-Recruta da Muralha|1|2|
+Recruta da Muralha|1|1|
 Camponesa Corajosa|1|1|R cria 1
 Escudeiro|1|1|C por aliado 1
 Capitã da Guarda|2|1|K Escudo;R fraca 2
 Arqueiro da Torre|2|2|R fere 1
 Ferreira da Vila|2|2|
 Estandarte Real|3|2|C aqui 1
-Cavaleiro Errante|3|4|K Ímpeto
+Cavaleiro Errante|3|3|K Ímpeto
 Médica de Campo|3|3|R limpa;R fraca 1
-General Veterano|4|4|R todos 1
+General Veterano|4|3|R todos 1
 Milícia Popular|4|3|R cria 2
 Paladina da Alvorada|5|7|C imune
 Batalhão de Ferro|5|5|R criaL 2
@@ -431,15 +431,15 @@ Carga Final|4|-|R todos 2|Cavaleiro Errante` },
 Mineiro Teimoso|1|3|
 Aprendiz de Forja|1|1|R fraca 1
 Bode de Carga|1|1|K Ímpeto;R mao 1
-Ferreiro das Profundezas|2|3|R fraca 2
+Ferreiro das Profundezas|2|2|R fraca 2
 Escudeiro de Pedra|2|2|C imune
-Cervejeira|2|3|
+Cervejeira|2|2|
 Joalheiro de Runas|3|4|R forte 2
-Guarda do Portão|3|5|K Escudo
+Guarda do Portão|3|4|K Escudo
 Caçadora de Trolls|3|3|R fere 2
-Mestre Armeiro|4|5|R mao 2
+Mestre Armeiro|4|4|R mao 2
 Aríete de Ferro|4|5|R mata 3
-Golem de Runas|5|8|
+Golem de Runas|5|7|
 Ancião da Montanha|5|6|C aqui 1
 Borin Punho-de-Runa|6|8|R todos 1
 Martelo Rúnico|1|-|R forte 2
@@ -449,13 +449,13 @@ Obra-Prima|3|-|R forte 5|Ferreiro das Profundezas
 Arsenal Completo|4|-|R todos 2|Mestre Armeiro` },
 { n: 'Gigantes', f: 3, fav: 'Nevasca', hos: 'Calor Abrasador', estilo: 'Força bruta e direta', traco: 'Passo Pesado', tt: 'Suas cartas de custo 4 ou mais têm +1 de força.', ficha: 'Pedregulho', c: `
 Gigante Bebê|1|1|
-Cabra-Montesa|1|1|R energia 1
+Cabra-Montesa|1|2|R energia 1
 Eremita da Gruta|1|2|C so 3
-Atirador de Pedras|2|3|K Ímpeto;R fere 1
+Atirador de Pedras|2|4|K Ímpeto;R fere 1
 Ogro Desajeitado|2|3|
-Tamboreira das Alturas|2|3|R mao 1
+Tamboreira das Alturas|2|4|R mao 1
 Troll da Ponte|3|4|K Escudo
-Guardião do Passo|3|4|C so 2
+Guardião do Passo|3|5|C so 2
 Pastor de Montanhas|4|6|
 Ciclope Caçador|4|5|R fere 2
 Ogro do Desfiladeiro|5|7|
@@ -468,20 +468,20 @@ Refeição Farta|2|-|R forte 3
 Terremoto|4|-|R praga 1|Pastor de Montanhas
 Pisão|4|-|R abate|Troll da Ponte` },
 { n: 'Anjos', f: 4, fav: 'Sol Pleno', hos: 'Lua de Sangue', estilo: 'Proteger e fortalecer', traco: 'Graça', tt: 'No fim do turno, sua carta mais enfraquecida volta à força normal.', ficha: 'Pena de Luz', c: `
-Querubim|1|2|R fraca 1
+Querubim|1|1|R fraca 1
 Mensageira Alada|1|1|K Ímpeto
 Guardião da Vela|1|1|C imune
-Sentinela Alada|2|3|C imune
-Cantora do Coro|2|2|C aqui 1
-Portador da Lança|2|3|K Escudo
-Curandeira Celeste|3|3|R limpa;R fraca 2
-Anjo da Guarda|3|4|C aqui 1
-Vingador Dourado|3|4|R eu 3 perde
-Arauto da Aurora|4|5|R favoravel
-Trono de Asas|4|5|C viz 1
-Arcanjo da Balança|5|7|R fere 2
-Hoste Celestial|5|6|R criaL 2
-Serafiel, Lâmina da Aurora|6|9|C imune;C aqui 1
+Sentinela Alada|2|2|C imune
+Cantora do Coro|2|1|C aqui 1
+Portador da Lança|2|2|K Escudo
+Curandeira Celeste|3|1|R limpa;R fraca 2
+Anjo da Guarda|3|3|C aqui 1
+Vingador Dourado|3|3|R eu 3 perde
+Arauto da Aurora|4|4|R favoravel
+Trono de Asas|4|4|C viz 1
+Arcanjo da Balança|5|6|R fere 2
+Hoste Celestial|5|5|R criaL 2
+Serafiel, Lâmina da Aurora|6|8|C imune;C aqui 1
 Luz Restauradora|1|r|R limpa;R escudo
 Escudo Sagrado|2|r|R escudos;R fraca 2
 Bênção Geral|3|-|R todos 1
@@ -489,9 +489,9 @@ Julgamento Final|4|-|R abate|Sentinela Alada
 Coro da Alvorada|4|-|R todos 2|Cantora do Coro` },
 { n: 'Demônios', f: 4, fav: 'Lua de Sangue', hos: 'Sol Pleno', estilo: 'Sacrificar para ganhar poder', traco: 'Pacto', tt: 'A primeira carta sua destruída em cada turno faz você comprar 1 carta.', ficha: 'Diabinho', c: `
 Diabrete Cobrador|1|3|
-Alma Penhorada|1|1|D dor 2
+Alma Penhorada|1|2|D dor 2
 Imp Gêmeo|1|2|R cria 1
-Carrasco das Brasas|2|3|R sac 3
+Carrasco das Brasas|2|4|R sac 3
 Tentadora|2|2|R empurra
 Cão do Inferno|2|4|K Ímpeto
 Colecionador de Dívidas|3|4|R caro 2
@@ -508,12 +508,12 @@ Oferenda|2|r|R sac 0;R mataU 6
 Portão do Inferno|3|-|R cria 3|Diabrete Cobrador
 Pacto Selado|4|-|R abate|Tentadora` },
 { n: 'Mortos-Vivos', f: 4, fav: 'Névoa', hos: 'Sol Pleno', estilo: 'Morrer e voltar mais forte', traco: 'Insistência', tt: 'A primeira criatura sua destruída em cada turno, sem contar fichas, volta para sua mão com +2 de força e custando 1 a menos.', ficha: 'Ossinho', c: `
-Esqueleto Insone|1|2|
+Esqueleto Insone|1|3|
 Coveiro|1|1|R sac 2
 Mão Rastejante|1|2|D volta 2
-Zumbi Faminto|2|4|R sac 3
+Zumbi Faminto|2|5|R sac 3
 Corvo do Cemitério|2|3|K Ímpeto;R fere 1
-Noiva Pálida|2|3|D dor 2
+Noiva Pálida|2|4|D dor 2
 Múmia Guardiã|3|5|K Escudo
 Fantasma Inquieto|3|4|D volta 3
 Ladra de Túmulos|3|4|C por morta 1
@@ -531,17 +531,17 @@ Colheita Sombria|3|-|R mata 6|Corvo do Cemitério` },
 Ovo Fumegante|1|0|F cresce 1
 Kobold Tesoureiro|1|1|R energia 1
 Salamandra|1|1|
-Filhote de Brasa|2|2|R fere 1
-Guardiã do Ninho|2|2|K Escudo
-Cultista do Dragão|2|2|R barato 2
-Draco Veloz|3|4|K Ímpeto
-Serpe Flamejante|3|2|R fere 2
-Wyrm da Montanha|4|6|
-Dragão de Cobre|4|5|R energia 1
+Filhote de Brasa|2|1|R fere 1
+Guardiã do Ninho|2|1|K Escudo
+Cultista do Dragão|2|1|R barato 2
+Draco Veloz|3|3|K Ímpeto
+Serpe Flamejante|3|1|R fere 2
+Wyrm da Montanha|4|5|
+Dragão de Cobre|4|4|R energia 1
 Dragoa Matriarca|5|6|R chuva 1
-Dragão Ancião|5|8|
+Dragão Ancião|5|7|
 Devorador do Sol|6|11|
-Vermithrax, o Céu em Chamas|6|9|R chuva 2
+Vermithrax, o Céu em Chamas|6|8|R chuva 2
 Sopro de Fogo|2|r|R espinho 2
 Tesouro Escondido|1|-|R energia 2
 Escamas de Aço|2|r|R escudo;R forte 2
@@ -549,12 +549,12 @@ Fúria Ancestral|4|-|R chuva 3|Filhote de Brasa
 Revoada|4|-|R todos 2|Guardiã do Ninho` },
 { n: 'Elementais', f: 5, fav: 'Chuva de Meteoros', hos: 'Névoa', estilo: 'Tirar força de qualquer clima', traco: 'Sintonia', tt: 'Com qualquer clima ativo, cada local com cartas suas vale +1.', ficha: 'Faísca', c: `
 Centelha Viva|1|1|K Ímpeto;C clima 2
-Gota Primordial|1|2|
+Gota Primordial|1|1|
 Sopro de Vento|1|1|K Ímpeto;R empurra
-Pedra Rolante|2|2|
+Pedra Rolante|2|1|
 Dançarina das Chamas|2|1|C clima 2
 Espírito da Geada|2|2|R tranca
-Golem de Tempestade|3|4|C clima 2
+Golem de Tempestade|3|3|C clima 2
 Onda Consciente|3|3|R empurra
 Coração de Magma|3|3|R fere 2
 Ciclone|4|4|R chuva 1
@@ -568,14 +568,14 @@ Mudança de Ares|1|r|R favoravel;R escudo
 Convergência|4|-|R praga 1;R fraca 2|Centelha Viva
 Dança dos Quatro|4|-|R todos 2|Dançarina das Chamas` },
 { n: 'Gênios', f: 5, fav: 'Sol Pleno', hos: 'Névoa', estilo: 'Mão cheia de opções', traco: 'Três Desejos', tt: 'Compra 1 carta extra nos turnos 2, 4 e 6.', ficha: 'Fumaça', c: `
-Lamparina Velha|1|2|R compra 1
-Vendedor de Areia|1|2|
-Fumacinha|1|1|R barato 1
-Tapete Voador|2|1|K Ímpeto;R empurra
+Lamparina Velha|1|3|R compra 1
+Vendedor de Areia|1|3|
+Fumacinha|1|2|R barato 1
+Tapete Voador|2|2|K Ímpeto;R empurra
 Espírito da Lâmpada|2|2|R compra 1
-Odalisca de Vento|2|2|
+Odalisca de Vento|2|3|
 Mercador de Desejos|3|3|R barato 2
-Djinn das Dunas|3|4|
+Djinn das Dunas|3|5|
 Contadora de Histórias|3|2|C por mao 1
 Ifrit do Deserto|4|5|R fere 3
 Vizir Astuto|4|3|R clona
@@ -591,11 +591,11 @@ Palácio Instantâneo|4|-|R cria 3;R aqui 1|Mercador de Desejos` },
 Raposa Astuta|1|1|R eu 2 ini
 Javali Furioso|1|2|
 Corvo Vigia|1|1|R compra 1
-Caçador da Matilha|2|3|K Ímpeto;R eu 2 ini
+Caçador da Matilha|2|4|K Ímpeto;R eu 2 ini
 Loba Prateada|2|2|C por aliado 1
-Pantera Sombria|2|4|K Ímpeto
+Pantera Sombria|2|5|K Ímpeto
 Urso Guerreiro|3|4|R eu 1 perde
-Tigre Emboscador|3|3|K Ímpeto;R fere 2
+Tigre Emboscador|3|4|K Ímpeto;R fere 2
 Rinoceronte|3|5|
 Gorila Ancião|4|4|C aqui 1
 Leão de Batalha|4|5|R eu 3 perde
@@ -608,12 +608,12 @@ Rastro de Sangue|3|r|R mataU 5
 Caçada Selvagem|3|-|R cria 2;R fere 2|Caçador da Matilha
 Instinto Primitivo|4|-|R dobra|Rinoceronte` },
 { n: 'Híbridos', f: 6, fav: 'Lua de Sangue', hos: 'Nevasca', estilo: 'Adaptar-se a qualquer lugar', traco: 'Duplo Sangue', tt: 'Suas cartas são nativas de todo campo de família.', ficha: 'Mutante', c: `
-Sapo-Morcego|1|3|
-Gosma Adaptável|1|1|F cresce 1
+Sapo-Morcego|1|4|
+Gosma Adaptável|1|2|F cresce 1
 Rato de Laboratório|1|1|R mao 1
 Quimera Jovem|2|1|R eu 2 perde
 Homem-Peixe|2|3|
-Harpia|2|1|K Ímpeto;R empurra
+Harpia|2|2|K Ímpeto;R empurra
 Grifo Errante|3|5|K Escudo
 Minotauro|3|3|R fere 1
 Camaleão Humano|3|2|R espelho
@@ -628,16 +628,16 @@ Laboratório Secreto|2|r|R copiaU;R fereU 1
 Evolução Perfeita|4|-|R dobra|Quimera Jovem
 Quebra de Espécie|3|-|R rouba 5|Harpia` },
 { n: 'Insetoides', f: 6, fav: 'Calor Abrasador', hos: 'Nevasca', estilo: 'Encher a mesa', traco: 'Colmeia', tt: 'Quando uma carta sua é destruída, uma Larva nasce no lugar. Suas Larvas têm +1.', ficha: 'Larva', c: `
-Formiga Operária|1|2|C por aliado 1
-Operária da Colmeia|1|1|R cria 1
+Formiga Operária|1|3|C por aliado 1
+Operária da Colmeia|1|2|R cria 1
 Besouro Couraçado|1|2|
 Vespa Ferroadora|2|3|K Ímpeto;R fere 1
 Casulo|2|1|D volta 4
-Aranha Tecelã|2|2|R tranca
+Aranha Tecelã|2|3|R tranca
 Louva-Deus Ceifador|3|3|R sac 4
-Zangão|3|3|R criaL 1
+Zangão|3|4|R criaL 1
 Escaravelho Dourado|3|4|K Escudo
-Centopeia Gigante|4|3|C por aliado 1
+Centopeia Gigante|4|4|C por aliado 1
 Mariposa Lunar|4|4|C aqui 1
 Nuvem de Gafanhotos|5|4|R cria 3
 Escorpião Imperador|5|7|R fere 2
@@ -652,12 +652,13 @@ Enxame Total|4|-|R todos 2|Zangão` },
 // Arquétipos de referência: decks mistos de 21 cartas que orientam o equilíbrio e que a IA também usa.
 const ARQUETIPOS = [
   { n: 'Controle', cl: 'Elfos', al: 'Nagas', d: 'Enfraquecer, reagir e vencer com poucas cartas grandes.', deck: ['Batedora do Musgo', 'Víbora do Templo', 'Guarda da Copa', 'Dançarina Venenosa', 'Duelista de Marfim', 'Naja de Guerra', 'Mestra dos Arcos', 'Basilisco', 'Medusa Exilada', 'Guardião do Bosque', 'Rainha das Areias', 'Ilyra, a Última Flecha', 'Vashtra, Mãe das Presas', 'Flecha Sussurrante', 'Emboscada Verde', 'Cuspe Ácido', 'Canto da Seiva', 'Chuva de Mil Flechas', 'Tiro Perfeito', 'Mordida Fatal', 'Névoa'] },
-  { n: 'Invocação rápida', cl: 'Insetoides', al: 'Humanos', d: 'Encher a mesa cedo e fortalecer o grupo.', deck: ['Formiga Operária', 'Operária da Colmeia', 'Besouro Couraçado', 'Camponesa Corajosa', 'Escudeiro', 'Recruta da Muralha', 'Vespa Ferroadora', 'Capitã da Guarda', 'Zangão', 'Estandarte Real', 'Escaravelho Dourado', 'Centopeia Gigante', 'Mariposa Lunar', 'Milícia Popular', 'Nuvem de Gafanhotos', "Xil'Tha, a Rainha-Mãe", 'Feromônio', 'Grito de Guerra', 'Praga', 'Enxame Total', 'Calor Abrasador'] },
+  { n: 'Invocação rápida', cl: 'Insetoides', al: 'Humanos', d: 'Encher a mesa cedo e fortalecer o grupo.', deck: ['Formiga Operária', 'Operária da Colmeia', 'Rainha Helena, a Unificadora', 'Camponesa Corajosa', 'Escudeiro', 'Cavaleiro Errante', 'Vespa Ferroadora', 'Capitã da Guarda', 'Zangão', 'Estandarte Real', 'Escaravelho Dourado', 'Centopeia Gigante', 'General Veterano', 'Milícia Popular', 'Batalhão de Ferro', "Xil'Tha, a Rainha-Mãe", 'Feromônio', 'Carga Final', 'Praga', 'Enxame Total', 'Escorpião Imperador'] },
 ];
 </script>
 <script>
 // Motor de regras, sem tela. G é JSON puro.
-const TURNOS = 6, VAGAS = 4, MAO_MAX = 8, VANTAGEM = 1;
+const TURNOS = 6, VAGAS = 4, MAO_MAX = 9, VANTAGEM = 1;
+const MANA_EXTRA = 2, COMPRA = 2; // mana do turno = turno + MANA_EXTRA; cartas compradas por turno
 const CLASSE = {}, CARTA = {};
 const plural = s => s.replace(/^\S+/, w => w.endsWith('m') ? w.slice(0, -1) + 'ns' : w + 's'); // Filhote de Víbora -> Filhotes de Víbora
 const ESPECIAIS = { // efeito -> texto; n é o número do efeito
@@ -1053,13 +1054,13 @@ function fimTurno(G) {
 }
 function inicio(G) {
   const T = ++G.turno;
-  for (const J of G.p) { J.mirou = J.forjou = J.insistiu = J.pactuou = false; J.en = T + J.extra; J.extra = 0; }
+  for (const J of G.p) { J.mirou = J.forjou = J.insistiu = J.pactuou = false; J.en = T + MANA_EXTRA + J.extra; J.extra = 0; }
   G.fase = 'acao'; G.revel = [[], []]; G.reagiu = [false, false]; G.jogadas = [[], []];
   if (T <= 3) { G.loc[T - 1].rev = true; anota(G, `Local revelado: ${G.loc[T - 1].id}.`); }
   if (T === 3 || T === 5) mudaClima(G, G.prev[T === 3 ? 0 : 1]);
   for (const p of [0, 1]) {
     if (tr(G, p, 'Cronomantes') && T >= 3) G.p[p].en++;
-    compra(G, p, 1); if (tr(G, p, 'Gênios') && T % 2 === 0) compra(G, p, 1);
+    compra(G, p, COMPRA); if (tr(G, p, 'Gênios') && T % 2 === 0) compra(G, p, 1);
   }
   for (const p of [0, 1]) { // só depois que os dois compraram
     if (tr(G, p, 'Alienígenas') && T === 4 && G.p[p].mao.length < MAO_MAX) {
@@ -1661,7 +1662,8 @@ const Duelo3D = (() => {
 
     // ---- relógio e filas
     let agora = 0, vivo = true, manual = false, ult = 0; const fila = []; const roda = (dur, fn, fim) => new Promise(r => fila.push({ t: 0, dur, fn, r: () => { fim?.(); r(); } })); const espera = s => roda(s, () => { });
-    let yaw = 0, pit = .2, yA = 0, pA = .2, mx = 0, my = 0, foco = 0, zoom = 1, focoA = 0, zoomA = 1, larg = 3, largA = 3, alt = .9, altA = .9, treme = 0, vira = 0, viraA = 0;
+    let yaw = 0, pit = .44, yA = 0, pA = .44, // câmera aérea: olha do alto e desce de cima quando a cena abre
+       mx = 0, my = 0, foco = 0, zoom = 1, focoA = 0, zoomA = 1, larg = 3, largA = 3, alt = .9, altA = .9, treme = 0, vira = 0, viraA = 0;
 
     function quadro(dt, cego) {
       agora += dt; for (let i = fila.length - 1; i >= 0; i--) { const f = fila[i]; f.t += dt; f.fn(Math.min(f.t, f.dur), dt); if (f.t >= f.dur) { fila.splice(i, 1); f.r(); } }
@@ -1698,6 +1700,7 @@ const Duelo3D = (() => {
     const enquadra = () => { const v = A.filter(Boolean); if (!v.length) return; altA = Math.max(...v.map(a => a.h * .56 + (a.c.voa ? .42 : 0))); altA = Math.max(altA, .9); largA = v.length > 1 ? Math.abs(v[0].x0 - v[1].x0) + Math.max(W, v[0].w * .72) / 2 + Math.max(W, v[1].w * .72) / 2 + .1 : Math.max(2.3, v[0].w * 1.05); focoA = v.length > 1 ? (v[0].x0 - Math.max(W, v[0].w * .72) / 2 + v[1].x0 + Math.max(W, v[1].w * .72) / 2) / 2 : 0; zoomA = 1; };
 
     async function poe(l, c, o = {}) {
+      if (!calmo && !A[0] && !A[1]) pit = 1.2; // cena vazia: a câmera começa no alto e desce
       const bo = c.corpo && window.Boneco3D !== null && typeof Boneco3D === 'object' ? await corpo3d(c) : null; some(A[l]); const a = A[l] = ator(l, c, bo); arruma(); a.g.position.x = a.x0; enquadra(); const cor = (GOLPES[c.cl] || GOLPES.Humanos).c, pesa = c.imp || .02;
       if (calmo || o.pronto) { a.nasce = 1; a.cheia.visible = false; return; }
       let caiu = false; await roda(.5, t => { const q = 1 - (1 - t / .5) ** 3; a.carta.position.set(0, (1 - q) * 2.6, (1 - q) * 2.4); a.carta.rotation.set((1 - q) * 1.1, 0, (1 - q) * a.s * .7); if (q > .97 && !caiu) { caiu = true; treme = pesa * 1.3; for (let i = 0; i < 18; i++) { const z = rnd(0, 6.28); solta(a.g.position.x + Math.cos(z) * .7, .06, Math.sin(z) * .9, Math.cos(z) * rnd(.6, 1.8), rnd(.1, .5), Math.sin(z) * rnd(.6, 1.8), rnd(.5, .9), .15, .5, ['#8a7468', '#5a4a44'], { luz: false, op: .35, at: 3 }); } } });
@@ -2052,26 +2055,18 @@ function cartaH(id, o = {}) {
   const d = CARTA[id], base = o.base ?? d.p, f = o.f ?? base, cu = o.custo ?? d.cost;
   return `<button class="carta ${Moldura.classe(d)} ${d.ty} ${(o.cls || '') + (o.esc ? ' esc' : '')}" ${o.at || ''} aria-label="${id}, custo ${cu}${d.magia ? ', ' + d.ty : ', força ' + f}${o.esc ? ', com Escudo' : ''}"><span class="im">${img(id)}</span><span class="c">${cu}</span>${d.magia ? '' : `<span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>`}<span class="n">${id}</span></button>`;
 }
-// Criatura na mesa: a carta deitada e o personagem em pé sobre ela. Sem a figura recortada, a carta fica em pé.
+// Criatura na mesa, vista de cima: a carta deitada no chão do local. O personagem em pé aparece na cena de duelo.
 function peca(x, f, o = {}) {
-  const d = CARTA[x.id], fis = fisicoDe(x.id), em = Arte.tem(x.id, 'fig');
-  return `<button class="peca ${Moldura.classe(d)} ${d.ty} ${em ? 'em' : ''} ${fis?.voa ? 'voa' : ''} ${x.esc ? 'esc' : ''} ${o.cls || ''}" ${o.at || ''} data-uid="${x.uid}" style="--e:${((fis?.esc ?? 1) - .5) / 1.35}" aria-label="${x.id}, força ${f}${x.esc ? ', com Escudo' : ''}"><span class="im">${img(x.id)}</span>${em ? `<span class="fig" data-fig="${x.uid}" data-id="${x.id}"></span>` : ''}<span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>${o.custo === undefined ? '' : `<span class="c">${o.custo}</span>`}${o.dif ? `<span class="dif ${o.dif > 0 ? 'mais' : 'menos'}">${o.dif > 0 ? '+' : ''}${o.dif}</span>` : ''}</button>`;
-}
-// Os recortes são guardados por carta em jogo: trocar a tela não recarrega nem pisca a figura.
-const figuras = new Map();
-function poeFiguras() {
-  const vivos = new Set(); for (const e of app.querySelectorAll('[data-fig]')) { const k = e.dataset.fig + e.dataset.id; vivos.add(k); let m = figuras.get(k); if (!m) { m = new Image(); m.alt = ''; m.draggable = false; m.src = Arte.url(e.dataset.id, 'fig'); figuras.set(k, m); } m.style.animationDelay = `${-(performance.now() + e.dataset.fig * 700) % 3600}ms`; e.append(m); }
-  for (const k of figuras.keys()) if (!vivos.has(k)) figuras.delete(k);
+  const d = CARTA[x.id];
+  return `<button class="peca ${Moldura.classe(d)} ${d.ty} ${x.esc ? 'esc' : ''} ${o.cls || ''}" ${o.at || ''} data-uid="${x.uid}" aria-label="${x.id}, força ${f}${x.esc ? ', com Escudo' : ''}"><span class="im">${img(x.id)}</span><span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>${o.custo === undefined ? '' : `<span class="c">${o.custo}</span>`}${o.dif ? `<span class="dif ${o.dif > 0 ? 'mais' : 'menos'}">${o.dif > 0 ? '+' : ''}${o.dif}</span>` : ''}</button>`;
 }
 // Escolhe colunas e tamanho para as cartas ocuparem o espaço que existir, na mesa e na mão.
-const PROP = 1.1;
 function arruma() {
   if (!$('.mesa')) return; const lug = [...app.querySelectorAll('.lugar')], L = $('.locais'); L.style.removeProperty('--hl'); L.style.setProperty('--hl', Math.max(...lug.map(e => e.offsetHeight)) + 'px');
   const lados = [...app.querySelectorAll('.lado')], W = lados[0].clientWidth, H = Math.min(...lados.map(e => e.clientHeight));
-  for (const e of lados) {
-    const n = Math.max(1, e.children.length); let m = { w: 0 };
-    for (let c = 1; c <= 4; c++) { const l = Math.ceil(n / c), junta = c > 1 ? .1 : 0, w = Math.min(W / (c - (c - 1) * junta), H / l / PROP, n === 1 ? Math.max(96, W * .62) : 170); if (w > m.w + 1) m = { w, c, l, junta }; }
-    const h = Math.min(H / m.l, m.w * 1.6); e.style.setProperty('--w', m.w + 'px'); e.style.setProperty('--h', h + 'px'); e.style.setProperty('--sob', -m.w * m.junta / 2 + 'px'); e.style.setProperty('--larg', m.c * m.w * (1 - m.junta) + m.w * m.junta + 1 + 'px');
+  for (const e of lados) { // sempre com lugar para 4 cartas, em 2 x 2 ou no formato que couber melhor: assim as cartas não mudam de tamanho
+    const n = Math.max(VAGAS, e.children.length); let m = { w: 0 }; for (let c = 2; c <= 4; c++) { const w = Math.min(W / c, H / Math.ceil(n / c) / 1.2, 150); if (w > m.w + 1) m = { w, c }; }
+    e.style.setProperty('--w', Math.floor(m.w - 4) + 'px'); e.style.setProperty('--larg', Math.floor(m.w) * m.c + 2 + 'px');
   }
   const M = $('.mao'), C = [...M.children], w = Math.min(M.clientHeight / 1.2 - 8, 124), passo = C.length > 1 ? Math.min(w + 8, (M.clientWidth - w - 8) / (C.length - 1)) : 0, x0 = (M.clientWidth - w - passo * (C.length - 1)) / 2;
   C.forEach((e, i) => { e.style.width = w + 'px'; e.style.left = x0 + i * passo + 'px'; e.style.setProperty('--z', i + 1); }); M.classList.toggle('junta', passo < w * .8);
@@ -2157,14 +2152,21 @@ function mantemFoco(desenha) {
   focoGuardado = e ? null : chave; if (e) e.focus({ preventScroll: true });
 }
 function regras() {
-  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 3 locais. No fim, quem tiver mais força em 2 locais vence.</li><li>Sua mana é igual ao número do turno e não acumula. Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Todo deck tem o terreno da própria classe: jogue-o para trocar um local e dar vantagem às suas cartas ali.</li><li>Um campo de família dá +1 às cartas dessa família. Com o clima certo, vira um Fenômeno: mais +3 no local para quem tiver uma carta da família ali.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li><li>Para ver uma carta grande, em 3D e com o verso, toque nela na mesa ou segure o dedo nela na mão.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
+  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 3 locais. No fim, quem tiver mais força em 2 locais vence.</li><li>Jogue quantas cartas a sua mana pagar. Você começa com 3 de mana e ganha 1 a mais por turno, até 8. O que sobra não acumula. Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Combo: jogue a criatura pedida e a carta de combo, no mesmo turno se quiser. Quando dá para fazer um, as cartas brilham na sua mão.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Todo deck tem o terreno da própria classe: jogue-o para trocar um local e dar vantagem às suas cartas ali.</li><li>Um campo de família dá +1 às cartas dessa família. Com o clima certo, vira um Fenômeno: mais +3 no local para quem tiver uma carta da família ali.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li><li>Para ver uma carta grande, em 3D e com o verso, toque nela na mesa ou segure o dedo nela na mão.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
 }
 
 /* ---------- partida ---------- */
 function jogo(S = G, revel = null) { mantemFoco(() => desenhaJogo(S, revel)); }
+// Combos que dá para fazer agora: a carta de combo com a criatura dela já na mesa, ou as duas na mão com mana para ambas.
+function combosProntos(S) {
+  const J = S.p[0], livre = J.en - gasto(S, 0, plano), mao = J.mao.filter(x => !plano.some(y => y.uid === x.uid)), usa = id => plano.some(y => J.mao.find(x => x.uid === y.uid)?.id === id);
+  const L = []; for (const c of mao) { const d = CARTA[c.id]; if (d.ty !== 'combo') continue;
+    if (emJogo(S, 0, d.req) || usa(d.req)) { if (custo(S, 0, c) <= livre) L.push([c]); } else { const q = mao.find(x => x.id === d.req); if (q && custo(S, 0, c) + custo(S, 0, q) <= livre) L.push([q, c]); } }
+  return L;
+}
 function desenhaJogo(S, revel) {
   const T = [0, 1, 2], c = sel && S.p[0].mao.find(x => x.uid === sel), agora = {}, J = S.p[0], acabou = S.fim !== null && !ocupado, reag = S.fase === 'reacao' && !ocupado, par = S.fim !== null || ocupado, livre0 = J.en - gasto(S, 0, plano), pode = reag ? reacoes(S, 0) : [];
-  const van = vence(S.cl[0], S.cl[1]), aguarda = !!net && net.aguarda && !revel;
+  const van = vence(S.cl[0], S.cl[1]), comb = par || reag ? [] : combosProntos(S), brilha = new Set(comb.flat().map(x => x.uid)), aguarda = !!net && net.aguarda && !revel;
   const carta = (l, p, x) => { const f = forca(S, l, p, x), cl = !(x.uid in antes) ? 'novo' : antes[x.uid] !== f ? 'muda' : ''; agora[x.uid] = f; return peca(x, f, { dif: x.uid in antes ? f - antes[x.uid] : 0, cls: cl, at: `data-info="${x.id}" data-f="${f}"` }); };
   const magiaPl = x => cartaH(x.id, { base: x.b, custo: custo(S, 0, x), cls: 'plano', at: `data-tira="${x.uid}"` });
   app.innerHTML = `<div class="mesa ${hist ? 'comhist' : ''}"><div class="jogo ${reag ? 'reagindo' : ''}"><div class="ceu">${S.clima ? (Arte.url(S.clima) ? `<img src="${Arte.url(S.clima)}" alt="">` : img(S.clima)) : ''}</div>
@@ -2177,14 +2179,14 @@ function desenhaJogo(S, revel) {
     <div class="meio"><span class="pt a ${b > a ? 'g' : ''}">${b}</span><button class="lugar" data-loc="${l}"><span class="im">${L.rev ? img(L.id) : ''}</span><b>${L.rev ? L.id : 'Oculto'}</b><span class="tx">${L.tranca[0] === S.turno && !ocupado ? 'Trancado para você neste turno' : L.rev ? (fen ? `${fen}! ` : '') + (CURTO[L.id] || TERRENO[L.id].curto) : `Aparece no turno ${l + 1}`}</span></button><span class="pt b ${a > b ? 'g' : ''}">${a}</span></div>
     <div class="lado">${L.lado[0].map(x => carta(l, 0, x)).join('')}${pl.map(x => CARTA[x.id].magia ? magiaPl(x) : peca(x, x.b, { custo: custo(S, 0, x), cls: 'plano', at: `data-tira="${x.uid}"` })).join('')}</div></div>`;
   }).join('')}</div>
-  <div class="painel">${previa(S)}<div class="info" aria-live="polite">${revel || (aguarda ? '<b>Esperando o oponente.</b> Sua escolha já foi enviada.' : '') || (!info && reag ? `<b>Reagir?</b> Você tem ${J.en} de mana sobrando. Escolha uma Reação acesa e um local aceso, ou siga sem reagir.` : '') || (info ? `<b>${info.id}.</b> ${info.txt || descreve(info.id)} ${info.erro ? `<span class="x">${info.erro}</span>` : ''}` : `<b>Turno ${S.turno} de ${TURNOS}.</b> ${van ? `Sua classe tem vantagem: +${VANTAGEM} em cada local.` : S.cl[0] === S.cl[1] ? 'Sem vantagem de classe.' : `O oponente tem vantagem: +${VANTAGEM} em cada local.`} <b>${CLASSE[S.cl[0]].traco}:</b> ${CLASSE[S.cl[0]].tt}`)}</div>${info && CARTA[info.id] && !revel ? '<button class="sec ver" data-a="ampliar">Ver carta</button>' : ''}</div>
-  <div class="mao">${J.mao.filter(x => !plano.some(y => y.uid === x.uid)).map(x => cartaH(x.id, { base: x.b, custo: custo(S, 0, x), cls: (x.uid === sel ? 'sel1 ' : '') + (!par && (reag ? !pode.some(r => r.uid === x.uid) : impede(S, 0, x, undefined, plano)) ? 'nao' : ''), at: `data-mao="${x.uid}"` })).join('')}</div>
+  <div class="painel">${previa(S)}<div class="info" aria-live="polite">${revel || (aguarda ? '<b>Esperando o oponente.</b> Sua escolha já foi enviada.' : '') || (!info && reag ? `<b>Reagir?</b> Você tem ${J.en} de mana sobrando. Escolha uma Reação acesa e um local aceso, ou siga sem reagir.` : '') || (info ? `<b>${info.id}.</b> ${info.txt || descreve(info.id)} ${info.erro ? `<span class="x">${info.erro}</span>` : ''}` : `<b>Turno ${S.turno} de ${TURNOS}.</b> ${comb.length ? `<b class="cb">Combo pronto:</b> ${comb[0].map(x => x.id).join(' e ')}. ` : ''}${van ? `Sua classe tem vantagem: +${VANTAGEM} em cada local.` : S.cl[0] === S.cl[1] ? 'Sem vantagem de classe.' : `O oponente tem vantagem: +${VANTAGEM} em cada local.`} <b>${CLASSE[S.cl[0]].traco}:</b> ${CLASSE[S.cl[0]].tt}`)}</div>${info && CARTA[info.id] && !revel ? '<button class="sec ver" data-a="ampliar">Ver carta</button>' : ''}</div>
+  <div class="mao">${J.mao.filter(x => !plano.some(y => y.uid === x.uid)).map(x => cartaH(x.id, { base: x.b, custo: custo(S, 0, x), cls: (x.uid === sel ? 'sel1 ' : '') + (brilha.has(x.uid) ? 'comb ' : '') + (!par && (reag ? !pode.some(r => r.uid === x.uid) : impede(S, 0, x, undefined, plano)) ? 'nao' : ''), at: `data-mao="${x.uid}"` })).join('')}</div>
   <div class="pe">${reag ? `<button class="fim passa" data-a="fim">Não reagir</button>${net ? '<button class="sec" data-a="fugir">Sair</button>' : ''}<span class="en" aria-label="Mana ${livre0}">${livre0}</span><span class="janela">Janela de reação</span>`
     : acabou ? '<button class="sec" data-a="verres">Resultado</button><button class="sec bhist" data-a="hist">Histórico</button><button class="fim" data-a="menu">Tela inicial</button>'
-    : `<button class="sec" data-a="fugir" ${par && !aguarda ? 'disabled' : ''}>Sair</button><button class="sec bhist" data-a="hist">Histórico</button><span class="en" aria-label="Mana ${livre0}">${par ? S.turno : livre0}</span><button class="fim" data-a="fim" ${par ? 'disabled' : ''}>Encerrar turno</button>`}</div></div>
+    : `<button class="sec" data-a="fugir" ${par && !aguarda ? 'disabled' : ''}>Sair</button><button class="sec bhist" data-a="hist">Histórico</button><span class="en" aria-label="Mana ${livre0}">${Math.max(0, livre0)}</span><button class="fim" data-a="fim" ${par ? 'disabled' : ''}>Encerrar turno</button>`}</div></div>
   <aside class="hist" aria-label="Histórico da partida"><header><h3>Histórico</h3><button class="sec" data-a="hist">Fechar</button></header><div class="rola">${historico(S)}</div></aside></div>`;
   const ro = $('.rola'); ro.scrollTop = ro.scrollHeight;
-  antes = agora; poeFiguras(); arruma();
+  antes = agora; arruma();
 }
 // Texto curto do local, para caber inteiro na mesa. O completo aparece ao tocar.
 const CURTO = { 'Floresta Ancestral': 'Fim do turno: a mais fraca ganha +1.', 'Fossa Abissal': 'Custo 5 ou mais: +2.', 'Cratera Estelar': 'A 1ª carta de cada um compra 1.', 'Cidadela de Ferro': 'Custo 2 ou menos: +1.', 'Catedral do Crepúsculo': 'Destruiu uma? As outras ganham +2.', 'Vulcão Desperto': 'Fim do turno 5: destrói a mais fraca.', 'Savana Selvagem': 'Carta sozinha: +3.', 'Ruínas Silenciosas': 'Sem efeito.', 'Olho do Furacão': 'Clima vale em dobro nas cartas.', 'Torre dos Ecos': '“Ao Revelar” acontece 2 vezes.', 'Pântano Esquecido': 'Cada carta: -1.', 'Trono Vazio': 'Quem tem mais cartas: +3.', 'Abrigo de Pedra': 'Sem destruição e sem clima.', 'Ponte Quebrada': 'Só 2 cartas por lado.' };

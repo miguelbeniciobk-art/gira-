@@ -18,26 +18,18 @@ function cartaH(id, o = {}) {
   const d = CARTA[id], base = o.base ?? d.p, f = o.f ?? base, cu = o.custo ?? d.cost;
   return `<button class="carta ${Moldura.classe(d)} ${d.ty} ${(o.cls || '') + (o.esc ? ' esc' : '')}" ${o.at || ''} aria-label="${id}, custo ${cu}${d.magia ? ', ' + d.ty : ', força ' + f}${o.esc ? ', com Escudo' : ''}"><span class="im">${img(id)}</span><span class="c">${cu}</span>${d.magia ? '' : `<span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>`}<span class="n">${id}</span></button>`;
 }
-// Criatura na mesa: a carta deitada e o personagem em pé sobre ela. Sem a figura recortada, a carta fica em pé.
+// Criatura na mesa, vista de cima: a carta deitada no chão do local. O personagem em pé aparece na cena de duelo.
 function peca(x, f, o = {}) {
-  const d = CARTA[x.id], fis = fisicoDe(x.id), em = Arte.tem(x.id, 'fig');
-  return `<button class="peca ${Moldura.classe(d)} ${d.ty} ${em ? 'em' : ''} ${fis?.voa ? 'voa' : ''} ${x.esc ? 'esc' : ''} ${o.cls || ''}" ${o.at || ''} data-uid="${x.uid}" style="--e:${((fis?.esc ?? 1) - .5) / 1.35}" aria-label="${x.id}, força ${f}${x.esc ? ', com Escudo' : ''}"><span class="im">${img(x.id)}</span>${em ? `<span class="fig" data-fig="${x.uid}" data-id="${x.id}"></span>` : ''}<span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>${o.custo === undefined ? '' : `<span class="c">${o.custo}</span>`}${o.dif ? `<span class="dif ${o.dif > 0 ? 'mais' : 'menos'}">${o.dif > 0 ? '+' : ''}${o.dif}</span>` : ''}</button>`;
-}
-// Os recortes são guardados por carta em jogo: trocar a tela não recarrega nem pisca a figura.
-const figuras = new Map();
-function poeFiguras() {
-  const vivos = new Set(); for (const e of app.querySelectorAll('[data-fig]')) { const k = e.dataset.fig + e.dataset.id; vivos.add(k); let m = figuras.get(k); if (!m) { m = new Image(); m.alt = ''; m.draggable = false; m.src = Arte.url(e.dataset.id, 'fig'); figuras.set(k, m); } m.style.animationDelay = `${-(performance.now() + e.dataset.fig * 700) % 3600}ms`; e.append(m); }
-  for (const k of figuras.keys()) if (!vivos.has(k)) figuras.delete(k);
+  const d = CARTA[x.id];
+  return `<button class="peca ${Moldura.classe(d)} ${d.ty} ${x.esc ? 'esc' : ''} ${o.cls || ''}" ${o.at || ''} data-uid="${x.uid}" aria-label="${x.id}, força ${f}${x.esc ? ', com Escudo' : ''}"><span class="im">${img(x.id)}</span><span class="f ${f > d.p ? 'mais' : f < d.p ? 'menos' : ''}">${f}</span>${o.custo === undefined ? '' : `<span class="c">${o.custo}</span>`}${o.dif ? `<span class="dif ${o.dif > 0 ? 'mais' : 'menos'}">${o.dif > 0 ? '+' : ''}${o.dif}</span>` : ''}</button>`;
 }
 // Escolhe colunas e tamanho para as cartas ocuparem o espaço que existir, na mesa e na mão.
-const PROP = 1.1;
 function arruma() {
   if (!$('.mesa')) return; const lug = [...app.querySelectorAll('.lugar')], L = $('.locais'); L.style.removeProperty('--hl'); L.style.setProperty('--hl', Math.max(...lug.map(e => e.offsetHeight)) + 'px');
   const lados = [...app.querySelectorAll('.lado')], W = lados[0].clientWidth, H = Math.min(...lados.map(e => e.clientHeight));
-  for (const e of lados) {
-    const n = Math.max(1, e.children.length); let m = { w: 0 };
-    for (let c = 1; c <= 4; c++) { const l = Math.ceil(n / c), junta = c > 1 ? .1 : 0, w = Math.min(W / (c - (c - 1) * junta), H / l / PROP, n === 1 ? Math.max(96, W * .62) : 170); if (w > m.w + 1) m = { w, c, l, junta }; }
-    const h = Math.min(H / m.l, m.w * 1.6); e.style.setProperty('--w', m.w + 'px'); e.style.setProperty('--h', h + 'px'); e.style.setProperty('--sob', -m.w * m.junta / 2 + 'px'); e.style.setProperty('--larg', m.c * m.w * (1 - m.junta) + m.w * m.junta + 1 + 'px');
+  for (const e of lados) { // sempre com lugar para 4 cartas, em 2 x 2 ou no formato que couber melhor: assim as cartas não mudam de tamanho
+    const n = Math.max(VAGAS, e.children.length); let m = { w: 0 }; for (let c = 2; c <= 4; c++) { const w = Math.min(W / c, H / Math.ceil(n / c) / 1.2, 150); if (w > m.w + 1) m = { w, c }; }
+    e.style.setProperty('--w', Math.floor(m.w - 4) + 'px'); e.style.setProperty('--larg', Math.floor(m.w) * m.c + 2 + 'px');
   }
   const M = $('.mao'), C = [...M.children], w = Math.min(M.clientHeight / 1.2 - 8, 124), passo = C.length > 1 ? Math.min(w + 8, (M.clientWidth - w - 8) / (C.length - 1)) : 0, x0 = (M.clientWidth - w - passo * (C.length - 1)) / 2;
   C.forEach((e, i) => { e.style.width = w + 'px'; e.style.left = x0 + i * passo + 'px'; e.style.setProperty('--z', i + 1); }); M.classList.toggle('junta', passo < w * .8);
@@ -123,14 +115,21 @@ function mantemFoco(desenha) {
   focoGuardado = e ? null : chave; if (e) e.focus({ preventScroll: true });
 }
 function regras() {
-  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 3 locais. No fim, quem tiver mais força em 2 locais vence.</li><li>Sua mana é igual ao número do turno e não acumula. Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Todo deck tem o terreno da própria classe: jogue-o para trocar um local e dar vantagem às suas cartas ali.</li><li>Um campo de família dá +1 às cartas dessa família. Com o clima certo, vira um Fenômeno: mais +3 no local para quem tiver uma carta da família ali.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li><li>Para ver uma carta grande, em 3D e com o verso, toque nela na mesa ou segure o dedo nela na mão.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
+  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 3 locais. No fim, quem tiver mais força em 2 locais vence.</li><li>Jogue quantas cartas a sua mana pagar. Você começa com 3 de mana e ganha 1 a mais por turno, até 8. O que sobra não acumula. Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Combo: jogue a criatura pedida e a carta de combo, no mesmo turno se quiser. Quando dá para fazer um, as cartas brilham na sua mão.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Todo deck tem o terreno da própria classe: jogue-o para trocar um local e dar vantagem às suas cartas ali.</li><li>Um campo de família dá +1 às cartas dessa família. Com o clima certo, vira um Fenômeno: mais +3 no local para quem tiver uma carta da família ali.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li><li>Para ver uma carta grande, em 3D e com o verso, toque nela na mesa ou segure o dedo nela na mão.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
 }
 
 /* ---------- partida ---------- */
 function jogo(S = G, revel = null) { mantemFoco(() => desenhaJogo(S, revel)); }
+// Combos que dá para fazer agora: a carta de combo com a criatura dela já na mesa, ou as duas na mão com mana para ambas.
+function combosProntos(S) {
+  const J = S.p[0], livre = J.en - gasto(S, 0, plano), mao = J.mao.filter(x => !plano.some(y => y.uid === x.uid)), usa = id => plano.some(y => J.mao.find(x => x.uid === y.uid)?.id === id);
+  const L = []; for (const c of mao) { const d = CARTA[c.id]; if (d.ty !== 'combo') continue;
+    if (emJogo(S, 0, d.req) || usa(d.req)) { if (custo(S, 0, c) <= livre) L.push([c]); } else { const q = mao.find(x => x.id === d.req); if (q && custo(S, 0, c) + custo(S, 0, q) <= livre) L.push([q, c]); } }
+  return L;
+}
 function desenhaJogo(S, revel) {
   const T = [0, 1, 2], c = sel && S.p[0].mao.find(x => x.uid === sel), agora = {}, J = S.p[0], acabou = S.fim !== null && !ocupado, reag = S.fase === 'reacao' && !ocupado, par = S.fim !== null || ocupado, livre0 = J.en - gasto(S, 0, plano), pode = reag ? reacoes(S, 0) : [];
-  const van = vence(S.cl[0], S.cl[1]), aguarda = !!net && net.aguarda && !revel;
+  const van = vence(S.cl[0], S.cl[1]), comb = par || reag ? [] : combosProntos(S), brilha = new Set(comb.flat().map(x => x.uid)), aguarda = !!net && net.aguarda && !revel;
   const carta = (l, p, x) => { const f = forca(S, l, p, x), cl = !(x.uid in antes) ? 'novo' : antes[x.uid] !== f ? 'muda' : ''; agora[x.uid] = f; return peca(x, f, { dif: x.uid in antes ? f - antes[x.uid] : 0, cls: cl, at: `data-info="${x.id}" data-f="${f}"` }); };
   const magiaPl = x => cartaH(x.id, { base: x.b, custo: custo(S, 0, x), cls: 'plano', at: `data-tira="${x.uid}"` });
   app.innerHTML = `<div class="mesa ${hist ? 'comhist' : ''}"><div class="jogo ${reag ? 'reagindo' : ''}"><div class="ceu">${S.clima ? (Arte.url(S.clima) ? `<img src="${Arte.url(S.clima)}" alt="">` : img(S.clima)) : ''}</div>
@@ -143,14 +142,14 @@ function desenhaJogo(S, revel) {
     <div class="meio"><span class="pt a ${b > a ? 'g' : ''}">${b}</span><button class="lugar" data-loc="${l}"><span class="im">${L.rev ? img(L.id) : ''}</span><b>${L.rev ? L.id : 'Oculto'}</b><span class="tx">${L.tranca[0] === S.turno && !ocupado ? 'Trancado para você neste turno' : L.rev ? (fen ? `${fen}! ` : '') + (CURTO[L.id] || TERRENO[L.id].curto) : `Aparece no turno ${l + 1}`}</span></button><span class="pt b ${a > b ? 'g' : ''}">${a}</span></div>
     <div class="lado">${L.lado[0].map(x => carta(l, 0, x)).join('')}${pl.map(x => CARTA[x.id].magia ? magiaPl(x) : peca(x, x.b, { custo: custo(S, 0, x), cls: 'plano', at: `data-tira="${x.uid}"` })).join('')}</div></div>`;
   }).join('')}</div>
-  <div class="painel">${previa(S)}<div class="info" aria-live="polite">${revel || (aguarda ? '<b>Esperando o oponente.</b> Sua escolha já foi enviada.' : '') || (!info && reag ? `<b>Reagir?</b> Você tem ${J.en} de mana sobrando. Escolha uma Reação acesa e um local aceso, ou siga sem reagir.` : '') || (info ? `<b>${info.id}.</b> ${info.txt || descreve(info.id)} ${info.erro ? `<span class="x">${info.erro}</span>` : ''}` : `<b>Turno ${S.turno} de ${TURNOS}.</b> ${van ? `Sua classe tem vantagem: +${VANTAGEM} em cada local.` : S.cl[0] === S.cl[1] ? 'Sem vantagem de classe.' : `O oponente tem vantagem: +${VANTAGEM} em cada local.`} <b>${CLASSE[S.cl[0]].traco}:</b> ${CLASSE[S.cl[0]].tt}`)}</div>${info && CARTA[info.id] && !revel ? '<button class="sec ver" data-a="ampliar">Ver carta</button>' : ''}</div>
-  <div class="mao">${J.mao.filter(x => !plano.some(y => y.uid === x.uid)).map(x => cartaH(x.id, { base: x.b, custo: custo(S, 0, x), cls: (x.uid === sel ? 'sel1 ' : '') + (!par && (reag ? !pode.some(r => r.uid === x.uid) : impede(S, 0, x, undefined, plano)) ? 'nao' : ''), at: `data-mao="${x.uid}"` })).join('')}</div>
+  <div class="painel">${previa(S)}<div class="info" aria-live="polite">${revel || (aguarda ? '<b>Esperando o oponente.</b> Sua escolha já foi enviada.' : '') || (!info && reag ? `<b>Reagir?</b> Você tem ${J.en} de mana sobrando. Escolha uma Reação acesa e um local aceso, ou siga sem reagir.` : '') || (info ? `<b>${info.id}.</b> ${info.txt || descreve(info.id)} ${info.erro ? `<span class="x">${info.erro}</span>` : ''}` : `<b>Turno ${S.turno} de ${TURNOS}.</b> ${comb.length ? `<b class="cb">Combo pronto:</b> ${comb[0].map(x => x.id).join(' e ')}. ` : ''}${van ? `Sua classe tem vantagem: +${VANTAGEM} em cada local.` : S.cl[0] === S.cl[1] ? 'Sem vantagem de classe.' : `O oponente tem vantagem: +${VANTAGEM} em cada local.`} <b>${CLASSE[S.cl[0]].traco}:</b> ${CLASSE[S.cl[0]].tt}`)}</div>${info && CARTA[info.id] && !revel ? '<button class="sec ver" data-a="ampliar">Ver carta</button>' : ''}</div>
+  <div class="mao">${J.mao.filter(x => !plano.some(y => y.uid === x.uid)).map(x => cartaH(x.id, { base: x.b, custo: custo(S, 0, x), cls: (x.uid === sel ? 'sel1 ' : '') + (brilha.has(x.uid) ? 'comb ' : '') + (!par && (reag ? !pode.some(r => r.uid === x.uid) : impede(S, 0, x, undefined, plano)) ? 'nao' : ''), at: `data-mao="${x.uid}"` })).join('')}</div>
   <div class="pe">${reag ? `<button class="fim passa" data-a="fim">Não reagir</button>${net ? '<button class="sec" data-a="fugir">Sair</button>' : ''}<span class="en" aria-label="Mana ${livre0}">${livre0}</span><span class="janela">Janela de reação</span>`
     : acabou ? '<button class="sec" data-a="verres">Resultado</button><button class="sec bhist" data-a="hist">Histórico</button><button class="fim" data-a="menu">Tela inicial</button>'
-    : `<button class="sec" data-a="fugir" ${par && !aguarda ? 'disabled' : ''}>Sair</button><button class="sec bhist" data-a="hist">Histórico</button><span class="en" aria-label="Mana ${livre0}">${par ? S.turno : livre0}</span><button class="fim" data-a="fim" ${par ? 'disabled' : ''}>Encerrar turno</button>`}</div></div>
+    : `<button class="sec" data-a="fugir" ${par && !aguarda ? 'disabled' : ''}>Sair</button><button class="sec bhist" data-a="hist">Histórico</button><span class="en" aria-label="Mana ${livre0}">${Math.max(0, livre0)}</span><button class="fim" data-a="fim" ${par ? 'disabled' : ''}>Encerrar turno</button>`}</div></div>
   <aside class="hist" aria-label="Histórico da partida"><header><h3>Histórico</h3><button class="sec" data-a="hist">Fechar</button></header><div class="rola">${historico(S)}</div></aside></div>`;
   const ro = $('.rola'); ro.scrollTop = ro.scrollHeight;
-  antes = agora; poeFiguras(); arruma();
+  antes = agora; arruma();
 }
 // Texto curto do local, para caber inteiro na mesa. O completo aparece ao tocar.
 const CURTO = { 'Floresta Ancestral': 'Fim do turno: a mais fraca ganha +1.', 'Fossa Abissal': 'Custo 5 ou mais: +2.', 'Cratera Estelar': 'A 1ª carta de cada um compra 1.', 'Cidadela de Ferro': 'Custo 2 ou menos: +1.', 'Catedral do Crepúsculo': 'Destruiu uma? As outras ganham +2.', 'Vulcão Desperto': 'Fim do turno 5: destrói a mais fraca.', 'Savana Selvagem': 'Carta sozinha: +3.', 'Ruínas Silenciosas': 'Sem efeito.', 'Olho do Furacão': 'Clima vale em dobro nas cartas.', 'Torre dos Ecos': '“Ao Revelar” acontece 2 vezes.', 'Pântano Esquecido': 'Cada carta: -1.', 'Trono Vazio': 'Quem tem mais cartas: +3.', 'Abrigo de Pedra': 'Sem destruição e sem clima.', 'Ponte Quebrada': 'Só 2 cartas por lado.' };

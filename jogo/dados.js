@@ -83,13 +83,13 @@ Chuva de Mil Flechas|3|-|R praga 1|Guarda da Copa
 Tiro Perfeito|4|-|R abate|Mestra dos Arcos` },
 { n: 'Fadas', f: 0, fav: 'Névoa', hos: 'Tempestade', estilo: 'Truques e feitiços baratos', traco: 'Travessura', tt: 'Seus feitiços e reações custam 1 a menos.', ficha: 'Fagulha', c: `
 Fada Ladina|1|1|K Ímpeto;R caro 1
-Pirilampo Curioso|1|3|
-Colecionadora de Dentes|1|2|R barato 1
-Tecelã de Sonhos|2|3|R fere 1
-Duende Trapaceiro|2|3|R empurra
-Dama das Pétalas|2|3|R fraca 2
-Cavaleiro de Libélula|3|4|K Ímpeto;R tranca
-Alquimista do Orvalho|3|4|R mao 1
+Pirilampo Curioso|1|2|
+Colecionadora de Dentes|1|1|R barato 1
+Tecelã de Sonhos|2|2|R fere 1
+Duende Trapaceiro|2|2|R empurra
+Dama das Pétalas|2|2|R fraca 2
+Cavaleiro de Libélula|3|3|K Ímpeto;R tranca
+Alquimista do Orvalho|3|3|R mao 1
 Gêmeas do Espelho|3|3|R cria 2
 Bruxa do Cogumelo|4|4|R devolve
 Bailarina da Aurora|4|4|C viz 1
@@ -105,9 +105,9 @@ Pegadinha Real|4|-|R rouba 6|Duende Trapaceiro` },
 Broto Teimoso|1|1|F cresce 1
 Semente Errante|1|1|K Ímpeto;R criaL 1
 Musgo Andante|1|1|
-Flor Carnívora|2|2|R mata 2
-Espinheiro|2|2|K Escudo
-Cogumelo Gigante|2|1|F cresce 1
+Flor Carnívora|2|3|R mata 2
+Espinheiro|2|3|K Escudo
+Cogumelo Gigante|2|2|F cresce 1
 Dríade Paciente|3|3|R fraca 2
 Trepadeira Faminta|3|1|C por inimigo 1
 Urso de Casca|3|4|
@@ -143,7 +143,7 @@ Maré Viva|4|-|R chuva 2|Lanceiro da Maré
 Coro dos Mares|3|-|R todos 1;R compra 1|Cantora de Conchas` },
 { n: 'Krakens', f: 1, fav: 'Tempestade', hos: 'Sol Pleno', estilo: 'Poucas cartas, todas enormes', traco: 'Profundezas', tt: 'Suas cartas de custo 5 ou mais custam 1 a menos e têm +1 de força.', ficha: 'Tentáculo', c: `
 Lula Vampira|1|1|K Ímpeto;R fere 1
-Polvo Espião|1|2|R barato 1
+Polvo Espião|1|3|R barato 1
 Ovo das Profundezas|1|0|R energia 1
 Tentáculo Errante|2|3|R fere 1
 Água-Viva Gigante|2|3|
@@ -165,7 +165,7 @@ Banquete Submerso|3|-|R energia 3|Peixe-Lanterna` },
 Víbora do Templo|1|1|K Ímpeto;R fere 1
 Encantadora de Serpentes|1|2|
 Ladrão de Escamas|1|1|R caro 1
-Dançarina Venenosa|2|1|R fere 1
+Dançarina Venenosa|2|2|R fere 1
 Coletor de Peçonha|2|2|
 Áspide Dourada|2|1|C inis 1
 Sacerdote da Muda|3|3|R limpa;R fraca 1
@@ -182,20 +182,20 @@ Nuvem Tóxica|3|-|R chuva 1
 Ninho de Víboras|4|-|R cria 2;R chuva 1|Encantadora de Serpentes
 Mordida Fatal|3|-|R mata 7|Naja de Guerra` },
 { n: 'Alienígenas', f: 2, fav: 'Chuva de Meteoros', hos: 'Tempestade', estilo: 'Copiar e abduzir', traco: 'Estranheza', tt: 'No início do turno 4, copia para sua mão a carta mais forte da mão inimiga, com custo 1 a menos.', ficha: 'Clone', c: `
-Sonda Curiosa|1|1|R compra 1
+Sonda Curiosa|1|2|R compra 1
 Drone de Coleta|1|1|K Ímpeto
-Larva Estelar|1|1|F cresce 1
-Batedor de Zeta|2|1|R clona
-Tradutor Universal|2|1|R barato 1
-Parasita Mental|2|1|R fere 2
-Cientista de Órion|3|3|R mao 1
-Metamorfo|3|2|R espelho
+Larva Estelar|1|2|F cresce 1
+Batedor de Zeta|2|2|R clona
+Tradutor Universal|2|2|R barato 1
+Parasita Mental|2|2|R fere 2
+Cientista de Órion|3|4|R mao 1
+Metamorfo|3|3|R espelho
 Guarda da Nave|3|2|K Escudo
-Hipnotizador Cinzento|4|3|R rouba 3
+Hipnotizador Cinzento|4|4|R rouba 3
 Ceifador de Mundos|4|4|R fere 2
-Nave-Mãe|5|5|R criaL 2
+Nave-Mãe|5|6|R criaL 2
 Titã Biomecânico|5|8|
-O Observador|6|7|R rouba 6
+O Observador|6|8|R rouba 6
 Raio de Abdução|3|r|R devolveU
 Sinal Cósmico|1|-|R compra 1
 Campo de Gravidade|2|r|R moveU
@@ -205,7 +205,7 @@ Colheita Planetária|3|-|R mao 2;R fere 2|Cientista de Órion` },
 Parafuso Vivo|1|1|C por aliado 1
 Aranha de Engrenagens|1|2|R compra 1
 Pombo-Correio de Lata|1|3|K Ímpeto
-Sentinela de Latão|2|3|C imune
+Sentinela de Latão|2|2|C imune
 Mecânico-Chefe|2|2|R fraca 2
 Lampião Ambulante|2|3|
 Montador Duplo|3|3|R cria 1
@@ -222,9 +222,9 @@ Atualização Geral|3|-|R todos 1
 Linha de Produção|3|-|R cria 2;R aqui 1|Montador Duplo
 Fusão de Núcleos|4|-|R dobra|Sentinela de Latão` },
 { n: 'Cronomantes', f: 2, fav: 'Chuva de Meteoros', hos: 'Lua de Sangue', estilo: 'Mana e cartas adiantadas', traco: 'Ampulheta', tt: 'Você tem 1 de mana extra a partir do turno 3.', ficha: 'Eco', c: `
-Aprendiz do Relógio|1|1|R barato 1
-Grão de Areia|1|1|F cresce 1
-Mensageira do Ontem|1|1|K Ímpeto
+Aprendiz do Relógio|1|2|R barato 1
+Grão de Areia|1|2|F cresce 1
+Mensageira do Ontem|1|2|K Ímpeto
 Relojoeiro Cego|2|2|R energia 1
 Duelista do Amanhã|2|2|K Ímpeto
 Gato de Sete Eras|2|3|D volta 2
@@ -242,16 +242,16 @@ Envelhecer|2|-|R fere 3
 Laço Temporal|3|-|R todos 1;R energia 1|Relojoeiro Cego
 Paradoxo|4|-|R dobra|Duelista do Amanhã` },
 { n: 'Humanos', f: 3, fav: 'Sol Pleno', hos: 'Nevasca', estilo: 'Número e união', traco: 'União', tt: 'Cada local com 4 cartas suas vale +3.', ficha: 'Soldado', c: `
-Recruta da Muralha|1|2|
+Recruta da Muralha|1|1|
 Camponesa Corajosa|1|1|R cria 1
 Escudeiro|1|1|C por aliado 1
 Capitã da Guarda|2|1|K Escudo;R fraca 2
 Arqueiro da Torre|2|2|R fere 1
 Ferreira da Vila|2|2|
 Estandarte Real|3|2|C aqui 1
-Cavaleiro Errante|3|4|K Ímpeto
+Cavaleiro Errante|3|3|K Ímpeto
 Médica de Campo|3|3|R limpa;R fraca 1
-General Veterano|4|4|R todos 1
+General Veterano|4|3|R todos 1
 Milícia Popular|4|3|R cria 2
 Paladina da Alvorada|5|7|C imune
 Batalhão de Ferro|5|5|R criaL 2
@@ -265,15 +265,15 @@ Carga Final|4|-|R todos 2|Cavaleiro Errante` },
 Mineiro Teimoso|1|3|
 Aprendiz de Forja|1|1|R fraca 1
 Bode de Carga|1|1|K Ímpeto;R mao 1
-Ferreiro das Profundezas|2|3|R fraca 2
+Ferreiro das Profundezas|2|2|R fraca 2
 Escudeiro de Pedra|2|2|C imune
-Cervejeira|2|3|
+Cervejeira|2|2|
 Joalheiro de Runas|3|4|R forte 2
-Guarda do Portão|3|5|K Escudo
+Guarda do Portão|3|4|K Escudo
 Caçadora de Trolls|3|3|R fere 2
-Mestre Armeiro|4|5|R mao 2
+Mestre Armeiro|4|4|R mao 2
 Aríete de Ferro|4|5|R mata 3
-Golem de Runas|5|8|
+Golem de Runas|5|7|
 Ancião da Montanha|5|6|C aqui 1
 Borin Punho-de-Runa|6|8|R todos 1
 Martelo Rúnico|1|-|R forte 2
@@ -283,13 +283,13 @@ Obra-Prima|3|-|R forte 5|Ferreiro das Profundezas
 Arsenal Completo|4|-|R todos 2|Mestre Armeiro` },
 { n: 'Gigantes', f: 3, fav: 'Nevasca', hos: 'Calor Abrasador', estilo: 'Força bruta e direta', traco: 'Passo Pesado', tt: 'Suas cartas de custo 4 ou mais têm +1 de força.', ficha: 'Pedregulho', c: `
 Gigante Bebê|1|1|
-Cabra-Montesa|1|1|R energia 1
+Cabra-Montesa|1|2|R energia 1
 Eremita da Gruta|1|2|C so 3
-Atirador de Pedras|2|3|K Ímpeto;R fere 1
+Atirador de Pedras|2|4|K Ímpeto;R fere 1
 Ogro Desajeitado|2|3|
-Tamboreira das Alturas|2|3|R mao 1
+Tamboreira das Alturas|2|4|R mao 1
 Troll da Ponte|3|4|K Escudo
-Guardião do Passo|3|4|C so 2
+Guardião do Passo|3|5|C so 2
 Pastor de Montanhas|4|6|
 Ciclope Caçador|4|5|R fere 2
 Ogro do Desfiladeiro|5|7|
@@ -302,20 +302,20 @@ Refeição Farta|2|-|R forte 3
 Terremoto|4|-|R praga 1|Pastor de Montanhas
 Pisão|4|-|R abate|Troll da Ponte` },
 { n: 'Anjos', f: 4, fav: 'Sol Pleno', hos: 'Lua de Sangue', estilo: 'Proteger e fortalecer', traco: 'Graça', tt: 'No fim do turno, sua carta mais enfraquecida volta à força normal.', ficha: 'Pena de Luz', c: `
-Querubim|1|2|R fraca 1
+Querubim|1|1|R fraca 1
 Mensageira Alada|1|1|K Ímpeto
 Guardião da Vela|1|1|C imune
-Sentinela Alada|2|3|C imune
-Cantora do Coro|2|2|C aqui 1
-Portador da Lança|2|3|K Escudo
-Curandeira Celeste|3|3|R limpa;R fraca 2
-Anjo da Guarda|3|4|C aqui 1
-Vingador Dourado|3|4|R eu 3 perde
-Arauto da Aurora|4|5|R favoravel
-Trono de Asas|4|5|C viz 1
-Arcanjo da Balança|5|7|R fere 2
-Hoste Celestial|5|6|R criaL 2
-Serafiel, Lâmina da Aurora|6|9|C imune;C aqui 1
+Sentinela Alada|2|2|C imune
+Cantora do Coro|2|1|C aqui 1
+Portador da Lança|2|2|K Escudo
+Curandeira Celeste|3|1|R limpa;R fraca 2
+Anjo da Guarda|3|3|C aqui 1
+Vingador Dourado|3|3|R eu 3 perde
+Arauto da Aurora|4|4|R favoravel
+Trono de Asas|4|4|C viz 1
+Arcanjo da Balança|5|6|R fere 2
+Hoste Celestial|5|5|R criaL 2
+Serafiel, Lâmina da Aurora|6|8|C imune;C aqui 1
 Luz Restauradora|1|r|R limpa;R escudo
 Escudo Sagrado|2|r|R escudos;R fraca 2
 Bênção Geral|3|-|R todos 1
@@ -323,9 +323,9 @@ Julgamento Final|4|-|R abate|Sentinela Alada
 Coro da Alvorada|4|-|R todos 2|Cantora do Coro` },
 { n: 'Demônios', f: 4, fav: 'Lua de Sangue', hos: 'Sol Pleno', estilo: 'Sacrificar para ganhar poder', traco: 'Pacto', tt: 'A primeira carta sua destruída em cada turno faz você comprar 1 carta.', ficha: 'Diabinho', c: `
 Diabrete Cobrador|1|3|
-Alma Penhorada|1|1|D dor 2
+Alma Penhorada|1|2|D dor 2
 Imp Gêmeo|1|2|R cria 1
-Carrasco das Brasas|2|3|R sac 3
+Carrasco das Brasas|2|4|R sac 3
 Tentadora|2|2|R empurra
 Cão do Inferno|2|4|K Ímpeto
 Colecionador de Dívidas|3|4|R caro 2
@@ -342,12 +342,12 @@ Oferenda|2|r|R sac 0;R mataU 6
 Portão do Inferno|3|-|R cria 3|Diabrete Cobrador
 Pacto Selado|4|-|R abate|Tentadora` },
 { n: 'Mortos-Vivos', f: 4, fav: 'Névoa', hos: 'Sol Pleno', estilo: 'Morrer e voltar mais forte', traco: 'Insistência', tt: 'A primeira criatura sua destruída em cada turno, sem contar fichas, volta para sua mão com +2 de força e custando 1 a menos.', ficha: 'Ossinho', c: `
-Esqueleto Insone|1|2|
+Esqueleto Insone|1|3|
 Coveiro|1|1|R sac 2
 Mão Rastejante|1|2|D volta 2
-Zumbi Faminto|2|4|R sac 3
+Zumbi Faminto|2|5|R sac 3
 Corvo do Cemitério|2|3|K Ímpeto;R fere 1
-Noiva Pálida|2|3|D dor 2
+Noiva Pálida|2|4|D dor 2
 Múmia Guardiã|3|5|K Escudo
 Fantasma Inquieto|3|4|D volta 3
 Ladra de Túmulos|3|4|C por morta 1
@@ -365,17 +365,17 @@ Colheita Sombria|3|-|R mata 6|Corvo do Cemitério` },
 Ovo Fumegante|1|0|F cresce 1
 Kobold Tesoureiro|1|1|R energia 1
 Salamandra|1|1|
-Filhote de Brasa|2|2|R fere 1
-Guardiã do Ninho|2|2|K Escudo
-Cultista do Dragão|2|2|R barato 2
-Draco Veloz|3|4|K Ímpeto
-Serpe Flamejante|3|2|R fere 2
-Wyrm da Montanha|4|6|
-Dragão de Cobre|4|5|R energia 1
+Filhote de Brasa|2|1|R fere 1
+Guardiã do Ninho|2|1|K Escudo
+Cultista do Dragão|2|1|R barato 2
+Draco Veloz|3|3|K Ímpeto
+Serpe Flamejante|3|1|R fere 2
+Wyrm da Montanha|4|5|
+Dragão de Cobre|4|4|R energia 1
 Dragoa Matriarca|5|6|R chuva 1
-Dragão Ancião|5|8|
+Dragão Ancião|5|7|
 Devorador do Sol|6|11|
-Vermithrax, o Céu em Chamas|6|9|R chuva 2
+Vermithrax, o Céu em Chamas|6|8|R chuva 2
 Sopro de Fogo|2|r|R espinho 2
 Tesouro Escondido|1|-|R energia 2
 Escamas de Aço|2|r|R escudo;R forte 2
@@ -383,12 +383,12 @@ Fúria Ancestral|4|-|R chuva 3|Filhote de Brasa
 Revoada|4|-|R todos 2|Guardiã do Ninho` },
 { n: 'Elementais', f: 5, fav: 'Chuva de Meteoros', hos: 'Névoa', estilo: 'Tirar força de qualquer clima', traco: 'Sintonia', tt: 'Com qualquer clima ativo, cada local com cartas suas vale +1.', ficha: 'Faísca', c: `
 Centelha Viva|1|1|K Ímpeto;C clima 2
-Gota Primordial|1|2|
+Gota Primordial|1|1|
 Sopro de Vento|1|1|K Ímpeto;R empurra
-Pedra Rolante|2|2|
+Pedra Rolante|2|1|
 Dançarina das Chamas|2|1|C clima 2
 Espírito da Geada|2|2|R tranca
-Golem de Tempestade|3|4|C clima 2
+Golem de Tempestade|3|3|C clima 2
 Onda Consciente|3|3|R empurra
 Coração de Magma|3|3|R fere 2
 Ciclone|4|4|R chuva 1
@@ -402,14 +402,14 @@ Mudança de Ares|1|r|R favoravel;R escudo
 Convergência|4|-|R praga 1;R fraca 2|Centelha Viva
 Dança dos Quatro|4|-|R todos 2|Dançarina das Chamas` },
 { n: 'Gênios', f: 5, fav: 'Sol Pleno', hos: 'Névoa', estilo: 'Mão cheia de opções', traco: 'Três Desejos', tt: 'Compra 1 carta extra nos turnos 2, 4 e 6.', ficha: 'Fumaça', c: `
-Lamparina Velha|1|2|R compra 1
-Vendedor de Areia|1|2|
-Fumacinha|1|1|R barato 1
-Tapete Voador|2|1|K Ímpeto;R empurra
+Lamparina Velha|1|3|R compra 1
+Vendedor de Areia|1|3|
+Fumacinha|1|2|R barato 1
+Tapete Voador|2|2|K Ímpeto;R empurra
 Espírito da Lâmpada|2|2|R compra 1
-Odalisca de Vento|2|2|
+Odalisca de Vento|2|3|
 Mercador de Desejos|3|3|R barato 2
-Djinn das Dunas|3|4|
+Djinn das Dunas|3|5|
 Contadora de Histórias|3|2|C por mao 1
 Ifrit do Deserto|4|5|R fere 3
 Vizir Astuto|4|3|R clona
@@ -425,11 +425,11 @@ Palácio Instantâneo|4|-|R cria 3;R aqui 1|Mercador de Desejos` },
 Raposa Astuta|1|1|R eu 2 ini
 Javali Furioso|1|2|
 Corvo Vigia|1|1|R compra 1
-Caçador da Matilha|2|3|K Ímpeto;R eu 2 ini
+Caçador da Matilha|2|4|K Ímpeto;R eu 2 ini
 Loba Prateada|2|2|C por aliado 1
-Pantera Sombria|2|4|K Ímpeto
+Pantera Sombria|2|5|K Ímpeto
 Urso Guerreiro|3|4|R eu 1 perde
-Tigre Emboscador|3|3|K Ímpeto;R fere 2
+Tigre Emboscador|3|4|K Ímpeto;R fere 2
 Rinoceronte|3|5|
 Gorila Ancião|4|4|C aqui 1
 Leão de Batalha|4|5|R eu 3 perde
@@ -442,12 +442,12 @@ Rastro de Sangue|3|r|R mataU 5
 Caçada Selvagem|3|-|R cria 2;R fere 2|Caçador da Matilha
 Instinto Primitivo|4|-|R dobra|Rinoceronte` },
 { n: 'Híbridos', f: 6, fav: 'Lua de Sangue', hos: 'Nevasca', estilo: 'Adaptar-se a qualquer lugar', traco: 'Duplo Sangue', tt: 'Suas cartas são nativas de todo campo de família.', ficha: 'Mutante', c: `
-Sapo-Morcego|1|3|
-Gosma Adaptável|1|1|F cresce 1
+Sapo-Morcego|1|4|
+Gosma Adaptável|1|2|F cresce 1
 Rato de Laboratório|1|1|R mao 1
 Quimera Jovem|2|1|R eu 2 perde
 Homem-Peixe|2|3|
-Harpia|2|1|K Ímpeto;R empurra
+Harpia|2|2|K Ímpeto;R empurra
 Grifo Errante|3|5|K Escudo
 Minotauro|3|3|R fere 1
 Camaleão Humano|3|2|R espelho
@@ -462,16 +462,16 @@ Laboratório Secreto|2|r|R copiaU;R fereU 1
 Evolução Perfeita|4|-|R dobra|Quimera Jovem
 Quebra de Espécie|3|-|R rouba 5|Harpia` },
 { n: 'Insetoides', f: 6, fav: 'Calor Abrasador', hos: 'Nevasca', estilo: 'Encher a mesa', traco: 'Colmeia', tt: 'Quando uma carta sua é destruída, uma Larva nasce no lugar. Suas Larvas têm +1.', ficha: 'Larva', c: `
-Formiga Operária|1|2|C por aliado 1
-Operária da Colmeia|1|1|R cria 1
+Formiga Operária|1|3|C por aliado 1
+Operária da Colmeia|1|2|R cria 1
 Besouro Couraçado|1|2|
 Vespa Ferroadora|2|3|K Ímpeto;R fere 1
 Casulo|2|1|D volta 4
-Aranha Tecelã|2|2|R tranca
+Aranha Tecelã|2|3|R tranca
 Louva-Deus Ceifador|3|3|R sac 4
-Zangão|3|3|R criaL 1
+Zangão|3|4|R criaL 1
 Escaravelho Dourado|3|4|K Escudo
-Centopeia Gigante|4|3|C por aliado 1
+Centopeia Gigante|4|4|C por aliado 1
 Mariposa Lunar|4|4|C aqui 1
 Nuvem de Gafanhotos|5|4|R cria 3
 Escorpião Imperador|5|7|R fere 2
@@ -486,5 +486,5 @@ Enxame Total|4|-|R todos 2|Zangão` },
 // Arquétipos de referência: decks mistos de 21 cartas que orientam o equilíbrio e que a IA também usa.
 const ARQUETIPOS = [
   { n: 'Controle', cl: 'Elfos', al: 'Nagas', d: 'Enfraquecer, reagir e vencer com poucas cartas grandes.', deck: ['Batedora do Musgo', 'Víbora do Templo', 'Guarda da Copa', 'Dançarina Venenosa', 'Duelista de Marfim', 'Naja de Guerra', 'Mestra dos Arcos', 'Basilisco', 'Medusa Exilada', 'Guardião do Bosque', 'Rainha das Areias', 'Ilyra, a Última Flecha', 'Vashtra, Mãe das Presas', 'Flecha Sussurrante', 'Emboscada Verde', 'Cuspe Ácido', 'Canto da Seiva', 'Chuva de Mil Flechas', 'Tiro Perfeito', 'Mordida Fatal', 'Névoa'] },
-  { n: 'Invocação rápida', cl: 'Insetoides', al: 'Humanos', d: 'Encher a mesa cedo e fortalecer o grupo.', deck: ['Formiga Operária', 'Operária da Colmeia', 'Besouro Couraçado', 'Camponesa Corajosa', 'Escudeiro', 'Recruta da Muralha', 'Vespa Ferroadora', 'Capitã da Guarda', 'Zangão', 'Estandarte Real', 'Escaravelho Dourado', 'Centopeia Gigante', 'Mariposa Lunar', 'Milícia Popular', 'Nuvem de Gafanhotos', "Xil'Tha, a Rainha-Mãe", 'Feromônio', 'Grito de Guerra', 'Praga', 'Enxame Total', 'Calor Abrasador'] },
+  { n: 'Invocação rápida', cl: 'Insetoides', al: 'Humanos', d: 'Encher a mesa cedo e fortalecer o grupo.', deck: ['Formiga Operária', 'Operária da Colmeia', 'Rainha Helena, a Unificadora', 'Camponesa Corajosa', 'Escudeiro', 'Cavaleiro Errante', 'Vespa Ferroadora', 'Capitã da Guarda', 'Zangão', 'Estandarte Real', 'Escaravelho Dourado', 'Centopeia Gigante', 'General Veterano', 'Milícia Popular', 'Batalhão de Ferro', "Xil'Tha, a Rainha-Mãe", 'Feromônio', 'Carga Final', 'Praga', 'Enxame Total', 'Escorpião Imperador'] },
 ];
