@@ -51,5 +51,5 @@ const Carta3D = (() => {
     base = null; addEventListener('deviceorientation', gira);
     await new Promise(r => setTimeout(r, 1200)); if (!gyro) removeEventListener('deviceorientation', gira); return gyro;
   }
-  return { monta, liga, ligado: () => gyro };
+  return { monta, liga, ligado: () => gyro, mira: () => ({ ...alvo }) };
 })();
