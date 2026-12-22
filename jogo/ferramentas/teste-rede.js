@@ -22,9 +22,10 @@ async function web(P, cod, nome = 'navegador') { const c = await nav.newContext(
 const pronto = async p => { await p.click('[data-a=pronto]:not(:disabled)'); };
 async function joga(p, { ate = 99, meta = {} } = {}) { // joga até o resultado, ou até o turno "ate"
   for (let g = 0; g < 80; g++) {
-    await p.waitForFunction(() => document.querySelector('dialog[open]') || document.querySelector('.fim:not(:disabled)'), null, { timeout: 50000 }); if (await p.$('dialog[open]')) return;
+    if (await p.$('dialog.cartao[open]')) await p.keyboard.press('Escape');
+    await p.waitForFunction(() => document.querySelector('dialog[open]') || document.querySelector('.fim:not(:disabled)'), null, { timeout: 50000 }); if (await p.$('dialog.cartao[open]')) continue; if (await p.$('dialog[open]')) return;
     const turno = await p.evaluate(() => +document.querySelector('.info')?.textContent.match(/Turno (\d)/)?.[1] || 0); if (turno >= ate) return; const rea = !!await p.$('.reagindo');
-    for (let k = 0; k < 4; k++) { const u = await p.$('.mao .carta:not(.nao)'); if (!u) break; if (!await u.click({ timeout: 1500 }).then(() => 1, () => 0)) break; const L = await p.$$('.local.alvo .lugar'); if (!L.length) break; if (!await L[(g + k) % L.length].click({ timeout: 1500 }).then(() => 1, () => 0)) break; if (rea) { meta.reagiu = (meta.reagiu || 0) + 1; break; } }
+    for (let k = 0; k < 4; k++) { const u = await p.$('.mao .carta:not(.nao)'); if (!u) break; if (!await u.click({ timeout: 1500 }).then(() => 1, () => 0)) break; const L = await p.$$('.jogar [data-em]'); if (!L.length) { await p.keyboard.press('Escape'); break; } if (!await L[(g + k) % L.length].click({ timeout: 1500 }).then(() => 1, () => 0)) break; if (rea) { meta.reagiu = (meta.reagiu || 0) + 1; break; } }
     if (rea) await nada(650); if (!rea || await p.$('.reagindo')) await p.click('.fim:not(:disabled)', { timeout: 2000 }).catch(() => { }); await nada(120);
   } throw Error('partida não acabou');
 }

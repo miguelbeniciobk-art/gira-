@@ -66,8 +66,8 @@ test('todos os efeitos rodam em mesa vazia e em mesa cheia sem quebrar', () => {
   }
 });
 test('mana: turno mais 2, não acumula e limita as jogadas', () => {
-  const G = R.novaPartida('Humanos', 'Anões', 3); A.equal(G.p[0].en, 3); A.equal(G.p[0].mao.length, 5);
-  R.revelar(G, [[], []]); R.encerrar(G); A.equal(G.turno, 2); A.equal(G.p[0].en, 4); A.equal(G.p[0].mao.length, 7);
+  const G = R.novaPartida('Humanos', 'Anões', 3); A.equal(G.p[0].en, 3); A.equal(G.p[0].mao.length, 4);
+  R.revelar(G, [[], []]); R.encerrar(G); A.equal(G.turno, 2); A.equal(G.p[0].en, 4); A.equal(G.p[0].mao.length, 5);
   G.p[0].en = 2; const c = mao(G, 0, VAZIA); A.match(R.impede(G, 0, c, 0), /mana/); R.revelar(G, [[{ uid: c.uid, l: 0 }], []]); A.equal(G.loc[0].lado[0].length, 0);
   const M = mesa(); M.p[0].en = 4; joga(M, 0, [VAZIA, 0]); A.equal(M.p[0].en, 1);
 });
@@ -169,7 +169,7 @@ const TRACO = {
   },
   Dragões() { for (const [c, m] of [[4, -2], [3, 0]]) { const G = mesa({ a: 'Dragões' }), id = nomes.find(n => R.CARTA[n].cost === c && !R.CARTA[n].magia && !R.CARTA[n].ficha && !R.CARTA[n].ef.length), x = poe(G, 0, 1, VAZIA, 3), y = poe(G, 0, 1, VAZIA, 8); R.revela(G, 0, R.nova(G, id || boba(c)), 0); if (id) A.deepEqual([x.m, y.m], [m, 0], id); else A.equal(c, 0, 'sem carta simples de custo ' + c); } },
   Elementais() { const G = mesa({ a: 'Elementais' }); poe(G, 0, 0, VAZIA, 5); A.equal(R.total(G, 0, 0), 5); G.clima = 'Lua de Sangue'; A.equal(R.total(G, 0, 0), 6); A.equal(R.total(G, 1, 0), 0); },
-  Gênios() { for (const [t, n] of [[1, 3], [2, 2], [3, 3], [5, 3]]) { const G = mesa({ a: 'Gênios', turno: t }); G.p[0].deck = [VAZIA, VAZIA, VAZIA]; vira(G); A.equal(G.p[0].mao.length, n, 'turno ' + (t + 1)); } },
+  Gênios() { for (const [t, n] of [[1, 1], [2, 2], [3, 1], [5, 1]]) { const G = mesa({ a: 'Gênios', turno: t }); G.p[0].deck = [VAZIA, VAZIA, VAZIA]; vira(G); A.equal(G.p[0].mao.length, n, 'turno ' + (t + 1)); } },
   Animalescos() { const G = mesa({ a: 'Animalescos' }), x = poe(G, 0, 0, VAZIA, 5), y = poe(G, 0, 0, VAZIA, 2), z = poe(G, 1, 0, VAZIA, 5); poe(G, 0, 1, VAZIA, 20); R.fimTurno(G); A.deepEqual([x.m, y.m, z.m], [1, 0, 0]); },
   Híbridos() { const G = mesa({ a: 'Híbridos', b: 'Híbridos', locais: ['Fossa Abissal', 'Ruínas Silenciosas', 'Ruínas Silenciosas'] }); A.equal(f(G, 0, 0, poe(G, 0, 0, VAZIA, 5)), 6); G.clima = 'Tempestade'; A.equal(R.total(G, 0, 0), 9); },
   Insetoides() { const G = mesa({ a: 'Insetoides' }); R.destroi(G, poe(G, 0, 0, VAZIA)); const L = G.loc[0].lado[0]; A.equal(L.length, 1); A.equal(L[0].id, 'Larva'); A.equal(f(G, 0, 0, L[0]), L[0].b + 1); A.equal(f(G, 1, 0, poe(G, 1, 0, 'Soldado', 1)), 1, 'só Larva ganha +1'); },
@@ -339,8 +339,8 @@ test('combos prontos: só quando há mana e local livre para tudo', () => {
   A.deepEqual(ids(), ['Esqueleto Insone+Noite dos Mortos']); A.deepEqual(ids([{ uid: q.uid, l: 0 }]), ['Noite dos Mortos']); A.deepEqual(ids([{ uid: q.uid, l: 0 }, { uid: c.uid, l: 0 }]), []);
   G.p[0].en = 4; A.deepEqual(ids(), []); G.p[0].en = 5; for (const l of [0, 1, 2]) for (let i = 0; i < 4; i++) poe(G, l, 0, VAZIA); A.deepEqual(ids(), [], 'mesa cheia'); G.loc[1].lado[0].pop(); A.equal(ids().length, 1); for (const L of G.loc) L.tranca[0] = G.turno; A.deepEqual(ids(), [], 'tudo trancado');
 });
-test('mana do turno mais 2, 2 cartas por turno, mão de 9, e a rede aceita um plano de 9 cartas', () => {
-  const G = R.novaPartida('Dragões', 'Humanos', 3); for (let t = 1; t <= 6; t++) { A.equal(G.p[0].en, t + 2); A.equal(G.p[0].mao.length, Math.min(9, 3 + 2 * t)); R.revelar(G, [[], []]); R.encerrar(G); }
+test('mana do turno mais 2, 4 cartas no início e 1 por turno, mão de 9, e a rede aceita um plano de 9 cartas', () => {
+  const G = R.novaPartida('Dragões', 'Humanos', 3); for (let t = 1; t <= 6; t++) { A.equal(G.p[0].en, t + 2); A.equal(G.p[0].mao.length, 3 + t); R.revelar(G, [[], []]); R.encerrar(G); }
   const S = salaDeTeste(), P = S.A.partida(); for (const L of P.loc) L.id = 'Ruínas Silenciosas'; P.p[1].mao = Array.from({ length: 9 }, () => R.nova(P, VAZIA)); P.p[1].en = 99; const e = ult(S, 1); S.manda(1, { t: 'cheguei' }); A.equal(ult(S, 1).G.p[0].mao.length, 9);
   S.manda(1, { t: 'plano', passo: e.passo, plano: P.p[1].mao.map((c, i) => ({ uid: c.uid, l: i % 3 })) }); S.manda(0, { t: 'plano', passo: e.passo, plano: [] }); A.equal(P.loc.reduce((s, L) => s + L.lado[1].length, 0), 9);
 });

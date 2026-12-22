@@ -8,7 +8,7 @@ Jogo de cartas para navegador e Android, contra a IA ou para dois jogadores, cad
 Ao fim do turno 6, vence quem tiver mais força em mais locais. Se houver empate em locais, vence a maior soma total de força. Se ela também empatar, a partida termina empatada.
 
 ## 2. Fluxo do turno
-1. **Início:** a mana passa a ser o número do turno mais 2 (de 3 a 8), mais os bônus. Cada jogador compra 2 cartas. Não há limite de cartas por turno: só a mana e as vagas limitam. Nos turnos 1, 2 e 3, um local é revelado. Nos turnos 3 e 5, o clima previsto entra.
+1. **Início:** a mana passa a ser o número do turno mais 2 (de 3 a 8), mais os bônus. Cada jogador começa com 4 cartas e, do turno 2 em diante, compra 1. Não há limite de cartas por turno: só a mana e as vagas limitam. Nos turnos 1, 2 e 3, um local é revelado. Nos turnos 3 e 5, o clima previsto entra.
 2. **Ação:** os dois jogam cartas ao mesmo tempo, sem ver a jogada do outro. Reações não podem ser jogadas aqui.
 3. **Revelação:** quem está ganhando revela primeiro (sorteio, se empatado). Cartas com Ímpeto dos dois lados vêm antes de todas as outras.
 4. **Janela de reação:** se sobrou mana e há na mão uma Reação que possa pagar e que mude algo, o jogo pergunta se o jogador quer usá-la e em qual local. É no máximo 1 por turno. A IA segue a mesma regra e decide depois do jogador.
@@ -113,9 +113,10 @@ Medidas por simulação IA contra IA: cada classe entre 44% e 56% de vitórias; 
 - **Testes:** `node jogo/ferramentas/testes.js` (regras) e `node jogo/ferramentas/teste-rede.js` (navegadores reais e o servidor Java).
 
 ## Novidades da versão 1.1
-- **Relógio:** 10 segundos nos turnos 1 a 5 e 20 no turno 6; 10 na janela de reação. Ao zerar, vale o que estiver na mesa. Contra o computador ele para enquanto a pessoa lê uma carta ou olha o campo, e pode ser desligado. Entre duas pessoas, vale sempre.
+- **Relógio:** 30 segundos em todos os turnos, no desempate e na janela de reação. Ao zerar, vale o que estiver na mesa. Contra o computador ele para enquanto a pessoa lê uma carta ou olha o campo, e pode ser desligado. Entre duas pessoas, vale sempre.
 - **Recolher:** as cartas do turno atual podem voltar para a mão ou mudar de local até a confirmação. As de turnos anteriores ficam travadas.
 - **Personagens em pé** sobre a carta na mesa e **visão do campo**: ao tocar em um local, os seus aparecem de costas e os inimigos de frente.
 - **Cartas misturadas:** cada deck é sorteado com cartas de todas as classes. A classe líder dá o traço e a vantagem.
 - **Explicações:** cada carta mostra o que faz, como usar e quem é.
 - **Quatro locais:** abrem nos turnos 1 a 4. Vence quem ganhar mais locais. Com empate no fim do turno 6, abre o quinto local e há um turno 7 de desempate; se ainda empatar, decide a força total. Onde este documento falar em 3 locais, vale esta regra.
+- **Cartas na mão:** cada um começa com 4 e, a cada novo turno, compra 1 aleatória do deck.

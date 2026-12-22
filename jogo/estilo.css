@@ -63,7 +63,7 @@ select{font:700 16px var(--s);min-height:44px;border-radius:8px;border:1px solid
 .aposta{background:#b8432b;color:#fff;text-align:center;padding:3px 14px;font-size:23px;min-height:46px;min-width:74px}.barra .aposta small{font-size:14px;color:inherit;font-weight:700}.aposta:disabled{opacity:1;background:#4e2c24;color:#e9cfc2}
 .barra .clima{justify-self:end;text-align:right;padding:4px 9px;font-size:15px;max-width:100%}
 .locais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-height:0}
-.local{display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);border-radius:10px;padding:2px;background:#0c090866;position:relative}
+.local{display:grid;grid-template-rows:minmax(0,.82fr) auto minmax(0,1.18fr);border-radius:10px;padding:2px;background:#0c090866;position:relative}
 .local.alvo{box-shadow:0 0 0 2px var(--ouro),inset 0 0 26px #e2b65c40;cursor:pointer}.local.tranc{background:#4c7f9b55}
 .lado{min-height:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:0;width:100%;height:100%;overflow:visible}
 .lado .carta .n{display:none}
@@ -122,7 +122,7 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.dif{animation:some 1.4s linear forwards!important}}
 
 /* mesa vista de cima, como quem olha do alto: o chão de cada local embaixo das cartas e a paisagem dele na placa do meio */
-.locais{grid-template-rows:minmax(0,1fr);transform:perspective(1100px) rotateX(9deg);transform-origin:50% 60%}
+.locais{grid-template-rows:minmax(0,1fr);transform:perspective(900px) rotateX(28deg) scaleY(1.3);transform-origin:50% 100%}
 .peca{position:relative;width:var(--w,50px);height:calc(var(--w,50px)*1.2 - 1px);margin:2px;background:none;padding:0;min-height:0;border-radius:7px;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .lado .carta{width:var(--w);height:calc(var(--w)*1.2 - 1px);margin:2px}.lado .carta .n{display:none}
 .peca .im{position:absolute;inset:0;border-radius:7px;overflow:hidden}
@@ -135,14 +135,14 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 @keyframes cai{0%{transform:scale(2.1) rotate(-5deg);opacity:0;filter:drop-shadow(0 60px 26px #0008)}65%{transform:scale(1);opacity:1}78%{transform:scale(1.07)}100%{transform:none}}
 
 /* personagem em pé sobre a carta deitada */
-.lado{position:relative}.lado.ini{z-index:1}.meio{z-index:0}.lado:not(.ini){z-index:2}
+.lado{position:relative}.lado.ini{z-index:1}.lugar{z-index:0}.pt{z-index:5}.lado:not(.ini){z-index:2}
 .peca.em{overflow:visible}.peca.em .im{inset:auto 3% 0;height:62%;transform-origin:50% 100%;transform:perspective(calc(var(--w)*3)) rotateX(48deg);filter:brightness(.8);box-shadow:0 4px 8px #000c}
-.fig{position:absolute;left:50%;bottom:13%;width:calc(var(--w)*1.12);height:calc(var(--w)*1.16*var(--e,1));transform:translateX(-50%);transform-origin:50% 100%;pointer-events:none;z-index:1}
+.fig{position:absolute;left:50%;bottom:13%;width:calc(var(--w)*1.12);height:calc(var(--w)*1.26*var(--e,1));transform:translateX(-50%);transform-origin:50% 100%;pointer-events:none;z-index:1}
 .fig::before{content:'';position:absolute;left:18%;right:18%;bottom:-4%;height:calc(var(--w)*.17);background:radial-gradient(closest-side,#000d,#0000);border-radius:50%}
 .fig img{filter:brightness(1.28) contrast(1.06) saturate(1.3);position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .voa .fig{bottom:22%}.voa .fig::before{bottom:-14%;opacity:.6}.voa .fig img{animation:paira 3.6s ease-in-out infinite}@keyframes paira{50%{transform:translateY(-5%)}}
 .peca .f,.peca .c,.volta,.peca.esc::after{z-index:6}.nome{display:none}.comnome .nome{display:block;position:absolute;left:0;right:0;bottom:27px;z-index:5;font:800 13px/1 var(--s);text-align:center;text-shadow:0 0 4px #000,0 1px 2px #000,0 0 2px #000;pointer-events:none}
-.volta{position:absolute;top:-2px;right:-2px;width:26px;height:26px;border-radius:50%;background:#b8432b;color:#fff;font:800 16px/26px var(--s);text-align:center;box-shadow:0 1px 4px #000c;pointer-events:none}
+.volta{position:absolute;top:-2px;right:-2px;width:26px;height:26px;border-radius:50%;background:#b8432b;color:#fff;font:800 16px/26px var(--s);text-align:center;box-shadow:0 1px 4px #000c}
 .peca.plano{filter:none;outline:none;touch-action:none}.peca.plano .im{outline:2px dashed var(--ouro);outline-offset:1px}.carta.plano{touch-action:none}
 .peca.em.novo{animation:none}.peca.em.novo .im{animation:deita .45s ease-out}.peca.em.novo .fig{animation:ergue .75s .15s both cubic-bezier(.2,.9,.3,1.15)}
 @keyframes deita{from{transform:perspective(calc(var(--w)*3)) translateY(-60%) scale(1.5);opacity:0}}@keyframes ergue{from{transform:translateX(-50%) perspective(300px) rotateX(-85deg) scale(.5);opacity:0}}
@@ -155,6 +155,9 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 .info small{color:var(--suave);font-size:.94em}.info strong,.grade strong{color:var(--ouro)}.grade .quemq{color:var(--suave)}.amptx h3{margin:12px 0 0;font:800 17px/1.1 var(--s);color:var(--ouro)}.amptx h3+p{margin-top:2px}
 .c3d .ef{position:absolute;inset:auto 7% 13.5%;margin:0;padding:22px 6px 4px;font:600 min(4.7cqw,18px)/1.18 var(--s);text-align:center;text-shadow:0 1px 3px #000;background:linear-gradient(#0000,#0c0807e0 30%);pointer-events:none}
 
+/* carta tocada: onde jogar */
+.jogar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.jogar b{flex:1 0 100%;font-size:20px;color:var(--ouro)}.jogar b.x{color:var(--mal)}.jogar button{flex:1 1 40%;min-height:48px;padding:6px 10px;font-size:18px;line-height:1.1}
+.volta{pointer-events:auto}.volta::after{content:'';position:absolute;inset:-9px}
 /* quatro locais, ou cinco no desempate */
 .locais.l4{grid-template-columns:repeat(4,minmax(0,1fr))}.locais.l5{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.l5>:last-child{animation:abre .8s cubic-bezier(.2,.8,.2,1)}@keyframes abre{from{transform:scaleX(0);opacity:0}}
 .mini .f,.mini .c{min-width:21px!important;height:21px!important;line-height:21px!important;font-size:16px!important;padding:0 2px}.mini .volta{width:22px;height:22px;line-height:22px;font-size:14px}

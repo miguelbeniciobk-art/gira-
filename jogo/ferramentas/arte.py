@@ -3,6 +3,7 @@
 
 Uso: python arte.py PASTA [--recorta N]
   PASTA/todas/<Classe>-NN.png   pinturas das cartas        PASTA/corpo/<Classe>-NN.png  corpo inteiro, para o personagem em pé
+  PASTA/costas/<Classe>-NN.png  a mesma criatura de costas, para o seu lado da mesa
   --recorta N                   antes, faz a profundidade e o recorte do que faltar, com N núcleos. Precisa de torch, transformers,
                                 openvino e dos modelos PASTA/d (profundidade) e PASTA/isnet.onnx (recorte). Guarda em PASTA/pronto/.
 Saídas: arte/mini-<classe>.webp (folha com todas as cartas pequenas), arte/mini-retratos.webp, arte/pac-<classe>.bin (imagens
@@ -13,7 +14,7 @@ from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from trata import trata
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); JOGO = os.path.dirname(AQUI); SAI = os.path.join(JOGO, "arte")
-GRANDE, Q_GRANDE, MINI, Q_MINI, COLS, FIG, Q_FIG, PROF = (448, 536), 62, (192, 230), 62, 5, 400, 62, (112, 134)
+GRANDE, Q_GRANDE, MINI, Q_MINI, COLS, FIG, Q_FIG, PROF, COSTAS = (448, 536), 62, (192, 230), 62, 5, 400, 62, (112, 134), 320
 
 def slug(s): return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if c.isalnum() and ord(c) < 128)
 def webp(im, q, **k):
@@ -46,7 +47,7 @@ def recorta(P, nucleos, voam, criaturas):
         Image.fromarray((d * 255).astype("uint8")).resize((224, 268)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(2.5)).save(s)
     # Corpo inteiro primeiro. Criatura que ainda não tem o seu usa, por enquanto, a figura recortada da própria pintura (.prov).
     corpos = [n for n in sorted(os.listdir(os.path.join(P, "corpo"))) if n.endswith(".png")]; soltas = [n for n in sorted(os.listdir(os.path.join(P, "todas"))) if n[:-4] in criaturas and n not in corpos]
-    for pasta, suf, n in [("corpo", "", n) for n in corpos] + [("todas", ".prov", n) for n in soltas]:
+    for pasta, suf, n in [("corpo", "", n) for n in corpos] + [("todas", ".prov", n) for n in soltas] + [("costas", ".cos", n) for n in (sorted(os.listdir(os.path.join(P, "costas"))) if os.path.isdir(os.path.join(P, "costas")) else [])]:
         f, s = os.path.join(P, pasta, n), os.path.join(pronto, n[:-4] + suf + ".fig.png")
         if not n.endswith(".png") or not novo(f, s): continue
         im = abre(f)
@@ -74,7 +75,7 @@ def recorta(P, nucleos, voam, criaturas):
         V.crop(c).save(os.path.join(pronto, n[:-4] + suf + ".vol.png")); o.crop(c).save(s); print("recorte", n[:-4] + suf, c, "área", round(float((m > .5).mean()), 2), flush=True)
 
 def monta(P, dados):
-    os.makedirs(SAI, exist_ok=True); ruim = recusadas(); ind = {}; ret = Image.new("RGB", (7 * MINI[0], 3 * MINI[1])); temret = []; falta = 0; cont = [0, 0]
+    os.makedirs(SAI, exist_ok=True); ruim = recusadas(); ind = {}; ret = Image.new("RGB", (7 * MINI[0], 3 * MINI[1])); temret = []; falta = 0; cont = [0, 0, 0]
     aceita = lambda n, f, tipo: os.path.exists(f) and hashlib.sha1(open(f, "rb").read()).hexdigest()[:8] not in ruim.get(tipo + "/" + n, ())
     for g, total in dados["grupos"]:
         s = slug(g); folha = Image.new("RGB", (COLS * MINI[0], -(-total // COLS) * MINI[1])); pac = bytearray(); tem = {}
@@ -90,14 +91,16 @@ def monta(P, dados):
             if fig is not None:
                 e = min(1, FIG / max(fig.size)); t = [max(1, round(fig.width * e)), max(1, round(fig.height * e))]; partes[2] = webp(fig.resize(t, Image.LANCZOS), Q_FIG, alpha_quality=70); cont[1] += 1
                 v = abre(r(suf + "vol"), "L"); partes[3] = webp(v.resize((max(1, t[0] // 4), max(1, t[1] // 4)), Image.LANCZOS), 50) if v else b""
+            f = os.path.join(P, "costas", n + ".png"); cos = abre(r("cos.fig"), "RGBA") if aceita(n, f, "costas") and os.path.exists(r("cos.fig")) else None
+            if cos is not None: e = min(1, COSTAS / max(cos.size)); partes.append(webp(cos.resize((max(1, round(cos.width * e)), max(1, round(cos.height * e))), Image.LANCZOS), Q_FIG, alpha_quality=70)); cont[2] += 1
             if not any(partes): continue
-            tem[i] = [len(pac), *map(len, partes), *t]
+            tem[i] = [len(pac), *map(len, partes[:4]), *t, *map(len, partes[4:])]
             for b in partes: pac += b + b"\0" * (-len(b) % 3)  # múltiplo de 3: cada pedaço pode ser lido direto do texto em base64
         ind[g] = {"s": s, "l": -(-total // COLS), "i": tem}
         open(os.path.join(SAI, f"mini-{s}.webp"), "wb").write(webp(folha, Q_MINI)); open(os.path.join(SAI, f"pac-{s}.bin"), "wb").write(pac)
     open(os.path.join(SAI, "mini-retratos.webp"), "wb").write(webp(ret, 68))
-    open(os.path.join(SAI, "indice.js"), "w", encoding="utf-8").write("// Gerado por ferramentas/arte.py. Por carta: início no pacote, tamanhos (grande, profundidade, figura, volume), largura e altura da figura.\nconst ARTE_INDICE = " + json.dumps({"g": ind, "r": sorted(temret)}, ensure_ascii=False, separators=(",", ":")) + ";\n")
-    print(f"{cont[0]} pinturas, {cont[1]} personagens, faltam {falta} pinturas; {sum(os.path.getsize(os.path.join(SAI, f)) for f in os.listdir(SAI)) / 1048576:.1f} MB em arte/")
+    open(os.path.join(SAI, "indice.js"), "w", encoding="utf-8").write("// Gerado por ferramentas/arte.py. Por carta: início no pacote, tamanhos (grande, profundidade, figura, volume), largura e altura da figura e tamanho da figura de costas.\nconst ARTE_INDICE = " + json.dumps({"g": ind, "r": sorted(temret)}, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    print(f"{cont[0]} pinturas, {cont[1]} personagens, {cont[2]} de costas, faltam {falta} pinturas; {sum(os.path.getsize(os.path.join(SAI, f)) for f in os.listdir(SAI)) / 1048576:.1f} MB em arte/")
 
 if __name__ == "__main__":
     P = os.path.abspath(sys.argv[1])

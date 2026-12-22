@@ -1,7 +1,7 @@
 // Pinturas do jogo. Três origens: a página única traz tudo embutido; em desenvolvimento, lê a pasta arte/; a versão privada soma ARTE_PRIVADA.
 // Carta pequena sai da folha da classe (fundo CSS). Imagem grande, profundidade, figura e volume saem do pacote só quando alguém pede.
 const Arte = (() => {
-  const I = typeof ARTE_INDICE === 'object' ? ARTE_INDICE : { g: {}, r: [] }, PRIV = typeof ARTE_PRIVADA === 'object' ? ARTE_PRIVADA : {}, COLS = 5, T = { img: 0, prof: 1, fig: 2, vol: 3 }, onde = {}, pac = {}, urls = new Map();
+  const I = typeof ARTE_INDICE === 'object' ? ARTE_INDICE : { g: {}, r: [] }, PRIV = typeof ARTE_PRIVADA === 'object' ? ARTE_PRIVADA : {}, COLS = 5, T = { img: 0, prof: 1, fig: 2, vol: 3, cos: 4 }, onde = {}, pac = {}, urls = new Map();
   const nomes = Object.keys(CLASSE); nomes.forEach((n, k) => { CLASSE[n].deck.slice(0, 19).forEach((id, i) => { onde[id] = [n, i]; }); onde[CLASSE[n].ficha] = ['Fichas', k]; });
   Object.keys(CLIMAS).forEach((id, i) => { onde[id] = ['Climas', i]; }); Object.keys(CAMPOS).forEach((id, i) => { onde[id] = ['Campos', i]; });
   const NT = Object.keys(TERRENO), CHAO = [0, 0, 0, 1, 8, 7, 2, 11, 2, 3, 12, 13, 4, 5, 10, 5, 8, 6, 9, 7, 6]; // chão de cada terreno, entre os 14 pintados
@@ -10,13 +10,14 @@ const Arte = (() => {
   const bytes = t => { const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i); return b; };
   // Cada pedaço começa em múltiplo de 3 bytes, então o trecho em base64 pode ser lido sem abrir o pacote inteiro.
   function pedaco(s, ini, n) { const p = pac[s]; if (!p || !n) return null; return typeof p === 'string' ? bytes(p.slice(ini / 3 * 4, Math.ceil((ini + n) / 3) * 4)).subarray(0, n) : p.subarray(ini, ini + n); }
-  // tipo: 'img' (grande), 'prof', 'fig' ou 'vol'. Devolve '' quando não existe.
+  const quanto = (d, t) => d[t < 4 ? 1 + t : 7] || 0; // tamanho do pedaço t; o de costas fica depois da largura e da altura
+  // tipo: 'img' (grande), 'prof', 'fig', 'vol' ou 'cos' (de costas). Devolve '' quando não existe.
   function url(id, tipo = 'img') {
-    if (PRIV[id]) return PRIV[id][tipo] || ''; if (NT.includes(id)) return tipo === 'img' ? cenario(id) : ''; const k = id + '|' + tipo; if (urls.has(k)) return urls.get(k);
+    if (PRIV[id] && tipo !== 'cos') return PRIV[id][tipo] || ''; if (NT.includes(id)) return tipo === 'img' ? cenario(id) : ''; const k = id + '|' + tipo; if (urls.has(k)) return urls.get(k);
     const a = acha(id); if (!a || !pac[a.G.s]) return ''; let ini = a.d[0]; for (let j = 0; j < T[tipo]; j++) ini += Math.ceil(a.d[1 + j] / 3) * 3;
-    const b = pedaco(a.G.s, ini, a.d[1 + T[tipo]]), u = b ? blob(b) : ''; urls.set(k, u); return u;
+    const b = pedaco(a.G.s, ini, quanto(a.d, T[tipo])), u = b ? blob(b) : ''; urls.set(k, u); return u;
   }
-  const tem = (id, tipo = 'img') => PRIV[id] ? !!PRIV[id][tipo] : NT.includes(id) ? tipo === 'img' : !!acha(id)?.d[1 + T[tipo]];
+  const tem = (id, tipo = 'img') => PRIV[id] && tipo !== 'cos' ? !!PRIV[id][tipo] : NT.includes(id) ? tipo === 'img' : !!quanto(acha(id)?.d || [], T[tipo]);
   const cela = (s, i, cols, lin) => `<i class="pin m-${s}" style="background-size:${cols * 100}% ${lin * 100}%;background-position:${i % cols / (cols - 1) * 100}% ${lin > 1 ? Math.floor(i / cols) / (lin - 1) * 100 : 0}%"></i>`;
   const neutro = f => `<i class="pin neutro" style="--tom:${['#3f5a3c', '#2c5563', '#4b4470', '#6a5136', '#5a3a52', '#6e3524', '#5d4b2c'][f] || '#4a4550'}"></i>`;
   function mini(id) { // carta pequena
