@@ -62,7 +62,7 @@ Dentro da família, a primeira vence a segunda, a segunda vence a terceira e a t
 - **Modo história:** o jogador escolhe uma classe e luta 15 batalhas (`jogo/jornada.js`).
   - Batalhas 1 a 7 e 8 a 14: uma contra cada classe dos dois reinos rivais. Em cada reino vêm antes as classes que a do jogador vence, e por último as que a vencem.
   - Batalha 15: um deck misturado das outras seis classes do próprio reino, com 2 líderes. É sempre o mesmo ao tentar de novo. Nas simulações, o jogador vence cerca de 42% das vezes, contra 50% nas outras batalhas.
-  - Derrota ou empate não perde o progresso: repete a mesma batalha. O deck pode ser trocado entre batalhas.
+  - Quem perde repete a mesma batalha, com limite: 5 tentativas por batalha e 15 chances (derrotas) na jornada inteira. Vencer renova as tentativas, mas não as chances. Se uma das duas acabar, a jornada volta à batalha 1 com a mesma classe. Fugir conta como derrota; empate não gasta nada. O deck pode ser trocado entre batalhas.
   - Final: quatro cenas pintadas por classe, com a guerra contra cada reino rival, a última muralha e o líder no trono (`jogo/finais.js`). Pode ser revisto.
 - **Fenômeno:** campo de família com o clima certo dá mais +3 no local ao lado que tiver ali ao menos uma carta que ganha o bônus do campo.
 - **Sem vaga:** se o lado encher durante a revelação, a criatura volta para a mão. Com a mão cheia, vai para o cemitério.

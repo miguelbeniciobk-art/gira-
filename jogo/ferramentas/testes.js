@@ -437,6 +437,15 @@ test('modo história: 14 rivais, um por classe dos outros reinos, e o próprio r
   }
   for (const k of Object.keys(R.CLASSE)) { A.ok(R.FALAS[k], k); A.ok(R.FINAIS[k], k); }
 });
+test('modo história: 5 tentativas por batalha e 15 chances na jornada; depois volta ao início', () => {
+  const novo = () => R.limpaSalvo({ saga: { cl: 'Elfos', sem: 5, i: 0, dk: 'a', quedas: 0, t: 0 } }), joga = (s, fim, fuga) => { const G = R.novaPartida('Elfos', 'Nagas', 3); G.saga = R.idSaga(s.saga); if (!fuga) { G.fim = fim; G.fase = 'fim'; } R.acerta(s, G, fuga); R.acerta(s, G, fuga); };
+  let s = novo(); joga(s, 0); for (let k = 0; k < 4; k++) joga(s, 1, k === 2); joga(s, 2); A.deepEqual([s.saga.i, s.saga.t, s.saga.quedas], [1, 4, 4]); A.match(R.txtChances(s.saga), /Tentativa 5 de 5.*Restam 11 de 15/);
+  const v = JSON.parse(JSON.stringify(s)); joga(v, 0); A.deepEqual([v.saga.i, v.saga.t, v.saga.quedas], [2, 0, 4]); // vencer renova as tentativas, não as chances
+  joga(s, 1); A.deepEqual([s.saga.i, s.saga.t, s.saga.quedas, s.saga.cl, s.saga.dk, s.saga.sem], [0, 0, 0, 'Elfos', 'a', 6]); A.match(R.txtCaiu(s.saga.caiu), /5 derrotas na batalha 2/);
+  A.deepEqual(JSON.parse(JSON.stringify(R.limpaSalvo(JSON.parse(JSON.stringify(s))).saga)), JSON.parse(JSON.stringify(s.saga)));
+  s = novo(); for (let k = 0; k < 14; k++) { joga(s, 1); if (k % 4 === 3) joga(s, 0); } A.deepEqual([s.saga.i, s.saga.quedas], [3, 14]); A.match(R.txtChances(s.saga), /Resta 1 chance/); joga(s, 1); A.deepEqual([s.saga.i, s.saga.quedas], [0, 0]); A.match(R.txtCaiu(s.saga.caiu), /15 chances/);
+  A.equal(R.limpaSalvo({ saga: { cl: 'Elfos', sem: 5, i: 9, dk: 'p', quedas: 22 } }).saga.quedas, 0); // jornada antiga
+});
 test('modo história: só a vitória avança, uma vez, e o progresso salvo volta', () => {
   const s = R.limpaSalvo({ saga: { cl: 'Elfos', sem: 5, i: 0, dk: 'a', quedas: 0 } }), luta = fim => { const G = R.novaPartida('Elfos', 'Nagas', 3); G.saga = R.idSaga(s.saga); G.fim = fim; G.fase = 'fim'; return G; };
   R.acerta(s, luta(1)); A.deepEqual([s.saga.i, s.saga.quedas], [0, 1]); R.acerta(s, luta(2)); A.deepEqual([s.saga.i, s.saga.quedas], [0, 1]);

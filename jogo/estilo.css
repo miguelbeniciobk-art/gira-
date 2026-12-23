@@ -255,3 +255,5 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 /* mesa cheia: nunca cresce além da tela; nas cartas pequenas o símbolo sai para não tapar o personagem */
 @media(min-width:1040px) and (min-height:560px){.mesa{grid-template-rows:minmax(0,1fr)}.jogo{min-height:0}}
 .mini .peca>.sb{display:none}
+/* tentativas do modo história */
+.chan{font-weight:700;color:var(--ouro)}

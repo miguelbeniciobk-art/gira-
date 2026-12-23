@@ -1,5 +1,6 @@
 // Modo história: 14 batalhas contra as classes dos outros dois reinos e a última contra as 6 que sobraram no próprio reino, misturadas.
-// Nada aqui muda as regras da partida. O progresso fica em salvo.saga = { cl, sem, i, dk, quedas }; i vai de 0 a BATALHAS (terminada).
+// Nada aqui muda as regras da partida. O progresso fica em salvo.saga = { cl, sem, i, dk, quedas, t, caiu }; i vai de 0 a BATALHAS (terminada).
+// t = derrotas na batalha atual; quedas = derrotas na jornada inteira; caiu = { de, i, m } diz de onde a última jornada voltou ao início (m: 0 = tentativas, 1 = chances).
 const FALAS = { // o que o líder diz antes da batalha
   Humanos: 'Já casei exércitos que se odiavam. Dobrar o seu vai ser mais fácil.', Anjos: 'O trono foi confiado a nós. Ajoelhe-se, e eu guardo a espada.', Anões: 'Quem quer a Coroa paga a conta de quem a forjou. Com juros.',
   Elfos: 'Tenho uma flecha só, e a guardei por séculos. Não me obrigue a gastá-la com você.', Tritões: 'O mar já engoliu cidades maiores que a sua. Basta eu parar de cantar.', Cronomantes: 'Já vi esta batalha mil vezes. Em algumas você quase vence.', Autômatos: 'ORDEM NÃO ENCONTRADA. INVASOR ENCONTRADO. INICIANDO.',
@@ -8,7 +9,15 @@ const FALAS = { // o que o líder diz antes da batalha
   Silvanos: 'Lembro de cada machado. Do seu também vou lembrar.', Fadas: 'Vamos brincar? Eu escolho as regras, e mudo quando estiver perdendo.', Animalescos: 'Você entrou no nosso território. A alcateia já sentiu seu cheiro.', Gigantes: 'Fale mais alto. Daqui de cima, exércitos parecem poeira.',
   Elementais: 'Somos quatro inimigos que fizeram as pazes por sua causa. Sinta-se honrado.', Híbridos: 'Tenho um pouco do seu sangue. Vamos ver qual metade é a mais forte.', Alienígenas: 'Anotação final: a espécie local resiste. Corrigir.',
 };
-const BATALHAS = 15;
+const BATALHAS = 15, TENTATIVAS = 5, CHANCES = 15; // derrotas seguidas na mesma batalha e derrotas na jornada inteira
+// Conta uma batalha terminada. Empate não gasta nada. Sem tentativas ou sem chances, a jornada volta ao início com a mesma classe e o mesmo deck.
+function contaSaga(s, fim) {
+  if (fim === 0) { s.i++; s.t = 0; } if (fim !== 1) return;
+  s.quedas++; s.t++; const semT = s.t >= TENTATIVAS; if (!semT && s.quedas < CHANCES) return;
+  Object.assign(s, { caiu: { de: s.sem, i: s.i, m: semT ? 0 : 1 }, sem: s.sem % 4294967295 + 1, i: 0, t: 0, quedas: 0 });
+}
+const txtCaiu = c => `${c.m ? `As ${CHANCES} chances da jornada acabaram` : `Foram ${TENTATIVAS} derrotas na batalha ${c.i + 1}`}. A jornada volta à batalha 1.`;
+const txtChances = s => { const r = CHANCES - s.quedas; return `Tentativa ${s.t + 1} de ${TENTATIVAS} nesta batalha. ${r === 1 ? 'Resta 1 chance' : `Restam ${r} de ${CHANCES} chances`} na jornada.`; };
 // Reino misturado: LIDERES líderes e as outras criaturas tiradas sempre da classe que tem menos cartas no deck.
 // De cada custo ficam as de maior força entre algumas sorteadas: é a última batalha, tem de ser a mais difícil. Depois, 4 magias, o clima e o terreno do líder.
 const LIDERES = 2, ESCOLHA = 3;

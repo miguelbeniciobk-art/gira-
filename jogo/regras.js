@@ -536,7 +536,7 @@ function acerta(salvo, G, fuga) {
   if (G.pago || (!fuga && G.fim === null)) return 0;
   const v = valor(G), tinha = salvo.frag; G.pago = true; if (fuga) { G.fim = 1; G.fase = 'fim'; G.fugiu = true; }
   if (G.fim === 0) { salvo.frag += v; salvo.vit[G.cl[0]] = (salvo.vit[G.cl[0]] || 0) + 1; } else if (G.fim === 1) salvo.frag = Math.max(0, tinha - v);
-  const s = salvo.saga; if (s && G.saga === `${s.sem}-${s.i}`) { if (G.fim === 0) { s.i++; if (s.i === 15) salvo.coroas[s.cl] = 1; } else if (G.fim === 1) s.quedas++; } // modo história: só a vitória avança
+  const s = salvo.saga; if (s && G.saga === `${s.sem}-${s.i}`) { contaSaga(s, G.fim); if (s.i === 15) salvo.coroas[s.cl] = 1; } // modo história: só a vitória avança
   salvo.G = null; return G.mudou = Math.abs(salvo.frag - tinha);
 }
 const inteiro = (n, a = 0, b = 1e9) => Number.isInteger(n) && n >= a && n <= b, temNo = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
@@ -555,7 +555,7 @@ function partidaValida(G, terminada) { // uma partida salva só volta se cada ca
 // Aceita qualquer coisa vinda do navegador e devolve um salvo utilizável. res = última partida terminada ainda na tela.
 function limpaSalvo(x) {
   const o = x && typeof x === 'object' ? x : {}, S = { frag: inteiro(o.frag) ? o.frag : 0, vit: {}, cl: temNo(CLASSE, o.cl) ? o.cl : 'Dragões', op: PRONTOS.some(d => d.n === o.op) ? o.op : '', G: partidaValida(o.G) ? o.G : null, res: partidaValida(o.res, true) ? o.res : null, plano: [], pagas: [], sala: null, decks: {}, saga: null, coroas: {} };
-  const j = o.saga; if (j && typeof j === 'object' && temNo(CLASSE, j.cl) && inteiro(j.sem, 1, 4294967295) && inteiro(j.i, 0, 15) && inteiro(j.quedas)) S.saga = { cl: j.cl, sem: j.sem, i: j.i, dk: ['p', 'a', 'm'].includes(j.dk) ? j.dk : 'p', quedas: j.quedas };
+  const j = o.saga; if (j && typeof j === 'object' && temNo(CLASSE, j.cl) && inteiro(j.sem, 1, 4294967295) && inteiro(j.i, 0, 15) && inteiro(j.quedas)) S.saga = { cl: j.cl, sem: j.sem, i: j.i, dk: ['p', 'a', 'm'].includes(j.dk) ? j.dk : 'p', ...(inteiro(j.t, 0, TENTATIVAS - 1) && j.quedas < CHANCES ? { quedas: j.quedas, t: j.t } : { quedas: j.i === 15 ? j.quedas : 0, t: 0 }), ...(j.caiu && inteiro(j.caiu.de, 1, 4294967295) && inteiro(j.caiu.i, 0, 14) && inteiro(j.caiu.m, 0, 1) ? { caiu: { de: j.caiu.de, i: j.caiu.i, m: j.caiu.m } } : {}) }; // jornada de versão antiga recebe todas as chances
   if (Array.isArray(o.pagas)) S.pagas = o.pagas.filter(x => x && /^[0-9a-f]{12}$/.test(x.id) && inteiro(x.v)).map(x => ({ id: x.id, v: x.v })).slice(-30);
   const s = o.sala; if (s && typeof s === 'object' && /^\d{4}$/.test(s.cod) && /^[0-9a-f]{32}$/.test(s.ficha) && inteiro(s.em, 0, 1e14) && ['web', 'wifi', 'bt'].includes(s.via) && /^[\w.:-]{1,64}$/.test(s.ip) && inteiro(s.porta, 0, 65535)) S.sala = { via: s.via, ip: s.ip, porta: s.porta, cod: s.cod, ficha: s.ficha, em: s.em };
   if (S.G && Array.isArray(o.plano)) S.plano = planoValido(S.G, o.plano);
