@@ -59,6 +59,6 @@ function introDe(cl, i) {
 }
 // Tudo o que a voz narra: { nome do arquivo em vozes/: texto }. ferramentas/vozes.py grava a partir daqui.
 function narracoes() {
-  const T = {}; for (const cl of Object.keys(CLASSE)) { const k = semAcento(cl); cenasFinais(cl).forEach((c, i) => { T[`final-${k}-${i}`] = i < 3 ? `${c.t}. ${c.txt}` : c.txt; }); T[`fala-${k}`] = `${CLASSE[cl].deck[13].split(',')[0]} diz: ${FALAS[cl]}`; for (const i of [0, 7, 14]) T[`intro-${semAcento(reinoDe(cl).n.split(' ').at(-1))}-${i}`] = introDe(cl, i); }
+  const T = {}; for (const cl of Object.keys(CLASSE)) { const k = semAcento(cl); cenasFinais(cl).forEach((c, i) => { T[`final-${k}-${i}`] = i < 3 ? `${c.t}. ${c.txt}` : c.txt; }); T[`fala-${k}`] = FALAS[cl]; for (const i of [0, 7, 14]) T[`intro-${semAcento(reinoDe(cl).n.split(' ').at(-1))}-${i}`] = introDe(cl, i); }
   return T;
 }
