@@ -114,16 +114,24 @@ function jornada() {
   ${acabou ? '' : '<p><button class="sec" data-a="sagaNova">Recomeçar com outra classe</button></p>'}</div>`;
   if (acabou) Som.cala(); else autoNarra(idSaga(s), [...(introDe(s.cl, s.i) ? [`intro-${semAcento(meu.n.split(' ').at(-1))}-${s.i}`] : []), `fala-${semAcento(b.cl)}`]);
 }
-// O final: três cenas de guerra e o líder no trono. Abre sozinho ao vencer a 15ª batalha e pode ser revisto depois.
-let filme = null; // { cl, i }
+// O final é um filme de quatro cenas (filme.js). Passa sozinho no tempo da voz; sem som, no tempo de leitura.
+let filme = null; // { cl, i, p, pausa, fim }
 function final() {
-  if (!filme) { vista = 'jornada'; return menu(); } const L = cenasFinais(filme.cl), c = L[filme.i], ult = filme.i === L.length - 1, u = Arte.cena(c.im) || Arte.cenario(TERRENOS[filme.cl][0]);
-  app.innerHTML = `<div class="final ${ult ? 'trono' : ''}" style="--r:${reinoDe(filme.cl).cor}"><img src="${u}" alt="${ult ? `${chefe(filme.cl)} no trono` : c.t}"><div class="ftx"><small>${filme.cl}, cena ${filme.i + 1} de ${L.length}</small><h1 tabindex="-1" id="ftit">${ult ? chefe(filme.cl) : c.t}</h1><p>${c.txt}</p>
-  <div class="ac">${filme.i ? '<button class="sec" data-a="cenaVolta">Voltar</button>' : ''}<button data-a="${ult ? 'fimFilme' : 'cenaVai'}">${ult ? 'Fim' : 'Continuar'}</button>${ult ? '' : '<button class="sec" data-a="fimFilme">Pular</button>'}${botaoVoz()}</div></div></div>`;
+  if (!filme) { vista = 'jornada'; return menu(); } const f = filme, L = cenasFinais(f.cl), ult = f.i === 3, parado = document.documentElement.classList.contains('semanim') || matchMedia('(prefers-reduced-motion:reduce)').matches; f.p = 0; f.fim = f.pausa = false;
+  app.innerHTML = `<div class="final" style="--r:${reinoDe(f.cl).cor}"><div class="palco" aria-hidden="true"></div><div class="barras" aria-hidden="true">${L.map((_, k) => `<i><b style="width:${k < f.i ? 100 : 0}%"></b></i>`).join('')}</div>
+  <div class="ftx"><h1 tabindex="-1" id="ftit">${ult ? chefe(f.cl) : L[f.i].t}</h1><p class="legenda" aria-live="polite"></p><div class="ac"><button class="sec" data-a="cenaPausa">Pausar</button>${f.i ? '<button class="sec" data-a="cenaVolta">Voltar</button>' : ''}${ult ? '' : '<button class="sec" data-a="cenaVai">Avançar</button>'}<button class="${ult ? '' : 'sec'}" data-a="fimFilme">${ult ? 'Fim' : 'Pular'}</button></div></div></div>`;
   L.forEach(x => Arte.imagem(Arte.cena(x.im))); scrollTo(0, 0); $('#ftit').focus({ preventScroll: true }); Som.musica(ult ? 'gloria' : 'guerra');
-  autoNarra('final' + filme.i, [`final-${semAcento(filme.cl)}-${filme.i}`]);
+  const M = Filme.monta($('.palco'), f.cl, f.i, parado), barra = document.querySelectorAll('.barras b')[f.i]; let ant = 0, seg = 0, falou = false, comeco = 0;
+  const fala = () => { falou = true; Som.narra([`final-${semAcento(f.cl)}-${f.i}`], () => { if (filme === f && f.vez === vez && Som.modo !== 'mudo') f.p = 1; }); }, vez = f.vez = {};
+  (function quadro(t) {
+    if (filme !== f || f.vez !== vez || !barra.isConnected) return; const dt = ant ? Math.min(.1, (t - ant) / 1000) : 0; ant = t;
+    if (!f.pausa) { seg += dt; comeco += dt; if (!falou && comeco > .7) fala(); const v = Som.voz(); if (v) f.p = Math.max(f.p, Math.min(.999, v.t / v.d)); else if (falou && !Som.narrando()) f.p = Math.min(1, f.p + dt / M.dur); }
+    M.pinta(f.p, seg); barra.style.width = f.p * 100 + '%';
+    if (f.p >= 1 && !f.fim) { f.fim = true; if (ult) { const b = $('[data-a=cenaPausa]'); b.textContent = 'Ver de novo'; b.dataset.a = 'cenaDeNovo'; } else setTimeout(() => { if (filme === f && f.vez === vez && !f.pausa) passaCena(1); }, 700); }
+    requestAnimationFrame(quadro);
+  })(performance.now());
 }
-const passaCena = d => { if (filme) filme.i = Math.max(0, Math.min(3, filme.i + d)); menu(); };
+const passaCena = d => { if (!filme) return; Som.cala(); filme.i = Math.max(0, Math.min(3, filme.i + d)); menu(); };
 function escolheJornada() {
   Som.cala(); ultNarra = '';
   const cl = salvo.cl, meu = reinoDe(cl), k = CLASSE[cl], rivais = HISTORIA.reinos.filter(r => r !== meu); if (dkNovo === 'm' && !meuValido(cl)) dkNovo = 'p';
@@ -476,6 +484,7 @@ const ACAO = {
   jornada: () => { ACAO.menu(); vista = 'jornada'; menu(); scrollTo(0, 0); }, sagaLuta: () => { if (dlg.open) dlg.close(); ocupado = false; lutaSaga(); },
   verFinal: () => { const cl = salvo.saga.cl; ACAO.menu(); filme = { cl, i: 0 }; vista = 'final'; menu(); }, reverFinal: () => { filme = { cl: salvo.cl, i: 0 }; vista = 'final'; menu(); },
   narra: () => { if (Som.narrando()) Som.cala(); else { if (Som.modo === 'mudo') ACAO.som(); fala(); } },
+  cenaPausa: () => { const f = filme; if (!f) return; f.pausa = !f.pausa; Som.pausa(f.pausa); $('[data-a=cenaPausa]').textContent = f.pausa ? 'Continuar' : 'Pausar'; if (!f.pausa && f.fim && f.i < 3) passaCena(1); }, cenaDeNovo: () => { filme.i = 0; passaCena(0); },
   cenaVai: () => passaCena(1), cenaVolta: () => passaCena(-1), fimFilme: () => { filme = null; ultNarra = ''; Som.cala(); vista = 'jornada'; menu(); scrollTo(0, 0); },
   sagaComeca: () => { salvo.saga = { cl: salvo.cl, sem: (Date.now() >>> 0) || 1, i: 0, dk: dkNovo, quedas: 0 }; guarda(); menu(); scrollTo(0, 0); },
   sagaDeck: () => { salvo.cl = salvo.saga.cl; salvo.saga.dk = 'm'; if (!salvo.decks[salvo.cl]) salvo.decks[salvo.cl] = { al: '', ids: [...CLASSE[salvo.cl].deck] }; guarda(); vista = 'construtor'; menu(); scrollTo(0, 0); },

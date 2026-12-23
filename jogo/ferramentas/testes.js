@@ -437,3 +437,7 @@ test('narração: cada texto tem a sua gravação em dia', () => {
   const T = R.narracoes(), I = JSON.parse(fs.readFileSync(`${__dirname}/../vozes/indice.json`, 'utf8')); A.deepEqual(Object.keys(I).sort(), Object.keys(T).sort());
   for (const [k, t] of Object.entries(T)) { A.equal(I[k], require('crypto').createHash('sha1').update(t).digest('hex').slice(0, 12), `rode vozes.py: ${k}`); A.ok(fs.statSync(`${__dirname}/../vozes/${k}.mp3`).size > 5000, k); }
 });
+test('filme do final: as tomadas cobrem a cena inteira e mostram os líderes citados', () => {
+  let lideres = 0; for (const cl of Object.keys(R.CLASSE)) for (let i = 0; i < 4; i++) { const { T } = R.Filme.roteiro(cl, i), c = R.cenasFinais(cl)[i]; A.equal(T[0].ini, 0); A.equal(T.at(-1).fim, 1); T.forEach((x, k) => { A.ok(x.fim > x.ini); if (k) A.equal(x.ini, T[k - 1].fim); }); A.equal(T.map(x => x.f).slice(i < 3 ? 1 : 0).join(' '), c.txt); A.ok(T.some(x => x.im === c.im)); lideres += T.filter(x => x.im[0] === '@').length; }
+  A.ok(lideres > 60, String(lideres));
+});

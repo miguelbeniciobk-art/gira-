@@ -135,7 +135,7 @@ const Som = (() => {
   document.addEventListener('visibilitychange', () => some(document.hidden)); for (const e of ['pointerup', 'keydown', 'click']) document.addEventListener(e, abre, true);
   return {
     toca: (k, min) => faz(k, t => S.EF[k](t), min), golpe: cl => faz('golpe', t => S.GOLPE[cl]?.(t)), clima: c => faz('clima', t => S.CLIMA[c]?.(t)), impacto: (cl, final, bloq) => faz(final ? 'imp' : 'imp2', t => S.impacto(t, cl, final, bloq)),
-    narra(ks, fim) { cala(); if (modo === 'mudo') return false; abre(); fila = [...ks]; aoFim = fim; proxima(); return !!voz; }, cala, narrando: () => !!voz,
+    narra(ks, fim) { cala(); if (modo === 'mudo') return false; abre(); fila = [...ks]; aoFim = fim; proxima(); return !!voz; }, cala, voz: () => voz && voz.duration > 0 ? { t: voz.currentTime, d: voz.duration } : null, pausa(p) { if (voz) { if (p) voz.pause(); else voz.play().catch(() => { }); } }, narrando: () => !!voz,
     musica(t, espera) { if (t === tema) return; tema = t; novaPista(espera); }, partida: p => Som.musica(p ? 'partida' : 'menu'), get tema() { return tema; }, some, get modo() { return modo; }, info: () => X && X.state,
     corta() { if (!X) return; silencio = performance.now() + 350; const t = X.currentTime; fx.gain.cancelScheduledValues(t); fx.gain.setTargetAtTime(0, t, .04); fx.gain.setTargetAtTime(.8, t + .4, .05); }, // cena pulada: cala o que ficou no meio
     troca() { modo = MODOS[(MODOS.indexOf(modo) + 1) % 3]; try { localStorage.setItem(CHS, modo); } catch { } if (modo === 'mudo') cala(); abre(); acerta(); return modo; },
