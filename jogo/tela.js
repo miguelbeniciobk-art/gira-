@@ -55,16 +55,17 @@ const descreve = id => { const d = CARTA[id]; return `${d.req ? `Combo: precisa 
 const fichaCurta = id => { const d = CARTA[id]; return `${TERRENO[id] ? 'Terreno' : maius(d.ty)}${d.cl ? ', ' + d.cl : ''}, custo ${d.cost}${d.magia ? '' : `, força ${d.p}`}`; };
 const maius = s => s[0].toUpperCase() + s.slice(1);
 const cabeca = (tit, sub, volta) => `<div class="topo"><div><h1>${tit}</h1><p>${sub}</p></div><div class="acoes"><span class="frag">${frags(salvo.frag)}</span>${volta ? '<button class="sec" data-v="inicio">Voltar</button>' : ''}${volta ? '' : botaoAnim() + botaoRel() + botaoSom()}<button class="sec" data-a="regras">Como jogar</button></div></div>`;
-function menu() { G = null; Som.partida(false); ({ inicio: telaInicial, construtor, galeria, historia, dois: telaDois })[vista](); }
+function menu() { G = null; Som.partida(false); ({ inicio: telaInicial, construtor, galeria, historia, jornada, final, dois: telaDois })[vista](); }
 function telaInicial() {
   app.innerHTML = `<div class="abertura">${cabeca('O Reino da Conquista', 'Quatro locais, seis turnos e um clima que muda tudo.')}<div class="capa" aria-hidden="true"></div><div class="inicio">
   <div class="modos">${salvo.G ? '<button class="ouro" data-a="voltar"><b>Continuar partida</b><span>Volta ao turno em que você parou</span></button>' : ''}
+  <button data-v="jornada"><b>Modo história</b><span>${!salvo.saga ? 'Escolha um deck e enfrente os três reinos em 15 batalhas' : salvo.saga.i >= BATALHAS ? `${salvo.saga.cl}: jornada concluída` : `${salvo.saga.cl}: batalha ${salvo.saga.i + 1} de ${BATALHAS}`}</span></button>
   <button data-a="aleatoria"><b>Partida aleatória</b><span>O jogo sorteia o seu deck e o do oponente</span></button>
   <button data-a="misto"><b>Cartas misturadas</b><span>Os dois decks vêm com cartas de todas as classes, sorteadas</span></button>
   <button data-v="construtor"><b>Escolher meu deck</b><span>Escolha uma das 21 classes ou monte suas 21 cartas</span></button>
   <button data-a="dois"><b>Dois jogadores</b><span>Jogue com alguém perto, por Wi-Fi, IP ou Bluetooth</span></button>
   <button class="sec" data-v="galeria"><b>Ver todas as cartas</b><span>${Object.values(CARTA).filter(c => !c.ficha).length} cartas, com filtro por classe e tipo</span></button>
-  <button class="sec" data-v="historia"><b>História</b><span>Os três reinos e as 21 classes que disputam o mundo</span></button></div></div></div>`;
+  <button class="sec" data-v="historia"><b>Os três reinos</b><span>A história do mundo e das 21 classes</span></button></div></div></div>`;
 }
 const linhaCarta = (id, at) => { const d = CARTA[id]; return `<button ${at}><span class="mini">${img(id)}</span><span class="custo">${d.cost}</span><span class="txt"><b>${id}</b><small>${maius(d.ty)}</small><span>${descreve(id)}</span></span>${d.magia ? '<span></span>' : `<span class="forca">${d.p}</span>`}</button>`; };
 const porCusto = (a, b) => CARTA[a].cost - CARTA[b].cost || a.localeCompare(b);
@@ -75,7 +76,7 @@ function construtor() {
   <section class="ficha" id="ficha"><header><div class="ret">${retrato(cl)}</div><div><h2>${cl}</h2><p>${k.estilo}. Família ${F.n}.</p><p><b>${k.traco}:</b> ${k.tt}</p></div></header>
   <dl><dt>Vence</dt><dd>${nomes.filter(n => vence(cl, n)).join(', ')}</dd><dt>Perde para</dt><dd>${nomes.filter(n => vence(n, cl)).join(', ')}</dd><dt>Clima bom</dt><dd>${k.fav}</dd><dt>Clima ruim</dt><dd>${k.hos}</dd><dt>Vitórias</dt><dd>${salvo.vit[cl] || 0}</dd></dl>
   <div class="jogar"><label for="op">Oponente<select id="op"><option value="">Sortear deck</option>${PRONTOS.map(({ n }) => `<option ${n === salvo.op ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button data-a="jogar" ${erro ? 'disabled' : ''}>Jogar com este deck</button></div>
-  <h3>Seu deck</h3>
+  ${salvo.saga?.cl === cl && salvo.saga.i < BATALHAS ? '<p><button class="sec" data-v="jornada">Voltar ao modo história</button></p>' : ''}<h3>Seu deck</h3>
   <div class="monta"><label for="al">Classe aliada<select id="al"><option value="">Nenhuma</option>${nomes.filter(n => n !== cl).map(n => `<option ${n === D.al ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button class="sec" data-a="padrao">Deck padrão</button><button class="sec" data-a="segundo" title="${k.altD}">${k.altN}</button><button class="sec" data-a="limpar">Limpar</button></div>
   <div class="monta"><span>Decks mistos:</span>${ARQUETIPOS.map((a, i) => `<button class="sec" data-arq="${i}" title="${a.d}">${a.n} <small>${a.cl} e ${a.al}</small></button>`).join('')}</div>
   <div class="resumo"><p class="conta ${erro ? 'falta' : ''}" aria-live="polite"><b>${D.ids.length}/${DECK_N}</b> ${erro || 'Pronto para jogar'}</p>
@@ -84,8 +85,46 @@ function construtor() {
 }
 // História: um reino por vez na capa e as sete classes dele logo abaixo.
 function historia() {
-  app.innerHTML = cabeca('História', 'Três reinos divididos e um trono vazio.', true) + `<div class="lenda"><div class="abre">${HISTORIA.abre.map(t => `<p>${t}</p>`).join('')}</div>${HISTORIA.reinos.map(r => `<section style="--r:${r.cor}"><header><img src="${Arte.cenario(r.lugar)}" alt=""><div><h2>${r.n}</h2><i>“${r.lema}”</i><p>${r.t}</p></div></header>
+  app.innerHTML = cabeca('Os três reinos', 'Três reinos divididos e um trono vazio.', true) + `<div class="lenda"><div class="abre">${HISTORIA.abre.map(t => `<p>${t}</p>`).join('')}</div>${HISTORIA.reinos.map(r => `<section style="--r:${r.cor}"><header><img src="${Arte.cenario(r.lugar)}" alt=""><div><h2>${r.n}</h2><i>“${r.lema}”</i><p>${r.t}</p></div></header>
     <div class="povos">${Object.entries(r.classes).map(([k, t]) => `<article><button data-ver="${CLASSE[k].deck[13]}" aria-label="Ver a carta ${CLASSE[k].deck[13]}">${retrato(k)}</button><div><h3>${k}</h3><small>${CLASSE[k].deck[13]}. Terreno: ${TERRENOS[k][0]}</small><p>${t}</p></div></article>`).join('')}</div></section>`).join('')}<p class="fecha">${HISTORIA.fecha}</p></div>`;
+}
+// Modo história: escolha da classe, mapa das 15 batalhas e o final. As regras da jornada estão em jornada.js.
+let dkNovo = 'p';
+const meuValido = cl => salvo.decks[cl] && !erroDeck(cl, salvo.decks[cl].al, salvo.decks[cl].ids);
+const deckSaga = (cl, dk) => dk === 'a' ? CLASSE[cl].alt : dk === 'm' && meuValido(cl) ? salvo.decks[cl].ids : CLASSE[cl].deck;
+const escolheDk = (cl, dk) => `<label for="dk">Seu deck<select id="dk">${[['p', 'Deck padrão'], ['a', CLASSE[cl].altN], ...(meuValido(cl) ? [['m', 'Deck que eu montei']] : [])].map(([v, n]) => `<option value="${v}" ${v === dk ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+const quadro = id => `<div class="quadro">${Arte.url(id) ? `<img src="${Arte.url(id)}" alt="">` : img(id)}<b>${id}</b></div>`;
+const chefe = cl => CLASSE[cl].deck[13];
+function jornada() {
+  const s = salvo.saga; if (!s) return escolheJornada(); const L = batalhas(s), b = L[s.i], meu = reinoDe(s.cl), acabou = !b;
+  const atos = [0, 1, 2].map(a => L.filter(x => x.ato === a)), nomesAto = atos.map(x => x[0].ato < 2 ? x[0].r.n : 'A última muralha');
+  const intro = { 0: `Você deixa o ${meu.n} para juntar os três pedaços da Coroa. O primeiro está no ${b?.r.n}, guardado por sete povos.`, 7: `O primeiro pedaço é seu. Agora a marcha segue para o ${b?.r.n}, e a notícia chegou antes de você.`, 14: `Você volta para casa com dois pedaços da Coroa e encontra o portão fechado. Os outros seis povos do ${meu.n} se juntaram: nenhum deles aceita ver você no trono.` }[s.i];
+  const topo = acabou ? `<section class="duelo fimj" style="--r:${meu.cor}"><img class="fdj" src="${Arte.cenario(TERRENOS[s.cl][0])}" alt="">${quadro(chefe(s.cl))}<div><h2>A Coroa é sua</h2><p class="fala">${FINAIS[s.cl]}</p><p>${s.quedas ? `15 vitórias e ${s.quedas} ${s.quedas === 1 ? 'derrota' : 'derrotas'} no caminho.` : '15 vitórias, sem nenhuma derrota.'}</p><div class="ac"><button data-a="verFinal">Ver o final</button><button class="sec" data-a="sagaNova">Nova jornada</button></div></div></section>`
+    : `<section class="duelo" style="--r:${b.r.cor}"><img class="fdj" src="${Arte.cenario(TERRENOS[b.cl][0])}" alt="">${quadro(chefe(b.cl))}<div><h2>${b.resto ? b.r.n : b.cl}</h2>${intro ? `<p>${intro}</p>` : ''}<p class="fala">“${FALAS[b.cl]}”</p>
+    <p>${b.resto ? `Deck misturado de ${b.resto.slice(0, -1).join(', ')} e ${b.resto.at(-1)}, liderado por ${b.cl}. ` : ''}${vence(s.cl, b.cl) ? 'Sua classe tem vantagem.' : vence(b.cl, s.cl) ? 'O oponente tem vantagem de classe.' : 'Ninguém tem vantagem de classe.'}</p>
+    <div class="ac"><button data-a="${salvo.G?.saga === idSaga(s) ? 'voltar' : 'sagaLuta'}">${salvo.G?.saga === idSaga(s) ? 'Continuar batalha' : 'Lutar'}</button>${escolheDk(s.cl, s.dk)}<button class="sec" data-a="sagaDeck">Montar deck</button></div></div></section>`;
+  app.innerHTML = cabeca('Modo história', acabou ? `${s.cl}: três reinos conquistados.` : `${s.cl}, batalha ${s.i + 1} de ${BATALHAS}. Se perder, você tenta a mesma batalha de novo.`, true) + `<div class="jorn">${topo}
+  ${atos.map((x, a) => `<section class="ato" style="--r:${x[0].r.cor}"><h3>${nomesAto[a]}</h3><ol>${x.map(y => { const n = L.indexOf(y), est = n < s.i ? 'venc' : n === s.i ? 'agora' : ''; return `<li class="${est}" ${n === s.i ? 'aria-current="step"' : ''}>${y.resto ? `<span class="rs">${y.resto.map(k => retrato(k)).join('')}</span>` : retrato(y.cl)}<b>${y.resto ? 'Os seis juntos' : y.cl}</b><small>${est === 'venc' ? 'Vencida' : est ? 'Agora' : `Batalha ${n + 1}`}</small></li>`; }).join('')}</ol></section>`).join('')}
+  ${acabou ? '' : '<p><button class="sec" data-a="sagaNova">Recomeçar com outra classe</button></p>'}</div>`;
+}
+// O final: três cenas de guerra e o líder no trono. Abre sozinho ao vencer a 15ª batalha e pode ser revisto depois.
+let filme = null; // { cl, i }
+function final() {
+  if (!filme) { vista = 'jornada'; return menu(); } const L = cenasFinais(filme.cl), c = L[filme.i], ult = filme.i === L.length - 1, u = Arte.cena(c.im) || Arte.cenario(TERRENOS[filme.cl][0]);
+  app.innerHTML = `<div class="final ${ult ? 'trono' : ''}" style="--r:${reinoDe(filme.cl).cor}"><img src="${u}" alt="${ult ? `${chefe(filme.cl)} no trono` : c.t}"><div class="ftx"><small>${filme.cl}, cena ${filme.i + 1} de ${L.length}</small><h1 tabindex="-1" id="ftit">${ult ? chefe(filme.cl) : c.t}</h1><p>${c.txt}</p>
+  <div class="ac">${filme.i ? '<button class="sec" data-a="cenaVolta">Voltar</button>' : ''}<button data-a="${ult ? 'fimFilme' : 'cenaVai'}">${ult ? 'Fim' : 'Continuar'}</button>${ult ? '' : '<button class="sec" data-a="fimFilme">Pular</button>'}</div></div></div>`;
+  L.forEach(x => Arte.imagem(Arte.cena(x.im))); scrollTo(0, 0); $('#ftit').focus({ preventScroll: true }); if (ult) Som.toca('vitoria');
+}
+const passaCena = d => { if (filme) filme.i = Math.max(0, Math.min(3, filme.i + d)); menu(); };
+function escolheJornada() {
+  const cl = salvo.cl, meu = reinoDe(cl), k = CLASSE[cl], rivais = HISTORIA.reinos.filter(r => r !== meu); if (dkNovo === 'm' && !meuValido(cl)) dkNovo = 'p';
+  app.innerHTML = cabeca('Modo história', 'Escolha a classe que vai atrás da Coroa.', true) + `<div class="jorn"><section class="ficha" id="ficha" style="--r:${meu.cor}"><header><div class="ret">${retrato(cl)}</div><div><h2>${cl}</h2><p>${meu.n}. ${k.estilo}.${salvo.coroas[cl] ? ' <b class="coroa">Jornada já concluída</b>' : ''}</p></div></header>
+  <p class="motivo">${meu.classes[cl]}</p><p>São 14 batalhas contra o ${rivais[0].n} e o ${rivais[1].n}, uma por classe. A última é contra as outras seis classes do ${meu.n}, em um deck misturado.</p><div class="jogar">${escolheDk(cl, dkNovo)}<button data-a="sagaComeca">Começar jornada</button>${salvo.coroas[cl] ? '<button class="sec" data-a="reverFinal">Rever o final</button>' : ''}</div></section>
+  ${HISTORIA.reinos.map(r => `<section class="ato" style="--r:${r.cor}"><h3>${r.n}</h3><div class="classes">${Object.keys(r.classes).map(n => `<button data-cl="${n}" aria-pressed="${n === cl}">${retrato(n)}<b>${n}${salvo.coroas[n] ? '<small>Concluída</small>' : ''}</b></button>`).join('')}</div></section>`).join('')}</div>`;
+}
+function lutaSaga() {
+  const s = salvo.saga, b = s && batalhas(s)[s.i]; if (!b) { vista = 'jornada'; return menu(); }
+  comecaCom({ n: s.cl, cl: s.cl, deck: deckSaga(s.cl, s.dk) }, { n: b.n, cl: b.cl, deck: b.deck }, 'saga');
 }
 function galeria() {
   const tipos = ['criatura', 'lendária', 'feitiço', 'reação', 'combo', 'clima', 'campo'];
@@ -186,7 +225,7 @@ function comecaCom(eu, op, modo) { // eu e op: { n, cl, deck }
     pedida = [eu, op, modo]; const v = Math.min(salvo.frag, valor(salvo.G));
     return abre(`<h2>Abandonar a partida atual?</h2><p>Você tem uma partida no turno ${salvo.G.turno}. Começar outra conta como fuga: ${v ? `você perde ${frags(v)}` : 'você não tem fragmentos a perder'}.</p><div class="ac"><button class="ouro" data-a="abandona">Abandonar e começar</button><button class="sec" data-a="volta1">Continuar a atual</button><button class="sec" data-a="fecha">Cancelar</button></div>`);
   }
-  rodada++; G = novaPartida(eu.cl, op.cl, Date.now(), eu.deck, op.deck); G.modo = modo; G.nomeOp = op.n === op.cl || op.n.startsWith(op.cl + ':') ? op.n : `${op.n} (${op.cl})`;
+  rodada++; G = novaPartida(eu.cl, op.cl, Date.now(), eu.deck, op.deck); G.modo = modo; if (modo === 'saga') G.saga = idSaga(salvo.saga); G.nomeOp = op.n === op.cl || op.n.startsWith(op.cl + ':') ? op.n : `${op.n} (${op.cl})`;
   plano = []; sel = info = null; antes = {}; ocupado = false; salvarG(); scrollTo(0, 0); jogo(); aviso(`${eu.n} contra ${op.n}`, 1300);
 }
 function comeca() {
@@ -286,7 +325,11 @@ function telaFim({ t, tom, extra, botoes }) {
 }
 const saldo = v => `<p class="frag">${v ? `${G.fim === 0 ? '+' : '−'}${frags(v)} do Coração` : G.fim === 1 && !G.nula ? 'Você não tinha fragmentos a perder' : 'Nenhum fragmento muda de mãos'}<small>Total: ${salvo.frag}</small></p>`;
 function resultado() {
-  if (net) return resultadoRede(); const g = G.fim === 0;
+  if (net) return resultadoRede(); const g = G.fim === 0, s = salvo.saga;
+  if (G.saga && s && G.saga.startsWith(s.sem + '-')) { // batalha do modo história
+    const n = +G.saga.split('-')[1], L = batalhas(s), fim = g && s.i >= BATALHAS, txt = !g ? `<p>A jornada continua na batalha ${n + 1}, contra ${L[n].resto ? 'o ' : ''}${L[n].n}.</p>` : fim ? '<p><b>Os três pedaços da Coroa estão juntos.</b></p>' : n === 6 ? `<p><b>O ${L[6].r.n} caiu.</b> O primeiro pedaço da Coroa é seu.</p>` : n === 13 ? `<p><b>O ${L[13].r.n} caiu.</b> O segundo pedaço da Coroa é seu.</p>` : `<p>Batalha ${n + 1} de ${BATALHAS} vencida.${L[n + 1] ? ` A próxima é contra ${L[n + 1].n}.` : ''}</p>`;
+    return telaFim({ t: G.fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota', tom: G.fugiu ? 'fuga' : g ? 'vit' : G.fim === 2 ? 'emp' : 'der', extra: txt + saldo(G.fim === 2 ? 0 : G.mudou), botoes: `${g ? `<button data-a="${fim ? 'verFinal' : 'jornada'}">${fim ? 'Ver o final' : 'Continuar jornada'}</button>` : '<button data-a="sagaLuta">Tentar de novo</button><button class="sec" data-a="jornada">Trocar deck</button>'}<button class="sec" data-a="menu">Tela inicial</button><button class="sec" data-a="fecha">Ver a mesa</button>` });
+  }
   telaFim({ t: G.fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota', tom: G.fugiu ? 'fuga' : g ? 'vit' : G.fim === 2 ? 'emp' : 'der', extra: saldo(G.fim === 2 ? 0 : G.mudou), botoes: `<button data-a="${['aleatoria', 'misto'].includes(G.modo) ? G.modo : 'jogar'}">Jogar de novo</button><button class="sec" data-a="menu">Tela inicial</button><button class="sec" data-a="fecha">Ver a mesa</button>` });
 }
 // Motivo para nenhum local aceitar a carta agora; '' se pelo menos um aceita.
@@ -420,6 +463,13 @@ const ACAO = {
   recolhe: () => { if (!ocupado && plano.length) recolhe(plano[plano.length - 1].uid); }, segue: () => segue?.(),
   som: () => { const m = Som.troca(); if (m !== 'mudo') Som.toca('revela'); for (const b of document.querySelectorAll('[data-a=som]')) { if (b.classList.contains('isom')) b.outerHTML = iconeSom(); else b.textContent = `Som: ${NOMESOM[m]}`; } if ($('.isom')) aviso(`Som ${NOMESOM[m]}`, 700); },
   rel: b => { comRelogio = !comRelogio; try { localStorage.setItem(CHR, comRelogio ? 'sim' : 'nao'); } catch { } b.textContent = `Relógio: ${comRelogio ? 'ligado' : 'desligado'}`; },
+  jornada: () => { ACAO.menu(); vista = 'jornada'; menu(); scrollTo(0, 0); }, sagaLuta: () => { if (dlg.open) dlg.close(); ocupado = false; lutaSaga(); },
+  verFinal: () => { const cl = salvo.saga.cl; ACAO.menu(); filme = { cl, i: 0 }; vista = 'final'; menu(); }, reverFinal: () => { filme = { cl: salvo.cl, i: 0 }; vista = 'final'; menu(); },
+  cenaVai: () => passaCena(1), cenaVolta: () => passaCena(-1), fimFilme: () => { filme = null; vista = 'jornada'; menu(); scrollTo(0, 0); },
+  sagaComeca: () => { salvo.saga = { cl: salvo.cl, sem: (Date.now() >>> 0) || 1, i: 0, dk: dkNovo, quedas: 0 }; guarda(); menu(); scrollTo(0, 0); },
+  sagaDeck: () => { salvo.cl = salvo.saga.cl; salvo.saga.dk = 'm'; if (!salvo.decks[salvo.cl]) salvo.decks[salvo.cl] = { al: '', ids: [...CLASSE[salvo.cl].deck] }; guarda(); vista = 'construtor'; menu(); scrollTo(0, 0); },
+  sagaNova: () => { if (salvo.saga.i >= BATALHAS) return ACAO.sagaZera(); abre(`<h2>Recomeçar a jornada?</h2><p>Você está na batalha ${salvo.saga.i + 1} com ${salvo.saga.cl}. Esse progresso será apagado.</p><div class="ac"><button class="ouro" data-a="sagaZera">Apagar e recomeçar</button><button class="sec" data-a="fecha">Cancelar</button></div>`); },
+  sagaZera: () => { if (dlg.open) dlg.close(); salvo.saga = null; guarda(); menu(); scrollTo(0, 0); },
   padrao: () => gravaDeck('', [...CLASSE[salvo.cl].deck]), segundo: () => gravaDeck('', [...CLASSE[salvo.cl].alt]), limpar: () => gravaDeck(deckDe(salvo.cl).al, []),
   traco: b => { const p = +b.dataset.p, c = CLASSE[G.cl[p]], o = G.cl[1 - p]; info = { id: c.n, txt: `<strong>${c.traco}:</strong> ${c.tt}${vence(c.n, o) ? ` Tem vantagem sobre ${o}: +${VANTAGEM} em cada local.` : ''}` }; if (!ocupado) jogo(); },
   clima: () => { info = G.clima ? { id: G.clima, txt: CLIMAS[G.clima] } : { id: 'Céu limpo', txt: 'Nenhum clima ativo ainda.' }; if (!ocupado) jogo(); },
@@ -454,7 +504,7 @@ document.addEventListener('click', e => {
   if (d.info) return verCarta(d.info, { f: +d.f }); else if (d.loc) { const L = G.loc[d.loc]; info = L.rev ? { id: L.id, txt: `${CAMPOS[L.id] || TERRENO[L.id].txt}${famDe(L.id) >= 0 ? ` Cartas da família ${FAMILIAS[famDe(L.id)].n} têm +1. Com ${FAMILIAS[famDe(L.id)].clima}, vira ${FAMILIAS[famDe(L.id)].fen}: +3 no local para quem tiver uma carta da família aqui.` : ''}` } : { id: 'Local oculto', txt: `Aparece no turno ${+d.loc + 1}. Você já pode jogar aqui.` }; } else return; jogo(); if (d.loc && !net?.aguarda) verCampo(+d.loc);
 });
 document.addEventListener('change', e => { const i = e.target.id, v = e.target.value;
-  if (i === 'op') { salvo.op = v; guarda(); }
+  if (i === 'op') { salvo.op = v; guarda(); } if (i === 'dk') { if (salvo.saga) { salvo.saga.dk = v; guarda(); } else dkNovo = v; }
   if (i === 'al') { const D = deckDe(salvo.cl); gravaDeck(v, D.ids.filter(id => reserva(salvo.cl, v).includes(id))); $('#al').focus({ preventScroll: true }); }
   if (i === 'fcl' || i === 'fty') { filtro[i === 'fcl' ? 'cl' : 'ty'] = v; galeria(); $('#' + i).focus(); } });
 // Arrastar cartas da mão

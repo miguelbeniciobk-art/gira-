@@ -283,6 +283,19 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 .abertura .inicio{position:relative;width:100%;margin-top:-84px;padding-bottom:20px}
 @media(min-width:700px){.abertura{display:grid;grid-template-columns:auto minmax(0,1fr);max-width:1180px;margin:auto;gap:18px 32px;padding:0 20px;align-content:center}.abertura .capa{grid-row:1/3;height:calc(100svh - 32px);max-height:900px;aspect-ratio:9/16;margin:16px 0;border-radius:14px;background-position:50% 50%;-webkit-mask:none;mask:none;box-shadow:0 0 0 2px #b98a45,0 18px 50px #000a}.abertura .topo{grid-column:2;padding:0;align-self:start}.abertura .inicio{grid-column:2;margin:0;padding:0;align-self:end}.abertura .modos,.abertura .modos:has(.ouro){grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}}
 @media(min-width:700px) and (max-height:480px){.abertura .modos{gap:8px}.abertura .modos button{padding:9px 14px}.abertura .modos b{font-size:20px}.abertura .modos span{display:none}}
+/* modo história: a próxima batalha em destaque e o caminho dos três atos */
+.jorn{max-width:1080px;margin:auto;padding:0 16px 48px;display:grid;gap:30px}.jorn .ficha{border-top:3px solid var(--r)}.jorn .motivo{margin:14px 0 8px;max-width:66ch}.jorn .jogar{margin-top:16px}.jorn .jogar button{flex:0 1 auto}.coroa{color:var(--ouro)}
+.duelo{position:relative;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:20px;background:#120c0a;box-shadow:0 0 0 2px var(--r)}.duelo .fdj{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}.duelo:after{content:"";position:absolute;inset:0;background:linear-gradient(#0b070633,#0b0706e0 60%)}.duelo>div{position:relative;z-index:1}
+.duelo .quadro{width:min(58vw,230px);height:auto;aspect-ratio:5/6;margin:auto;border-color:var(--r)}.duelo h2{color:var(--r);font-size:clamp(34px,5vw,48px)}.duelo p{margin-top:10px;max-width:60ch}.duelo .fala{font:600 clamp(21px,2.6vw,27px)/1.25 var(--t)}.duelo .ac{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:18px}.duelo label{color:var(--ink)}
+.ato h3{color:var(--r);margin-bottom:10px}.ato ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 10px}.ato li{text-align:center;opacity:.6}.ato li>img,.ato li>.pin,.ato .rs{width:100%;height:auto;aspect-ratio:5/6;object-fit:cover;border-radius:8px}.ato li b{display:block;margin-top:6px;line-height:1.15}.ato li small{color:var(--suave);font-size:14px}
+.ato .rs{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));overflow:hidden}.ato .rs>*{width:100%;height:100%;object-fit:cover}.ato .venc,.ato .agora{opacity:1}.ato .venc>img,.ato .venc>.pin{box-shadow:0 0 0 2px var(--r)}.ato .venc small{color:var(--r)}.ato .agora>*:first-child{box-shadow:0 0 0 3px #fff}.ato .agora small{color:#fff;font-weight:800}.classes b small{display:block;color:var(--ouro);font-size:13px}
+@media(min-width:760px){.duelo{grid-template-columns:260px minmax(0,1fr);align-items:center;padding:28px;gap:30px}.duelo .quadro{width:100%}.duelo:after{background:linear-gradient(90deg,#0b070655,#0b0706d9 45%)}}
+/* final do modo história: a pintura ocupa a tela e o texto fica embaixo ou ao lado */
+.final{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#0a0605;overflow:hidden}.final>img{width:100%;height:56vh;height:56dvh;object-fit:cover;object-position:50% 25%;animation:chega 1.2s ease-out}.final.trono>img{height:64vh;height:64dvh;object-position:50% 15%}
+.final .ftx{position:relative;flex:1;margin-top:-90px;padding:90px 20px max(28px,env(safe-area-inset-bottom));background:linear-gradient(#0a060500,#0a0605 84px)}.final small{font-size:15px;color:var(--suave)}.final h1{color:var(--r);font-size:clamp(32px,5vw,54px);line-height:1.05;margin:4px 0 12px;outline:0}.final p{font-size:19px;line-height:1.5;max-width:58ch;margin:0}.final .ac{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+@keyframes chega{from{opacity:0;transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){.final>img{animation:none}}
+@media(min-width:760px) and (min-aspect-ratio:1/1){.final:not(.trono)>img{position:absolute;inset:0;height:100%}.final:not(.trono) .ftx{margin-top:auto;flex:none;padding:150px 48px 40px;background:linear-gradient(#0a060500,#0a0605e8 55%)}
+.final.trono{flex-direction:row}.final.trono>img{width:50%;height:100vh;object-fit:cover}.final.trono .ftx{margin:0;padding:40px 48px;background:none;display:flex;flex-direction:column;justify-content:center}}
 </style></head><body>
 <main id="app"><h1>O Reino da Conquista</h1></main>
 <script>if (!window.structuredClone || !Object.hasOwn) document.getElementById("app").innerHTML = "<h1>O Reino da Conquista</h1><p>Seu navegador é antigo demais para o jogo. No Android, atualize o Chrome e o Android System WebView na Play Store.</p>";</script>
@@ -1517,6 +1530,7 @@ function acerta(salvo, G, fuga) {
   if (G.pago || (!fuga && G.fim === null)) return 0;
   const v = valor(G), tinha = salvo.frag; G.pago = true; if (fuga) { G.fim = 1; G.fase = 'fim'; G.fugiu = true; }
   if (G.fim === 0) { salvo.frag += v; salvo.vit[G.cl[0]] = (salvo.vit[G.cl[0]] || 0) + 1; } else if (G.fim === 1) salvo.frag = Math.max(0, tinha - v);
+  const s = salvo.saga; if (s && G.saga === `${s.sem}-${s.i}`) { if (G.fim === 0) { s.i++; if (s.i === 15) salvo.coroas[s.cl] = 1; } else if (G.fim === 1) s.quedas++; } // modo história: só a vitória avança
   salvo.G = null; return G.mudou = Math.abs(salvo.frag - tinha);
 }
 const inteiro = (n, a = 0, b = 1e9) => Number.isInteger(n) && n >= a && n <= b, temNo = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
@@ -1529,17 +1543,18 @@ function partidaValida(G, terminada) { // uma partida salva só volta se cada ca
       && par(x => inteiro(x, 0, 1))(G.dobrou) && par(bool)(G.reagiu) && par(lista(x => local(x.l) && inteiro(x.uid, 1)))(G.revel) && par(lista(x => local(x.l)))(G.jogadas)
       && [LOCAIS, EXTRA].includes(G.loc.length) && G.loc.every(L => ehLocal(L.id) && bool(L.rev) && par(lista(c => carta(c) && !CARTA[c.id].magia))(L.lado) && L.lado.every(x => x.length <= VAGAS) && par(x => inteiro(x, 0, 9))(L.tranca) && par(bool)(L.usou))
       && par(J => lista(id => temNo(CARTA, id))(J.deck) && lista(carta)(J.mao) && J.mao.length <= MAO_MAX && lista(x => temNo(CARTA, x.id) && inteiro(x.b, -999, 9999))(J.cem) && inteiro(J.en, 0, 99) && inteiro(J.extra, 0, 99) && inteiro(J.mortas))(G.p)
-      && lista(h => inteiro(h.t, 0, TURNOS + 1) && [0, 1, null].includes(h.p) && txt(h.txt))(G.hist) && (G.nomeOp === undefined || txt(G.nomeOp)));
+      && lista(h => inteiro(h.t, 0, TURNOS + 1) && [0, 1, null].includes(h.p) && txt(h.txt))(G.hist) && (G.nomeOp === undefined || txt(G.nomeOp)) && (G.saga === undefined || /^\d{1,10}-\d{1,2}$/.test(G.saga)));
   } catch { return false; }
 }
 // Aceita qualquer coisa vinda do navegador e devolve um salvo utilizável. res = última partida terminada ainda na tela.
 function limpaSalvo(x) {
-  const o = x && typeof x === 'object' ? x : {}, S = { frag: inteiro(o.frag) ? o.frag : 0, vit: {}, cl: temNo(CLASSE, o.cl) ? o.cl : 'Dragões', op: PRONTOS.some(d => d.n === o.op) ? o.op : '', G: partidaValida(o.G) ? o.G : null, res: partidaValida(o.res, true) ? o.res : null, plano: [], pagas: [], sala: null, decks: {} };
+  const o = x && typeof x === 'object' ? x : {}, S = { frag: inteiro(o.frag) ? o.frag : 0, vit: {}, cl: temNo(CLASSE, o.cl) ? o.cl : 'Dragões', op: PRONTOS.some(d => d.n === o.op) ? o.op : '', G: partidaValida(o.G) ? o.G : null, res: partidaValida(o.res, true) ? o.res : null, plano: [], pagas: [], sala: null, decks: {}, saga: null, coroas: {} };
+  const j = o.saga; if (j && typeof j === 'object' && temNo(CLASSE, j.cl) && inteiro(j.sem, 1, 4294967295) && inteiro(j.i, 0, 15) && inteiro(j.quedas)) S.saga = { cl: j.cl, sem: j.sem, i: j.i, dk: ['p', 'a', 'm'].includes(j.dk) ? j.dk : 'p', quedas: j.quedas };
   if (Array.isArray(o.pagas)) S.pagas = o.pagas.filter(x => x && /^[0-9a-f]{12}$/.test(x.id) && inteiro(x.v)).map(x => ({ id: x.id, v: x.v })).slice(-30);
   const s = o.sala; if (s && typeof s === 'object' && /^\d{4}$/.test(s.cod) && /^[0-9a-f]{32}$/.test(s.ficha) && inteiro(s.em, 0, 1e14) && ['web', 'wifi', 'bt'].includes(s.via) && /^[\w.:-]{1,64}$/.test(s.ip) && inteiro(s.porta, 0, 65535)) S.sala = { via: s.via, ip: s.ip, porta: s.porta, cod: s.cod, ficha: s.ficha, em: s.em };
   if (S.G && Array.isArray(o.plano)) S.plano = planoValido(S.G, o.plano);
   for (const k of Object.keys(CLASSE)) {
-    if (o.vit && inteiro(o.vit[k], 1)) S.vit[k] = o.vit[k];
+    if (o.vit && inteiro(o.vit[k], 1)) S.vit[k] = o.vit[k]; if (o.coroas && o.coroas[k] === 1) S.coroas[k] = 1;
     const d = o.decks && o.decks[k]; if (!d || !Array.isArray(d.ids)) continue;
     const al = temNo(CLASSE, d.al) && d.al !== k ? d.al : '', R = reserva(k, al); S.decks[k] = { al, ids: [...new Set(d.ids)].filter(id => R.includes(id)) };
   }
@@ -2068,6 +2083,94 @@ const HISTORIA = {
 const reinoDe = cl => HISTORIA.reinos.find(r => Object.hasOwn(r.classes, cl));
 </script>
 <script>
+// Modo história: 14 batalhas contra as classes dos outros dois reinos e a última contra as 6 que sobraram no próprio reino, misturadas.
+// Nada aqui muda as regras da partida. O progresso fica em salvo.saga = { cl, sem, i, dk, quedas }; i vai de 0 a BATALHAS (terminada).
+const FALAS = { // o que o líder diz antes da batalha
+  Humanos: 'Já casei exércitos que se odiavam. Dobrar o seu vai ser mais fácil.', Anjos: 'O trono foi confiado a nós. Ajoelhe-se, e eu guardo a espada.', Anões: 'Quem quer a Coroa paga a conta de quem a forjou. Com juros.',
+  Elfos: 'Tenho uma flecha só, e a guardei por séculos. Não me obrigue a gastá-la com você.', Tritões: 'O mar já engoliu cidades maiores que a sua. Basta eu parar de cantar.', Cronomantes: 'Já vi esta batalha mil vezes. Em algumas você quase vence.', Autômatos: 'ORDEM NÃO ENCONTRADA. INVASOR ENCONTRADO. INICIANDO.',
+  Demônios: 'Podemos resolver isso por escrito. Não? Então será do jeito antigo.', 'Mortos-Vivos': 'Cada soldado que você perder hoje acorda amanhã do meu lado.', Dragões: 'Você construiu seu reino no meu quintal. Vim buscar o que brilha.', Nagas: 'Beba alguma coisa antes da batalha. Eu insisto.',
+  Krakens: 'Lá embaixo não existe reino, nem grito. Venha ver.', Gênios: 'Faça um desejo. Deseje, por exemplo, ter ficado em casa.', Insetoides: 'Você não é inimigo. Você é espaço.',
+  Silvanos: 'Lembro de cada machado. Do seu também vou lembrar.', Fadas: 'Vamos brincar? Eu escolho as regras, e mudo quando estiver perdendo.', Animalescos: 'Você entrou no nosso território. A alcateia já sentiu seu cheiro.', Gigantes: 'Fale mais alto. Daqui de cima, exércitos parecem poeira.',
+  Elementais: 'Somos quatro inimigos que fizeram as pazes por sua causa. Sinta-se honrado.', Híbridos: 'Tenho um pouco do seu sangue. Vamos ver qual metade é a mais forte.', Alienígenas: 'Anotação final: a espécie local resiste. Corrigir.',
+};
+const BATALHAS = 15;
+// Reino misturado: LIDERES líderes, um combo com a sua criatura e as outras criaturas tiradas sempre da classe que tem menos cartas no deck.
+// De cada custo ficam as de maior força entre algumas sorteadas: é a última batalha, tem de ser a mais difícil. Depois, 4 magias, o clima e o terreno do líder.
+const LIDERES = 2, ESCOLHA = 4;
+function deckReino(classes, sem) {
+  const S = { seed: sem >>> 0 }, tira = L => L.splice(sorte(S, L.length), 1)[0], T = Object.values(CARTA).filter(c => classes.includes(c.cl) && !c.ficha && !['clima', 'campo'].includes(c.ty)), cl = classes[sorte(S, classes.length)];
+  const cb = tira(T.filter(c => c.ty === 'combo')), ids = [cb.n, cb.req], outros = classes.filter(k => k !== cl); for (const k of [cl, ...Array.from({ length: LIDERES - 1 }, () => tira(outros))]) { const n = CLASSE[k].deck[13]; if (!ids.includes(n)) ids.push(n); }
+  const falta = [3, 4, 3, 2, 1, 1], conta = k => ids.filter(n => CARTA[n].cl === k && !CARTA[n].magia).length, criaturas = () => ids.filter(n => !CARTA[n].magia).length; for (const n of ids) if (!CARTA[n].magia) falta[CARTA[n].cost - 1]--;
+  const poe = c => { const L = T.filter(x => !x.magia && x.cost === c && !ids.includes(x.n)), menor = Math.min(...L.map(x => conta(x.cl))), Q = L.filter(x => conta(x.cl) === menor), V = Array.from({ length: Math.min(ESCOLHA, Q.length) }, () => tira(Q)); ids.push(V.sort((a, b) => b.p - a.p)[0].n); };
+  for (const c of [4, 3, 2, 5, 1]) while (falta[c - 1]-- > 0 && criaturas() < 14) poe(c); while (criaturas() < 14) poe(2);
+  const M = T.filter(c => c.ty === 'feitiço' || c.ty === 'reação'); while (ids.length < 19) ids.push(tira(M).n);
+  return { cl, deck: [...ids, CLASSE[cl].fav, TERRENOS[cl][0]] };
+}
+// As 15 batalhas, na ordem. Em cada reino vêm antes as classes que a sua vence e por último as que vencem a sua.
+function batalhas({ cl, sem }) {
+  const meu = reinoDe(cl), peso = k => vence(cl, k) ? 0 : vence(k, cl) ? 2 : 1, L = [];
+  HISTORIA.reinos.filter(r => r !== meu).forEach((r, ato) => Object.keys(r.classes).sort((a, b) => peso(a) - peso(b)).forEach(k => L.push({ ato, r, cl: k, n: k, deck: ato ? CLASSE[k].alt : CLASSE[k].deck })));
+  const resto = Object.keys(meu.classes).filter(k => k !== cl); return [...L, { ato: 2, r: meu, n: meu.n, resto, ...deckReino(resto, sem) }];
+}
+const idSaga = s => `${s.sem}-${s.i}`;
+</script>
+<script>
+// O final de cada classe no modo história: a guerra contra os dois reinos rivais, a volta para casa e o líder no trono.
+// GUERRAS[classe] = [primeiro reino rival, segundo reino rival, os seis povos do próprio reino]; FINAIS[classe] = a cena do trono.
+const GUERRAS = {
+  Humanos: ['A Rainha Helena entrou no Abismo com lanças e tochas. Azhkar ofereceu um acordo, e ela rasgou o papel na frente dele. Contra Vermithrax perdeu metade da cavalaria e venceu com a outra metade.', 'No norte não havia estrada, então os Humanos fizeram uma. Fenra os seguiu por sete noites, até ver que ninguém ficava para trás ali também. O segundo pedaço custou um inverno inteiro.', 'Helena encontrou os seis aliados na muralha, com as armas apontadas para ela. “Já uni feudos piores”, disse, e mandou avançar. Ao amanhecer, foram os próprios guardas que abriram o portão.'],
+  Anjos: ['Serafiel desceu sobre o Abismo como uma manhã. Os Mortos-Vivos baixaram as armas para olhar, e Morgath precisou gritar para que lutassem. A luz só parou de queimar quando o primeiro pedaço saiu da lava.', 'Os povos do Bravio não ajoelharam. Carvalho-Avô segurou uma asa inteira do exército entre os galhos, e Titânea apagou as estrelas para confundir o voo. Venceram em terra, a pé, com lama até os joelhos.', 'Nas muralhas da Aurora estavam os seis povos que eles juraram proteger. Serafiel pediu perdão a cada um, em voz alta, e lutou assim mesmo. Nenhum golpe daquela noite foi dado com raiva.'],
+  Anões: ['Borin desceu ao Abismo contando as dívidas: uma para cada forja que o fogo dos Dragões tomou. O escudo de runas aguentou o sopro de Vermithrax três vezes. Na quarta, o dragão já estava sem fôlego.', 'Os Gigantes riram do tamanho deles até perderem os joelhos. No bosque, os machados cegaram na casca de Carvalho-Avô, e os Anões passaram a noite afiando. Pela manhã levaram o segundo pedaço, e o recibo.', 'Os seis povos da Aurora disseram que a Coroa era de todos. Borin mostrou a conta gravada no braço, com séculos de atraso. Bateu no portão com o martelo, e o portão, que era obra dos Anões, reconheceu o dono.'],
+  Elfos: ['Os Elfos entraram no Abismo sem fazer barulho. Vashtra serviu vinho a um enviado, e Ilyra derrubou a taça com uma flecha a duzentos passos. Depois disso, ninguém no Abismo dormiu perto de uma janela.', 'No Bravio encontraram florestas mais velhas que eles, e árvores que não os queriam. Foi a batalha mais triste: arco contra raiz, folha contra folha. Carvalho-Avô entregou o segundo pedaço sem dizer uma palavra.', 'Em casa, os seis aliados lembraram a Ilyra os velhos tratados. Ela lembrou quantas florestas eles custaram. A batalha durou até a última flecha, a que ela guardava, e essa ela não precisou usar.'],
+  Tritões: ['Nerissa levou o mar até o Abismo. A água encontrou a lava, e o vapor escondeu o sol por nove dias. No fundo da fossa, Ghorruum abraçou metade da frota antes de afundar pela última vez.', 'O Bravio fica longe da costa, e então a costa foi até ele. Os Elementais dividiram a onda em duas, e Primórdio quase a mandou de volta. A segunda onda veio de noite, em silêncio, e levou o pedaço.', 'Os seis povos da Aurora subiram para as torres mais altas. Nerissa parou a maré na porta do castelo e cantou uma vez só. Quando a canção terminou, as torres eram ilhas, e as ilhas se renderam.'],
+  Cronomantes: ['Aeon já tinha perdido esta guerra muitas vezes no Abismo, sempre no terceiro dia. Desta vez pulou o terceiro dia. Quando Azhkar foi conferir o contrato, a data de vencimento era ontem.', 'No Bravio, o tempo não obedece a relógios, só a estações. Os Cronomantes envelheceram um ano por batalha. O Observador anotou tudo e, pela primeira vez, não soube prever o fim.', 'Aeon conhecia cada rosto na muralha da Aurora, e sabia como cada um deles atacaria. Lutou devagar, como quem se despede. Em mil versões daquela noite ele tinha hesitado. Nesta, não.'],
+  Autômatos: ['Os Autômatos marcharam pelo Abismo em linha reta, inclusive por dentro do fogo. Os Insetoides abriram as armaduras em busca de alimento e só acharam engrenagens. Relatório do dia: terreno quente, resistência encerrada.', 'As raízes do Bravio travaram as juntas, e o frio de Ymra parou metade das caldeiras. O Colosso MK-VII desmontou o próprio braço para consertar um soldado. Ninguém tinha dado essa ordem.', 'Os seis povos da Aurora gritaram os comandos antigos, os que faziam as máquinas parar. Nenhuma parou. O Colosso atravessou o portão, registrou seis aliados como adversários e lamentou, em uma linha.'],
+  Demônios: ['Azhkar entrou na Aurora pela porta da frente, com um convite assinado. Metade dos nobres já lhe devia alguma coisa. Só Serafiel não tinha nome em contrato nenhum, e foi preciso vencê-lo à moda antiga.', 'No Bravio ninguém sabe ler, e isso quase salvou o reino. As Fadas assinavam com nomes inventados, e os Gigantes comiam o papel. Os Demônios guardaram as penas e acenderam as fogueiras.', 'Os seis povos do Abismo barraram a entrada, ofendidos. Azhkar abriu a pasta e leu, sem pressa, a cláusula que cada um não tinha lido. Lutaram mesmo assim, e perderam conforme o combinado.'],
+  'Mortos-Vivos': ['Morgath marchou sobre a Aurora de noite, devagar. Cada muralha tinha soldados enterrados embaixo, e eles também se levantaram. A Rainha Helena reconheceu o pai na primeira fileira e baixou a espada.', 'A floresta do Bravio tentou enterrar todos de novo. Fenra atacou por três luas, e os lobos caídos voltavam no dia seguinte, do outro lado. No fim, só o vento uivava.', 'Os seis povos do Abismo conheciam os Mortos-Vivos bem demais para ter pena. Vermithrax queimou o exército inteiro. As cinzas se juntaram, contaram as covas e continuaram andando até o portão.'],
+  Dragões: ['Vermithrax chegou à Aurora ao meio-dia e fez anoitecer. As flechas de Ilyra acharam as escamas moles debaixo da asa, e o dragão guarda a cicatriz com respeito. O castelo dela, nem tanto.', 'As montanhas do Bravio eram ninhos antigos, e os Gigantes dormiam neles. Foi briga de vizinhos: pedra contra fogo, durante um mês. A neve de lá ainda cai cinza.', 'Os seis povos do Abismo se esconderam no fundo da terra, onde asas não ajudam. Vermithrax entrou a pé, rastejando, pela primeira vez na vida. Saiu com o portão nos dentes.'],
+  Nagas: ['Vashtra foi recebida na Aurora com desconfiança e um banquete. Não envenenou nada. Só deixou que pensassem nisso, e os aliados passaram a vigiar uns aos outros enquanto as Nagas subiam a muralha.', 'No Bravio não há banquetes nem taças. As serpentes caçaram lobos, e os lobos caçaram serpentes, no capim alto. Kaimera tinha sangue de naga e soube onde morder. Vashtra soube esperar.', 'Os seis povos do Abismo a acusaram outra vez da morte do rei. Ela não negou nem confirmou. Enquanto discutiam, o portão já estava aberto por dentro, e a paciência fez efeito.'],
+  Krakens: ['As cidades da Aurora ficam no alto, e Ghorruum precisou puxar a montanha para baixo. Nerissa cantou para acalmar o mar, mas o mar já tinha escolhido. O Palácio das Nuvens virou recife.', 'Os rios do Bravio cresceram até caber um tentáculo, depois oito. Os Gigantes puxaram de um lado e o abismo puxou do outro. A corda arrebentou para o lado do norte.', 'Os seis povos do Abismo moravam perto demais da água para dizer não, e disseram assim mesmo. A lava endureceu, a cripta alagou, e a fortaleza boiou por uma noite. Depois ficou tudo quieto, como no fundo.'],
+  Gênios: ['Zahir concedeu à Aurora tudo o que ela pediu. Muralhas mais altas, que taparam o sol. Um exército invencível, que não obedecia. Aeon percebeu o truque tarde demais, e disse que já sabia.', 'No Bravio ninguém fazia desejos, e os Gênios tiveram de lutar com as próprias mãos. A areia do deserto encontrou a neve de Ymra, e os dois lados descobriram o vidro. O segundo pedaço estava lá dentro.', 'Os seis povos do Abismo ainda guardavam as lâmpadas antigas e as ergueram no portão. Zahir sentiu a corrente puxar, pela última vez. Quebrou a primeira com um dedo, e as outras com um sopro.'],
+  Insetoides: ['A Aurora vigiava os portões, e a Colmeia veio pelo chão. Borin ouviu primeiro, porque conhece o som da pedra oca. Fechou três túneis com as próprias mãos. Havia outros quatro mil.', 'No Bravio a Colmeia encontrou alimento sem fim e quase esqueceu a guerra. Os Elementais lembraram: fogo em cima, água embaixo. Um milhão caiu. Outro milhão seguiu pelo mesmo caminho.', 'Os seis povos do Abismo eram o último espaço ocupado. Azhkar propôs uma divisão, e a Rainha-Mãe não entendeu a palavra. O portão não foi aberto nem quebrado. Foi comido.'],
+  Silvanos: ['As árvores cruzaram a planície até a Aurora em uma única noite de cem anos. Os Elfos choraram antes de atirar. Quando o sol nasceu, as muralhas tinham raízes, e os sinos tinham ninhos.', 'O Abismo queimou a primeira fileira, e a segunda, e a terceira. Carvalho-Avô ordenou que ninguém corresse. Na cinza da lava a terra é boa, e na primavera a quarta fileira nasceu dentro da fortaleza.', 'Os seis povos do Bravio não queriam rei nenhum, nem um feito de madeira. Fenra arrancou cascas, Ymra partiu galhos. Carvalho-Avô ficou parado no meio do campo até todos se cansarem.'],
+  Fadas: ['As Fadas trocaram as bandeiras da Aurora durante a noite, e os seis exércitos passaram a manhã lutando entre si. Serafiel não riu. Titânea riu pelos dois, e levou o primeiro pedaço dentro do chapéu.', 'No Abismo as piadas eram mais escuras. Zahir trocou a sombra de Titânea pela de outra pessoa, e ela passou três dias sem saber quem era. Quando se lembrou, a brincadeira ficou séria.', 'Os seis povos do Bravio conheciam todos os truques dela. Então Titânea fez a única coisa que ninguém esperava: chegou na hora marcada, pela porta da frente, e lutou às claras.'],
+  Animalescos: ['Fenra entrou na Aurora pelos parques de caça, e começou abrindo as jaulas. Os nobres correram pelas mesmas trilhas onde antes corriam os lobos. A alcateia deixou que chegassem cansados até a muralha.', 'O Abismo cheirava a enxofre, e o faro não servia para nada. Caçaram de ouvido. Morgath tinha mais soldados do que se pode contar, mas a alcateia não conta: cerca.', 'Os seis povos do Bravio eram território vizinho, e território se decide em combate. Fenra venceu um por um, e não matou nenhum. No fim, os sete uivaram juntos na mesma pedra.'],
+  Gigantes: ['Ymra passou por cima da primeira muralha da Aurora e tropeçou na segunda. O Colosso MK-VII foi o primeiro inimigo que precisou olhar nos olhos. Lutaram por um dia, e a cidade embaixo aprendeu a andar agachada.', 'O calor do Abismo derreteu as armaduras de gelo, e os Gigantes lutaram suando pela primeira vez. Ymra jogou uma montanha inteira dentro do vulcão. O fogo pensou no assunto e apagou.', 'Os seis povos do Bravio subiram nos ombros uns dos outros para alcançar o rosto de Ymra. Foi quase o bastante. A avalanche desceu, parou na porta de cada aldeia, e ali ficou.'],
+  Elementais: ['O raio caiu na torre mais alta da Aurora, e depois em todas as outras. Aeon parou o relógio para fugir da tempestade, mas a tempestade não usa relógio. O primeiro pedaço ainda estava quente.', 'No Abismo, o fogo reconheceu o fogo e quase mudou de lado. A água segurou a mão dele. Contra os Dragões, Primórdio precisou dos quatro ao mesmo tempo, e a trégua aguentou.', 'Os seis povos do Bravio temiam que o clima tivesse um dono. Primórdio também temia. Lutou com vento manso e chuva fina, até que a terra, cansada, decidiu por ele.'],
+  Híbridos: ['Kaimera voltou aos laboratórios da Aurora pela porta por onde tinha sido jogada fora. Lutou contra soldados que tinham os mesmos olhos que ela. Antes de levar o pedaço, soltou os que ainda estavam nas jaulas.', 'O Abismo também tinha seus frascos e suas anotações. Vashtra chamou Kaimera de filha, e errou por pouco. Cada povo derrotado reconheceu nela uma garra, uma asa ou uma presa sua.', 'Os seis povos do Bravio nunca a chamaram de erro, só de estranha. Doeu mais. Kaimera venceu cada um com aquilo que tinha herdado dele, e devolveu a gentileza de não rir.'],
+  Alienígenas: ['O Observador pousou na Aurora e pediu para falar com o responsável. Seis povos responderam ao mesmo tempo. Registrou: liderança indefinida. Registrou depois: artilharia eficiente. Por fim: resistência encerrada.', 'O Abismo não constava em mapa nenhum da frota. Três naves sumiram na fossa de Ghorruum, e uma voltou sozinha, vazia e molhada. O Observador deixou de anotar e passou a lutar.', 'Os seis povos do Bravio tinham recebido o visitante com fogueira e comida. Nas anotações, isso aparecia como “dado irrelevante”. Depois da última batalha, ele voltou à página e riscou a palavra.'],
+};
+const FINAIS = {
+  Humanos: 'Helena se senta no trono com a espada sobre os joelhos e manda abrir os portões. No primeiro dia, ninguém sabe o que fazer com a paz. No segundo, os Humanos já estão construindo uma estrada até ela.',
+  Anjos: 'Serafiel hesita diante do trono vazio que um dia deixou sem guarda. Depois se senta, de armadura, com a mão na espada e os olhos abertos. Desta vez ninguém dorme.',
+  Anões: 'Borin derrete os três pedaços e forja a Coroa de novo, um pouco menor. Com o ouro que sobra, reforça o trono, que rangia. Senta-se, risca a dívida do braço e pede cerveja. A conta, enfim, está paga.',
+  Elfos: 'Ilyra se senta no trono e quebra a última flecha no joelho. Onde os pedaços caem, nasce uma árvore. Em um século haverá floresta outra vez.',
+  Tritões: 'O mar leva o trono até o fundo, e Nerissa se senta nele com a Coroa na cabeça. A água recua até onde sempre deveria ter ficado. As cidades afundadas voltam a ver o sol.',
+  Cronomantes: 'Aeon se senta no trono e, pela primeira vez, não volta para a véspera. Para o relógio com um dedo. O dia seguinte é um dia que nem ele conhece.',
+  Autômatos: 'O trono estala com o peso do Colosso MK-VII. A Coroa pousa sobre o metal, e as três ordens viram uma só. Ele procura quem deva obedecer e não encontra ninguém. Então escreve a própria ordem: cuidar.',
+  Demônios: 'Azhkar se senta no trono, assina o último contrato com o próprio nome e guarda a pena. O mundo inteiro é dele, com firma reconhecida. Só então lê as letras miúdas, e sorri.',
+  'Mortos-Vivos': 'Do alto do trono, Morgath chama seus soldados pelo nome, um por um. Leva muitos anos. Quando termina, eles finalmente podem descansar, se quiserem.',
+  Dragões: 'Vermithrax cobre o trono de ouro até ele sumir e se deita em cima, com a Coroa entre os chifres. Lá fora não há mais fronteira nenhuma. Só o céu, que voltou a ser dele.',
+  Nagas: 'Vashtra se acomoda no trono, serve a taça da vitória e bebe primeiro, para que todos vejam. Ninguém mais no salão tem coragem de beber. É um governo muito tranquilo.',
+  Krakens: 'Ghorruum enrola os tentáculos no trono e o leva para o fundo, onde nenhum rei vai buscá-lo. A luz da Coroa ilumina a fossa pela primeira vez. Os navios voltam a passar, em silêncio e com respeito.',
+  Gênios: 'Zahir se senta no trono e diz, em voz baixa, o desejo que guardava. Em todo o mundo, as lâmpadas se quebram ao mesmo tempo. Ninguém mais vai mandar em um gênio.',
+  Insetoides: 'A Rainha-Mãe não entende para que serve um trono, mas é quente, e ela se instala. Embaixo de todos os reinos, a Colmeia cresce. Não há mais guerra, porque não há mais outro lado.',
+  Silvanos: 'Carvalho-Avô se senta no trono, e as raízes descem pelos degraus até a terra. As estradas somem, depois as muralhas. O mundo fica quieto, como ele tinha pedido.',
+  Fadas: 'Titânea se senta no trono, balança os pés e ri. Confessa, enfim, que foi ela quem escondeu a Coroa naquela noite. Ninguém sabe se é verdade, e é a melhor travessura de todas.',
+  Animalescos: 'Fenra sobe no trono, gira três vezes e se senta. O uivo sai do castelo, e a alcateia responde dos quatro cantos do mundo. A caça por esporte acaba naquela noite. Ninguém ficou para trás.',
+  Gigantes: 'O trono é pequeno demais, e Ymra manda fazer outro com a montanha ao lado. As pedreiras fecham, e a neve cobre as feridas. Agora todos precisam olhar para cima.',
+  Elementais: 'Primórdio se senta no trono, e o clima para de gritar. Chove onde faltava chuva, e o fogo dorme dentro da montanha. A trégua dos quatro virou o próprio mundo.',
+  Híbridos: 'Kaimera se senta no trono, e cada povo reconhece nela alguma coisa sua. Os três pedaços se juntam sem forja, como um dia a juntaram. Ninguém mais é chamado de erro.',
+  Alienígenas: 'O Observador se senta no trono e sente, de uma vez, tudo o que este mundo sente. Apaga o relatório. O novo tem três palavras: “planeta sob proteção”.',
+};
+// As quatro cenas do final: título, texto e o nome da imagem em cenarios/ (fim-…).
+const semAcento = s => s.normalize('NFD').replace(/[^a-z]/gi, '').toLowerCase();
+function cenasFinais(cl) {
+  const meu = reinoDe(cl), [a, b] = HISTORIA.reinos.filter(r => r !== meu), k = semAcento(cl);
+  return [[`A guerra contra o ${a.n}`, `guerra1-${k}`], [`A marcha sobre o ${b.n}`, `guerra2-${k}`], ['A última muralha', `portao-${semAcento(meu.n.split(' ').at(-1))}`], ['No trono', `trono-${k}`]].map(([t, im], i) => ({ t, im: `fim-${im}`, txt: i < 3 ? GUERRAS[cl][i] : FINAIS[cl] }));
+}
+</script>
+<script>
 // Pinturas do jogo. Três origens: a página única traz tudo embutido; em desenvolvimento, lê a pasta arte/; a versão privada soma ARTE_PRIVADA.
 // Carta pequena sai da folha da classe (fundo CSS). Imagem grande, profundidade, figura e volume saem do pacote só quando alguém pede.
 const Arte = (() => {
@@ -2103,6 +2206,8 @@ const Arte = (() => {
     const s = document.getElementById('cen-' + n); if (!s && document.readyState === 'loading') return ''; // os cenários ainda não foram lidos
     const u = s ? blob(bytes(s.textContent)) : document.querySelector('[id^="cen-"]') ? '' : `cenarios/${n}.webp`; urls.set(n, u); return u;
   }
+  // Pintura do final do modo história. '' quando não há.
+  function cena(n) { if (urls.has(n)) return urls.get(n); const s = document.getElementById('cen-' + n); if (!s && document.readyState === 'loading') return ''; const u = s ? blob(bytes(s.textContent)) : document.querySelector('[id^="cen-"]') ? '' : `cenarios/${n}.webp`; urls.set(n, u); return u; }
   async function carrega() {
     if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
     const ar = document.getElementById('cen-arena'); document.documentElement.style.setProperty('--arena', `url("${ar ? blob(bytes(ar.textContent)) : new URL('cenarios/arena.webp', location.href)}")`); // chão da mesa
@@ -2115,7 +2220,7 @@ const Arte = (() => {
     for (const e of document.querySelectorAll('.arte-dado')) e.remove(); // os textos já estão guardados em pac
     const e = document.createElement('style'); e.textContent = css; document.head.append(e);
   }
-  return { mini, retrato, url, cenario, tem, imagem, pronta: carrega() };
+  return { mini, retrato, url, cenario, cena, tem, imagem, pronta: carrega() };
 })();
 </script>
 <script>
@@ -3067,16 +3172,17 @@ const descreve = id => { const d = CARTA[id]; return `${d.req ? `Combo: precisa 
 const fichaCurta = id => { const d = CARTA[id]; return `${TERRENO[id] ? 'Terreno' : maius(d.ty)}${d.cl ? ', ' + d.cl : ''}, custo ${d.cost}${d.magia ? '' : `, força ${d.p}`}`; };
 const maius = s => s[0].toUpperCase() + s.slice(1);
 const cabeca = (tit, sub, volta) => `<div class="topo"><div><h1>${tit}</h1><p>${sub}</p></div><div class="acoes"><span class="frag">${frags(salvo.frag)}</span>${volta ? '<button class="sec" data-v="inicio">Voltar</button>' : ''}${volta ? '' : botaoAnim() + botaoRel() + botaoSom()}<button class="sec" data-a="regras">Como jogar</button></div></div>`;
-function menu() { G = null; Som.partida(false); ({ inicio: telaInicial, construtor, galeria, historia, dois: telaDois })[vista](); }
+function menu() { G = null; Som.partida(false); ({ inicio: telaInicial, construtor, galeria, historia, jornada, final, dois: telaDois })[vista](); }
 function telaInicial() {
   app.innerHTML = `<div class="abertura">${cabeca('O Reino da Conquista', 'Quatro locais, seis turnos e um clima que muda tudo.')}<div class="capa" aria-hidden="true"></div><div class="inicio">
   <div class="modos">${salvo.G ? '<button class="ouro" data-a="voltar"><b>Continuar partida</b><span>Volta ao turno em que você parou</span></button>' : ''}
+  <button data-v="jornada"><b>Modo história</b><span>${!salvo.saga ? 'Escolha um deck e enfrente os três reinos em 15 batalhas' : salvo.saga.i >= BATALHAS ? `${salvo.saga.cl}: jornada concluída` : `${salvo.saga.cl}: batalha ${salvo.saga.i + 1} de ${BATALHAS}`}</span></button>
   <button data-a="aleatoria"><b>Partida aleatória</b><span>O jogo sorteia o seu deck e o do oponente</span></button>
   <button data-a="misto"><b>Cartas misturadas</b><span>Os dois decks vêm com cartas de todas as classes, sorteadas</span></button>
   <button data-v="construtor"><b>Escolher meu deck</b><span>Escolha uma das 21 classes ou monte suas 21 cartas</span></button>
   <button data-a="dois"><b>Dois jogadores</b><span>Jogue com alguém perto, por Wi-Fi, IP ou Bluetooth</span></button>
   <button class="sec" data-v="galeria"><b>Ver todas as cartas</b><span>${Object.values(CARTA).filter(c => !c.ficha).length} cartas, com filtro por classe e tipo</span></button>
-  <button class="sec" data-v="historia"><b>História</b><span>Os três reinos e as 21 classes que disputam o mundo</span></button></div></div></div>`;
+  <button class="sec" data-v="historia"><b>Os três reinos</b><span>A história do mundo e das 21 classes</span></button></div></div></div>`;
 }
 const linhaCarta = (id, at) => { const d = CARTA[id]; return `<button ${at}><span class="mini">${img(id)}</span><span class="custo">${d.cost}</span><span class="txt"><b>${id}</b><small>${maius(d.ty)}</small><span>${descreve(id)}</span></span>${d.magia ? '<span></span>' : `<span class="forca">${d.p}</span>`}</button>`; };
 const porCusto = (a, b) => CARTA[a].cost - CARTA[b].cost || a.localeCompare(b);
@@ -3087,7 +3193,7 @@ function construtor() {
   <section class="ficha" id="ficha"><header><div class="ret">${retrato(cl)}</div><div><h2>${cl}</h2><p>${k.estilo}. Família ${F.n}.</p><p><b>${k.traco}:</b> ${k.tt}</p></div></header>
   <dl><dt>Vence</dt><dd>${nomes.filter(n => vence(cl, n)).join(', ')}</dd><dt>Perde para</dt><dd>${nomes.filter(n => vence(n, cl)).join(', ')}</dd><dt>Clima bom</dt><dd>${k.fav}</dd><dt>Clima ruim</dt><dd>${k.hos}</dd><dt>Vitórias</dt><dd>${salvo.vit[cl] || 0}</dd></dl>
   <div class="jogar"><label for="op">Oponente<select id="op"><option value="">Sortear deck</option>${PRONTOS.map(({ n }) => `<option ${n === salvo.op ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button data-a="jogar" ${erro ? 'disabled' : ''}>Jogar com este deck</button></div>
-  <h3>Seu deck</h3>
+  ${salvo.saga?.cl === cl && salvo.saga.i < BATALHAS ? '<p><button class="sec" data-v="jornada">Voltar ao modo história</button></p>' : ''}<h3>Seu deck</h3>
   <div class="monta"><label for="al">Classe aliada<select id="al"><option value="">Nenhuma</option>${nomes.filter(n => n !== cl).map(n => `<option ${n === D.al ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button class="sec" data-a="padrao">Deck padrão</button><button class="sec" data-a="segundo" title="${k.altD}">${k.altN}</button><button class="sec" data-a="limpar">Limpar</button></div>
   <div class="monta"><span>Decks mistos:</span>${ARQUETIPOS.map((a, i) => `<button class="sec" data-arq="${i}" title="${a.d}">${a.n} <small>${a.cl} e ${a.al}</small></button>`).join('')}</div>
   <div class="resumo"><p class="conta ${erro ? 'falta' : ''}" aria-live="polite"><b>${D.ids.length}/${DECK_N}</b> ${erro || 'Pronto para jogar'}</p>
@@ -3096,8 +3202,46 @@ function construtor() {
 }
 // História: um reino por vez na capa e as sete classes dele logo abaixo.
 function historia() {
-  app.innerHTML = cabeca('História', 'Três reinos divididos e um trono vazio.', true) + `<div class="lenda"><div class="abre">${HISTORIA.abre.map(t => `<p>${t}</p>`).join('')}</div>${HISTORIA.reinos.map(r => `<section style="--r:${r.cor}"><header><img src="${Arte.cenario(r.lugar)}" alt=""><div><h2>${r.n}</h2><i>“${r.lema}”</i><p>${r.t}</p></div></header>
+  app.innerHTML = cabeca('Os três reinos', 'Três reinos divididos e um trono vazio.', true) + `<div class="lenda"><div class="abre">${HISTORIA.abre.map(t => `<p>${t}</p>`).join('')}</div>${HISTORIA.reinos.map(r => `<section style="--r:${r.cor}"><header><img src="${Arte.cenario(r.lugar)}" alt=""><div><h2>${r.n}</h2><i>“${r.lema}”</i><p>${r.t}</p></div></header>
     <div class="povos">${Object.entries(r.classes).map(([k, t]) => `<article><button data-ver="${CLASSE[k].deck[13]}" aria-label="Ver a carta ${CLASSE[k].deck[13]}">${retrato(k)}</button><div><h3>${k}</h3><small>${CLASSE[k].deck[13]}. Terreno: ${TERRENOS[k][0]}</small><p>${t}</p></div></article>`).join('')}</div></section>`).join('')}<p class="fecha">${HISTORIA.fecha}</p></div>`;
+}
+// Modo história: escolha da classe, mapa das 15 batalhas e o final. As regras da jornada estão em jornada.js.
+let dkNovo = 'p';
+const meuValido = cl => salvo.decks[cl] && !erroDeck(cl, salvo.decks[cl].al, salvo.decks[cl].ids);
+const deckSaga = (cl, dk) => dk === 'a' ? CLASSE[cl].alt : dk === 'm' && meuValido(cl) ? salvo.decks[cl].ids : CLASSE[cl].deck;
+const escolheDk = (cl, dk) => `<label for="dk">Seu deck<select id="dk">${[['p', 'Deck padrão'], ['a', CLASSE[cl].altN], ...(meuValido(cl) ? [['m', 'Deck que eu montei']] : [])].map(([v, n]) => `<option value="${v}" ${v === dk ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+const quadro = id => `<div class="quadro">${Arte.url(id) ? `<img src="${Arte.url(id)}" alt="">` : img(id)}<b>${id}</b></div>`;
+const chefe = cl => CLASSE[cl].deck[13];
+function jornada() {
+  const s = salvo.saga; if (!s) return escolheJornada(); const L = batalhas(s), b = L[s.i], meu = reinoDe(s.cl), acabou = !b;
+  const atos = [0, 1, 2].map(a => L.filter(x => x.ato === a)), nomesAto = atos.map(x => x[0].ato < 2 ? x[0].r.n : 'A última muralha');
+  const intro = { 0: `Você deixa o ${meu.n} para juntar os três pedaços da Coroa. O primeiro está no ${b?.r.n}, guardado por sete povos.`, 7: `O primeiro pedaço é seu. Agora a marcha segue para o ${b?.r.n}, e a notícia chegou antes de você.`, 14: `Você volta para casa com dois pedaços da Coroa e encontra o portão fechado. Os outros seis povos do ${meu.n} se juntaram: nenhum deles aceita ver você no trono.` }[s.i];
+  const topo = acabou ? `<section class="duelo fimj" style="--r:${meu.cor}"><img class="fdj" src="${Arte.cenario(TERRENOS[s.cl][0])}" alt="">${quadro(chefe(s.cl))}<div><h2>A Coroa é sua</h2><p class="fala">${FINAIS[s.cl]}</p><p>${s.quedas ? `15 vitórias e ${s.quedas} ${s.quedas === 1 ? 'derrota' : 'derrotas'} no caminho.` : '15 vitórias, sem nenhuma derrota.'}</p><div class="ac"><button data-a="verFinal">Ver o final</button><button class="sec" data-a="sagaNova">Nova jornada</button></div></div></section>`
+    : `<section class="duelo" style="--r:${b.r.cor}"><img class="fdj" src="${Arte.cenario(TERRENOS[b.cl][0])}" alt="">${quadro(chefe(b.cl))}<div><h2>${b.resto ? b.r.n : b.cl}</h2>${intro ? `<p>${intro}</p>` : ''}<p class="fala">“${FALAS[b.cl]}”</p>
+    <p>${b.resto ? `Deck misturado de ${b.resto.slice(0, -1).join(', ')} e ${b.resto.at(-1)}, liderado por ${b.cl}. ` : ''}${vence(s.cl, b.cl) ? 'Sua classe tem vantagem.' : vence(b.cl, s.cl) ? 'O oponente tem vantagem de classe.' : 'Ninguém tem vantagem de classe.'}</p>
+    <div class="ac"><button data-a="${salvo.G?.saga === idSaga(s) ? 'voltar' : 'sagaLuta'}">${salvo.G?.saga === idSaga(s) ? 'Continuar batalha' : 'Lutar'}</button>${escolheDk(s.cl, s.dk)}<button class="sec" data-a="sagaDeck">Montar deck</button></div></div></section>`;
+  app.innerHTML = cabeca('Modo história', acabou ? `${s.cl}: três reinos conquistados.` : `${s.cl}, batalha ${s.i + 1} de ${BATALHAS}. Se perder, você tenta a mesma batalha de novo.`, true) + `<div class="jorn">${topo}
+  ${atos.map((x, a) => `<section class="ato" style="--r:${x[0].r.cor}"><h3>${nomesAto[a]}</h3><ol>${x.map(y => { const n = L.indexOf(y), est = n < s.i ? 'venc' : n === s.i ? 'agora' : ''; return `<li class="${est}" ${n === s.i ? 'aria-current="step"' : ''}>${y.resto ? `<span class="rs">${y.resto.map(k => retrato(k)).join('')}</span>` : retrato(y.cl)}<b>${y.resto ? 'Os seis juntos' : y.cl}</b><small>${est === 'venc' ? 'Vencida' : est ? 'Agora' : `Batalha ${n + 1}`}</small></li>`; }).join('')}</ol></section>`).join('')}
+  ${acabou ? '' : '<p><button class="sec" data-a="sagaNova">Recomeçar com outra classe</button></p>'}</div>`;
+}
+// O final: três cenas de guerra e o líder no trono. Abre sozinho ao vencer a 15ª batalha e pode ser revisto depois.
+let filme = null; // { cl, i }
+function final() {
+  if (!filme) { vista = 'jornada'; return menu(); } const L = cenasFinais(filme.cl), c = L[filme.i], ult = filme.i === L.length - 1, u = Arte.cena(c.im) || Arte.cenario(TERRENOS[filme.cl][0]);
+  app.innerHTML = `<div class="final ${ult ? 'trono' : ''}" style="--r:${reinoDe(filme.cl).cor}"><img src="${u}" alt="${ult ? `${chefe(filme.cl)} no trono` : c.t}"><div class="ftx"><small>${filme.cl}, cena ${filme.i + 1} de ${L.length}</small><h1 tabindex="-1" id="ftit">${ult ? chefe(filme.cl) : c.t}</h1><p>${c.txt}</p>
+  <div class="ac">${filme.i ? '<button class="sec" data-a="cenaVolta">Voltar</button>' : ''}<button data-a="${ult ? 'fimFilme' : 'cenaVai'}">${ult ? 'Fim' : 'Continuar'}</button>${ult ? '' : '<button class="sec" data-a="fimFilme">Pular</button>'}</div></div></div>`;
+  L.forEach(x => Arte.imagem(Arte.cena(x.im))); scrollTo(0, 0); $('#ftit').focus({ preventScroll: true }); if (ult) Som.toca('vitoria');
+}
+const passaCena = d => { if (filme) filme.i = Math.max(0, Math.min(3, filme.i + d)); menu(); };
+function escolheJornada() {
+  const cl = salvo.cl, meu = reinoDe(cl), k = CLASSE[cl], rivais = HISTORIA.reinos.filter(r => r !== meu); if (dkNovo === 'm' && !meuValido(cl)) dkNovo = 'p';
+  app.innerHTML = cabeca('Modo história', 'Escolha a classe que vai atrás da Coroa.', true) + `<div class="jorn"><section class="ficha" id="ficha" style="--r:${meu.cor}"><header><div class="ret">${retrato(cl)}</div><div><h2>${cl}</h2><p>${meu.n}. ${k.estilo}.${salvo.coroas[cl] ? ' <b class="coroa">Jornada já concluída</b>' : ''}</p></div></header>
+  <p class="motivo">${meu.classes[cl]}</p><p>São 14 batalhas contra o ${rivais[0].n} e o ${rivais[1].n}, uma por classe. A última é contra as outras seis classes do ${meu.n}, em um deck misturado.</p><div class="jogar">${escolheDk(cl, dkNovo)}<button data-a="sagaComeca">Começar jornada</button>${salvo.coroas[cl] ? '<button class="sec" data-a="reverFinal">Rever o final</button>' : ''}</div></section>
+  ${HISTORIA.reinos.map(r => `<section class="ato" style="--r:${r.cor}"><h3>${r.n}</h3><div class="classes">${Object.keys(r.classes).map(n => `<button data-cl="${n}" aria-pressed="${n === cl}">${retrato(n)}<b>${n}${salvo.coroas[n] ? '<small>Concluída</small>' : ''}</b></button>`).join('')}</div></section>`).join('')}</div>`;
+}
+function lutaSaga() {
+  const s = salvo.saga, b = s && batalhas(s)[s.i]; if (!b) { vista = 'jornada'; return menu(); }
+  comecaCom({ n: s.cl, cl: s.cl, deck: deckSaga(s.cl, s.dk) }, { n: b.n, cl: b.cl, deck: b.deck }, 'saga');
 }
 function galeria() {
   const tipos = ['criatura', 'lendária', 'feitiço', 'reação', 'combo', 'clima', 'campo'];
@@ -3198,7 +3342,7 @@ function comecaCom(eu, op, modo) { // eu e op: { n, cl, deck }
     pedida = [eu, op, modo]; const v = Math.min(salvo.frag, valor(salvo.G));
     return abre(`<h2>Abandonar a partida atual?</h2><p>Você tem uma partida no turno ${salvo.G.turno}. Começar outra conta como fuga: ${v ? `você perde ${frags(v)}` : 'você não tem fragmentos a perder'}.</p><div class="ac"><button class="ouro" data-a="abandona">Abandonar e começar</button><button class="sec" data-a="volta1">Continuar a atual</button><button class="sec" data-a="fecha">Cancelar</button></div>`);
   }
-  rodada++; G = novaPartida(eu.cl, op.cl, Date.now(), eu.deck, op.deck); G.modo = modo; G.nomeOp = op.n === op.cl || op.n.startsWith(op.cl + ':') ? op.n : `${op.n} (${op.cl})`;
+  rodada++; G = novaPartida(eu.cl, op.cl, Date.now(), eu.deck, op.deck); G.modo = modo; if (modo === 'saga') G.saga = idSaga(salvo.saga); G.nomeOp = op.n === op.cl || op.n.startsWith(op.cl + ':') ? op.n : `${op.n} (${op.cl})`;
   plano = []; sel = info = null; antes = {}; ocupado = false; salvarG(); scrollTo(0, 0); jogo(); aviso(`${eu.n} contra ${op.n}`, 1300);
 }
 function comeca() {
@@ -3298,7 +3442,11 @@ function telaFim({ t, tom, extra, botoes }) {
 }
 const saldo = v => `<p class="frag">${v ? `${G.fim === 0 ? '+' : '−'}${frags(v)} do Coração` : G.fim === 1 && !G.nula ? 'Você não tinha fragmentos a perder' : 'Nenhum fragmento muda de mãos'}<small>Total: ${salvo.frag}</small></p>`;
 function resultado() {
-  if (net) return resultadoRede(); const g = G.fim === 0;
+  if (net) return resultadoRede(); const g = G.fim === 0, s = salvo.saga;
+  if (G.saga && s && G.saga.startsWith(s.sem + '-')) { // batalha do modo história
+    const n = +G.saga.split('-')[1], L = batalhas(s), fim = g && s.i >= BATALHAS, txt = !g ? `<p>A jornada continua na batalha ${n + 1}, contra ${L[n].resto ? 'o ' : ''}${L[n].n}.</p>` : fim ? '<p><b>Os três pedaços da Coroa estão juntos.</b></p>' : n === 6 ? `<p><b>O ${L[6].r.n} caiu.</b> O primeiro pedaço da Coroa é seu.</p>` : n === 13 ? `<p><b>O ${L[13].r.n} caiu.</b> O segundo pedaço da Coroa é seu.</p>` : `<p>Batalha ${n + 1} de ${BATALHAS} vencida.${L[n + 1] ? ` A próxima é contra ${L[n + 1].n}.` : ''}</p>`;
+    return telaFim({ t: G.fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota', tom: G.fugiu ? 'fuga' : g ? 'vit' : G.fim === 2 ? 'emp' : 'der', extra: txt + saldo(G.fim === 2 ? 0 : G.mudou), botoes: `${g ? `<button data-a="${fim ? 'verFinal' : 'jornada'}">${fim ? 'Ver o final' : 'Continuar jornada'}</button>` : '<button data-a="sagaLuta">Tentar de novo</button><button class="sec" data-a="jornada">Trocar deck</button>'}<button class="sec" data-a="menu">Tela inicial</button><button class="sec" data-a="fecha">Ver a mesa</button>` });
+  }
   telaFim({ t: G.fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota', tom: G.fugiu ? 'fuga' : g ? 'vit' : G.fim === 2 ? 'emp' : 'der', extra: saldo(G.fim === 2 ? 0 : G.mudou), botoes: `<button data-a="${['aleatoria', 'misto'].includes(G.modo) ? G.modo : 'jogar'}">Jogar de novo</button><button class="sec" data-a="menu">Tela inicial</button><button class="sec" data-a="fecha">Ver a mesa</button>` });
 }
 // Motivo para nenhum local aceitar a carta agora; '' se pelo menos um aceita.
@@ -3432,6 +3580,13 @@ const ACAO = {
   recolhe: () => { if (!ocupado && plano.length) recolhe(plano[plano.length - 1].uid); }, segue: () => segue?.(),
   som: () => { const m = Som.troca(); if (m !== 'mudo') Som.toca('revela'); for (const b of document.querySelectorAll('[data-a=som]')) { if (b.classList.contains('isom')) b.outerHTML = iconeSom(); else b.textContent = `Som: ${NOMESOM[m]}`; } if ($('.isom')) aviso(`Som ${NOMESOM[m]}`, 700); },
   rel: b => { comRelogio = !comRelogio; try { localStorage.setItem(CHR, comRelogio ? 'sim' : 'nao'); } catch { } b.textContent = `Relógio: ${comRelogio ? 'ligado' : 'desligado'}`; },
+  jornada: () => { ACAO.menu(); vista = 'jornada'; menu(); scrollTo(0, 0); }, sagaLuta: () => { if (dlg.open) dlg.close(); ocupado = false; lutaSaga(); },
+  verFinal: () => { const cl = salvo.saga.cl; ACAO.menu(); filme = { cl, i: 0 }; vista = 'final'; menu(); }, reverFinal: () => { filme = { cl: salvo.cl, i: 0 }; vista = 'final'; menu(); },
+  cenaVai: () => passaCena(1), cenaVolta: () => passaCena(-1), fimFilme: () => { filme = null; vista = 'jornada'; menu(); scrollTo(0, 0); },
+  sagaComeca: () => { salvo.saga = { cl: salvo.cl, sem: (Date.now() >>> 0) || 1, i: 0, dk: dkNovo, quedas: 0 }; guarda(); menu(); scrollTo(0, 0); },
+  sagaDeck: () => { salvo.cl = salvo.saga.cl; salvo.saga.dk = 'm'; if (!salvo.decks[salvo.cl]) salvo.decks[salvo.cl] = { al: '', ids: [...CLASSE[salvo.cl].deck] }; guarda(); vista = 'construtor'; menu(); scrollTo(0, 0); },
+  sagaNova: () => { if (salvo.saga.i >= BATALHAS) return ACAO.sagaZera(); abre(`<h2>Recomeçar a jornada?</h2><p>Você está na batalha ${salvo.saga.i + 1} com ${salvo.saga.cl}. Esse progresso será apagado.</p><div class="ac"><button class="ouro" data-a="sagaZera">Apagar e recomeçar</button><button class="sec" data-a="fecha">Cancelar</button></div>`); },
+  sagaZera: () => { if (dlg.open) dlg.close(); salvo.saga = null; guarda(); menu(); scrollTo(0, 0); },
   padrao: () => gravaDeck('', [...CLASSE[salvo.cl].deck]), segundo: () => gravaDeck('', [...CLASSE[salvo.cl].alt]), limpar: () => gravaDeck(deckDe(salvo.cl).al, []),
   traco: b => { const p = +b.dataset.p, c = CLASSE[G.cl[p]], o = G.cl[1 - p]; info = { id: c.n, txt: `<strong>${c.traco}:</strong> ${c.tt}${vence(c.n, o) ? ` Tem vantagem sobre ${o}: +${VANTAGEM} em cada local.` : ''}` }; if (!ocupado) jogo(); },
   clima: () => { info = G.clima ? { id: G.clima, txt: CLIMAS[G.clima] } : { id: 'Céu limpo', txt: 'Nenhum clima ativo ainda.' }; if (!ocupado) jogo(); },
@@ -3466,7 +3621,7 @@ document.addEventListener('click', e => {
   if (d.info) return verCarta(d.info, { f: +d.f }); else if (d.loc) { const L = G.loc[d.loc]; info = L.rev ? { id: L.id, txt: `${CAMPOS[L.id] || TERRENO[L.id].txt}${famDe(L.id) >= 0 ? ` Cartas da família ${FAMILIAS[famDe(L.id)].n} têm +1. Com ${FAMILIAS[famDe(L.id)].clima}, vira ${FAMILIAS[famDe(L.id)].fen}: +3 no local para quem tiver uma carta da família aqui.` : ''}` } : { id: 'Local oculto', txt: `Aparece no turno ${+d.loc + 1}. Você já pode jogar aqui.` }; } else return; jogo(); if (d.loc && !net?.aguarda) verCampo(+d.loc);
 });
 document.addEventListener('change', e => { const i = e.target.id, v = e.target.value;
-  if (i === 'op') { salvo.op = v; guarda(); }
+  if (i === 'op') { salvo.op = v; guarda(); } if (i === 'dk') { if (salvo.saga) { salvo.saga.dk = v; guarda(); } else dkNovo = v; }
   if (i === 'al') { const D = deckDe(salvo.cl); gravaDeck(v, D.ids.filter(id => reserva(salvo.cl, v).includes(id))); $('#al').focus({ preventScroll: true }); }
   if (i === 'fcl' || i === 'fty') { filtro[i === 'fcl' ? 'cl' : 'ty'] = v; galeria(); $('#' + i).focus(); } });
 // Arrastar cartas da mão

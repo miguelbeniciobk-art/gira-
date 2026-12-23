@@ -408,3 +408,28 @@ test('empate em locais no turno 6: abre o quinto local e há um só turno de des
   A.ok(R.partidaValida(JSON.parse(JSON.stringify(G)))); A.equal(R.iaDobra(G), false); const c = mao(G, 0, VAZIA); G.p[0].en = 9; A.equal(R.impede(G, 0, c, 4), ''); passa(G); A.notEqual(G.fim, null); A.equal(G.turno, 7);
   G = nova(); poe(G, 0, 0, VAZIA, 9); passa(G); A.equal(G.fim, 0); A.equal(G.turno, 6); A.equal(G.loc.length, 4);
 });
+
+test('modo história: 14 rivais, um por classe dos outros reinos, e o próprio reino misturado no fim', () => {
+  for (const cl of Object.keys(R.CLASSE)) for (const sem of [1, 77, 4000000000]) {
+    const L = R.batalhas({ cl, sem }), meu = R.reinoDe(cl), rivais = R.HISTORIA.reinos.filter(r => r !== meu); A.equal(L.length, R.BATALHAS);
+    rivais.forEach((r, a) => A.deepEqual([...L.slice(a * 7, a * 7 + 7).map(b => b.cl)].sort(), [...Object.keys(r.classes)].sort()));
+    for (const b of L.slice(0, 14)) A.equal(R.erroDeck(b.cl, '', b.deck), '', b.n);
+    const F = L[14], C = F.deck.map(n => R.CARTA[n]); A.deepEqual([...F.resto].sort(), Object.keys(meu.classes).filter(k => k !== cl).sort());
+    A.equal(new Set(F.deck).size, 21); A.ok(C.every(Boolean)); A.equal(C.filter(c => !c.magia).length, 14); for (const c of C) if (c.req) A.ok(F.deck.includes(c.req));
+    const vistas = new Set(C.filter(c => !c.magia).map(c => c.cl)); A.ok(!vistas.has(cl)); A.deepEqual([...vistas].sort(), [...F.resto].sort()); A.ok(F.resto.includes(F.cl));
+    A.deepEqual(R.batalhas({ cl, sem })[14].deck, F.deck); // perder e tentar de novo encontra o mesmo deck
+  }
+  for (const k of Object.keys(R.CLASSE)) { A.ok(R.FALAS[k], k); A.ok(R.FINAIS[k], k); }
+});
+test('modo história: só a vitória avança, uma vez, e o progresso salvo volta', () => {
+  const s = R.limpaSalvo({ saga: { cl: 'Elfos', sem: 5, i: 0, dk: 'a', quedas: 0 } }), luta = fim => { const G = R.novaPartida('Elfos', 'Nagas', 3); G.saga = R.idSaga(s.saga); G.fim = fim; G.fase = 'fim'; return G; };
+  R.acerta(s, luta(1)); A.deepEqual([s.saga.i, s.saga.quedas], [0, 1]); R.acerta(s, luta(2)); A.deepEqual([s.saga.i, s.saga.quedas], [0, 1]);
+  const G = luta(0); R.acerta(s, G); R.acerta(s, G); A.equal(s.saga.i, 1); const velha = luta(0); velha.saga = '5-0'; R.acerta(s, velha); A.equal(s.saga.i, 1);
+  const solta = luta(0); delete solta.saga; R.acerta(s, solta); A.equal(s.saga.i, 1);
+  s.saga.i = 14; R.acerta(s, luta(0)); A.equal(s.saga.i, 15); A.equal(s.coroas.Elfos, 1); const v = R.limpaSalvo(JSON.parse(JSON.stringify(s))); A.deepEqual({ ...v.saga }, { ...s.saga }); A.equal(v.coroas.Elfos, 1);
+  for (const x of [{ cl: 'X', sem: 5, i: 0, quedas: 0 }, { cl: 'Elfos', sem: 5, i: 16, quedas: 0 }, { cl: 'Elfos', sem: 0, i: 1, quedas: 0 }, 7]) A.equal(R.limpaSalvo({ saga: x }).saga, null);
+  const P = R.novaPartida('Elfos', 'Nagas', 3); P.saga = '5-3'; A.ok(R.partidaValida(P)); P.saga = '<b>'; A.ok(!R.partidaValida(P));
+});
+test('modo história: cada classe tem quatro cenas no final, com texto e pintura próprios', () => {
+  const vistos = new Set(); for (const cl of Object.keys(R.CLASSE)) { const L = R.cenasFinais(cl); A.equal(L.length, 4); for (const c of L) { A.ok(c.txt.length > 80, cl); A.ok(!vistos.has(c.txt)); vistos.add(c.txt); A.ok(fs.existsSync(`${__dirname}/../cenarios/${c.im}.webp`), c.im); } }
+});

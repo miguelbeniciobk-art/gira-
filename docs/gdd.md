@@ -57,6 +57,11 @@ Dentro da família, a primeira vence a segunda, a segunda vence a terceira e a t
 - **21 terrenos de classe:** a 21ª carta de cada deck. Troca um local pelo terreno. Toda carta da classe tem +1 ali, de quem quer que seja, e um efeito extra vale só para o lado que tiver uma carta da classe no local. Lista em `docs/cartas.md`. O campo da família continua disponível no construtor.
 - **Campo de batalha:** cada local e cada terreno tem paisagem e chão próprios, na mesa e no duelo em 3D.
 - **História:** 3 reinos com 7 classes cada, em `docs/historia.md`. É só contexto.
+- **Modo história:** o jogador escolhe uma classe e luta 15 batalhas (`jogo/jornada.js`).
+  - Batalhas 1 a 7 e 8 a 14: uma contra cada classe dos dois reinos rivais. Em cada reino vêm antes as classes que a do jogador vence, e por último as que a vencem.
+  - Batalha 15: um deck misturado das outras seis classes do próprio reino, com 2 líderes. É sempre o mesmo ao tentar de novo. Nas simulações, o jogador vence cerca de 42% das vezes, contra 50% nas outras batalhas.
+  - Derrota ou empate não perde o progresso: repete a mesma batalha. O deck pode ser trocado entre batalhas.
+  - Final: quatro cenas pintadas por classe, com a guerra contra cada reino rival, a última muralha e o líder no trono (`jogo/finais.js`). Pode ser revisto.
 - **Fenômeno:** campo de família com o clima certo dá mais +3 no local ao lado que tiver ali ao menos uma carta da família.
 - **Sem vaga:** se o lado encher durante a revelação, a criatura volta para a mão. Com a mão cheia, vai para o cemitério.
 

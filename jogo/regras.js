@@ -532,6 +532,7 @@ function acerta(salvo, G, fuga) {
   if (G.pago || (!fuga && G.fim === null)) return 0;
   const v = valor(G), tinha = salvo.frag; G.pago = true; if (fuga) { G.fim = 1; G.fase = 'fim'; G.fugiu = true; }
   if (G.fim === 0) { salvo.frag += v; salvo.vit[G.cl[0]] = (salvo.vit[G.cl[0]] || 0) + 1; } else if (G.fim === 1) salvo.frag = Math.max(0, tinha - v);
+  const s = salvo.saga; if (s && G.saga === `${s.sem}-${s.i}`) { if (G.fim === 0) { s.i++; if (s.i === 15) salvo.coroas[s.cl] = 1; } else if (G.fim === 1) s.quedas++; } // modo história: só a vitória avança
   salvo.G = null; return G.mudou = Math.abs(salvo.frag - tinha);
 }
 const inteiro = (n, a = 0, b = 1e9) => Number.isInteger(n) && n >= a && n <= b, temNo = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
@@ -544,17 +545,18 @@ function partidaValida(G, terminada) { // uma partida salva só volta se cada ca
       && par(x => inteiro(x, 0, 1))(G.dobrou) && par(bool)(G.reagiu) && par(lista(x => local(x.l) && inteiro(x.uid, 1)))(G.revel) && par(lista(x => local(x.l)))(G.jogadas)
       && [LOCAIS, EXTRA].includes(G.loc.length) && G.loc.every(L => ehLocal(L.id) && bool(L.rev) && par(lista(c => carta(c) && !CARTA[c.id].magia))(L.lado) && L.lado.every(x => x.length <= VAGAS) && par(x => inteiro(x, 0, 9))(L.tranca) && par(bool)(L.usou))
       && par(J => lista(id => temNo(CARTA, id))(J.deck) && lista(carta)(J.mao) && J.mao.length <= MAO_MAX && lista(x => temNo(CARTA, x.id) && inteiro(x.b, -999, 9999))(J.cem) && inteiro(J.en, 0, 99) && inteiro(J.extra, 0, 99) && inteiro(J.mortas))(G.p)
-      && lista(h => inteiro(h.t, 0, TURNOS + 1) && [0, 1, null].includes(h.p) && txt(h.txt))(G.hist) && (G.nomeOp === undefined || txt(G.nomeOp)));
+      && lista(h => inteiro(h.t, 0, TURNOS + 1) && [0, 1, null].includes(h.p) && txt(h.txt))(G.hist) && (G.nomeOp === undefined || txt(G.nomeOp)) && (G.saga === undefined || /^\d{1,10}-\d{1,2}$/.test(G.saga)));
   } catch { return false; }
 }
 // Aceita qualquer coisa vinda do navegador e devolve um salvo utilizável. res = última partida terminada ainda na tela.
 function limpaSalvo(x) {
-  const o = x && typeof x === 'object' ? x : {}, S = { frag: inteiro(o.frag) ? o.frag : 0, vit: {}, cl: temNo(CLASSE, o.cl) ? o.cl : 'Dragões', op: PRONTOS.some(d => d.n === o.op) ? o.op : '', G: partidaValida(o.G) ? o.G : null, res: partidaValida(o.res, true) ? o.res : null, plano: [], pagas: [], sala: null, decks: {} };
+  const o = x && typeof x === 'object' ? x : {}, S = { frag: inteiro(o.frag) ? o.frag : 0, vit: {}, cl: temNo(CLASSE, o.cl) ? o.cl : 'Dragões', op: PRONTOS.some(d => d.n === o.op) ? o.op : '', G: partidaValida(o.G) ? o.G : null, res: partidaValida(o.res, true) ? o.res : null, plano: [], pagas: [], sala: null, decks: {}, saga: null, coroas: {} };
+  const j = o.saga; if (j && typeof j === 'object' && temNo(CLASSE, j.cl) && inteiro(j.sem, 1, 4294967295) && inteiro(j.i, 0, 15) && inteiro(j.quedas)) S.saga = { cl: j.cl, sem: j.sem, i: j.i, dk: ['p', 'a', 'm'].includes(j.dk) ? j.dk : 'p', quedas: j.quedas };
   if (Array.isArray(o.pagas)) S.pagas = o.pagas.filter(x => x && /^[0-9a-f]{12}$/.test(x.id) && inteiro(x.v)).map(x => ({ id: x.id, v: x.v })).slice(-30);
   const s = o.sala; if (s && typeof s === 'object' && /^\d{4}$/.test(s.cod) && /^[0-9a-f]{32}$/.test(s.ficha) && inteiro(s.em, 0, 1e14) && ['web', 'wifi', 'bt'].includes(s.via) && /^[\w.:-]{1,64}$/.test(s.ip) && inteiro(s.porta, 0, 65535)) S.sala = { via: s.via, ip: s.ip, porta: s.porta, cod: s.cod, ficha: s.ficha, em: s.em };
   if (S.G && Array.isArray(o.plano)) S.plano = planoValido(S.G, o.plano);
   for (const k of Object.keys(CLASSE)) {
-    if (o.vit && inteiro(o.vit[k], 1)) S.vit[k] = o.vit[k];
+    if (o.vit && inteiro(o.vit[k], 1)) S.vit[k] = o.vit[k]; if (o.coroas && o.coroas[k] === 1) S.coroas[k] = 1;
     const d = o.decks && o.decks[k]; if (!d || !Array.isArray(d.ids)) continue;
     const al = temNo(CLASSE, d.al) && d.al !== k ? d.al : '', R = reserva(k, al); S.decks[k] = { al, ids: [...new Set(d.ids)].filter(id => R.includes(id)) };
   }

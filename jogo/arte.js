@@ -33,6 +33,8 @@ const Arte = (() => {
     const s = document.getElementById('cen-' + n); if (!s && document.readyState === 'loading') return ''; // os cenários ainda não foram lidos
     const u = s ? blob(bytes(s.textContent)) : document.querySelector('[id^="cen-"]') ? '' : `cenarios/${n}.webp`; urls.set(n, u); return u;
   }
+  // Pintura do final do modo história. '' quando não há.
+  function cena(n) { if (urls.has(n)) return urls.get(n); const s = document.getElementById('cen-' + n); if (!s && document.readyState === 'loading') return ''; const u = s ? blob(bytes(s.textContent)) : document.querySelector('[id^="cen-"]') ? '' : `cenarios/${n}.webp`; urls.set(n, u); return u; }
   async function carrega() {
     if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
     const ar = document.getElementById('cen-arena'); document.documentElement.style.setProperty('--arena', `url("${ar ? blob(bytes(ar.textContent)) : new URL('cenarios/arena.webp', location.href)}")`); // chão da mesa
@@ -45,5 +47,5 @@ const Arte = (() => {
     for (const e of document.querySelectorAll('.arte-dado')) e.remove(); // os textos já estão guardados em pac
     const e = document.createElement('style'); e.textContent = css; document.head.append(e);
   }
-  return { mini, retrato, url, cenario, tem, imagem, pronta: carrega() };
+  return { mini, retrato, url, cenario, cena, tem, imagem, pronta: carrega() };
 })();
