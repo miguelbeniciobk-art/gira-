@@ -36,7 +36,7 @@ function poeFiguras() {
 // Escolhe colunas e tamanho para as cartas ocuparem o espaço que existir, na mesa e na mão.
 function arruma() {
   if (!$('.mesa')) return; const lug = [...app.querySelectorAll('.lugar')], L = $('.locais'); L.style.removeProperty('--hl'); L.style.setProperty('--hl', Math.max(...lug.map(e => e.offsetHeight)) + 'px');
-  const lados = [...app.querySelectorAll('.lado')], W = lados[0].clientWidth, alt = [0, 1].map(k => Math.min(...lados.filter(e => e.classList.contains('ini') == k).map(e => e.clientHeight)));
+  const lados = [...app.querySelectorAll('.lado')], W = lados[0].clientWidth, alt = [0, 1].map(k => Math.min(...lados.filter(e => e.classList.contains('ini') == k).map(e => e.clientHeight - (k ? 0 : 9))));
   for (const e of lados) { // até 2 cartas ficam grandes; de 3 em diante vale o formato que couber melhor
     const H = alt[+e.classList.contains('ini')], n = e.children.length <= 2 ? 2 : Math.max(VAGAS, e.children.length); let m = { w: 0 }; for (let c = 1; c <= 4; c++) { const w = Math.min(W / c, H / Math.ceil(n / c) / 1.2, 150); if (w > m.w + 1) m = { w, c }; } if (e.children.length === 1) m = { w: Math.min(W * .78, H / 1.2, 150, m.w * 1.45), c: 1 };
     e.style.setProperty('--w', Math.floor(m.w - 4) + 'px'); e.classList.toggle('comnome', m.w >= 84); e.classList.toggle('mini', m.w < 54); e.style.setProperty('--larg', Math.floor(m.w) * m.c + 2 + 'px');
