@@ -2,15 +2,15 @@
 const Filme = (() => {
   const frases = t => t.match(/[^.!?]+[.!?]+[”"]?\s*/g).map(x => x.trim());
   const nome = cl => CLASSE[cl].deck[13].split(',')[0].split(' ').filter(x => x.length > 2 && /^[A-ZÀ-Ú]/.test(x) && !['Rainha', 'Rei', 'Senhor', 'Colosso'].includes(x))[0] || cl;
-  const citado = f => Object.keys(CLASSE).find(k => f.includes(CLASSE[k].deck[13].split(',')[0]) || new RegExp(`(^|[^\\wÀ-ÿ])${nome(k)}([^\\wÀ-ÿ]|$)`).test(f)) || Object.keys(CLASSE).find(k => f.includes(k));
+  const citado = (f, eu) => Object.keys(CLASSE).find(k => f.includes(CLASSE[k].deck[13].split(',')[0]) || new RegExp(`(^|[^\\wÀ-ÿ])${nome(k)}([^\\wÀ-ÿ]|$)`).test(f)) || Object.keys(CLASSE).find(k => k !== eu && f.includes(k));
   // Movimentos: posição e aproximação no começo e no fim da tomada. x e y vão de -1 a 1 dentro do que sobra da imagem.
   const LARGOS = [[-.9, 0, 1.06, .7, 0, 1.12], [.8, .2, 1.3, -.2, 0, 1.12], [0, .4, 1.1, 0, -.2, 1.35], [-.6, .3, 1.35, .6, .1, 1.2]], RETRATO = [0, .3, 1.02, 0, -.5, 1.22];
   // Uma tomada por frase. A frase que cita um líder mostra a pintura dele (no máximo duas por cena); as outras mostram a guerra.
   function roteiro(cl, i) {
     const c = cenasFinais(cl)[i], F = i < 3 ? [c.t + '.', ...frases(c.txt)] : frases(c.txt), peso = F.map(f => f.length + 9), tot = peso.reduce((a, b) => a + b); let t = 0, lider = 0, n = 0; const vistos = new Set();
     const T = F.map((f, k) => {
-      const ini = t, q = k && i < 3 && lider < 2 && citado(f); t += peso[k] / tot; let im = c.im, mov = LARGOS[n % 4];
-      if (q && !vistos.has(q)) { vistos.add(q); lider++; im = '@' + q; mov = RETRATO; } else if (i === 3) { const meio = k > 0 && k < F.length - 1 && k === Math.floor(F.length / 2); im = meio ? '#' + cl : c.im; mov = meio ? LARGOS[0] : k ? [0, -.4, 1.18, 0, 0, 1] : [0, -.9, 1.7, 0, -.8, 1.3]; } else n++;
+      const ini = t, q = k && i < 3 && lider < 2 && citado(f, cl); t += peso[k] / tot; let im = c.im, mov = LARGOS[n % 4];
+      if (q && !vistos.has(q)) { vistos.add(q); lider++; im = '@' + q; mov = RETRATO; } else if (i === 3) { const meio = k > 0 && k < F.length - 1 && k === Math.floor(F.length / 2); im = meio ? '#' + cl : c.im; mov = meio ? LARGOS[0] : k ? [0, -.5, 1.22, 0, 0, 1] : [0, -.7, 1.36, 0, -.5, 1.16]; } else n++;
       return { f, ini, fim: t, im, mov };
     });
     T.at(-1).fim = 1; return { t: c.t, T, dur: Math.max(8, tot / 14) };
