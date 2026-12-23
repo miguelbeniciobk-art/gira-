@@ -1,7 +1,7 @@
 // Motor de regras, sem tela. G é JSON puro.
 const LOCAIS = 4, EXTRA = LOCAIS + 1; // locais da partida; com empate no turno 6 abre mais um e há um turno de desempate
-const TURNOS = 6, VAGAS = 4, MAO_MAX = 9, VANTAGEM = 1;
-const MANA_EXTRA = 2, COMPRA = 1; // mana do turno = turno + MANA_EXTRA; cartas compradas por turno
+const INICIAL = 4, TURNOS = 6, VAGAS = 5, MAO_MAX = 9, VANTAGEM = 1;
+const MANA_EXTRA = 2, COMPRA = 2; // mana do turno = turno + MANA_EXTRA; cartas compradas por turno
 const CLASSE = {}, CARTA = {};
 const plural = s => s.replace(/^\S+/, w => w.endsWith('m') ? w.slice(0, -1) + 'ns' : w + 's'); // Filhote de Víbora -> Filhotes de Víbora
 const ESPECIAIS = { // efeito -> texto; n é o número do efeito
@@ -83,6 +83,7 @@ for (const n in CLIMAS) CARTA[n].sim = 2;
 // Combos de reino valendo no local L para o lado p: índices de COMBOS. mais = carta que ainda vai entrar.
 const PEDE = COMBOS.map(c => c.s.reduce((m, i) => m | 1 << i, 0));
 function combosDe(L, p, mais) {
+  if (!COMBOS_LIGADOS) return [];
   const m = [0, 0, 0], g = L.mag ? L.mag[p] : 0, poe = c => { const d = CARTA[c.id]; if (d.rn !== undefined) m[d.rn] |= 1 << d.sim; };
   for (const c of L.lado[p]) poe(c); if (mais) poe(mais); const R = []; for (let i = 0; i < 3; i++) { if (g >> i & 1) m[i] |= 4; if ((m[i] & PEDE[i]) === PEDE[i]) R.push(i); } return R;
 }
@@ -147,7 +148,7 @@ const fenomeno = (G, L) => { const f = L.rev ? famDe(L.id) : -1; return f >= 0 &
 function total(G, l, p) {
   const L = G.loc[l], M = L.lado[p]; let n = M.reduce((s, c) => s + forca(G, l, p, c), 0);
   if (vence(G.cl[p], G.cl[1 - p])) n += VANTAGEM;
-  if (tr(G, p, 'Humanos') && M.length >= 4) n += 3;
+  if (tr(G, p, 'Humanos') && M.length >= VAGAS) n += 3;
   if (tr(G, p, 'Elementais') && G.clima && M.length) n++;
   if (L.rev && L.id === 'Trono Vazio' && M.length > L.lado[1 - p].length) n += 3;
   for (const i of combosDe(L, p)) { const c = COMBOS[i]; if (c.op === 'meu') n += c.v; if (c.op === 'cada') n += Math.min(c.v, M.filter(x => CARTA[x.id].rn === i).length); }
@@ -460,7 +461,7 @@ function novaPartida(a, b, seed, da = CLASSE[a].deck, db = CLASSE[b].deck) {
   const w = embaralha(G, Object.keys(CLIMAS)); G.prev = [w[0], w[1]];
   G.loc = embaralha(G, Object.keys(CAMPOS)).slice(0, LOCAIS).map(novoLocal);
   for (const d of [da, db]) G.p.push({ deck: embaralha(G, [...d]), mao: [], en: 0, extra: 0, cem: [], mortas: 0 });
-  compra(G, 0, 3); compra(G, 1, 3); inicio(G); return G;
+  compra(G, 0, INICIAL - COMPRA); compra(G, 1, INICIAL - COMPRA); inicio(G); return G;
 }
 
 /* ---------- oponente ---------- */

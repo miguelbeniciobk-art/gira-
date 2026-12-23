@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.linhagens" android:versionCode="8" android:versionName="2.2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.linhagens" android:versionCode="9" android:versionName="2.3">
   <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="36" />
   <!-- Wi-Fi e IP -->
   <uses-permission android:name="android.permission.INTERNET" />

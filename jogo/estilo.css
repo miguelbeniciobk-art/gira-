@@ -252,3 +252,6 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 .psb{display:flex;gap:10px;align-items:center}.psb .sb{flex:none;margin-left:2px}.csimb{flex-wrap:wrap;gap:8px 14px}.nq{white-space:nowrap}.nq .sb{margin-right:7px}dialog li>.sb{margin:2px 5px}.lista .sb{width:18px;height:18px;margin:0 6px 0 2px}.lcb{padding-left:0;list-style:none}.lcb .sb{margin-right:5px}
 .cbz{position:absolute;left:2px;right:2px;z-index:3;display:flex;justify-content:space-between;pointer-events:none;animation:surge .3s}.cbz .sb{width:17px;height:17px}.cbz.a{top:-8px}.cbz.b{bottom:-8px}
 .mao .comb:not(.sel1){animation:chama 1.6s ease-in-out infinite}@keyframes chama{0%,100%{box-shadow:0 0 0 2px #4fd8c0,0 0 6px #4fd8c0}50%{box-shadow:0 0 0 3px #8ffbe6,0 0 20px #4fd8c0}}.info .cb{color:#6fe6d0}
+/* mesa cheia: nunca cresce além da tela; nas cartas pequenas o símbolo sai para não tapar o personagem */
+@media(min-width:1040px) and (min-height:560px){.mesa{grid-template-rows:minmax(0,1fr)}.jogo{min-height:0}}
+.mini .peca>.sb{display:none}
