@@ -9,12 +9,12 @@ const FALAS = { // o que o líder diz antes da batalha
   Elementais: 'Somos quatro inimigos que fizeram as pazes por sua causa. Sinta-se honrado.', Híbridos: 'Tenho um pouco do seu sangue. Vamos ver qual metade é a mais forte.', Alienígenas: 'Anotação final: a espécie local resiste. Corrigir.',
 };
 const BATALHAS = 15;
-// Reino misturado: LIDERES líderes, um combo com a sua criatura e as outras criaturas tiradas sempre da classe que tem menos cartas no deck.
+// Reino misturado: LIDERES líderes e as outras criaturas tiradas sempre da classe que tem menos cartas no deck.
 // De cada custo ficam as de maior força entre algumas sorteadas: é a última batalha, tem de ser a mais difícil. Depois, 4 magias, o clima e o terreno do líder.
-const LIDERES = 2, ESCOLHA = 4;
+const LIDERES = 2, ESCOLHA = 3;
 function deckReino(classes, sem) {
   const S = { seed: sem >>> 0 }, tira = L => L.splice(sorte(S, L.length), 1)[0], T = Object.values(CARTA).filter(c => classes.includes(c.cl) && !c.ficha && !['clima', 'campo'].includes(c.ty)), cl = classes[sorte(S, classes.length)];
-  const cb = tira(T.filter(c => c.ty === 'combo')), ids = [cb.n, cb.req], outros = classes.filter(k => k !== cl); for (const k of [cl, ...Array.from({ length: LIDERES - 1 }, () => tira(outros))]) { const n = CLASSE[k].deck[13]; if (!ids.includes(n)) ids.push(n); }
+  const ids = [], outros = classes.filter(k => k !== cl); for (const k of [cl, ...Array.from({ length: LIDERES - 1 }, () => tira(outros))]) { const n = CLASSE[k].deck[13]; if (!ids.includes(n)) ids.push(n); }
   const falta = [3, 4, 3, 2, 1, 1], conta = k => ids.filter(n => CARTA[n].cl === k && !CARTA[n].magia).length, criaturas = () => ids.filter(n => !CARTA[n].magia).length; for (const n of ids) if (!CARTA[n].magia) falta[CARTA[n].cost - 1]--;
   const poe = c => { const L = T.filter(x => !x.magia && x.cost === c && !ids.includes(x.n)), menor = Math.min(...L.map(x => conta(x.cl))), Q = L.filter(x => conta(x.cl) === menor), V = Array.from({ length: Math.min(ESCOLHA, Q.length) }, () => tira(Q)); ids.push(V.sort((a, b) => b.p - a.p)[0].n); };
   for (const c of [4, 3, 2, 5, 1]) while (falta[c - 1]-- > 0 && criaturas() < 14) poe(c); while (criaturas() < 14) poe(2);

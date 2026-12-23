@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), R = require('./carrega.js');
 // Motor da cena de duelo. Vazio: o jogo segue só com a mesa.
 const DUELO = ['lib/three.min.js', 'boneco3d.js', 'duelo3d.js'];
-const scripts = ['arte/indice.js', 'dados.js', 'novas.js', 'regras.js', 'fichas.js', 'lendas.js', 'historia.js', 'jornada.js', 'finais.js', 'filme.js', 'arte.js', 'moldura.js', 'carta3d.js', ...DUELO, 'som.js', 'cena.js', 'nativo.js', 'rede.js', 'tela.js'].filter(f => fs.existsSync(path.join(R.dir, f))), TIPO = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+const scripts = ['arte/indice.js', 'dados.js', 'novas.js', 'simbolos.js', 'regras.js', 'fichas.js', 'lendas.js', 'historia.js', 'jornada.js', 'finais.js', 'filme.js', 'arte.js', 'moldura.js', 'carta3d.js', ...DUELO, 'som.js', 'cena.js', 'nativo.js', 'rede.js', 'tela.js'].filter(f => fs.existsSync(path.join(R.dir, f))), TIPO = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
 const dado = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(f).toString('base64')}`;
 const fontes = R.le('fontes/fontes.css').replace(/url\(([\w-]+\.woff2)\)/g, (_, f) => `url(${dado(path.join(R.dir, 'fontes', f), 'font/woff2')})`);
 // Folhas e pacotes de arte vão como texto em base64, depois dos scripts: o jogo já aparece enquanto o resto chega.
@@ -29,7 +29,7 @@ const V = n => Object.keys(R.CLASSE).filter(x => R.vence(n, x)).join(', ');
 let md = '# O Reino da Conquista – todas as cartas\n\nGerado por `jogo/ferramentas/gerar.js` a partir de `jogo/dados.js`. Não edite à mão.\n';
 md += '\n## Palavras-chave\n\n' + Object.entries(R.CHAVES).map(([k, v]) => `- **${k}:** ${v}`).join('\n') + '\n';
 for (const k of Object.values(R.CLASSE)) md += `\n## ${k.i + 1}. ${k.n}\n\n${k.estilo}. Família ${R.FAMILIAS[k.f].n}. Clima bom: ${k.fav}. Clima ruim: ${k.hos}.\n\n**${k.traco}:** ${k.tt}\n\n**Vence:** ${V(k.n)}\n\n| Carta | Tipo | Custo | Força | Texto |\n|---|---|---|---|---|\n` +
-  k.todas.map(id => { const c = R.CARTA[id]; return `| ${id} | ${m(c.ty)}${k.novas.includes(id) ? ' (extra)' : ''} | ${c.cost} | ${c.magia ? '–' : c.p} | ${c.req ? `Precisa de ${c.req} em jogo. ` : ''}${c.txt || 'Sem efeito, só força.'} |`; }).join('\n') + '\n';
+  k.todas.map(id => { const c = R.CARTA[id]; return `| ${id} | ${m(c.ty)}${c.sim === undefined ? '' : ', ' + R.SIMBOLOS[c.sim].n}${k.novas.includes(id) ? ' (extra)' : ''} | ${c.cost} | ${c.magia ? '–' : c.p} | ${c.txt || 'Sem efeito, só força.'} |`; }).join('\n') + '\n';
 md += '\n## Locais\n\n| Local | Efeito |\n|---|---|\n' + Object.entries(R.CAMPOS).map(([n, t]) => { const f = R.FAMILIAS.find(f => f.campo === n); return `| ${n} | ${t}${f ? ` Família ${f.n}: +1 por carta. Com ${f.clima}, vira ${f.fen}: mais +3 no local para quem tiver uma carta da família ali.` : ''} |`; }).join('\n') + '\n';
 md += '\n## Terrenos de classe\n\nCada deck traz o terreno da própria classe. Ele entra no lugar de um local.\n\n| Classe | Terreno | Efeito |\n|---|---|---|\n' + Object.entries(R.TERRENO).map(([n, t]) => `| ${t.cl} | ${n} | ${t.txt} |`).join('\n') + '\n';
 md += '\n## Decks mistos\n' + R.ARQUETIPOS.map(a => `\n**${a.n}** (${a.cl} e ${a.al}). ${a.d}\n\n${a.deck.join(', ')}.\n`).join('');

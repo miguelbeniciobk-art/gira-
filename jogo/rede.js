@@ -13,7 +13,7 @@ const Rede = (() => {
     return {
       id: G.id, fase: G.fase, turno: G.turno, cl: lados(G.cl), clima: G.clima, prev: [G.prev[0], G.turno < 3 ? G.prev[0] : G.prev[1]], dobrou: lados(G.dobrou), reagiu: [G.reagiu[p], false],
       revel: lados(G.revel).map(v => v.map(x => ({ l: x.l, uid: x.uid }))),
-      loc: G.loc.map(L => ({ id: L.rev ? L.id : 'Ruínas Silenciosas', rev: L.rev, lado: lados(L.lado).map((v, i) => v.map(x => carta(x, !i))), tranca: lados(L.tranca), usou: lados(L.usou) })), p: [J(p), J(q)],
+      loc: G.loc.map(L => ({ id: L.rev ? L.id : 'Ruínas Silenciosas', rev: L.rev, lado: lados(L.lado).map((v, i) => v.map(x => carta(x, !i))), tranca: lados(L.tranca), usou: lados(L.usou), mag: lados(L.mag || [0, 0]) })), p: [J(p), J(q)],
       fim: G.fim === null || G.fim === 2 ? G.fim : G.fim === p ? 0 : 1, fugiu: G.quemFugiu === undefined ? null : G.quemFugiu === p ? 0 : 1, nula: !!G.nula,
     };
   }
@@ -29,7 +29,7 @@ const Rede = (() => {
       const c = x => ({ uid: x.uid, id: x.id, b: x.b, m: x.m, c: x.c, esc: x.esc }), r = v => v.map(x => ({ l: x.l, uid: x.uid }));
       const G = {
         v: 3, seed: 1, uid: 900000000, hist, fase: V.fase === 'fim' ? 'acao' : V.fase, turno: V.turno, cl: [...V.cl], clima: V.clima, prev: [...V.prev], dobrou: [...V.dobrou], reagiu: [...V.reagiu], revel: V.revel.map(r), jogadas: [[], []], aposta: 1, fim: null,
-        loc: V.loc.map(L => ({ id: L.id, rev: L.rev, lado: L.lado.map(v => v.map(c)), tranca: [...L.tranca], usou: [...L.usou] })),
+        loc: V.loc.map(L => ({ id: L.id, rev: L.rev, lado: L.lado.map(v => v.map(c)), tranca: [...L.tranca], usou: [...L.usou], mag: [...(L.mag || [0, 0])] })),
         p: V.p.map((j, i) => ({ deck: Array(j.deck).fill('Broto'), mao: i ? Array.from({ length: j.mao }, cega) : mao.map(c), en: j.en, extra: j.extra, cem: j.cem.map(x => ({ id: x.id, b: x.b })), mortas: j.mortas })),
       };
       if (hist.length > 600 || hist.some(h => h.txt.length > 200) || !partidaValida(G)) return null;

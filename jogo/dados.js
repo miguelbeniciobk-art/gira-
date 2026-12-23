@@ -1,5 +1,5 @@
-// As 21 classes. Cada deck tem 21 cartas: 14 criaturas, 1 feitiço, 2 reações, 2 combos, 1 clima e 1 terreno.
-// Linha de carta: nome|custo|força|efeitos  (força "-" = feitiço, "r" = reação; 5º item = criatura exigida pelo combo)
+// As 21 classes. Cada deck tem 21 cartas: 14 criaturas, 3 feitiços, 2 reações, 1 clima e 1 terreno.
+// Linha de carta: nome|custo|força|efeitos  (força "-" = feitiço, "r" = reação; 5º item = criatura que melhor combina com o feitiço; só orienta o segundo deck, não é exigência)
 // Efeitos: "R" ao revelar, "C" contínuo, "F" fim de turno, "D" ao ser destruída, "K" palavra-chave. O texto da carta é gerado a partir do código em regras.js.
 const FAMILIAS = [
   { n: 'Raiz', campo: 'Floresta Ancestral', clima: 'Névoa', fen: 'Labirinto Verde', cor: ['#2f7d3b', '#a8d65c'] },
@@ -35,11 +35,11 @@ const CAMPOS = {
   'Abrigo de Pedra': 'Cartas aqui não podem ser destruídas e ignoram todo efeito de clima.',
   'Ponte Quebrada': 'Só cabem 2 cartas por lado. As que já estavam aqui ficam.',
 };
-// Terreno de cada classe, a 21ª carta do deck. Toda carta da classe tem +1 ali; o efeito extra só vale para o lado que tiver ao menos uma carta da classe.
+// Terreno de cada classe, a 21ª carta do deck. No deck da classe, toda carta tem +1 ali; em outro deck, só as da classe. O efeito extra só vale para o lado que tiver ao menos uma dessas cartas.
 // classe: [nome, efeito, número, texto do efeito, texto curto para a mesa]. O efeito é aplicado em regras.js (forca, total, fimTurno, revela, destroi).
 const TERRENOS = {
   Elfos: ['Cidade de Prata', 'fereForte', 1, 'No fim do turno, a carta inimiga mais forte aqui perde 1.', 'Fim do turno: inimiga mais forte -1.'],
-  Fadas: ['Jardim Encantado', 'magia', 3, 'Quando você usa um feitiço, combo ou reação aqui, sua carta mais fraca aqui recebe +3.', 'Usou magia aqui: a mais fraca ganha +3.'],
+  Fadas: ['Jardim Encantado', 'magia', 3, 'Quando você usa um feitiço ou reação aqui, sua carta mais fraca aqui recebe +3.', 'Usou magia aqui: a mais fraca ganha +3.'],
   Silvanos: ['Bosque Sagrado', 'cresce', 1, 'No fim do turno, sua carta mais fraca aqui recebe +1.', 'Fim do turno: a mais fraca ganha +1.'],
   Tritões: ['Palácio de Coral', 'clima', 2, 'Seu lado vale +2 enquanto houver um clima ativo.', 'Com clima ativo: +2.'],
   Krakens: ['Cemitério de Navios', 'pesado', 5, 'Suas cartas de custo 5 ou mais têm +2 a mais aqui.', 'Custo 5 ou mais: +2 a mais.'],

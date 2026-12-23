@@ -54,19 +54,19 @@ function textoDe(ef, ficha, magia) {
     return `Ao ser destruída, ${AO_CAIR[e.op](e.n, ficha)}.`;
   }).join(' ');
 }
-// Segundo deck da classe: as 8 extras no lugar do feitiço, de 1 reação, de 1 combo e de 5 criaturas de custo parecido. Lendária e criaturas de combo ficam.
+// Segundo deck da classe: as 8 extras no lugar de 2 feitiços, de 1 reação e de 5 criaturas de custo parecido. A lendária e as criaturas que combinam melhor com os feitiços (campo par) ficam.
 function segundoDeck(K) {
-  const D = [...K.deck], C = D.slice(0, 14), tira = id => D.splice(D.indexOf(id), 1), de = t => D.filter(id => CARTA[id]?.ty === t), sai = de('combo')[0];
-  const nova = K.novas.find(id => CARTA[id].ty === 'combo'), fixas = [C[13], CARTA[de('combo')[1]].req, CARTA[nova].req];
-  tira(de('feitiço')[0]); tira(de('reação')[1]); tira(sai);
+  const D = [...K.deck], C = D.slice(0, 14), tira = id => D.splice(D.indexOf(id), 1), de = t => D.filter(id => CARTA[id]?.ty === t), P = D.filter(id => CARTA[id]?.par);
+  const nova = K.novas.find(id => CARTA[id].par), fixas = [C[13], CARTA[P[1]].par, CARTA[nova].par];
+  tira(de('feitiço').find(id => !CARTA[id].par)); tira(de('reação')[1]); tira(P[0]);
   for (const id of K.novas.slice(0, 5)) { const L = C.filter(x => D.includes(x) && !fixas.includes(x)), d = x => Math.abs(CARTA[x].cost - CARTA[id].cost) + (CARTA[x].ef.length ? .5 : 0); tira(L.reduce((a, x) => d(x) < d(a) ? x : a)); }
   return [...K.novas, ...D];
 }
 DECKS.forEach((d, i) => {
   const [cab, ...extra] = NOVAS[d.n].split('\n'), [altN, altD] = cab.split('|'), K = CLASSE[d.n] = { ...d, i, pos: i % 3, deck: [], novas: extra.map(l => l.split('|')[0]), altN, altD }; delete K.c;
   [...d.c.trim().split('\n'), ...extra].forEach((l, j) => {
-    const [n, cost, p, cod, req] = l.split('|'), magia = p === '-' || p === 'r', ef = lerEfeitos(cod);
-    CARTA[n] = { n, cl: d.n, cost: +cost, p: magia ? 0 : +p, magia, ty: req ? 'combo' : p === 'r' ? 'reação' : magia ? 'feitiço' : j === 13 ? 'lendária' : 'criatura', req, ef, kw: ef.filter(e => e.q === 'K').map(e => e.op), txt: textoDe(ef, d.ficha, magia).replace(/((?:recebe[m]?|perde[m]?|t[eê]m|Tem|ganha[m]?) [+-]?\d+)(?! de)/g, '$1 de força') };
+    const [n, cost, p, cod, par] = l.split('|'), magia = p === '-' || p === 'r', ef = lerEfeitos(cod);
+    CARTA[n] = { n, cl: d.n, cost: +cost, p: magia ? 0 : +p, magia, ty: p === 'r' ? 'reação' : magia ? 'feitiço' : j === 13 ? 'lendária' : 'criatura', par, ef, kw: ef.filter(e => e.q === 'K').map(e => e.op), txt: textoDe(ef, d.ficha, magia).replace(/((?:recebe[m]?|perde[m]?|t[eê]m|Tem|ganha[m]?) [+-]?\d+)(?! de)/g, '$1 de força') };
     if (j < 19) K.deck.push(n);
   });
   CARTA[d.ficha] = { n: d.ficha, cl: d.n, cost: 1, p: 1, ef: [], kw: [], ty: 'criatura', ficha: true, txt: '' };
@@ -76,7 +76,16 @@ for (const n in CLIMAS) CARTA[n] = { n, ty: 'clima', cost: 1, p: 0, magia: true,
 FAMILIAS.forEach((f, i) => { CARTA[f.campo] = { n: f.campo, ty: 'campo', fam: i, cost: 2, p: 0, magia: true, ef: [], kw: [], txt: `Transforma este local. Família ${f.n}: +1 por carta. ${CAMPOS[f.campo]}` }; });
 
 const TERRENO = {}; // nome do terreno -> { cl, op, n, txt, curto }
-for (const cl in TERRENOS) { const [n, op, v, txt, curto] = TERRENOS[cl]; TERRENO[n] = { cl, op, n: v, txt: `Cartas da classe ${cl} têm +1 aqui. ${txt} O efeito só vale para quem tiver uma carta da classe aqui.`, curto }; CARTA[n] = { n, cl, ty: 'campo', cost: 2, p: 0, magia: true, ef: [], kw: [], txt: `Transforma este local. ${TERRENO[n].txt}` }; }
+for (const cl in TERRENOS) { const [n, op, v, txt, curto] = TERRENOS[cl]; TERRENO[n] = { cl, op, n: v, txt: `No deck ${cl}, qualquer carta sua tem +1 aqui; em outro deck, só as da classe ${cl}. ${txt} O efeito só vale para quem tiver uma dessas cartas aqui.`, curto }; CARTA[n] = { n, cl, ty: 'campo', cost: 2, p: 0, magia: true, ef: [], kw: [], txt: `Transforma este local. ${TERRENO[n].txt}` }; }
+// Símbolo e reino de cada carta (simbolos.js).
+for (const cl in SIMB) { const rn = COMBOS.findIndex(c => c.classes.includes(cl)), L = SIMB[cl].replace(' ', ''), K = CLASSE[cl]; [...K.deck.slice(0, 14), ...K.novas.slice(0, 5)].forEach((id, i) => { CARTA[id].sim = SIMBOLOS.findIndex(s => s.l === L[i]); }); for (const id of K.todas) { const d = CARTA[id]; if (!d.cl || d.ty === 'campo') continue; d.rn = rn; if (d.magia) d.sim = 2; } }
+for (const n in CLIMAS) CARTA[n].sim = 2;
+// Combos de reino valendo no local L para o lado p: índices de COMBOS. mais = carta que ainda vai entrar.
+const PEDE = COMBOS.map(c => c.s.reduce((m, i) => m | 1 << i, 0));
+function combosDe(L, p, mais) {
+  const m = [0, 0, 0], g = L.mag ? L.mag[p] : 0, poe = c => { const d = CARTA[c.id]; if (d.rn !== undefined) m[d.rn] |= 1 << d.sim; };
+  for (const c of L.lado[p]) poe(c); if (mais) poe(mais); const R = []; for (let i = 0; i < 3; i++) { if (g >> i & 1) m[i] |= 4; if ((m[i] & PEDE[i]) === PEDE[i]) R.push(i); } return R;
+}
 const ehLocal = id => Object.hasOwn(CAMPOS, id) || Object.hasOwn(TERRENO, id);
 
 // Cartas que um deck pode usar: as da classe principal, as da aliada e o campo da família de cada uma.
@@ -97,10 +106,11 @@ const famDe = n => FAMILIAS.findIndex(f => f.campo === n);
 function sorte(G, n) { G.seed = (Math.imul(G.seed, 1664525) + 1013904223) >>> 0; return Math.floor(G.seed / 4294967296 * n); }
 const vagas = L => L.rev && L.id === 'Ponte Quebrada' ? 2 : VAGAS;
 const abrigada = L => L.rev && L.id === 'Abrigo de Pedra'; // cartas aqui ignoram todo efeito de clima e não são destruídas
-// A família é a da classe da própria carta. No deck dos Híbridos, toda carta é nativa.
-const nativa = (G, p, c, f) => CLASSE[CARTA[c.id].cl].f === f || tr(G, p, 'Híbridos');
+// O terreno e o campo de família valem para o deck inteiro de quem joga com aquela classe ou família. Em outro deck, só para as cartas dela. No deck dos Híbridos, toda carta é nativa.
+const daClasse = (G, p, c, cl) => tr(G, p, cl) || CARTA[c.id].cl === cl;
+const nativa = (G, p, c, f) => CLASSE[G.cl[p]].f === f || CLASSE[CARTA[c.id].cl].f === f || tr(G, p, 'Híbridos');
 // Terreno de classe: devolve o terreno se o efeito extra dele vale para o jogador p; op filtra o efeito.
-function dono(L, p, op) { const t = L.rev && Object.hasOwn(TERRENO, L.id) ? TERRENO[L.id] : null; return t && (!op || t.op === op) && L.lado[p].some(c => CARTA[c.id].cl === t.cl) ? t : null; }
+function dono(G, L, p, op) { const t = L.rev && Object.hasOwn(TERRENO, L.id) ? TERRENO[L.id] : null; return t && (!op || t.op === op) && L.lado[p].some(c => daClasse(G, p, c, t.cl)) ? t : null; }
 const climaCl = (cl, w) => (CLASSE[cl].fav === w ? 1 : 0) - (CLASSE[cl].hos === w ? 1 : 0);
 
 // Força de uma carta em jogo, com tudo o que está valendo agora.
@@ -110,7 +120,7 @@ function forca(G, l, p, c) {
   for (const e of d.ef) if (e.q === 'C') {
     if (e.op === 'aliado') n += e.n * (meu.length - 1); else if (e.op === 'inimigo') n += e.n * seu.length;
     else if (e.op === 'morta') n += e.n * G.p[p].mortas; else if (e.op === 'mao') n += e.n * G.p[p].mao.length;
-    else if (e.op === 'clima' && G.clima) n += e.n; else if (e.op === 'so' && meu.length === 1) n += e.n; else if (e.op === 'casa' && L.rev && (TERRENO[L.id]?.cl === d.cl || famDe(L.id) === CLASSE[d.cl].f)) n += e.n; else if (e.op === 'fichas') n += e.n * G.loc.reduce((s, x) => s + x.lado[p].filter(y => CARTA[y.id].ficha).length, 0); else if (e.op === 'cheio' && meu.length >= vagas(L)) n += e.n;
+    else if (e.op === 'clima' && G.clima) n += e.n; else if (e.op === 'so' && meu.length === 1) n += e.n; else if (e.op === 'casa' && L.rev && (TERRENO[L.id] ? daClasse(G, p, c, TERRENO[L.id].cl) : nativa(G, p, c, famDe(L.id)))) n += e.n; else if (e.op === 'fichas') n += e.n * G.loc.reduce((s, x) => s + x.lado[p].filter(y => CARTA[y.id].ficha).length, 0); else if (e.op === 'cheio' && meu.length >= vagas(L)) n += e.n;
   }
   for (let k = 0; k < G.loc.length; k++) for (const x of G.loc[k].lado[p]) if (x !== c) for (const e of CARTA[x.id].ef) if (e.q === 'C' && (k === l ? e.op === 'aqui' : e.op === 'viz')) n += e.n;
   if (!imune) for (const x of seu) for (const e of CARTA[x.id].ef) if (e.q === 'C' && e.op === 'inis') n -= e.n;
@@ -125,7 +135,7 @@ function forca(G, l, p, c) {
   if (L.rev) {
     const f = famDe(L.id);
     if (f >= 0 && nativa(G, p, c, f)) n++;
-    const t = Object.hasOwn(TERRENO, L.id) ? TERRENO[L.id] : null; if (t && d.cl === t.cl) { n++; if (t.op === 'pesado' && d.cost >= t.n) n += 2; }
+    const t = Object.hasOwn(TERRENO, L.id) ? TERRENO[L.id] : null; if (t && daClasse(G, p, c, t.cl)) { n++; if (t.op === 'pesado' && d.cost >= t.n) n += 2; }
     if (L.id === 'Fossa Abissal' && d.cost >= 5) n += 2;
     if (L.id === 'Cidadela de Ferro' && d.cost <= 2) n++;
     if (L.id === 'Savana Selvagem' && meu.length === 1) n += 3;
@@ -140,7 +150,9 @@ function total(G, l, p) {
   if (tr(G, p, 'Humanos') && M.length >= 4) n += 3;
   if (tr(G, p, 'Elementais') && G.clima && M.length) n++;
   if (L.rev && L.id === 'Trono Vazio' && M.length > L.lado[1 - p].length) n += 3;
-  const t = dono(L, p); if (t) {
+  for (const i of combosDe(L, p)) { const c = COMBOS[i]; if (c.op === 'meu') n += c.v; if (c.op === 'cada') n += Math.min(c.v, M.filter(x => CARTA[x.id].rn === i).length); }
+  for (const i of combosDe(L, 1 - p)) if (COMBOS[i].op === 'seu') n -= COMBOS[i].v;
+  const t = dono(G, L, p); if (t) {
     if (t.op === 'clima' && G.clima || t.op === 'cercado' && L.lado[1 - p].length >= 2 || t.op === 'grupo' && M.length >= 3 || t.op === 'chefe' && M.some(c => CARTA[c.id].cost >= 5) || t.op === 'mistura' && new Set(M.map(c => CARTA[c.id].cost)).size >= 2) n += t.n;
     if (t.op === 'mao' && G.p[p].mao.length >= t.n) n += 2;
     if (t.op === 'mortas') n += Math.min(t.n, 2 * G.p[p].mortas);
@@ -199,7 +211,7 @@ function noJogo(G, p, menos, sinal, clima) { // a mais forte (1) ou mais fraca (
 function destroi(G, c) {
   const o = onde(G, c); if (!o) return false; const { l, p } = o, L = G.loc[l], J = G.p[p];
   if (G.clima === 'Névoa' || abrigada(L) || protege(G, c)) return false;
-  const pacto = dono(L, p, 'pacto'); L.lado[p] = L.lado[p].filter(x => x !== c); J.mortas++; anota(G, `${c.id} é destruída.`, p);
+  const pacto = dono(G, L, p, 'pacto'); L.lado[p] = L.lado[p].filter(x => x !== c); J.mortas++; anota(G, `${c.id} é destruída.`, p);
   const d = CARTA[c.id]; let voltou = false;
   for (const e of d.ef) if (e.q === 'D') {
     if (e.op === 'dor') for (const x of L.lado[p]) da(G, p, x, e.n);
@@ -281,13 +293,11 @@ const FAZ = {
 
 /* ---------- jogadas ---------- */
 const campoEmJogo = (G, id) => G.loc.some(L => L.rev && L.id === id);
-const emJogo = (G, p, id) => G.loc.some(L => L.lado[p].some(c => c.id === id));
 // plano: [{uid,l}] já colocado neste turno. Devolve '' se a carta pode ir para o local l.
 function impede(G, p, c, l, plano = []) {
   const d = CARTA[c.id], mao = G.p[p].mao, outros = plano.filter(x => x.uid !== c.uid).map(x => ({ c: mao.find(y => y.uid === x.uid), l: x.l })).filter(x => x.c);
   if (d.ty === 'reação') return 'Reações só entram depois da revelação, se sobrar mana.';
   if (custo(G, p, c) > G.p[p].en - gasto(G, p, plano.filter(x => x.uid !== c.uid))) return 'Falta mana para esta carta.';
-  if (d.ty === 'combo' && !emJogo(G, p, d.req) && !outros.some(x => x.c.id === d.req)) return `Este combo precisa de ${d.req} em jogo.`;
   if (d.ty === 'campo' && campoEmJogo(G, d.n)) return 'Este campo já está em jogo.';
   if (l === undefined) return '';
   const L = G.loc[l];
@@ -295,22 +305,14 @@ function impede(G, p, c, l, plano = []) {
   if (!d.magia && L.lado[p].filter(x => !CARTA[x.id].ficha).length + outros.filter(x => x.l === l && !CARTA[x.c.id].magia).length >= vagas(L)) return 'Não cabe mais nenhuma carta sua aqui.';
   return '';
 }
-// Combos que dá para fazer agora: a carta de combo com a criatura dela já na mesa ou no plano, ou as duas na mão, com mana e local livre para ambas.
-function combosProntos(G, p, plano = []) {
-  const mao = G.p[p].mao.filter(x => !plano.some(y => y.uid === x.uid)), cabe = (c, pl) => G.loc.map((_, i) => i).find(l => !impede(G, p, c, l, pl));
-  return mao.filter(c => CARTA[c.id].ty === 'combo').map(c => {
-    if (cabe(c, plano) !== undefined) return [c];
-    const q = mao.find(x => x.id === CARTA[c.id].req), l = q && cabe(q, plano);
-    return l !== undefined && cabe(c, [...plano, { uid: q.uid, l }]) !== undefined ? [q, c] : null;
-  }).filter(Boolean);
-}
 function gasto(G, p, plano) {
   let n = 0;
   for (const x of plano) { const c = G.p[p].mao.find(y => y.uid === x.uid); if (c) n += custo(G, p, c); }
   return n;
 }
 function revela(G, p, c, l) {
-  const L = G.loc[l], d = CARTA[c.id], q = 1 - p;
+  const L = G.loc[l], d = CARTA[c.id], q = 1 - p, antes = combosDe(L, p);
+  if (d.magia && d.rn !== undefined) (L.mag ||= [0, 0])[p] |= 1 << d.rn; // a magia fica marcada no local para o combo do reino
   anota(G, `${d.ty === 'reação' ? 'reage com' : 'revela'} ${d.n} em ${L.rev ? L.id : `local ${l + 1}`}.`, p);
   if (d.magia && d.ty !== 'reação') G.revel[p].push({ l, uid: c.uid });
   if (d.ty === 'clima') mudaClima(G, d.n);
@@ -329,8 +331,8 @@ function revela(G, p, c, l) {
       }
       G.revel[p].push({ l, uid: c.uid });
       if (tr(G, p, 'Autômatos') && tinha) da(G, p, c, 1);
-      if (dono(L, p, 'monta')) da(G, p, c, dono(L, p, 'monta').n);
-    } else if (d.ty === 'combo' && !emJogo(G, p, d.req)) return; // a criatura do combo saiu de jogo antes
+      if (dono(G, L, p, 'monta')) da(G, p, c, dono(G, L, p, 'monta').n);
+    }
     const vezes = L.rev && L.id === 'Torre dos Ecos' ? 2 : 1;
     for (let v = 0; v < vezes; v++) for (const e of d.ef) if (e.q === 'R') {
       if (e.se === 'perde' && total(G, l, p) >= total(G, l, q)) continue;
@@ -339,9 +341,10 @@ function revela(G, p, c, l) {
       if (e.se === 'tarde' && G.turno < 5 || e.se === 'so' && L.lado[p].length > 1) continue;
       FAZ[e.op](G, l, p, c, e.n);
     }
-    if (d.magia) { const t = dono(L, p, 'magia'); if (t) da(G, p, pior(G, l, p, L.lado[p]), t.n); }
+    if (d.magia) { const t = dono(G, L, p, 'magia'); if (t) da(G, p, pior(G, l, p, L.lado[p]), t.n); }
     if (tr(G, p, 'Dragões') && d.cost >= 4) tiraF(G, p, pior(G, l, q, L.lado[q]), 2);
   }
+  for (const i of combosDe(L, p)) if (!antes.includes(i)) anota(G, `Combo! ${COMBOS[i].n}: ${txtCombo(COMBOS[i])}.`, p);
   if (d.ty !== 'reação' && L.rev && L.id === 'Cratera Estelar' && !L.usou[p]) { L.usou[p] = true; compra(G, p, 1); }
 }
 /* O turno tem três etapas, para a tela poder perguntar no meio:
@@ -411,7 +414,7 @@ function fimTurno(G) {
     if (L.id === 'Floresta Ancestral') for (const p of [0, 1]) da(G, p, pior(G, l, p, L.lado[p]), 1);
     if (L.id === 'Vulcão Desperto' && G.turno === 5) for (const p of [0, 1]) { const x = pior(G, l, p, L.lado[p]); if (x) destroi(G, x); }
     for (const p of [0, 1]) {
-      const t = dono(L, p); if (!t) continue; const M = L.lado[p], I = L.lado[1 - p];
+      const t = dono(G, L, p); if (!t) continue; const M = L.lado[p], I = L.lado[1 - p];
       if (t.op === 'cresce') da(G, p, pior(G, l, p, M), t.n);
       if (t.op === 'forja' && G.turno % 2 === 0 || t.op === 'caca' && total(G, l, p) < total(G, l, 1 - p)) da(G, p, melhor(G, l, p, M), t.n);
       if (t.op === 'fereForte') tiraF(G, p, melhor(G, l, 1 - p, I), t.n);
@@ -449,7 +452,7 @@ function inicio(G) {
   }
 }
 function embaralha(G, D) { for (let i = D.length - 1; i > 0; i--) { const j = sorte(G, i + 1); [D[i], D[j]] = [D[j], D[i]]; } return D; }
-const novoLocal = id => ({ id, rev: false, lado: [[], []], tranca: [0, 0], usou: [false, false] });
+const novoLocal = id => ({ id, rev: false, lado: [[], []], tranca: [0, 0], usou: [false, false], mag: [0, 0] });
 // da e db são os decks (listas de 21 nomes); sem eles, vale o deck padrão da classe.
 function novaPartida(a, b, seed, da = CLASSE[a].deck, db = CLASSE[b].deck) {
   const G = { v: 3, hist: [], seed: seed >>> 0, uid: 1, turno: 0, cl: [a, b], clima: null, prev: [], loc: [], p: [], jogadas: [[], []], fim: null, aposta: 1, dobrou: [0, 0] };
@@ -513,14 +516,14 @@ function turnoIA(G, amostras) { revelar(G, [planoIA(G, 0, amostras), planoIA(G, 
 // Todos os decks que o jogo sorteia: os 2 arquétipos e 2 por classe.
 const PRONTOS = [...ARQUETIPOS.map(a => ({ n: a.n, cl: a.cl, al: a.al, deck: a.deck, d: a.d })), ...Object.values(CLASSE).map(k => ({ n: k.n, cl: k.n, al: '', deck: k.deck, d: k.estilo })), ...Object.values(CLASSE).map(k => ({ n: `${k.n}: ${k.altN}`, cl: k.n, al: '', deck: k.alt, d: k.altD }))];
 function sorteiaDeck(menos, rnd = Math.random) { const L = PRONTOS.filter(o => o.n !== menos); return L[Math.floor(rnd() * L.length)]; }
-// Deck com cartas de todas as classes: 14 criaturas em curva, 5 magias (uma delas um combo com a sua criatura), 1 clima e 1 campo.
+// Deck com cartas de todas as classes: 14 criaturas em curva, 5 magias, 1 clima e o terreno do líder, que vale para o deck todo.
 // A classe sorteada como líder dá o traço, a vantagem e o clima bom.
 function deckMisto(rnd = Math.random) {
   const tira = L => L.splice(Math.floor(rnd() * L.length), 1)[0], cl = tira(Object.keys(CLASSE)), T = Object.values(CARTA).filter(c => c.cl && !c.ficha && c.ty !== 'campo');
-  const cb = tira(T.filter(c => c.ty === 'combo')), ids = [cb.n, cb.req], falta = [4, 3, 3, 2, 1, 1], q = CARTA[cb.req]; falta[q.cost - 1]--;
+  const ids = [], falta = [4, 3, 3, 2, 1, 1];
   falta.forEach((n, i) => { const L = T.filter(c => !c.magia && c.cost === i + 1 && !ids.includes(c.n)); while (n-- > 0) ids.push(tira(L).n); });
-  const M = T.filter(c => c.ty === 'feitiço' || c.ty === 'reação'); while (ids.length < 19) ids.push(tira(M).n);
-  const campos = FAMILIAS.map(f => f.campo); return { n: 'Misturado', cl, deck: [...ids, CLASSE[cl].fav, tira(campos)], d: 'Cartas de todas as classes, sorteadas', misto: true };
+  const M = T.filter(c => c.magia); while (ids.length < 19) ids.push(tira(M).n);
+  return { n: 'Misturado', cl, deck: [...ids, CLASSE[cl].fav, TERRENOS[cl][0]], d: 'Cartas de todas as classes, sorteadas', misto: true };
 }
 function sorteiaDois(rnd = Math.random) { const a = sorteiaDeck(null, rnd); return [a, sorteiaDeck(a.n, rnd)]; }
 
@@ -543,7 +546,7 @@ function partidaValida(G, terminada) { // uma partida salva só volta se cada ca
     return !!(G.v === 3 && (terminada ? inteiro(G.fim, 0, 2) && G.fase === 'fim' && G.pago === true && inteiro(G.mudou) : G.fim === null && !G.pago && ['acao', 'reacao'].includes(G.fase))
       && inteiro(G.turno, 1, G.loc.length > LOCAIS ? TURNOS + 1 : TURNOS) && inteiro(G.seed, 0, 4294967295) && inteiro(G.uid, 1) && par(k => temNo(CLASSE, k))(G.cl) && (G.clima === null || temNo(CLIMAS, G.clima)) && par(w => temNo(CLIMAS, w))(G.prev)
       && par(x => inteiro(x, 0, 1))(G.dobrou) && par(bool)(G.reagiu) && par(lista(x => local(x.l) && inteiro(x.uid, 1)))(G.revel) && par(lista(x => local(x.l)))(G.jogadas)
-      && [LOCAIS, EXTRA].includes(G.loc.length) && G.loc.every(L => ehLocal(L.id) && bool(L.rev) && par(lista(c => carta(c) && !CARTA[c.id].magia))(L.lado) && L.lado.every(x => x.length <= VAGAS) && par(x => inteiro(x, 0, 9))(L.tranca) && par(bool)(L.usou))
+      && [LOCAIS, EXTRA].includes(G.loc.length) && G.loc.every(L => ehLocal(L.id) && bool(L.rev) && par(lista(c => carta(c) && !CARTA[c.id].magia))(L.lado) && L.lado.every(x => x.length <= VAGAS) && par(x => inteiro(x, 0, 9))(L.tranca) && par(bool)(L.usou) && (L.mag === undefined || par(x => inteiro(x, 0, 7))(L.mag)))
       && par(J => lista(id => temNo(CARTA, id))(J.deck) && lista(carta)(J.mao) && J.mao.length <= MAO_MAX && lista(x => temNo(CARTA, x.id) && inteiro(x.b, -999, 9999))(J.cem) && inteiro(J.en, 0, 99) && inteiro(J.extra, 0, 99) && inteiro(J.mortas))(G.p)
       && lista(h => inteiro(h.t, 0, TURNOS + 1) && [0, 1, null].includes(h.p) && txt(h.txt))(G.hist) && (G.nomeOp === undefined || txt(G.nomeOp)) && (G.saga === undefined || /^\d{1,10}-\d{1,2}$/.test(G.saga)));
   } catch { return false; }
@@ -562,7 +565,7 @@ function limpaSalvo(x) {
   }
   return S;
 }
-// Refaz um plano jogada a jogada e descarta o que não vale mais (combo sem criatura, sem mana, sem vaga).
+// Refaz um plano jogada a jogada e descarta o que não vale mais (sem mana, sem vaga).
 function planoValido(G, plano, p = 0) {
   const ok = []; if (G.fase !== 'acao') return ok;
   for (const x of plano) { const c = x && inteiro(x.l, 0, G.loc.length - 1) && !ok.some(y => y.uid === x.uid) && G.p[p].mao.find(y => y.uid === x.uid); if (c && !impede(G, p, c, x.l, ok)) ok.push({ uid: x.uid, l: x.l }); }

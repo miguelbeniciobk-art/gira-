@@ -22,7 +22,7 @@ Toda carta mostra custo (azul), força (laranja), nome, tipo, palavras-chave e t
 | Tipo | Regra |
 |---|---|
 | Criatura | Fica no local e soma força. Lendária é uma criatura única, de custo alto |
-| Feitiço | Faz efeito no local ao revelar e sai de jogo. Inclui os combos, que exigem uma criatura específica em jogo |
+| Feitiço | Faz efeito no local ao revelar e sai de jogo. Não exige nenhuma outra carta |
 | Clima / Campo | Feitiços que mudam o clima geral ou transformam o local |
 | Reação | Só na janela de reação, em um local onde o oponente revelou uma carta neste turno |
 
@@ -49,12 +49,14 @@ São 7 famílias de 3 classes. Cada classe tem vantagem sobre 10 e desvantagem c
 
 Dentro da família, a primeira vence a segunda, a segunda vence a terceira e a terceira vence a primeira. Cada classe tem um **traço** próprio, um clima favorável (+1 em suas cartas) e um hostil (-1).
 
-**Cada classe tem 29 cartas.** As 21 do deck padrão são 14 criaturas, 1 feitiço, 2 reações, 2 combos, 1 clima e 1 terreno da classe. As 8 extras, em `jogo/novas.js`, são 5 criaturas, 1 feitiço, 1 reação e 1 combo, e formam com o resto um segundo deck pronto, com outro estilo de jogo. O deck continua com 21. A lista completa está em `docs/cartas.md`.
+**Cada classe tem 29 cartas.** As 21 do deck padrão são 14 criaturas, 3 feitiços, 2 reações, 1 clima e 1 terreno da classe. As 8 extras, em `jogo/novas.js`, são 5 criaturas, 2 feitiços e 1 reação, e formam com o resto um segundo deck pronto, com outro estilo de jogo. O deck continua com 21. A lista completa está em `docs/cartas.md`.
 
 ## 5. Clima e locais
 - **7 climas**, cada um com um efeito geral. A previsão dos turnos 3 e 5 aparece desde o começo.
-- **14 locais:** 7 campos de família e 7 neutros. São sorteados 3 por partida, sem repetir. O campo dá +1 a cada carta da família dele. Vale a família da própria carta, inclusive as da classe aliada. Um local só age depois de revelado.
-- **21 terrenos de classe:** a 21ª carta de cada deck. Troca um local pelo terreno. Toda carta da classe tem +1 ali, de quem quer que seja, e um efeito extra vale só para o lado que tiver uma carta da classe no local. Lista em `docs/cartas.md`. O campo da família continua disponível no construtor.
+- **14 locais:** 7 campos de família e 7 neutros. São sorteados 3 por partida, sem repetir. O campo dá +1 a todas as cartas de quem joga com uma classe da família dele. Em outros decks, só às cartas da família. Um local só age depois de revelado.
+- **Símbolos:** toda carta tem um, igual em todos os decks: Guerreiro (ataque), Guardião (defesa) ou Magia. Feitiço, reação e clima são Magia. Todo deck pronto tem ao menos 3 de cada. A lista está em `jogo/simbolos.js`.
+- **Combos de reino:** cartas do mesmo reino com os dois símbolos pedidos, no mesmo local e do mesmo lado, mesmo de classes diferentes. Feitiço ou reação usado no local deixa Magia ali até o fim. Aurora: Guerreiro e Guardião, seu lado +3. Abismo: Guerreiro e Magia, lado inimigo -2. Bravio: Guardião e Magia, +1 por criatura do reino ali, até +2.
+- **21 terrenos de classe:** a 21ª carta de cada deck. Troca um local pelo terreno. No deck da classe, qualquer carta tem +1 ali, mesmo de outra classe; em outro deck, só as da classe. Um efeito extra vale só para o lado que tiver uma dessas cartas no local. O deck misturado leva o terreno do líder. Lista em `docs/cartas.md`. O campo da família continua disponível no construtor.
 - **Campo de batalha:** cada local e cada terreno tem paisagem e chão próprios, na mesa e no duelo em 3D.
 - **História:** 3 reinos com 7 classes cada, em `docs/historia.md`. É só contexto.
 - **Modo história:** o jogador escolhe uma classe e luta 15 batalhas (`jogo/jornada.js`).
@@ -62,7 +64,7 @@ Dentro da família, a primeira vence a segunda, a segunda vence a terceira e a t
   - Batalha 15: um deck misturado das outras seis classes do próprio reino, com 2 líderes. É sempre o mesmo ao tentar de novo. Nas simulações, o jogador vence cerca de 42% das vezes, contra 50% nas outras batalhas.
   - Derrota ou empate não perde o progresso: repete a mesma batalha. O deck pode ser trocado entre batalhas.
   - Final: quatro cenas pintadas por classe, com a guerra contra cada reino rival, a última muralha e o líder no trono (`jogo/finais.js`). Pode ser revisto.
-- **Fenômeno:** campo de família com o clima certo dá mais +3 no local ao lado que tiver ali ao menos uma carta da família.
+- **Fenômeno:** campo de família com o clima certo dá mais +3 no local ao lado que tiver ali ao menos uma carta que ganha o bônus do campo.
 - **Sem vaga:** se o lado encher durante a revelação, a criatura volta para a mão. Com a mão cheia, vai para o cemitério.
 
 ## 6. Modos de jogo e construtor de decks
@@ -92,7 +94,7 @@ A IA sorteia entre os 21 decks de classe e os 2 arquétipos, a menos que o jogad
 A partida vale 1 fragmento. Cada jogador pode dobrar uma vez, e o turno 6 dobra de novo. Fugir custa o valor atual da aposta, e começar outra partida com uma em andamento conta como fuga. Guardar a partida e sair não custa nada. Ninguém fica com menos de zero fragmentos.
 
 ## 8. Interface
-Modo escuro. Três colunas com força do jogador e da IA, efeito do local e turno em que ele aparece. Clique ou arraste para jogar. Quando dá para fazer um combo (criatura e carta de combo na mão ou a criatura já na mesa, com mana e local livre para tudo), as cartas brilham na mão e o painel diz quais são. Ganho de força aparece em verde e perda em vermelho. O histórico da partida fica em um painel lateral no computador e em um painel que abre por botão no celular.
+Modo escuro. Três colunas com força do jogador e da IA, efeito do local e turno em que ele aparece. Clique ou arraste para jogar. Ganho de força aparece em verde e perda em vermelho. O histórico da partida fica em um painel lateral no computador e em um painel que abre por botão no celular.
 
 **Arte:** pinturas realistas e sombrias, uma por carta, em `jogo/arte/`. `jogo/ferramentas/arte.py` converte as pinturas e os personagens que existirem e pode rodar de novo quando chegarem mais; depois rode `gerar.js`. O que falta aparece com um desenho neutro. `arte-refazer.txt` lista as recusadas. Ao abrir uma carta, na galeria ou na partida, ela aparece grande em 3D: a figura se desloca em relação ao fundo e a moldura inclina com o dedo, o mouse ou o giroscópio do celular. O giroscópio é opcional e ligado por botão.
 

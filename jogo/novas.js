@@ -1,5 +1,5 @@
-// As 8 cartas extras de cada classe: 5 criaturas, 1 feitiço, 1 reação e 1 combo. O deck continua com 21; estas ampliam a escolha.
-// Primeira linha: nome do segundo deck da classe | como ele joga. Demais: nome|custo|força|efeitos|criatura do combo|altura/peso/v|história.
+// As 8 cartas extras de cada classe: 5 criaturas, 2 feitiços e 1 reação. O deck continua com 21; estas ampliam a escolha.
+// Primeira linha: nome do segundo deck da classe | como ele joga. Demais: nome|custo|força|efeitos|criatura que melhor combina com o feitiço|altura/peso/v|história.
 const NOVAS = {
 'Elfos': `Mata Fechada|Dominar os terrenos da floresta e trancar locais.
 Lince da Névoa|1|3|C casa 2||0.8/28|Some entre as árvores e só aparece quando a caça já terminou.
@@ -112,9 +112,9 @@ Avalanche|4|-|R chuva 2|Xamã da Nevasca||Começa com um sussurro.`,
 'Anjos': `Vigília Eterna|Escudos em tudo e cartas que não caem.
 Pomba da Paz|1|3|D fere 1||0.3/0.4/v|Leva a trégua no bico e uma lâmina escondida na asa.
 Escudeira Celeste|2|5|R escudo||1.8/66/v|Carrega o escudo dos outros antes do seu.
-Anjo do Silêncio|3|7|R caro 2||2/85/v|Quando ele chega, até a guerra fala baixo.
+Anjo do Silêncio|3|6|R caro 2||2/85/v|Quando ele chega, até a guerra fala baixo.
 Carruagem Solar|4|8|K Ímpeto||3/1200/v|Puxa o amanhecer quando ele se atrasa.
-Sentinela dos Portões|5|8|K Escudo;C aqui 1||3.2/260/v|Guarda os portões do céu e nunca pediu descanso.
+Sentinela dos Portões|5|7|K Escudo;C aqui 1||3.2/260/v|Guarda os portões do céu e nunca pediu descanso.
 Hino da Manhã|2|-|R aqui 1;R limpa|||Uma voz começa, e o céu inteiro continua.
 Asa Protetora|2|r|R escudos|||Penas mais duras que o aço.
 Exército da Luz|4|-|R criaL 2;R escudos|Escudeira Celeste||O horizonte clareia, e não é o sol.`,
@@ -129,10 +129,10 @@ Cláusula Oculta|2|r|R caro 2;R fereU 1|||Estava na última linha, em letras bem
 Liquidação Total|3|-|R sac 0;R chuva 2|Leiloeiro do Inferno||Tudo deve queimar.`,
 'Mortos-Vivos': `Marcha dos Ossos|Trocar cartas pequenas por força.
 Rato da Peste|1|1|D fere 2||0.25/0.5|Morreu no navio e continuou a viagem.
-Cão Esquelético|2|3|K Ímpeto||0.8/15|Ainda busca o osso. É dele mesmo.
-Boticária da Cripta|3|1|R barato 1;D compra 1||1.65/50|Cura quase tudo, menos a morte. Essa ela aproveita.
+Cão Esquelético|2|4|K Ímpeto||0.8/15|Ainda busca o osso. É dele mesmo.
+Boticária da Cripta|3|2|R barato 1;D compra 1||1.65/50|Cura quase tudo, menos a morte. Essa ela aproveita.
 Carruagem Fúnebre|4|3|R criaL 1||2.6/1400|Só faz viagens de ida, e às vezes volta.
-Dragão de Ossos|5|4|C por morta 1||15/9000/v|Caiu faz mil anos e ainda não aceitou.
+Dragão de Ossos|5|5|C por morta 1||15/9000/v|Caiu faz mil anos e ainda não aceitou.
 Velório|2|-|R sac 0;R compra 2|||Chore baixo. Eles escutam.
 Mãos da Cova|2|r|R fereU 2;R cria 1|||O chão segura quem anda distraído.
 Levantai-vos|4|-|R revive;R todos 1|Boticária da Cripta||Duas palavras, e a terra se mexe.`,
@@ -156,10 +156,10 @@ Parede de Fogo|2|r|R espinho 2|||Quem passa correndo passa em brasas.
 Fúria do Clima|4|-|R praga 1;R todos 1|Senhor dos Raios||Sol, neve, raio e vento, todos no mesmo minuto.`,
 'Gênios': `Mil e Uma Cartas|Comprar muito e baratear a mão.
 Besouro de Lápis-Lazúli|1|2|D compra 1||0.1/0.05/v|Joia de dia, mensageiro de noite.
-Guarda do Palácio|2|1|K Escudo||2/120|Jurou proteger a porta. Esqueceram de dizer qual.
-Encantador de Tapetes|3|1|R barato 1;R compra 1||1.75/72|Assobia, e a sala inteira levanta voo.
-Esfinge de Vidro|4|3|C por mao 1||3/2500|Quem erra a resposta vê o próprio reflexo para sempre.
-Gênio da Tempestade|5|4|R fere 2;R tranca||8/700/v|Passou mil anos em uma garrafa. Acumulou opiniões.
+Guarda do Palácio|2|2|K Escudo||2/120|Jurou proteger a porta. Esqueceram de dizer qual.
+Encantador de Tapetes|3|2|R barato 1;R compra 1||1.75/72|Assobia, e a sala inteira levanta voo.
+Esfinge de Vidro|4|4|C por mao 1||3/2500|Quem erra a resposta vê o próprio reflexo para sempre.
+Gênio da Tempestade|5|5|R fere 2;R tranca||8/700/v|Passou mil anos em uma garrafa. Acumulou opiniões.
 Bazar da Meia-Noite|2|-|R compra 1;R barato 1|||Vende de tudo, menos arrependimento.
 De Volta à Garrafa|3|r|R devolveU|||O desejo tinha prazo de validade.
 Tapete Mágico Real|3|-|R todos 1;R energia 1|Encantador de Tapetes||Cabem dez, se ninguém olhar para baixo.`,

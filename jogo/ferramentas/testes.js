@@ -41,21 +41,40 @@ test('terrenos: um por classe, no deck, com +1 para a classe e efeito só para q
   { const G = cena('Autômatos'); G.cl[0] = 'Humanos'; poe(G, 0, simples('Autômatos', 1, 3)); const c = R.nova(G, VAZIA); R.revela(G, 0, c, 0); A.equal(c.m, 2); }
   { const G = cena('Fadas'); G.cl[0] = 'Humanos'; const a = poe(G, 0, simples('Fadas', 1, 3), 1), d = R.CLASSE.Fadas.deck.find(id => R.CARTA[id].ty === 'feitiço'); const H = structuredClone(G); H.loc[0].id = 'Ruínas Silenciosas'; R.revela(G, 0, R.nova(G, d), 0); R.revela(H, 0, R.nova(H, d), 0); A.equal(G.loc[0].lado[0].reduce((s, c) => s + c.m, 0) - H.loc[0].lado[0].reduce((s, c) => s + c.m, 0), 3); }
 });
-test('21 classes com 21 cartas: 14 criaturas, 1 feitiço, 2 reações, 2 combos, 1 clima, 1 terreno', () => {
+test('terreno e campo de família valem para o deck inteiro de quem é da classe ou da família', () => {
+  const G = mesa({ a: 'Elfos', b: 'Humanos', locais: ['Cidade de Prata', 'Floresta Ancestral', 'Ruínas Silenciosas'] }), v = l => [0, 1].map(p => { const c = poe(G, l, p, 'Filhote de Brasa', 5), a = f(G, l, p, c), id = G.loc[l].id; G.loc[l].id = 'Ruínas Silenciosas'; const n = a - f(G, l, p, c); G.loc[l].id = id; return n; });
+  A.deepEqual(v(0), [1, 0]); A.deepEqual(v(1), [1, 0]);
+});
+test('símbolos: toda carta tem o seu, e cada deck pronto tem ataque, defesa e magia', () => {
+  for (const c of Object.values(R.CARTA)) A.equal(c.sim !== undefined, !c.ficha && c.ty !== 'campo', c.n);
+  for (const k of K) { A.equal(R.SIMB[k].length, 20, k); for (const D of [R.CLASSE[k].deck, R.CLASSE[k].alt]) for (const s of [0, 1, 2]) A.ok(D.filter(id => R.CARTA[id].sim === s).length >= 3, k + s); }
+  for (const c of R.COMBOS) A.deepEqual([...c.classes].sort(), Object.keys(R.HISTORIA.reinos.find(r => r.n.includes(c.reino)).classes).sort());
+});
+test('combo de reino: dois símbolos do mesmo reino no local, mesmo de classes diferentes', () => {
+  const carta = (rn, s, n = 0) => Object.values(R.CARTA).filter(c => !c.magia && c.rn === rn && c.sim === s && !c.ef.length)[n].n, dif = (G, l) => R.total(G, l, 0) - R.total(G, l, 1) - G.loc[l].lado[0].reduce((s, c) => s + f(G, l, 0, c), 0) + G.loc[l].lado[1].reduce((s, c) => s + f(G, l, 1, c), 0);
+  R.COMBOS.forEach((c, rn) => {
+    const G = mesa(); poe(G, 0, 0, carta(rn, c.s[0])); A.equal(dif(G, 0), 0); poe(G, 1, 0, carta(rn, c.s[1])); A.equal(dif(G, 0), 0, 'locais diferentes');
+    poe(G, 0, 1, carta(rn, c.s[1])); A.equal(dif(G, 0), 0, 'lados diferentes'); poe(G, 0, 0, carta((rn + 1) % 3, c.s[1])); A.equal(R.combosDe(G.loc[0], 0).includes(rn), false, 'outro reino');
+    const H = mesa(); poe(H, 0, 0, carta(rn, c.s[0])); poe(H, 0, 0, carta(rn, c.s[1])); A.deepEqual([...R.combosDe(H.loc[0], 0)], [rn]); A.equal(dif(H, 0), c.op === 'cada' ? Math.min(2, c.v) : c.v, c.n);
+  });
+  const G = mesa({ a: 'Dragões' }), g = Object.values(R.CARTA).find(c => c.cl === 'Nagas' && c.sim === 0 && !c.magia).n; poe(G, 0, 0, g); const t = mao(G, 0, 'Tesouro Escondido'); R.revelar(G, [[{ uid: t.uid, l: 0 }], []]); A.deepEqual([...R.combosDe(G.loc[0], 0)], [1]); A.ok(G.hist.some(h => /Pacto do Abismo/.test(h.txt)));
+  const V = R.novaPartida('Elfos', 'Fadas', 3); A.ok(R.partidaValida(V)); V.loc[0].mag = [9, 0]; A.ok(!R.partidaValida(V)); delete V.loc[0].mag; A.ok(R.partidaValida(V), 'partida salva antes da 2.2');
+});
+test('21 classes com 21 cartas: 14 criaturas, 3 feitiços, 2 reações, 1 clima, 1 terreno', () => {
   A.equal(K.length, 21);
   for (const k of K) {
     const D = R.CLASSE[k].deck, n = t => D.filter(id => R.CARTA[id].ty === t).length; A.equal(new Set(D).size, 21, k);
-    A.deepEqual([n('criatura') + n('lendária'), n('lendária'), n('feitiço'), n('reação'), n('combo'), n('clima'), n('campo')], [14, 1, 1, 2, 2, 1, 1], k);
-    for (const id of D) { const c = R.CARTA[id]; if (c.req) A.ok(D.includes(c.req) && !R.CARTA[c.req].magia, id); }
+    A.deepEqual([n('criatura') + n('lendária'), n('lendária'), n('feitiço'), n('reação'), n('clima'), n('campo')], [14, 1, 3, 2, 1, 1], k);
+    for (const id of D) { const c = R.CARTA[id]; if (c.par) A.ok(D.includes(c.par) && !R.CARTA[c.par].magia, id); }
   }
   A.equal(nomes.filter(n => !R.CARTA[n].ficha).length, 434 + 168);
 });
 test('8 cartas extras por classe e um segundo deck válido de 21, com as 8 dentro', () => {
   for (const k of K) {
     const C = R.CLASSE[k], n = t => C.novas.filter(id => R.CARTA[id].ty === t).length; A.equal(C.todas.length, 29, k); A.equal(new Set(C.todas).size, 29, k);
-    A.deepEqual([n('criatura'), n('feitiço'), n('reação'), n('combo')], [5, 1, 1, 1], k); A.equal(R.erroDeck(k, '', C.alt), '', k);
+    A.deepEqual([n('criatura'), n('feitiço'), n('reação')], [5, 2, 1], k); A.equal(R.erroDeck(k, '', C.alt), '', k);
     A.ok(C.novas.every(id => C.alt.includes(id)), k); A.ok(C.alt.includes(C.deck[13]), k); A.equal(C.alt.filter(id => !R.CARTA[id].magia).length, 14, k);
-    for (const id of C.todas) { const q = R.CARTA[id].req; if (q) { A.ok(C.todas.includes(q), id); if (C.alt.includes(id)) A.ok(C.alt.includes(q), id); } }
+    for (const id of C.todas) { const q = R.CARTA[id].par; if (q) { A.ok(C.todas.includes(q), id); if (C.alt.includes(id)) A.ok(C.alt.includes(q), id); } }
     for (const id of C.novas.slice(0, 5)) { const f = R.fisicoDe(id); A.ok(f.alt > 0 && f.peso > 0, id); A.ok(R.porteDe(id), id); }
   }
 });
@@ -79,7 +98,7 @@ test('todo efeito tem texto e código, sem termos antigos', () => {
 });
 test('todos os efeitos rodam em mesa vazia e em mesa cheia sem quebrar', () => {
   for (const id of nomes) if (!R.CARTA[id].ficha) for (const cheia of [0, 1]) {
-    const G = mesa({ a: R.CARTA[id].cl || 'Humanos' }); if (R.CARTA[id].req) poe(G, 0, 0, R.CARTA[id].req);
+    const G = mesa({ a: R.CARTA[id].cl || 'Humanos' });
     if (cheia) for (let l = 0; l < 3; l++) { poe(G, l, 0, VAZIA); for (let i = 0; i < 3; i++) G.revel[1].push({ l, uid: poe(G, l, 1, VAZIA).uid }); mao(G, 0, VAZIA); mao(G, 1, VAZIA); }
     R.revela(G, 0, R.nova(G, id), 0); R.fimTurno(G);
     for (const L of G.loc) for (const p of [0, 1]) { A.ok(L.lado[p].length <= 4, id); for (const c of L.lado[p]) A.ok(Number.isFinite(f(G, G.loc.indexOf(L), p, c)), id); }
@@ -132,9 +151,10 @@ test('etapas: turno revelado não pode ser refeito', () => {
   const G = mesa(); joga(G, 0, [VAZIA, 0]); const S = structuredClone(G); mao(S, 0, VAZIA); R.revelar(S, [[{ uid: S.p[0].mao[0].uid, l: 1 }], []]);
   A.equal(S.loc[1].lado[0].length, 0); A.equal(S.fase, 'reacao'); R.encerrar(S); A.equal(S.turno, 5); R.encerrar(S); A.equal(S.turno, 5);
 });
-test('combo exige a criatura em jogo', () => {
-  const G = mesa({ a: 'Elfos' }), c = mao(G, 0, 'Tiro Perfeito'); A.match(R.impede(G, 0, c, 0), /Mestra dos Arcos/);
-  const e = poe(G, 0, 1, VAZIA); poe(G, 1, 0, 'Mestra dos Arcos'); A.equal(R.impede(G, 0, c, 0), ''); R.revelar(G, [[{ uid: c.uid, l: 0 }], []]); A.ok(!G.loc[0].lado[1].includes(e));
+test('feitiço nenhum exige outra carta: basta mana e local aberto', () => {
+  for (const c of Object.values(R.CARTA)) if (c.ty === 'feitiço') { const G = mesa({ a: c.cl }); G.p[0].en = 9; const x = mao(G, 0, c.n); A.equal(R.impede(G, 0, x, 0), '', c.n); R.revelar(G, [[{ uid: x.uid, l: 0 }], []]); }
+  A.ok(!Object.values(R.CARTA).some(c => c.ty === 'combo' || /combo/i.test(c.txt)));
+  const G = mesa({ a: 'Elfos' }), c = mao(G, 0, 'Tiro Perfeito'), e = poe(G, 0, 1, VAZIA); G.p[0].en = 9; R.revelar(G, [[{ uid: c.uid, l: 0 }], []]); A.ok(!G.loc[0].lado[1].includes(e));
 });
 test('clima: favorável +1, hostil -1, e previsão nos turnos 3 e 5', () => {
   const G = mesa({ a: 'Elfos', b: 'Elfos' }), c = poe(G, 0, 0, 'Cavaleira do Cervo', 5); G.clima = 'Névoa'; A.equal(f(G, 0, 0, c), 6); G.clima = 'Calor Abrasador'; A.equal(f(G, 0, 0, c), 4);
@@ -241,7 +261,7 @@ test('local oculto não age, e a Ponte não expulsa quem já estava', () => {
 });
 test('família: vale a da carta, inclusive da aliada; Fenômeno pede uma carta da família ali', () => {
   const G = mesa({ a: 'Humanos', b: 'Elfos', locais: ['Floresta Ancestral', 'Ruínas Silenciosas', 'Ruínas Silenciosas'] }); G.clima = 'Névoa';
-  const h = poe(G, 0, 0, VAZIA, 5); A.equal(f(G, 0, 0, h), 5); const t0 = R.total(G, 0, 0); const e = poe(G, 0, 0, 'Cavaleira do Cervo', 5); A.equal(f(G, 0, 0, e), 6); A.equal(R.total(G, 0, 0), t0 + 6 + 3);
+  const h = poe(G, 0, 0, VAZIA, 5); A.equal(f(G, 0, 0, h), 5); const t0 = R.total(G, 0, 0); const e = poe(G, 0, 0, 'Cavaleira do Cervo', 5); A.equal(f(G, 0, 0, e), 6); A.equal(R.total(G, 0, 0), t0 + 6 + 3 + R.COMBOS[0].v); // Fenômeno e combo da Aurora
 });
 test('sem vaga ao revelar: volta para a mão, ou cemitério com a mão cheia, com aviso', () => {
   for (const cheia of [0, 1]) { const G = mesa(), c = R.nova(G, VAZIA); for (let i = 0; i < 4; i++) poe(G, 0, 0, VAZIA); if (cheia) while (G.p[0].mao.length < R.MAO_MAX) mao(G, 0, VAZIA); R.revela(G, 0, c, 0); A.equal(G.p[0].mao.includes(c), !cheia); A.equal(G.p[0].cem.length, cheia); A.match(G.hist.at(-1).txt, /Sem vaga/); A.equal(G.revel[0].length, 0); }
@@ -354,11 +374,6 @@ test('rede: dobrar, fugir, revanche, anular e reconectar', () => {
   const e = ult(S, 1); S.manda(1, { t: 'plano', passo: e.passo, plano: [] }); S.manda(0, { t: 'anula' }); A.equal(S.A.partida().fim, null, 'não anula com o outro ligado'); S.A.caiu(); A.equal(S.cx[0].at(-1).ligado, false); const n = S.cx[1].length; S.A.ligou(); const v = S.cx[1].slice(n).at(-1); A.equal(v.feito, true); A.equal(v.G.id, S.A.partida().id);
   S.A.caiu(); S.manda(0, { t: 'anula' }); const z = ult(S, 0).G; A.equal(z.nula, true); const w = { frag: 5, vit: {}, G: null, pagas: [] }; R.Rede.acertaRede(w, z); A.equal(w.frag, 5);
 });
-test('combos prontos: só quando há mana e local livre para tudo', () => {
-  const G = mesa(); G.p[0].mao = []; G.p[0].en = 5; const q = mao(G, 0, 'Esqueleto Insone'), c = mao(G, 0, 'Noite dos Mortos'), ids = plano => R.combosProntos(G, 0, plano).map(v => v.map(x => x.id).join('+'));
-  A.deepEqual(ids(), ['Esqueleto Insone+Noite dos Mortos']); A.deepEqual(ids([{ uid: q.uid, l: 0 }]), ['Noite dos Mortos']); A.deepEqual(ids([{ uid: q.uid, l: 0 }, { uid: c.uid, l: 0 }]), []);
-  G.p[0].en = 4; A.deepEqual(ids(), []); G.p[0].en = 5; for (const l of [0, 1, 2]) for (let i = 0; i < 4; i++) poe(G, l, 0, VAZIA); A.deepEqual(ids(), [], 'mesa cheia'); G.loc[1].lado[0].pop(); A.equal(ids().length, 1); for (const L of G.loc) L.tranca[0] = G.turno; A.deepEqual(ids(), [], 'tudo trancado');
-});
 test('mana do turno mais 2, 4 cartas no início e 1 por turno, mão de 9, e a rede aceita um plano de 9 cartas', () => {
   const G = R.novaPartida('Dragões', 'Humanos', 3); for (let t = 1; t <= 6; t++) { A.equal(G.p[0].en, t + 2); A.equal(G.p[0].mao.length, 3 + t); R.revelar(G, [[], []]); R.encerrar(G); }
   const S = salaDeTeste(), P = S.A.partida(); for (const L of P.loc) L.id = 'Ruínas Silenciosas'; P.p[1].mao = Array.from({ length: 9 }, () => R.nova(P, VAZIA)); P.p[1].en = 99; const e = ult(S, 1); S.manda(1, { t: 'cheguei' }); A.equal(ult(S, 1).G.p[0].mao.length, 9);
@@ -394,10 +409,10 @@ test('histórico diz quanto cada carta ganhou ou perdeu', () => {
 });
 test('arquivo único e lista de cartas estão em dia', () => { for (const [arq, t] of require('./gerar.js')) A.equal(fs.readFileSync(arq, 'utf8') === t, true, `rode gerar.js: ${arq}`); });
 
-test('deck misturado: 21 cartas diferentes, várias classes e o combo com a sua criatura', () => {
+test('deck misturado: 21 cartas diferentes, várias classes e o terreno do líder', () => {
   for (let i = 0; i < 400; i++) {
     const D = R.deckMisto(), C = D.deck.map(n => R.CARTA[n]); A.equal(new Set(D.deck).size, 21); A.ok(C.every(Boolean)); A.equal(C.filter(c => !c.magia).length, 14);
-    const cb = C.find(c => c.ty === 'combo'); A.ok(D.deck.includes(cb.req)); A.ok(new Set(C.map(c => c.cl).filter(Boolean)).size >= 5); A.ok(R.CLASSE[D.cl]);
+    A.equal(D.deck[20], R.TERRENOS[D.cl][0]); A.ok(new Set(C.map(c => c.cl).filter(Boolean)).size >= 5); A.ok(R.CLASSE[D.cl]);
   }
 });
 test('toda carta de classe tem a sua história', () => { for (const c of Object.values(R.CARTA)) if (c.cl && c.ty !== 'campo') A.ok(R.LENDA[c.n]?.length > 10, c.n); });
@@ -415,7 +430,7 @@ test('modo história: 14 rivais, um por classe dos outros reinos, e o próprio r
     rivais.forEach((r, a) => A.deepEqual([...L.slice(a * 7, a * 7 + 7).map(b => b.cl)].sort(), [...Object.keys(r.classes)].sort()));
     for (const b of L.slice(0, 14)) A.equal(R.erroDeck(b.cl, '', b.deck), '', b.n);
     const F = L[14], C = F.deck.map(n => R.CARTA[n]); A.deepEqual([...F.resto].sort(), Object.keys(meu.classes).filter(k => k !== cl).sort());
-    A.equal(new Set(F.deck).size, 21); A.ok(C.every(Boolean)); A.equal(C.filter(c => !c.magia).length, 14); for (const c of C) if (c.req) A.ok(F.deck.includes(c.req));
+    A.equal(new Set(F.deck).size, 21); A.ok(C.every(Boolean)); A.equal(C.filter(c => !c.magia).length, 14);
     const vistas = new Set(C.filter(c => !c.magia).map(c => c.cl)); A.ok(!vistas.has(cl)); A.deepEqual([...vistas].sort(), [...F.resto].sort()); A.ok(F.resto.includes(F.cl));
     A.deepEqual(R.batalhas({ cl, sem })[14].deck, F.deck); // perder e tentar de novo encontra o mesmo deck
   }
