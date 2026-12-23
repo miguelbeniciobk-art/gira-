@@ -13,7 +13,7 @@ Caça ao Luar|3|-|R fere 3;R compra 1|Falcoeira de Prata||O falcão marca o alvo
 'Fadas': `Roda das Trapaças|Bagunçar a mão e a mesa do oponente.
 Traquinas do Sótão|1|1|D compra 1||0.25/0.8/v|Quando alguém a pega, descobre que segurava só uma carta.
 Ladra de Sombras|2|2|R caro 2||0.5/1/v|Rouba a sombra das pessoas, e elas ficam lentas o dia inteiro.
-Mariposa de Cristal|3|3|K Escudo;R barato 1||0.9/3/v|Suas asas refletem mentiras e quebram feitiços.
+Mariposa de Cristal|3|2|K Escudo;R barato 1||0.9/3/v|Suas asas refletem mentiras e quebram feitiços.
 Sapo Encantado|3|2|R espelho||0.6/9|Já foi príncipe, ladrão e bispo. Prefere ser sapo.
 Juíza das Flores|5|4|R devolve;R fraca 2||0.7/2/v|Todo acordo quebrado no jardim passa pelo tribunal dela.
 Chuva de Purpurina|1|-|R fraca 1;R barato 1|||Gruda em tudo e deixa todo mundo um pouco mais corajoso.
@@ -31,11 +31,11 @@ O Bosque Desperta|3|-|R criaL 2|Pastora de Brotos||Todas as árvores abrem os ol
 'Tritões': `Tempo Fechado|Lutar melhor sempre que há clima ativo.
 Peixe-Voador|1|1|K Ímpeto;C clima 1||0.4/2/v|Salta da onda direto para a batalha.
 Sentinela da Corrente|2|3|C clima 2||1.95/100|Fica parado no fundo e sente o tempo mudar antes de todos.
-Feiticeira das Marés|3|3|R fere 1;R fraca 1||1.75/64|Tira a força de um lado e entrega ao outro, como a maré.
+Feiticeira das Marés|3|2|R fere 1;R fraca 1||1.75/64|Tira a força de um lado e entrega ao outro, como a maré.
 Orca de Guerra|4|4|C casa 1||7/4800|Vestiu armadura uma vez e nunca mais aceitou tirar.
 Leviatã de Coral|5|4|C clima 3||20/38000|Um recife inteiro cresceu nas suas costas enquanto ele dormia.
 Vento Sul|1|-|R favoravel;R fraca 1|||Os marinheiros rezam por ele. Os inimigos, contra.
-Redemoinho|3|r|R moveU;R tranca|||O mar abre a boca e engole o caminho de volta.
+Redemoinho|2|r|R moveU;R tranca|||O mar abre a boca e engole o caminho de volta.
 Canção da Tempestade|3|-|R chuva 1;R todos 1|Feiticeira das Marés||Ela canta uma nota, e o céu responde.`,
 'Krakens': `Naufrágio|Sacrificar pequenos para trazer os gigantes.
 Ouriço-Bomba|1|1|D fere 3||0.5/6|Não toque. É sério.
@@ -62,14 +62,14 @@ Colono Mental|3|4|C por fichas 1||1.6/40|Um pensa. Os outros já fizeram.
 Devorador de Luz|4|6|R fere 2;R fraca 2||3.5/600/v|Onde ele passa, as estrelas ficam mais fracas.
 Arauto do Vazio|5|5|R clona;C casa 2||3/300/v|Anuncia a chegada de algo que ainda não tem nome.
 Cópia Barata|2|-|R cria 1;R barato 1|||Quase igual. Ninguém repara no terceiro olho.
-Escudo de Plasma|2|r|R escudos|||Brilha uma vez e o impacto vira cor.
+Escudo de Plasma|2|r|R escudos;R aqui 1|||Brilha uma vez e o impacto vira cor.
 Exército de Clones|3|-|R criaL 2|Colono Mental||Mil soldados e uma só ideia.`,
 'Autômatos': `Linha de Montagem|Encher um local de peças que se fortalecem.
 Rato de Corda|1|2|R barato 1||0.2/1|Gire a chave três vezes e guarde o queijo.
 Bomba Ambulante|2|4|D fere 3||0.8/60|Foi feita para um único passeio.
 Soldador Incansável|3|6|R aqui 1||2.1/380|Trabalha dia e noite. Ninguém lembrou de desligá-lo.
 Guindaste Vivo|4|6|R empurra||8/9000|Pega, levanta e coloca você em outro lugar.
-Titã Remendado|5|7|K Escudo;C por aliado 1||7/22000|Feito das sobras de cem batalhas.
+Titã Remendado|5|8|K Escudo;C por aliado 1||7/22000|Feito das sobras de cem batalhas.
 Óleo Novo|1|-|R fraca 2|||Um pingo na engrenagem certa muda tudo.
 Alarme|2|r|R cria 1;R escudo|||O sino toca, e as portas da fábrica se abrem.
 Montagem Final|4|-|R aqui 2|Soldador Incansável||A última peça se encaixa. O chão começa a tremer.`,
@@ -77,7 +77,7 @@ Montagem Final|4|-|R aqui 2|Soldador Incansável||A última peça se encaixa. O 
 Pardal do Meio-Dia|1|1|D compra 1||0.15/0.05/v|Canta sempre à mesma hora, mesmo quando a hora não existe.
 Guardião do Calendário|2|2|R eu 3 tarde||1.7/68|Sabe em que dia tudo termina, e se prepara.
 Gêmea de Amanhã|3|3|R mao 1||1.7/60|Veio de um dia à frente para avisar a si mesma.
-Relógio de Guerra|4|3|R tranca;F cresce 1||4/5000|Cada batida dele é um golpe.
+Relógio de Guerra|4|2|R tranca;F cresce 1||4/5000|Cada batida dele é um golpe.
 Dragão do Tempo|5|4|R eu 4 tarde||16/20000/v|Nasceu ontem e já é mais velho que o mundo.
 Hora Extra|1|-|R energia 2|||Um pouco mais de tempo sempre cobra depois.
 Volta no Tempo|3|r|R devolveU;R barato 1|||Você jura que já viu esse ataque. E viu.
@@ -89,7 +89,7 @@ Lanceiros da Ponte|3|2|C por fichas 1||1.75/80|Seguraram a ponte por três dias.
 Capelã do Exército|4|2|K Escudo;R limpa||1.7/66|Reza de olhos abertos e com o escudo erguido.
 Aríete do Povo|5|3|R mata 5||5/3500|Construído em uma noite com portas de cem casas.
 Banquete da Vila|2|-|R todos 1|||A guerra espera quando a mesa é grande.
-Formação Tartaruga|2|r|R escudos|||Escudo com escudo, ombro com ombro.
+Formação Tartaruga|2|r|R escudos;R aqui 1|||Escudo com escudo, ombro com ombro.
 Levante Popular|4|-|R criaL 2;R fraca 2|Padeira da Guerra||Vieram com foices, panelas e muita raiva.`,
 'Anões': `Muralha de Pedra|Escudos e resistência no próprio terreno.
 Toupeira de Carga|1|2|D compra 1||0.7/40|Cava torto, mas sempre encontra alguma coisa.
@@ -105,7 +105,7 @@ Iaque Lanudo|1|2|R energia 1||2/600|Carrega a casa inteira de um gigante sem rec
 Quebra-Gelo|2|3|R fere 1||3.4/800|Abre estradas com a testa.
 Xamã da Nevasca|3|4|R todos 1||3.5/850|Sopra devagar, e o vale inteiro fica branco.
 Mamute de Guerra|4|6|K Ímpeto||4.2/8000|Quando ele corre, é tarde para sair da estrada.
-Sentinela da Montanha|5|7|R tranca||14/30000|Sentou para descansar. Virou montanha. Agora levantou.
+Sentinela da Montanha|5|6|R tranca||14/30000|Sentou para descansar. Virou montanha. Agora levantou.
 Pedra Rúnica|2|-|R forte 2;R energia 1|||Pesada demais para homens e leve demais para gigantes.
 Muro de Neve|2|r|R fereU 1;R tranca|||Em um instante havia uma estrada.
 Avalanche|4|-|R chuva 2|Xamã da Nevasca||Começa com um sussurro.`,
@@ -131,8 +131,8 @@ Liquidação Total|3|-|R sac 0;R chuva 2|Leiloeiro do Inferno||Tudo deve queimar
 Rato da Peste|1|2|D fere 2||0.25/0.5|Morreu no navio e continuou a viagem.
 Cão Esquelético|2|4|K Ímpeto||0.8/15|Ainda busca o osso. É dele mesmo.
 Boticária da Cripta|3|4|R barato 1;D compra 1||1.65/50|Cura quase tudo, menos a morte. Essa ela aproveita.
-Carruagem Fúnebre|4|5|R criaL 1||2.6/1400|Só faz viagens de ida, e às vezes volta.
-Dragão de Ossos|5|7|C por morta 1||15/9000/v|Caiu faz mil anos e ainda não aceitou.
+Carruagem Fúnebre|4|6|R criaL 1||2.6/1400|Só faz viagens de ida, e às vezes volta.
+Dragão de Ossos|5|8|C por morta 1||15/9000/v|Caiu faz mil anos e ainda não aceitou.
 Velório|2|-|R sac 0;R compra 2|||Chore baixo. Eles escutam.
 Mãos da Cova|2|r|R fereU 2;R cria 1|||O chão segura quem anda distraído.
 Levantai-vos|4|-|R revive;R todos 1|Boticária da Cripta||Duas palavras, e a terra se mexe.`,
@@ -189,5 +189,5 @@ Tatuzão Blindado|4|1|K Escudo;R cria 1||2.2/900|Vira uma bola e resolve o probl
 Vespa Imperatriz|5|1|K Ímpeto;C por fichas 1||2.4/140/v|Perdeu a colmeia e tomou outras três.
 Mel de Âmbar|1|-|R fraca 1;R escudo|||Um gole cura. Dois prendem para sempre.
 Túnel Secreto|2|r|R moveU|||O chão cede, e a saída fica longe.
-Mil Ferroadas|4|-|R praga 1;R fere 2|Vespa Imperatriz||A primeira dói. Depois ninguém conta mais.`,
+Mil Ferroadas|5|-|R praga 1;R fere 2|Vespa Imperatriz||A primeira dói. Depois ninguém conta mais.`,
 };

@@ -112,7 +112,7 @@ Dríade Paciente|3|3|R fraca 2
 Trepadeira Faminta|3|2|C por inimigo 1
 Urso de Casca|3|3|
 Ent do Pântano|4|4|
-Mãe das Vinhas|4|3|F cresce 2
+Mãe das Vinhas|4|4|F cresce 2
 Sequoia Desperta|5|6|
 Jardim Ambulante|5|5|R cria 3
 Carvalho-Avô|6|7|C imune
@@ -150,8 +150,8 @@ Tentáculo Errante|2|4|R fere 1
 Peixe-Lanterna|2|4|R energia 1
 Caranguejo Titã|3|5|K Escudo
 Moreia Ancestral|3|5|R mata 3
-Devorador de Navios|4|4|R sac 4
-Lula das Fendas|4|7|
+Devorador de Navios|4|5|R sac 4
+Lula das Fendas|4|8|
 Baleia Fantasma|5|9|
 Hidra dos Mares|5|7|R chuva 1
 Serpente do Mundo|6|10|
@@ -213,7 +213,7 @@ Cão de Guarda a Vapor|3|4|
 Antena Central|3|3|C viz 1
 Balista Automática|4|5|R fere 2
 Forno Móvel|4|4|C aqui 1
-Trem Blindado|5|6|K Escudo
+Trem Blindado|5|7|K Escudo
 Fábrica Viva|5|4|R cria 3
 Colosso MK-VII|6|8|C cheio 3
 Sobrecarga|2|r|R fereU 3
@@ -371,7 +371,7 @@ Cultista do Dragão|2|4|R barato 2
 Draco Veloz|3|3|K Ímpeto
 Serpe Flamejante|3|5|R fere 2
 Wyrm da Montanha|4|5|
-Dragão de Cobre|4|6|R energia 1
+Dragão de Cobre|4|7|R energia 1
 Dragoa Matriarca|5|8|R chuva 1
 Dragão Ancião|5|7|
 Devorador do Sol|6|10|
@@ -388,12 +388,12 @@ Sopro de Vento|1|1|K Ímpeto;R empurra
 Pedra Rolante|2|2|
 Dançarina das Chamas|2|2|C clima 2
 Espírito da Geada|2|3|R tranca
-Golem de Tempestade|3|4|C clima 2
+Golem de Tempestade|3|5|C clima 2
 Onda Consciente|3|3|R empurra
 Coração de Magma|3|3|R fere 2
-Ciclone|4|4|R chuva 1
+Ciclone|4|5|R chuva 1
 Guardião de Cristal|4|4|C clima 3
-Avatar da Tormenta|5|5|C clima 3
+Avatar da Tormenta|5|6|C clima 3
 Montanha Viva|5|6|K Escudo
 Primórdio, os Quatro em Um|6|7|R favoravel;C aqui 1
 Explosão Elemental|2|r|R fereU 3

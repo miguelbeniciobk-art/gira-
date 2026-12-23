@@ -61,7 +61,7 @@ Dentro da família, a primeira vence a segunda, a segunda vence a terceira e a t
 - **História:** 3 reinos com 7 classes cada, em `docs/historia.md`. É só contexto.
 - **Modo história:** o jogador escolhe uma classe e luta 9 batalhas (`jogo/jornada.js`).
   - Batalhas 1 a 4 e 5 a 8: 4 classes sorteadas de cada um dos dois reinos rivais, nunca do próprio reino. O sorteio vale para a jornada inteira. Em cada reino vêm antes as classes que a do jogador vence, e por último as que a vencem.
-  - Batalha 9: o **Rei Antigo**, chefe secreto com deck próprio (`jogo/reiantigo.js`). O deck não aparece na galeria, no construtor nem nos sorteios. Não há vantagem de classe contra ele. Traço Reinado: no fim dos turnos 3 e 5, a carta inimiga mais forte perde 2 e a mais fraca dele recebe +2.
+  - Batalha 9: o **Rei Antigo**, chefe secreto com deck próprio (`jogo/reiantigo.js`). O deck não aparece na galeria, no construtor nem nos sorteios. Não há vantagem de classe contra ele. Traço Reinado: no fim dos turnos 3 e 5, a carta inimiga mais forte perde 1 e a mais fraca dele recebe +1.
   - Vencer o Rei Antigo faz o celular vibrar e, depois da tela de vitória, abre o final da classe.
   - Jornadas da versão antiga, de 15 batalhas, continuam no ponto equivalente.
   - Quem perde repete a mesma batalha, com limite: 5 tentativas por batalha e 15 chances (derrotas) na jornada inteira. Vencer renova as tentativas, mas não as chances. Se uma das duas acabar, a jornada volta à batalha 1 com a mesma classe. Fugir conta como derrota; empate não gasta nada. O deck pode ser trocado entre batalhas.

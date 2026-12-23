@@ -428,7 +428,7 @@ function fimTurno(G) {
   }
   for (const p of [0, 1]) {
     if (tr(G, p, 'Silvanos')) da(G, p, noJogo(G, p, null, -1), 1);
-    if (CLASSE[G.cl[p]].chefe && (G.turno === 3 || G.turno === 5)) { tiraF(G, p, noJogo(G, 1 - p, null, 1), 2); da(G, p, noJogo(G, p, null, -1), 2); }
+    if (CLASSE[G.cl[p]].chefe && (G.turno === 3 || G.turno === 5)) { tiraF(G, p, noJogo(G, 1 - p, null, 1), 1); da(G, p, noJogo(G, p, null, -1), 1); }
     if (tr(G, p, 'Nagas')) tiraF(G, p, noJogo(G, 1 - p, null, 1), 1);
     if (tr(G, p, 'Anjos')) { const x = G.loc.flatMap(L => L.lado[p]).filter(c => c.m < 0).sort((a, b) => a.m - b.m)[0]; if (x) x.m = 0; }
     if (tr(G, p, 'Animalescos')) for (let l = 0; l < G.loc.length; l++) if (total(G, l, p) < total(G, l, 1 - p)) da(G, p, melhor(G, l, p, G.loc[l].lado[p]), 1);

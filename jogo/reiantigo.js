@@ -25,7 +25,7 @@ Exílio|3|r|R devolveU||Uma estrada, uma noite sem lua e nenhum nome para voltar
 Sombra da Corte|1|1||1.7/1/v|O que sobrou de quem jurou lealdade.`;
 {
   const poe = (o, k, v) => Object.defineProperty(o, k, { value: v, enumerable: false, configurable: true }), L = CARTAS_REI.split('\n').map(l => l.split('|')), ficha = L[19][0];
-  const K = { n: REI, f: 4, pos: 3, i: 21, chefe: true, fav: 'Lua de Sangue', hos: '', ficha, estilo: 'O dono da Coroa', traco: 'Reinado', tt: 'No fim dos turnos 3 e 5, a carta inimiga mais forte em jogo perde 2 e a mais fraca dele recebe +2.', novas: [] };
+  const K = { n: REI, f: 4, pos: 3, i: 21, chefe: true, fav: 'Lua de Sangue', hos: '', ficha, estilo: 'O dono da Coroa', traco: 'Reinado', tt: 'No fim dos turnos 3 e 5, a carta inimiga mais forte em jogo perde 1 e a mais fraca dele recebe +1.', novas: [] };
   L.forEach(([n, cost, p, cod, fis, lenda], i) => {
     const magia = p === '-' || p === 'r', ef = lerEfeitos(cod); LENDA[n] = lenda;
     poe(CARTA, n, { n, cl: REI, cost: +cost, p: magia ? 0 : +p, magia, ty: p === 'r' ? 'reação' : magia ? 'feitiço' : i === 13 ? 'lendária' : 'criatura', ef, kw: ef.filter(e => e.q === 'K').map(e => e.op), txt: comForca(textoDe(ef, ficha, magia)), ...(i === 19 ? { ficha: true } : {}) });

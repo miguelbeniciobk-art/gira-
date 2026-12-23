@@ -83,7 +83,7 @@ Truques e feitiços baratos. Família Raiz. Clima bom: Névoa. Clima ruim: Tempe
 | Jardim Encantado | Campo | 2 | – | Transforma este local. No deck Fadas, qualquer carta sua tem +1 aqui; em outro deck, só as da classe Fadas. Quando você usa um feitiço ou reação aqui, sua carta mais fraca aqui recebe +3. O efeito só vale para quem tiver uma dessas cartas aqui. |
 | Traquinas do Sótão | Criatura, Guerreiro (extra) | 1 | 1 | Ao ser destruída, compre 1 carta. |
 | Ladra de Sombras | Criatura, Guerreiro (extra) | 2 | 2 | Ao Revelar: Uma carta sorteada da mão inimiga custa 2 a mais. |
-| Mariposa de Cristal | Criatura, Guardião (extra) | 3 | 3 | Escudo. Ao Revelar: Uma carta sorteada da sua mão custa 1 a menos. |
+| Mariposa de Cristal | Criatura, Guardião (extra) | 3 | 2 | Escudo. Ao Revelar: Uma carta sorteada da sua mão custa 1 a menos. |
 | Sapo Encantado | Criatura, Magia (extra) | 3 | 2 | Ao Revelar: Fica com a força da carta inimiga mais forte aqui, se for maior. |
 | Juíza das Flores | Criatura, Guardião (extra) | 5 | 4 | Ao Revelar: Devolve a carta inimiga mais fraca daqui para a mão do dono. Ao Revelar: Sua outra carta mais fraca em jogo recebe +2 de força. |
 | Chuva de Purpurina | Feitiço, Magia (extra) | 1 | – | Sua carta mais fraca em jogo recebe +1 de força. Uma carta sorteada da sua mão custa 1 a menos. |
@@ -110,7 +110,7 @@ Crescer turno a turno. Família Raiz. Clima bom: Tempestade. Clima ruim: Calor A
 | Trepadeira Faminta | Criatura, Guerreiro | 3 | 2 | Constante: Tem +1 de força para cada carta inimiga aqui. |
 | Urso de Casca | Criatura, Guerreiro | 3 | 3 | Sem efeito, só força. |
 | Ent do Pântano | Criatura, Guerreiro | 4 | 4 | Sem efeito, só força. |
-| Mãe das Vinhas | Criatura, Magia | 4 | 3 | No fim de cada turno, recebe +2 de força. |
+| Mãe das Vinhas | Criatura, Magia | 4 | 4 | No fim de cada turno, recebe +2 de força. |
 | Sequoia Desperta | Criatura, Guardião | 5 | 6 | Sem efeito, só força. |
 | Jardim Ambulante | Criatura, Magia | 5 | 5 | Ao Revelar: Cria 3 Mudinhas de força 1 aqui. |
 | Carvalho-Avô | Lendária, Guardião | 6 | 7 | Indestrutível. |
@@ -163,11 +163,11 @@ Surfar as mudanças de clima. Família Maré. Clima bom: Tempestade. Clima ruim:
 | Palácio de Coral | Campo | 2 | – | Transforma este local. No deck Tritões, qualquer carta sua tem +1 aqui; em outro deck, só as da classe Tritões. Seu lado vale +2 enquanto houver um clima ativo. O efeito só vale para quem tiver uma dessas cartas aqui. |
 | Peixe-Voador | Criatura, Guerreiro (extra) | 1 | 1 | Ímpeto. Constante: Tem +1 de força enquanto houver um clima ativo. |
 | Sentinela da Corrente | Criatura, Guardião (extra) | 2 | 3 | Constante: Tem +2 de força enquanto houver um clima ativo. |
-| Feiticeira das Marés | Criatura, Magia (extra) | 3 | 3 | Ao Revelar: A carta inimiga mais forte aqui perde 1 de força. Ao Revelar: Sua outra carta mais fraca em jogo recebe +1 de força. |
+| Feiticeira das Marés | Criatura, Magia (extra) | 3 | 2 | Ao Revelar: A carta inimiga mais forte aqui perde 1 de força. Ao Revelar: Sua outra carta mais fraca em jogo recebe +1 de força. |
 | Orca de Guerra | Criatura, Guerreiro (extra) | 4 | 4 | Constante: Tem +1 de força se este local for o terreno da sua classe ou o campo da sua família. |
 | Leviatã de Coral | Criatura, Guardião (extra) | 5 | 4 | Constante: Tem +3 de força enquanto houver um clima ativo. |
 | Vento Sul | Feitiço, Magia (extra) | 1 | – | Muda o clima para o que favorece sua classe. Sua carta mais fraca em jogo recebe +1 de força. |
-| Redemoinho | Reação, Magia (extra) | 3 | – | Move para outro local a última carta revelada aqui pelo oponente. O oponente não pode jogar aqui no próximo turno. |
+| Redemoinho | Reação, Magia (extra) | 2 | – | Move para outro local a última carta revelada aqui pelo oponente. O oponente não pode jogar aqui no próximo turno. |
 | Canção da Tempestade | Feitiço, Magia (extra) | 3 | – | Todas as cartas inimigas aqui perdem 1 de força. Suas cartas em jogo recebem +1 de força. |
 
 ## 5. Krakens
@@ -188,8 +188,8 @@ Poucas cartas, todas enormes. Família Maré. Clima bom: Tempestade. Clima ruim:
 | Peixe-Lanterna | Criatura, Magia | 2 | 4 | Ao Revelar: Dá +1 de mana no próximo turno a quem jogou. |
 | Caranguejo Titã | Criatura, Guardião | 3 | 5 | Escudo. |
 | Moreia Ancestral | Criatura, Guerreiro | 3 | 5 | Ao Revelar: Destrói a carta inimiga mais forte aqui com força 3 ou menos. |
-| Devorador de Navios | Criatura, Guerreiro | 4 | 4 | Ao Revelar: Destrói sua outra carta mais fraca aqui. Se destruir, recebe +4 de força. |
-| Lula das Fendas | Criatura, Guerreiro | 4 | 7 | Sem efeito, só força. |
+| Devorador de Navios | Criatura, Guerreiro | 4 | 5 | Ao Revelar: Destrói sua outra carta mais fraca aqui. Se destruir, recebe +4 de força. |
+| Lula das Fendas | Criatura, Guerreiro | 4 | 8 | Sem efeito, só força. |
 | Baleia Fantasma | Criatura, Guardião | 5 | 9 | Sem efeito, só força. |
 | Hidra dos Mares | Criatura, Magia | 5 | 7 | Ao Revelar: Todas as cartas inimigas aqui perdem 1 de força. |
 | Serpente do Mundo | Criatura, Guardião | 6 | 10 | Sem efeito, só força. |
@@ -287,7 +287,7 @@ Copiar e abduzir. Família Estrela. Clima bom: Chuva de Meteoros. Clima ruim: Te
 | Devorador de Luz | Criatura, Guerreiro (extra) | 4 | 6 | Ao Revelar: A carta inimiga mais forte aqui perde 2 de força. Ao Revelar: Sua outra carta mais fraca em jogo recebe +2 de força. |
 | Arauto do Vazio | Criatura, Magia (extra) | 5 | 5 | Ao Revelar: Coloca na sua mão uma cópia da carta inimiga mais forte aqui. Constante: Tem +2 de força se este local for o terreno da sua classe ou o campo da sua família. |
 | Cópia Barata | Feitiço, Magia (extra) | 2 | – | Cria 1 Clone de força 1 aqui. Uma carta sorteada da sua mão custa 1 a menos. |
-| Escudo de Plasma | Reação, Magia (extra) | 2 | – | Todas as suas cartas aqui ganham Escudo. |
+| Escudo de Plasma | Reação, Magia (extra) | 2 | – | Todas as suas cartas aqui ganham Escudo. Suas cartas aqui recebem +1 de força. |
 | Exército de Clones | Feitiço, Magia (extra) | 3 | – | Cria 1 Clone de força 2 em cada um dos outros locais. |
 
 ## 8. Autômatos
@@ -311,7 +311,7 @@ Peças que se encaixam. Família Estrela. Clima bom: Nevasca. Clima ruim: Tempes
 | Antena Central | Criatura, Magia | 3 | 3 | Constante: Suas cartas nos outros locais têm +1 de força. |
 | Balista Automática | Criatura, Guerreiro | 4 | 5 | Ao Revelar: A carta inimiga mais forte aqui perde 2 de força. |
 | Forno Móvel | Criatura, Magia | 4 | 4 | Constante: Suas outras cartas aqui têm +1 de força. |
-| Trem Blindado | Criatura, Guardião | 5 | 6 | Escudo. |
+| Trem Blindado | Criatura, Guardião | 5 | 7 | Escudo. |
 | Fábrica Viva | Criatura, Guerreiro | 5 | 4 | Ao Revelar: Cria 3 Engrenagens de força 1 aqui. |
 | Colosso MK-VII | Lendária, Guerreiro | 6 | 8 | Constante: Tem +3 de força se seu lado aqui estiver cheio. |
 | Sobrecarga | Reação, Magia | 2 | – | A última carta revelada aqui pelo oponente perde 3 de força. |
@@ -325,7 +325,7 @@ Peças que se encaixam. Família Estrela. Clima bom: Nevasca. Clima ruim: Tempes
 | Bomba Ambulante | Criatura, Guerreiro (extra) | 2 | 4 | Ao ser destruída, a carta inimiga mais forte aqui perde 3 de força. |
 | Soldador Incansável | Criatura, Guardião (extra) | 3 | 6 | Ao Revelar: Suas outras cartas aqui recebem +1 de força. |
 | Guindaste Vivo | Criatura, Guerreiro (extra) | 4 | 6 | Ao Revelar: Move a carta inimiga mais forte daqui para outro local. |
-| Titã Remendado | Criatura, Guardião (extra) | 5 | 7 | Escudo. Constante: Tem +1 de força para cada outra carta sua aqui. |
+| Titã Remendado | Criatura, Guardião (extra) | 5 | 8 | Escudo. Constante: Tem +1 de força para cada outra carta sua aqui. |
 | Óleo Novo | Feitiço, Magia (extra) | 1 | – | Sua carta mais fraca em jogo recebe +2 de força. |
 | Alarme | Reação, Magia (extra) | 2 | – | Cria 1 Engrenagem de força 1 aqui. Sua carta mais forte aqui ganha Escudo. |
 | Montagem Final | Feitiço, Magia (extra) | 4 | – | Suas cartas aqui recebem +2 de força. |
@@ -364,7 +364,7 @@ Mana e cartas adiantadas. Família Estrela. Clima bom: Chuva de Meteoros. Clima 
 | Pardal do Meio-Dia | Criatura, Guerreiro (extra) | 1 | 1 | Ao ser destruída, compre 1 carta. |
 | Guardião do Calendário | Criatura, Magia (extra) | 2 | 2 | Ao Revelar: Recebe +3 se for o turno 5 ou depois. |
 | Gêmea de Amanhã | Criatura, Magia (extra) | 3 | 3 | Ao Revelar: As criaturas na sua mão recebem +1 de força. |
-| Relógio de Guerra | Criatura, Guardião (extra) | 4 | 3 | Ao Revelar: O oponente não pode jogar aqui no próximo turno. No fim de cada turno, recebe +1 de força. |
+| Relógio de Guerra | Criatura, Guardião (extra) | 4 | 2 | Ao Revelar: O oponente não pode jogar aqui no próximo turno. No fim de cada turno, recebe +1 de força. |
 | Dragão do Tempo | Criatura, Guerreiro (extra) | 5 | 4 | Ao Revelar: Recebe +4 se for o turno 5 ou depois. |
 | Hora Extra | Feitiço, Magia (extra) | 1 | – | Dá +2 de mana no próximo turno a quem jogou. |
 | Volta no Tempo | Reação, Magia (extra) | 3 | – | Devolve à mão do dono a última carta revelada aqui pelo oponente. Uma carta sorteada da sua mão custa 1 a menos. |
@@ -407,7 +407,7 @@ Número e união. Família Reino. Clima bom: Sol Pleno. Clima ruim: Nevasca.
 | Capelã do Exército | Criatura, Guardião (extra) | 4 | 2 | Escudo. Ao Revelar: Suas cartas enfraquecidas voltam à força normal. |
 | Aríete do Povo | Criatura, Guerreiro (extra) | 5 | 3 | Ao Revelar: Destrói a carta inimiga mais forte aqui com força 5 ou menos. |
 | Banquete da Vila | Feitiço, Magia (extra) | 2 | – | Suas cartas em jogo recebem +1 de força. |
-| Formação Tartaruga | Reação, Magia (extra) | 2 | – | Todas as suas cartas aqui ganham Escudo. |
+| Formação Tartaruga | Reação, Magia (extra) | 2 | – | Todas as suas cartas aqui ganham Escudo. Suas cartas aqui recebem +1 de força. |
 | Levante Popular | Feitiço, Magia (extra) | 4 | – | Cria 1 Soldado de força 2 em cada um dos outros locais. Sua carta mais fraca em jogo recebe +2 de força. |
 
 ## 11. Anões
@@ -485,7 +485,7 @@ Força bruta e direta. Família Reino. Clima bom: Nevasca. Clima ruim: Calor Abr
 | Quebra-Gelo | Criatura, Guerreiro (extra) | 2 | 3 | Ao Revelar: A carta inimiga mais forte aqui perde 1 de força. |
 | Xamã da Nevasca | Criatura, Magia (extra) | 3 | 4 | Ao Revelar: Suas outras cartas em jogo recebem +1 de força. |
 | Mamute de Guerra | Criatura, Guerreiro (extra) | 4 | 6 | Ímpeto. |
-| Sentinela da Montanha | Criatura, Guardião (extra) | 5 | 7 | Ao Revelar: O oponente não pode jogar aqui no próximo turno. |
+| Sentinela da Montanha | Criatura, Guardião (extra) | 5 | 6 | Ao Revelar: O oponente não pode jogar aqui no próximo turno. |
 | Pedra Rúnica | Feitiço, Magia (extra) | 2 | – | Sua carta mais forte em jogo recebe +2 de força. Dá +1 de mana no próximo turno a quem jogou. |
 | Muro de Neve | Reação, Magia (extra) | 2 | – | A última carta revelada aqui pelo oponente perde 1 de força. O oponente não pode jogar aqui no próximo turno. |
 | Avalanche | Feitiço, Magia (extra) | 4 | – | Todas as cartas inimigas aqui perdem 2 de força. |
@@ -604,8 +604,8 @@ Morrer e voltar mais forte. Família Véu. Clima bom: Névoa. Clima ruim: Sol Pl
 | Rato da Peste | Criatura, Guerreiro (extra) | 1 | 2 | Ao ser destruída, a carta inimiga mais forte aqui perde 2 de força. |
 | Cão Esquelético | Criatura, Guerreiro (extra) | 2 | 4 | Ímpeto. |
 | Boticária da Cripta | Criatura, Magia (extra) | 3 | 4 | Ao Revelar: Uma carta sorteada da sua mão custa 1 a menos. Ao ser destruída, compre 1 carta. |
-| Carruagem Fúnebre | Criatura, Guardião (extra) | 4 | 5 | Ao Revelar: Cria 1 Ossinho de força 1 em cada um dos outros locais. |
-| Dragão de Ossos | Criatura, Guardião (extra) | 5 | 7 | Constante: Tem +1 de força para cada carta sua destruída na partida. |
+| Carruagem Fúnebre | Criatura, Guardião (extra) | 4 | 6 | Ao Revelar: Cria 1 Ossinho de força 1 em cada um dos outros locais. |
+| Dragão de Ossos | Criatura, Guardião (extra) | 5 | 8 | Constante: Tem +1 de força para cada carta sua destruída na partida. |
 | Velório | Feitiço, Magia (extra) | 2 | – | Destrói sua carta mais fraca aqui. Compre 2 cartas. |
 | Mãos da Cova | Reação, Magia (extra) | 2 | – | A última carta revelada aqui pelo oponente perde 2 de força. Cria 1 Ossinho de força 1 aqui. |
 | Levantai-vos | Feitiço, Magia (extra) | 4 | – | Traz de volta para cá sua criatura destruída mais forte. Suas cartas em jogo recebem +1 de força. |
@@ -629,7 +629,7 @@ Guardar mana e devastar. Família Chama. Clima bom: Calor Abrasador. Clima ruim:
 | Draco Veloz | Criatura, Guerreiro | 3 | 3 | Ímpeto. |
 | Serpe Flamejante | Criatura, Guerreiro | 3 | 5 | Ao Revelar: A carta inimiga mais forte aqui perde 2 de força. |
 | Wyrm da Montanha | Criatura, Guardião | 4 | 5 | Sem efeito, só força. |
-| Dragão de Cobre | Criatura, Magia | 4 | 6 | Ao Revelar: Dá +1 de mana no próximo turno a quem jogou. |
+| Dragão de Cobre | Criatura, Magia | 4 | 7 | Ao Revelar: Dá +1 de mana no próximo turno a quem jogou. |
 | Dragoa Matriarca | Criatura, Magia | 5 | 8 | Ao Revelar: Todas as cartas inimigas aqui perdem 1 de força. |
 | Dragão Ancião | Criatura, Magia | 5 | 7 | Sem efeito, só força. |
 | Devorador do Sol | Criatura, Guardião | 6 | 10 | Sem efeito, só força. |
@@ -666,12 +666,12 @@ Tirar força de qualquer clima. Família Chama. Clima bom: Chuva de Meteoros. Cl
 | Pedra Rolante | Criatura, Guardião | 2 | 2 | Sem efeito, só força. |
 | Dançarina das Chamas | Criatura, Magia | 2 | 2 | Constante: Tem +2 de força enquanto houver um clima ativo. |
 | Espírito da Geada | Criatura, Guardião | 2 | 3 | Ao Revelar: O oponente não pode jogar aqui no próximo turno. |
-| Golem de Tempestade | Criatura, Guardião | 3 | 4 | Constante: Tem +2 de força enquanto houver um clima ativo. |
+| Golem de Tempestade | Criatura, Guardião | 3 | 5 | Constante: Tem +2 de força enquanto houver um clima ativo. |
 | Onda Consciente | Criatura, Guerreiro | 3 | 3 | Ao Revelar: Move a carta inimiga mais forte daqui para outro local. |
 | Coração de Magma | Criatura, Guerreiro | 3 | 3 | Ao Revelar: A carta inimiga mais forte aqui perde 2 de força. |
-| Ciclone | Criatura, Guerreiro | 4 | 4 | Ao Revelar: Todas as cartas inimigas aqui perdem 1 de força. |
+| Ciclone | Criatura, Guerreiro | 4 | 5 | Ao Revelar: Todas as cartas inimigas aqui perdem 1 de força. |
 | Guardião de Cristal | Criatura, Guardião | 4 | 4 | Constante: Tem +3 de força enquanto houver um clima ativo. |
-| Avatar da Tormenta | Criatura, Magia | 5 | 5 | Constante: Tem +3 de força enquanto houver um clima ativo. |
+| Avatar da Tormenta | Criatura, Magia | 5 | 6 | Constante: Tem +3 de força enquanto houver um clima ativo. |
 | Montanha Viva | Criatura, Guardião | 5 | 6 | Escudo. |
 | Primórdio, os Quatro em Um | Lendária, Magia | 6 | 7 | Ao Revelar: Muda o clima para o que favorece sua classe. Constante: Suas outras cartas aqui têm +1 de força. |
 | Explosão Elemental | Reação, Magia | 2 | – | A última carta revelada aqui pelo oponente perde 3 de força. |
@@ -848,7 +848,7 @@ Encher a mesa. Família Presa. Clima bom: Calor Abrasador. Clima ruim: Nevasca.
 | Vespa Imperatriz | Criatura, Guerreiro (extra) | 5 | 1 | Ímpeto. Constante: Tem +1 de força para cada criatura sua em jogo que foi criada por um efeito. |
 | Mel de Âmbar | Feitiço, Magia (extra) | 1 | – | Sua carta mais fraca em jogo recebe +1 de força. Sua carta mais forte aqui ganha Escudo. |
 | Túnel Secreto | Reação, Magia (extra) | 2 | – | Move para outro local a última carta revelada aqui pelo oponente. |
-| Mil Ferroadas | Feitiço, Magia (extra) | 4 | – | Todas as cartas inimigas em jogo perdem 1 de força. A carta inimiga mais forte aqui perde 2 de força. |
+| Mil Ferroadas | Feitiço, Magia (extra) | 5 | – | Todas as cartas inimigas em jogo perdem 1 de força. A carta inimiga mais forte aqui perde 2 de força. |
 
 ## Locais
 
