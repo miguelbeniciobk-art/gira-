@@ -2,7 +2,7 @@
 # uso: vozes.py <cadu.onnx> [pasta de saída] [tom] [começo do nome...]; só regrava o que mudou de texto.
 import sys, os, json, re, subprocess, hashlib, tempfile, wave
 from piper_tts import PiperVoice, SynthesisConfig
-J = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); voz = sys.argv[1]; out = sys.argv[2] if len(sys.argv) > 2 else J + '/vozes'; tom = float(sys.argv[3]) if len(sys.argv) > 3 else .75; so = tuple(sys.argv[4:])
+J = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); voz = sys.argv[1]; out = sys.argv[2] if len(sys.argv) > 2 else J + '/vozes'; tom = float(sys.argv[3]) if len(sys.argv) > 3 else .84; so = tuple(sys.argv[4:])
 T = json.loads(subprocess.run(['node', '-e', f"console.log(JSON.stringify(require('{J}/ferramentas/carrega.js').narracoes()))"], capture_output=True, text=True, check=True).stdout)
 # como se lê cada nome inventado
 LE = {'MK-VII': 'eme cá sete', 'Azhkar': 'Ázcar', 'Ghorruum': 'Gorrum', 'Vermithrax': 'Vermitrács', 'Morgath': 'Mórgat', 'Ymra': 'Ímra', 'Vashtra': 'Váxtra', 'Kaimera': 'Caimêra', 'Ilyra': 'Ilíra', 'Aeon': 'Éon', 'Zahir': 'Zaír', "Xil'Tha": 'Xíuta', 'Serafiel': 'Serafiél'}

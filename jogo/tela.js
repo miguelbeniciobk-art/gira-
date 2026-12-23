@@ -55,7 +55,7 @@ const descreve = id => { const d = CARTA[id]; return `${d.req ? `Combo: precisa 
 const fichaCurta = id => { const d = CARTA[id]; return `${TERRENO[id] ? 'Terreno' : maius(d.ty)}${d.cl ? ', ' + d.cl : ''}, custo ${d.cost}${d.magia ? '' : `, força ${d.p}`}`; };
 const maius = s => s[0].toUpperCase() + s.slice(1);
 const cabeca = (tit, sub, volta) => `<div class="topo"><div><h1>${tit}</h1><p>${sub}</p></div><div class="acoes"><span class="frag">${frags(salvo.frag)}</span>${volta ? '<button class="sec" data-v="inicio">Voltar</button>' : ''}${volta ? '' : botaoAnim() + botaoRel() + botaoSom()}<button class="sec" data-a="regras">Como jogar</button></div></div>`;
-function menu() { G = null; if (vista !== 'final' && vista !== 'jornada') Som.cala(); Som.partida(false); ({ inicio: telaInicial, construtor, galeria, historia, jornada, final, dois: telaDois })[vista](); }
+function menu() { G = null; if (vista !== 'final' && vista !== 'jornada') Som.cala(); if (vista !== 'final') Som.musica('menu'); ({ inicio: telaInicial, construtor, galeria, historia, jornada, final, dois: telaDois })[vista](); }
 function telaInicial() {
   app.innerHTML = `<div class="abertura">${cabeca('O Reino da Conquista', 'Quatro locais, seis turnos e um clima que muda tudo.')}<div class="capa" aria-hidden="true"></div><div class="inicio">
   <div class="modos">${salvo.G ? '<button class="ouro" data-a="voltar"><b>Continuar partida</b><span>Volta ao turno em que você parou</span></button>' : ''}
@@ -120,7 +120,7 @@ function final() {
   if (!filme) { vista = 'jornada'; return menu(); } const L = cenasFinais(filme.cl), c = L[filme.i], ult = filme.i === L.length - 1, u = Arte.cena(c.im) || Arte.cenario(TERRENOS[filme.cl][0]);
   app.innerHTML = `<div class="final ${ult ? 'trono' : ''}" style="--r:${reinoDe(filme.cl).cor}"><img src="${u}" alt="${ult ? `${chefe(filme.cl)} no trono` : c.t}"><div class="ftx"><small>${filme.cl}, cena ${filme.i + 1} de ${L.length}</small><h1 tabindex="-1" id="ftit">${ult ? chefe(filme.cl) : c.t}</h1><p>${c.txt}</p>
   <div class="ac">${filme.i ? '<button class="sec" data-a="cenaVolta">Voltar</button>' : ''}<button data-a="${ult ? 'fimFilme' : 'cenaVai'}">${ult ? 'Fim' : 'Continuar'}</button>${ult ? '' : '<button class="sec" data-a="fimFilme">Pular</button>'}${botaoVoz()}</div></div></div>`;
-  L.forEach(x => Arte.imagem(Arte.cena(x.im))); scrollTo(0, 0); $('#ftit').focus({ preventScroll: true }); if (ult) Som.toca('vitoria');
+  L.forEach(x => Arte.imagem(Arte.cena(x.im))); scrollTo(0, 0); $('#ftit').focus({ preventScroll: true }); Som.musica(ult ? 'gloria' : 'guerra');
   autoNarra('final' + filme.i, [`final-${semAcento(filme.cl)}-${filme.i}`]);
 }
 const passaCena = d => { if (filme) filme.i = Math.max(0, Math.min(3, filme.i + d)); menu(); };
@@ -190,7 +190,7 @@ function regras() {
 }
 
 /* ---------- partida ---------- */
-function jogo(S = G, revel = null) { Som.partida(G.fim === null); mantemFoco(() => desenhaJogo(S, revel)); }
+function jogo(S = G, revel = null) { Som.musica(G.fim !== null ? G.fim === 0 && !G.nula ? 'gloria' : 'menu' : G.saga ? 'guerra' : 'partida', G.fim === null ? .1 : 3.2); mantemFoco(() => desenhaJogo(S, revel)); }
 function desenhaJogo(S, revel) {
   const T = S.loc.map((_, l) => l), c = sel && S.p[0].mao.find(x => x.uid === sel), agora = {}, J = S.p[0], acabou = S.fim !== null && !ocupado, reag = S.fase === 'reacao' && !ocupado, par = S.fim !== null || ocupado, livre0 = J.en - gasto(S, 0, plano), pode = reag ? reacoes(S, 0) : [];
   const van = vence(S.cl[0], S.cl[1]), comb = par || reag ? [] : combosProntos(S, 0, plano), brilha = new Set(comb.flat().map(x => x.uid)), aguarda = !!net && net.aguarda && !revel, tranc = L => L.tranca[0] === S.turno && !ocupado && S.fim === null;
@@ -328,7 +328,7 @@ async function fechaTurno(rea, segue) { // etapas 2 e 3: reações e fim do turn
 // Tela de fim de partida: a lendária de quem venceu e o placar de cada local.
 let somFim = null; // cada partida toca o seu final uma vez só
 function telaFim({ t, tom, extra, botoes }) {
-  Som.partida(false); if (somFim !== G) { somFim = G; Som.toca(G.nula || G.fim === 2 ? 'empate' : G.fim === 0 ? 'vitoria' : 'derrota'); }
+  Som.musica(G.fim === 0 && !G.nula ? 'gloria' : 'menu', 3.2); if (somFim !== G) { somFim = G; Som.toca(G.nula || G.fim === 2 ? 'empate' : G.fim === 0 ? 'vitoria' : 'derrota'); }
   const pl = placar(G), cls = G.nula ? [] : G.fim === 2 ? [0, 1] : [G.fim], len = cls.map(p => CLASSE[G.cl[p]].deck[13]), ops = G.loc.map((_, l) => { const a = total(G, l, 0), b = total(G, l, 1); return `<li class="${a > b ? 'eu' : b > a ? 'ele' : ''}"><span class="lo">${G.loc[l].rev ? G.loc[l].id : 'Local oculto'}</span><b>${a}</b><span class="x">${a > b ? 'Seu' : b > a ? 'Do oponente' : 'Empatado'}</span><b>${b}</b></li>`; }).join('');
   abre(`<div class="fimbg n${len.length}" aria-hidden="true">${len.map(id => `<div>${Arte.url(id) ? `<img src="${Arte.url(id)}" alt="">` : img(id)}</div>`).join('')}</div><div class="fimtx"><h2>${t}</h2>${len.length ? `<p class="venc">${G.fim === 2 ? 'Nenhuma linhagem cedeu.' : `${len[0]}${G.fim === 0 ? ' honra a sua linhagem.' : ' fica com o campo.'}`}</p>` : ''}
   <ul class="placar"><li class="cab"><span class="lo">Locais ${pl.v[0]} a ${pl.v[1]}</span><b>Você</b><span class="x"></span><b>Oponente</b></li>${ops}<li class="soma"><span class="lo">Força total</span><b>${pl.t[0]}</b><span class="x"></span><b>${pl.t[1]}</b></li></ul>${pl.v[0] === pl.v[1] && G.fim !== 2 && !G.nula && !G.fugiu && !G.opFugiu ? '<p>Empate em locais: decide a força total.</p>' : ''}${extra}<div class="ac">${botoes}</div></div>`, 'fimd ' + tom);

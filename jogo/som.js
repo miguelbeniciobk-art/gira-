@@ -78,13 +78,35 @@ function criaSons(X, FX, MU) {
     if (partida) for (const [d, v] of [[0, .3], [1.5, .13], [2, .22], [3, .13], [3.5, .16]]) { nota(t + d * b, .3, [92, 46], { ...m, v, at: .004 }); chia(t + d * b, .06, [500, 200], { ...m, v: v * .3, filtro: 'lowpass' }); }
     return b * 4;
   }
+  // Metais: a mesma nota em oitavas, com o brilho abrindo no ataque.
+  const metais = (t, dur, f, v, m) => { for (const [k, a] of [[1, 1], [1.004, .8], [.5, .9], [2, .25]]) nota(t, dur, f * k, { ...m, onda: 'sawtooth', v: v * a, at: .05, filtro: 'lowpass', corte: [600, 2300, 900] }); };
+  const tambor = (t, v, m, f = 95) => { nota(t, .38, [f, 42], { ...m, v, at: .004 }); chia(t, .07, [900, 250], { ...m, v: v * .4, filtro: 'lowpass' }); };
+  const toca = (t, b, L, v, m, solo) => { for (const [d, dur, f] of L) solo ? solo(t + d * b, dur * b, f, v, m) : metais(t + d * b, dur * b * .95 + .12, f, v, m); };
+  // Batalha: cordas graves em colcheias, tambores de guerra e um tema de metais em ré menor.
+  const GB = [73.4, 73.4, 58.3, 65.4, 73.4, 73.4, 49, 55], GT = [[[0, 1.5, 293.7], [1.5, .5, 329.6], [2, 2, 349.2]], [[0, 1, 440], [1, 1, 392], [2, 2, 349.2]], [[0, 1.5, 466.2], [1.5, .5, 440], [2, 1, 392], [3, 1, 349.2]], [[0, 3, 392], [3, 1, 329.6]], [[0, 1.5, 293.7], [1.5, .5, 440], [2, 2, 587.3]], [[0, 1, 523.3], [1, 1, 466.2], [2, 2, 440]], [[0, 1, 392], [1, 1, 466.2], [2, 1, 440], [3, 1, 392]], [[0, 2, 440], [2, 2, 554.4]]];
+  function guerra(t, n) {
+    const b = .46, k = n % 8, m = { para: MU }, fase = Math.floor(n / 8) % 3, r = GB[k];
+    for (let i = 0; i < 8; i++) { const f = r * (i === 3 || i === 6 ? 1.5 : 1), v = i % 4 ? .07 : .12; for (const o of [1, 2.006]) nota(t + i * b / 2, .2, f * o, { ...m, onda: 'sawtooth', v, at: .008, filtro: 'lowpass', corte: [1100, 350] }); }
+    for (const [d, v] of [[0, .4], [.75, .16], [1.5, .26], [2, .34], [2.75, .16], [3, .22], [3.5, .26]]) tambor(t + d * b, v, m); if (k % 4 === 3) for (let i = 0; i < 4; i++) tambor(t + (3 + i / 4) * b, .16 + i * .07, m, 140);
+    if (k === 0) chia(t, 1.8, [5200, 2600], { ...m, v: .07, filtro: 'highpass', at: .01 }); for (const q of [2, 2.378, 3]) nota(t, b * 4 + .3, r * q * (k === 3 || k === 7 ? q === 2.378 ? 1.06 : 1 : 1), { ...m, onda: 'sawtooth', v: .022, at: .25, filtro: 'lowpass', corte: [500, 900, 500] });
+    if (fase) toca(t, b, GT[k], fase === 2 ? .062 : .05, m); return b * 4;
+  }
+  // Vitória: marcha lenta em ré maior, com metais, coro e sinos.
+  const VB = [[73.4, 293.7, 370, 440], [55, 277.2, 329.6, 440], [61.7, 246.9, 293.7, 370], [49, 246.9, 293.7, 392], [73.4, 293.7, 370, 440], [55, 277.2, 329.6, 440], [49, 246.9, 293.7, 392], [73.4, 293.7, 370, 440]], VT = [[[0, 1.5, 293.7], [1.5, .5, 370], [2, 2, 440]], [[0, 1, 493.9], [1, 1, 440], [2, 2, 329.6]], [[0, 1.5, 370], [1.5, .5, 440], [2, 2, 587.3]], [[0, 1, 554.4], [1, 1, 493.9], [2, 2, 392]], [[0, 1.5, 440], [1.5, .5, 493.9], [2, 2, 587.3]], [[0, 1, 659.3], [1, 1, 587.3], [2, 2, 554.4]], [[0, 1, 493.9], [1, 1, 587.3], [2, 1, 554.4], [3, 1, 493.9]], [[0, 4, 587.3]]];
+  function gloria(t, n) {
+    const b = .62, k = n % 8, m = { para: MU }, [r, ...a] = VB[k];
+    for (const f of a) for (const q of [.996, 1.005]) nota(t, b * 4 + .7, f * q, { ...m, onda: 'sawtooth', v: .03, at: .3, filtro: 'lowpass', corte: [700, 1300, 700], vib: [4.6, 1.6] }); for (const q of [1, 2]) nota(t, b * 4 + .3, r * q, { ...m, v: .15 / q, at: .06 });
+    [0, 1, 2, 1, 2, 1, 2, 1].forEach((i, j) => nota(t + j * b / 2, 1.2, a[i] * 2, { ...m, onda: 'triangle', v: .045, at: .004 })); for (const [d, v] of [[0, .36], [2, .24], [3, .14], [3.5, .16]]) tambor(t + d * b, v, m, 80);
+    if (k % 2 === 0) { nota(t, 2.6, a[2] * 4, { ...m, v: .035 }); nota(t, 1.6, a[2] * 8.04, { ...m, v: .012 }); } if (k === 0) chia(t, 2.2, [6000, 3000], { ...m, v: .07, filtro: 'highpass', at: .01 }); toca(t, b, VT[k], .058, m); return b * 4;
+  }
+  const TEMA = { menu: (t, n) => compasso(t, n, false), partida: (t, n) => compasso(t, n, true), guerra, gloria };
   // Volumes medidos para todos soarem parecidos.
   const VOL = { Elfos: 1.2, Fadas: 1.9, Silvanos: 5, 'Tritões': 1.6, Krakens: .5, Nagas: 2.6, 'Alienígenas': 1.2, 'Autômatos': 1.7, Humanos: 2.6, 'Anões': .8, 'Demônios': .85, 'Mortos-Vivos': .9, 'Dragões': .85, Elementais: .9, 'Gênios': 2, Animalescos: 1.8, 'Híbridos': 1.7, Insetoides: 3.6, vira: 1.8, volta: 2, revela: 1.5, sobe: 1.6, dobra: 2, tique: 1.4, espada: .8, impacto: .75, Nevasca: 3, 'Calor Abrasador': .9, 'Lua de Sangue': .8 };
   for (const g of [EF, CLIMA, GOLPE]) for (const k of Object.keys(g)) { const f = g[k]; if (VOL[k]) g[k] = t => com(VOL[k], () => f(t)); }
-  return { EF, CLIMA, GOLPE, compasso, impacto: (t, cl, final, bloq) => EF[bloq ? 'bloqueio' : !final ? 'leve' : DURO.includes(cl) ? 'espada' : 'impacto'](t) };
+  return { EF, CLIMA, GOLPE, TEMA, musicaEm: g => { MU = g; }, impacto: (t, cl, final, bloq) => EF[bloq ? 'bloqueio' : !final ? 'leve' : DURO.includes(cl) ? 'espada' : 'impacto'](t) };
 }
 const Som = (() => {
-  const CHS = 'linhagens-som', MODOS = ['tudo', 'efeitos', 'mudo']; let modo = 'tudo', X = null, S = null, fx, mu, mestre, silencio = 0, partida = false, prox = 0, n = 0, fora = false; const ult = {};
+  const CHS = 'linhagens-som', MODOS = ['tudo', 'efeitos', 'mudo']; let modo = 'tudo', X = null, S = null, fx, mu, mestre, silencio = 0, tema = 'menu', pista = null, prox = 0, n = 0, fora = false; const ult = {};
   try { const v = localStorage.getItem(CHS); if (MODOS.includes(v)) modo = v; } catch { }
   function abre() { // o navegador só libera o som depois de um toque
     if (modo === 'mudo') return; if (X) { if (X.state !== 'running' && !fora) X.resume().catch(() => { }); return; }
@@ -92,19 +114,21 @@ const Som = (() => {
     try {
       X = new C(); mestre = X.createDynamicsCompressor(); mestre.threshold.value = -14; mestre.ratio.value = 5; mestre.connect(X.destination); fx = X.createGain(); fx.gain.value = .8; mu = X.createGain(); mu.gain.value = modo === 'tudo' ? .42 : 0;
       const eco = X.createConvolver(), I = X.createBuffer(2, X.sampleRate * 1.8, X.sampleRate), ge = X.createGain(); for (const c of [0, 1]) { const d = I.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; } eco.buffer = I; ge.gain.value = .3;
-      fx.connect(mestre); mu.connect(mestre); fx.connect(eco); mu.connect(eco); eco.connect(ge).connect(mestre); S = criaSons(X, fx, mu); X.resume().catch(() => { });
+      fx.connect(mestre); mu.connect(mestre); fx.connect(eco); mu.connect(eco); eco.connect(ge).connect(mestre); S = criaSons(X, fx, mu); novaPista(); X.resume().catch(() => { });
     } catch { X = S = null; }
   }
+  // Cada música tem a sua pista: ao trocar, a antiga some aos poucos e a nova começa depois de `espera` segundos.
+  function novaPista(espera = .1) { if (!S) return; const t = X.currentTime, v = pista; if (v) { v.gain.setTargetAtTime(0, t, .35); setTimeout(() => v.disconnect(), 6000); } pista = X.createGain(); pista.gain.value = { guerra: 2.4, gloria: 2.8 }[tema] || 1; pista.connect(mu); S.musicaEm(pista); prox = t + espera; n = 0; }
   // Voz que narra a história: toca os arquivos em fila e abaixa a música enquanto fala.
   let voz = null, fila = [], aoFim = null; const endVoz = {};
   const urlVoz = k => endVoz[k] ??= (s => s ? URL.createObjectURL(new Blob([Uint8Array.from(atob(s.textContent), c => c.charCodeAt(0))], { type: 'audio/mpeg' })) : document.querySelector('[id^="voz-"]') ? '' : `vozes/${k}.mp3`)(document.getElementById('voz-' + k));
-  const volume = () => mu && mu.gain.setTargetAtTime(modo === 'tudo' ? (voz ? .1 : .42) : 0, X.currentTime, .25);
+  const volume = () => mu && mu.gain.setTargetAtTime(modo === 'tudo' ? (voz ? .17 : .42) : 0, X.currentTime, .25);
   function proxima() { const k = fila.shift(), u = k && urlVoz(k); if (k && !u) return proxima(); if (!k) { voz = null; volume(); const f = aoFim; aoFim = null; f?.(); return; } const a = voz = new Audio(u); a.onended = a.onerror = () => { if (voz === a) proxima(); }; volume(); if (!fora) a.play().catch(() => { if (voz === a) cala(); }); }
   function cala() { const f = aoFim; fila = []; aoFim = null; if (voz) { voz.onended = voz.onerror = null; voz.pause(); voz = null; } volume(); f?.(); }
   const vivo = () => S && X.state === 'running' && modo !== 'mudo' && !fora && performance.now() > silencio;
   function faz(k, f, min = 70) { if (!vivo() || performance.now() - (ult[k] || -1e9) < min) return; ult[k] = performance.now(); try { f(X.currentTime + .01); } catch { } }
   setInterval(() => { // agenda a música com um pouco de folga
-    if (!S || X.state !== 'running' || modo !== 'tudo' || fora) return; if (prox < X.currentTime) prox = X.currentTime + .15; if (prox < X.currentTime + 1.2) prox += S.compasso(prox, n++, partida);
+    if (!S || X.state !== 'running' || modo !== 'tudo' || fora) return; if (prox < X.currentTime) prox = X.currentTime + .15; if (prox < X.currentTime + 1.2) prox += S.TEMA[tema](prox, n++);
   }, 300);
   const acerta = () => { if (!X) return; if (fora || modo === 'mudo') X.suspend().catch(() => { }); else X.resume().catch(() => { }); volume(); };
   const some = f => { fora = f; if (voz) { if (f) voz.pause(); else voz.play().catch(() => { }); } acerta(); };
@@ -112,7 +136,7 @@ const Som = (() => {
   return {
     toca: (k, min) => faz(k, t => S.EF[k](t), min), golpe: cl => faz('golpe', t => S.GOLPE[cl]?.(t)), clima: c => faz('clima', t => S.CLIMA[c]?.(t)), impacto: (cl, final, bloq) => faz(final ? 'imp' : 'imp2', t => S.impacto(t, cl, final, bloq)),
     narra(ks, fim) { cala(); if (modo === 'mudo') return false; abre(); fila = [...ks]; aoFim = fim; proxima(); return !!voz; }, cala, narrando: () => !!voz,
-    partida: p => { partida = p; }, some, get modo() { return modo; }, info: () => X && X.state,
+    musica(t, espera) { if (t === tema) return; tema = t; novaPista(espera); }, partida: p => Som.musica(p ? 'partida' : 'menu'), get tema() { return tema; }, some, get modo() { return modo; }, info: () => X && X.state,
     corta() { if (!X) return; silencio = performance.now() + 350; const t = X.currentTime; fx.gain.cancelScheduledValues(t); fx.gain.setTargetAtTime(0, t, .04); fx.gain.setTargetAtTime(.8, t + .4, .05); }, // cena pulada: cala o que ficou no meio
     troca() { modo = MODOS[(MODOS.indexOf(modo) + 1) % 3]; try { localStorage.setItem(CHS, modo); } catch { } if (modo === 'mudo') cala(); abre(); acerta(); return modo; },
   };
