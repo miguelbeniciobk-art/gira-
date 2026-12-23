@@ -9,10 +9,11 @@ const fontes = R.le('fontes/fontes.css').replace(/url\(([\w-]+\.woff2)\)/g, (_, 
 const ARTE = path.join(R.dir, 'arte'), dados = () => !fs.existsSync(ARTE) ? '' : fs.readdirSync(ARTE).sort().map(f => f.match(/^((?:mini|pac)-\w+)\.(?:webp|bin)$/)).filter(Boolean).map(m => `<script type="text/plain" class="arte-dado" id="${m[1]}">${fs.readFileSync(path.join(ARTE, m[0])).toString('base64')}</script>`).join('\n');
 const corpos = () => { const d = path.join(R.dir, 'corpos'); return !fs.existsSync(d) ? '' : fs.readdirSync(d).filter(f => f.endsWith('.json')).sort().map(f => `<script type="text/plain" id="corpo-${f.slice(0, -5)}">${fs.readFileSync(path.join(d, f), 'utf8').replace(/</g, '\\u003c')}</script>`).join('\n'); };
 const cenarios = () => { const d = path.join(R.dir, 'cenarios'); return !fs.existsSync(d) ? '' : fs.readdirSync(d).filter(f => /^((fundo|chao|terra)\d\d|arena|capa|fim-[a-z0-9-]+)\.webp$/.test(f)).sort().map(f => `<script type="text/plain" id="cen-${f.slice(0, -5)}">${fs.readFileSync(path.join(d, f)).toString('base64')}</script>`).join('\n'); };
+const vozes = () => { const d = path.join(R.dir, 'vozes'); return !fs.existsSync(d) ? '' : fs.readdirSync(d).filter(f => /^[a-z0-9-]+\.mp3$/.test(f)).sort().map(f => `<script type="text/plain" id="voz-${f.slice(0, -4)}">${fs.readFileSync(path.join(d, f)).toString('base64')}</script>`).join('\n'); };
 // extra: script posto antes dos demais (só a versão privada usa)
 function pagina(extra = '') {
   let h = R.le('index.html').replace('<link rel="stylesheet" href="fontes/fontes.css">', () => `<style>\n${fontes}</style>`).replace('<link rel="stylesheet" href="estilo.css">', () => `<style>\n${R.le('estilo.css')}</style>`);
-  h = h.replace(/(<script src="[^"]+"><\/script>)+/, () => extra + scripts.map(f => `<script>\n${R.le(f)}</script>`).join('\n') + '\n' + dados() + '\n' + corpos() + '\n' + cenarios());
+  h = h.replace(/(<script src="[^"]+"><\/script>)+/, () => extra + scripts.map(f => `<script>\n${R.le(f)}</script>`).join('\n') + '\n' + dados() + '\n' + corpos() + '\n' + cenarios() + '\n' + vozes());
   if (/(src|href)="(?!https:)[^"#]/.test(h.replace(/<script[ >][\s\S]*?<\/script>/g, ''))) throw Error('sobrou dependência local'); return h;
 }
 const html = pagina();

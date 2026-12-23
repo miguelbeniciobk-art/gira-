@@ -433,3 +433,7 @@ test('modo história: só a vitória avança, uma vez, e o progresso salvo volta
 test('modo história: cada classe tem quatro cenas no final, com texto e pintura próprios', () => {
   const vistos = new Set(); for (const cl of Object.keys(R.CLASSE)) { const L = R.cenasFinais(cl); A.equal(L.length, 4); for (const c of L) { A.ok(c.txt.length > 80, cl); A.ok(!vistos.has(c.txt)); vistos.add(c.txt); A.ok(fs.existsSync(`${__dirname}/../cenarios/${c.im}.webp`), c.im); } }
 });
+test('narração: cada texto tem a sua gravação em dia', () => {
+  const T = R.narracoes(), I = JSON.parse(fs.readFileSync(`${__dirname}/../vozes/indice.json`, 'utf8')); A.deepEqual(Object.keys(I).sort(), Object.keys(T).sort());
+  for (const [k, t] of Object.entries(T)) { A.equal(I[k], require('crypto').createHash('sha1').update(t).digest('hex').slice(0, 12), `rode vozes.py: ${k}`); A.ok(fs.statSync(`${__dirname}/../vozes/${k}.mp3`).size > 5000, k); }
+});

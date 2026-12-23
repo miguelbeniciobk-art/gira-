@@ -95,19 +95,26 @@ const Som = (() => {
       fx.connect(mestre); mu.connect(mestre); fx.connect(eco); mu.connect(eco); eco.connect(ge).connect(mestre); S = criaSons(X, fx, mu); X.resume().catch(() => { });
     } catch { X = S = null; }
   }
+  // Voz que narra a história: toca os arquivos em fila e abaixa a música enquanto fala.
+  let voz = null, fila = [], aoFim = null; const endVoz = {};
+  const urlVoz = k => endVoz[k] ??= (s => s ? URL.createObjectURL(new Blob([Uint8Array.from(atob(s.textContent), c => c.charCodeAt(0))], { type: 'audio/mpeg' })) : document.querySelector('[id^="voz-"]') ? '' : `vozes/${k}.mp3`)(document.getElementById('voz-' + k));
+  const volume = () => mu && mu.gain.setTargetAtTime(modo === 'tudo' ? (voz ? .1 : .42) : 0, X.currentTime, .25);
+  function proxima() { const k = fila.shift(), u = k && urlVoz(k); if (k && !u) return proxima(); if (!k) { voz = null; volume(); const f = aoFim; aoFim = null; f?.(); return; } const a = voz = new Audio(u); a.onended = a.onerror = () => { if (voz === a) proxima(); }; volume(); if (!fora) a.play().catch(() => { if (voz === a) cala(); }); }
+  function cala() { const f = aoFim; fila = []; aoFim = null; if (voz) { voz.onended = voz.onerror = null; voz.pause(); voz = null; } volume(); f?.(); }
   const vivo = () => S && X.state === 'running' && modo !== 'mudo' && !fora && performance.now() > silencio;
   function faz(k, f, min = 70) { if (!vivo() || performance.now() - (ult[k] || -1e9) < min) return; ult[k] = performance.now(); try { f(X.currentTime + .01); } catch { } }
   setInterval(() => { // agenda a música com um pouco de folga
     if (!S || X.state !== 'running' || modo !== 'tudo' || fora) return; if (prox < X.currentTime) prox = X.currentTime + .15; if (prox < X.currentTime + 1.2) prox += S.compasso(prox, n++, partida);
   }, 300);
-  const acerta = () => { if (!X) return; if (fora || modo === 'mudo') X.suspend().catch(() => { }); else X.resume().catch(() => { }); mu.gain.setTargetAtTime(modo === 'tudo' ? .42 : 0, X.currentTime, .15); };
-  const some = f => { fora = f; acerta(); };
+  const acerta = () => { if (!X) return; if (fora || modo === 'mudo') X.suspend().catch(() => { }); else X.resume().catch(() => { }); volume(); };
+  const some = f => { fora = f; if (voz) { if (f) voz.pause(); else voz.play().catch(() => { }); } acerta(); };
   document.addEventListener('visibilitychange', () => some(document.hidden)); for (const e of ['pointerup', 'keydown', 'click']) document.addEventListener(e, abre, true);
   return {
     toca: (k, min) => faz(k, t => S.EF[k](t), min), golpe: cl => faz('golpe', t => S.GOLPE[cl]?.(t)), clima: c => faz('clima', t => S.CLIMA[c]?.(t)), impacto: (cl, final, bloq) => faz(final ? 'imp' : 'imp2', t => S.impacto(t, cl, final, bloq)),
+    narra(ks, fim) { cala(); if (modo === 'mudo') return false; abre(); fila = [...ks]; aoFim = fim; proxima(); return !!voz; }, cala, narrando: () => !!voz,
     partida: p => { partida = p; }, some, get modo() { return modo; }, info: () => X && X.state,
     corta() { if (!X) return; silencio = performance.now() + 350; const t = X.currentTime; fx.gain.cancelScheduledValues(t); fx.gain.setTargetAtTime(0, t, .04); fx.gain.setTargetAtTime(.8, t + .4, .05); }, // cena pulada: cala o que ficou no meio
-    troca() { modo = MODOS[(MODOS.indexOf(modo) + 1) % 3]; try { localStorage.setItem(CHS, modo); } catch { } abre(); acerta(); return modo; },
+    troca() { modo = MODOS[(MODOS.indexOf(modo) + 1) % 3]; try { localStorage.setItem(CHS, modo); } catch { } if (modo === 'mudo') cala(); abre(); acerta(); return modo; },
   };
 })();
 window.somFora = Som.some; // o aplicativo avisa quando sai da frente

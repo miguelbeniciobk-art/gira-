@@ -52,3 +52,13 @@ function cenasFinais(cl) {
   const meu = reinoDe(cl), [a, b] = HISTORIA.reinos.filter(r => r !== meu), k = semAcento(cl);
   return [[`A guerra contra o ${a.n}`, `guerra1-${k}`], [`A marcha sobre o ${b.n}`, `guerra2-${k}`], ['A última muralha', `portao-${semAcento(meu.n.split(' ').at(-1))}`], ['No trono', `trono-${k}`]].map(([t, im], i) => ({ t, im: `fim-${im}`, txt: i < 3 ? GUERRAS[cl][i] : FINAIS[cl] }));
 }
+// O que se conta no começo de cada parte da jornada ('' nas outras batalhas).
+function introDe(cl, i) {
+  const meu = reinoDe(cl), [a, b] = HISTORIA.reinos.filter(r => r !== meu);
+  return { 0: `Você deixa o ${meu.n} para juntar os três pedaços da Coroa. O primeiro está no ${a.n}, guardado por sete povos.`, 7: `O primeiro pedaço é seu. Agora a marcha segue para o ${b.n}, e a notícia chegou antes de você.`, 14: `Você volta para casa com dois pedaços da Coroa e encontra o portão fechado. Os outros seis povos do ${meu.n} se juntaram: nenhum deles aceita ver você no trono.` }[i] || '';
+}
+// Tudo o que a voz narra: { nome do arquivo em vozes/: texto }. ferramentas/vozes.py grava a partir daqui.
+function narracoes() {
+  const T = {}; for (const cl of Object.keys(CLASSE)) { const k = semAcento(cl); cenasFinais(cl).forEach((c, i) => { T[`final-${k}-${i}`] = i < 3 ? `${c.t}. ${c.txt}` : c.txt; }); T[`fala-${k}`] = `${CLASSE[cl].deck[13].split(',')[0]} diz: ${FALAS[cl]}`; for (const i of [0, 7, 14]) T[`intro-${semAcento(reinoDe(cl).n.split(' ').at(-1))}-${i}`] = introDe(cl, i); }
+  return T;
+}
