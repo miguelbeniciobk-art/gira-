@@ -123,11 +123,10 @@ let narraAgora = () => [], ultNarra = '';
 const pintaVoz = () => { const b = document.querySelector('[data-a=narra]'); if (b) b.textContent = Som.narrando() ? 'Parar narração' : 'Ouvir narração'; };
 const fala = () => { Som.narra(narraAgora(), () => setTimeout(pintaVoz)); pintaVoz(); };
 function autoNarra(chave, ks) { narraAgora = () => ks; if (ultNarra === chave) return; ultNarra = chave; fala(); } // cada trecho começa sozinho só uma vez
-const musClasse = cl => 'classe:' + semAcento(cl);
 function jornada() {
   const s = salvo.saga; if (!s) { Som.musica('menu'); return escolheJornada(); } const L = batalhas(s), b = L[s.i], meu = reinoDe(s.cl), acabou = !b;
   const atos = [0, 1, 2].map(a => L.filter(x => x.ato === a)), nomesAto = atos.map(x => x[0].r.n);
-  Som.musica(acabou ? 'menu' : musClasse(b.cl)); const intro = introDe(s.cl, s.i);
+  Som.musica('menu'); const intro = introDe(s.cl, s.i);
   const topo = acabou ? `<section class="duelo fimj" style="--r:${meu.cor}"><img class="fdj" src="${Arte.cenario(TERRENOS[s.cl][0])}" alt="">${quadro(chefe(s.cl))}<div><h2>A Coroa é sua</h2><p class="fala">${FINAIS[s.cl]}</p><p>${s.quedas ? `${BATALHAS} vitórias e ${s.quedas} ${s.quedas === 1 ? 'derrota' : 'derrotas'} no caminho.` : `${BATALHAS} vitórias, sem nenhuma derrota.`}</p><div class="ac"><button data-a="verFinal">Ver o final</button><button class="sec" data-a="sagaNova">Nova jornada</button></div></div></section>`
     : `<section class="duelo" style="--r:${b.r.cor}"><img class="fdj" src="${Arte.cenario(TERRENOS[b.cl][0])}" alt="">${quadro(chefe(b.cl))}<div><h2>${b.cl}</h2>${intro ? `<p>${intro}</p>` : ''}<p class="fala">“${FALAS[b.cl]}”</p>
     ${s.caiu && !s.i && !s.quedas ? `<p class="chan">${txtCaiu(s.caiu)}</p>` : ''}<p class="chan">${txtChances(s)}</p>
@@ -146,7 +145,7 @@ function sobre() {
   <p>No modo de dois jogadores, os aparelhos conversam direto entre si, por Wi-Fi ou Bluetooth. O outro jogador recebe só o seu deck e as suas jogadas; no Bluetooth, o Android também mostra a ele o nome do seu aparelho. Nada fica guardado depois da partida.</p>
   <p>A vibração é usada uma vez, quando você vence o modo história.</p><p>O Bluetooth e, no Android 11 ou anterior, a localização são pedidos só para achar o outro aparelho. Sua posição não é lida nem guardada. O sensor de movimento serve só para inclinar as cartas.</p>
   <h2>Créditos</h2><p><b>Desenvolvedor: Corel BK</b><br>Feito com ajuda do Claude, a inteligência artificial da Anthropic.</p><p>Nomes, regras, histórias, sons e músicas foram criados para este jogo. As pinturas e os modelos 3D foram feitos com ajuda de inteligência artificial.</p>
-  <ul><li>Movimentos dos personagens: parte dos dados veio de mocap.cs.cmu.edu, da Universidade Carnegie Mellon, base criada com apoio da NSF EIA-0196217.</li><li>Narração: voz “cadu” do Piper, treinada com gravações em domínio público (CC0).</li><li>Imagens e modelos: LCM Dreamshaper v7, TripoSR, ControlNet, Depth Anything V2 e BiRefNet.</li><li>Músicas das classes: feitas para este jogo com o ACE-Step 1.5, licença MIT.</li><li>Cenas em 3D: three.js, licença MIT.</li><li>Letras: Cormorant, Alegreya Sans e as fontes das 21 classes, licença SIL Open Font.</li></ul>
+  <ul><li>Movimentos dos personagens: parte dos dados veio de mocap.cs.cmu.edu, da Universidade Carnegie Mellon, base criada com apoio da NSF EIA-0196217.</li><li>Narração: voz “cadu” do Piper, treinada com gravações em domínio público (CC0).</li><li>Imagens e modelos: LCM Dreamshaper v7, TripoSR, ControlNet, Depth Anything V2 e BiRefNet.</li><li>Cenas em 3D: three.js, licença MIT.</li><li>Letras: Cormorant, Alegreya Sans e as fontes das 21 classes, licença SIL Open Font.</li></ul>
   <p>Este jogo é independente e não tem ligação com nenhum outro jogo de cartas. As empresas e ferramentas citadas acima não são parceiras nem patrocinadoras.</p>
   <details><summary>Texto completo das licenças</summary><pre></pre></details></div>`;
   $('.sobre pre').textContent = l ? l.textContent : 'Veja lib/LICENCA-three.txt e fontes/LICENCA-OFL.txt.';
@@ -235,7 +234,7 @@ function regras() {
 }
 
 /* ---------- partida ---------- */
-function jogo(S = G, revel = null) { Som.musica(G.fim !== null ? G.fim === 0 && !G.nula ? 'gloria' : 'menu' : musClasse(G.cl[G.saga ? 1 : 0]), G.fim === null ? .1 : 3.2); mantemFoco(() => desenhaJogo(S, revel)); }
+function jogo(S = G, revel = null) { Som.musica(G.fim !== null ? G.fim === 0 && !G.nula ? 'gloria' : 'menu' : G.saga ? 'guerra' : 'partida', G.fim === null ? .1 : 3.2); mantemFoco(() => desenhaJogo(S, revel)); }
 function desenhaJogo(S, revel) {
   const T = S.loc.map((_, l) => l), c = sel && S.p[0].mao.find(x => x.uid === sel), agora = {}, J = S.p[0], acabou = S.fim !== null && !ocupado, reag = S.fase === 'reacao' && !ocupado, par = S.fim !== null || ocupado, livre0 = J.en - gasto(S, 0, plano), pode = reag ? reacoes(S, 0) : [];
   const van = vence(S.cl[0], S.cl[1]), aguarda = !!net && net.aguarda && !revel, comb = par || reag || aguarda ? [] : combosNaMao(S, J.mao.filter(x => !plano.some(y => y.uid === x.uid)), plano), tranc = L => L.tranca[0] === S.turno && !ocupado && S.fim === null;
