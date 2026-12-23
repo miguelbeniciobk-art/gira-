@@ -49,7 +49,7 @@ São 7 famílias de 3 classes. Cada classe tem vantagem sobre 10 e desvantagem c
 
 Dentro da família, a primeira vence a segunda, a segunda vence a terceira e a terceira vence a primeira. Cada classe tem um **traço** próprio, um clima favorável (+1 em suas cartas) e um hostil (-1).
 
-**Cada classe tem 21 cartas:** 14 criaturas, 1 feitiço, 2 reações, 2 combos, 1 clima e 1 terreno da classe. A lista completa está em `docs/cartas.md`.
+**Cada classe tem 29 cartas.** As 21 do deck padrão são 14 criaturas, 1 feitiço, 2 reações, 2 combos, 1 clima e 1 terreno da classe. As 8 extras, em `jogo/novas.js`, são 5 criaturas, 1 feitiço, 1 reação e 1 combo, e formam com o resto um segundo deck pronto, com outro estilo de jogo. O deck continua com 21. A lista completa está em `docs/cartas.md`.
 
 ## 5. Clima e locais
 - **7 climas**, cada um com um efeito geral. A previsão dos turnos 3 e 5 aparece desde o começo.
@@ -70,7 +70,7 @@ Todas as cartas podem ser vistas em uma **galeria**, com ilustração, custo, fo
 
 **Construtor:**
 - Escolha uma classe principal, que define traço, clima e vantagem, e, se quiser, uma aliada.
-- O deck tem **exatamente 21 cartas**, sem repetição, tiradas das cartas das duas classes. O deck padrão da classe já vem pronto.
+- O deck tem **exatamente 21 cartas**, sem repetição, tiradas das cartas das duas classes. A classe tem dois decks prontos: o padrão e o segundo estilo.
 - A tela mostra a contagem e a **curva de mana** em barras. Jogar só funciona com 21 cartas.
 - O deck fica salvo no navegador.
 
@@ -137,3 +137,10 @@ Todos os sons são criados pelo navegador na hora (`jogo/som.js`), sem arquivos 
 - **Barra do alto:** você à esquerda, aposta no centro, oponente à direita. Tocar em um jogador mostra o traço da classe.
 - **Carta aberta:** sem texto repetido. O X vermelho fica sempre visível embaixo; tocar fora também fecha.
 - **Letras:** o nome da carta usa uma fonte própria de cada classe (21, SIL OFL). Efeitos e instruções seguem em Alegreya Sans, para leitura fácil.
+
+## Versão 2.0
+
+- **168 cartas novas**, 8 por classe, e 21 decks novos nos sorteios.
+- **Efeitos novos:** ao ser destruída, a carta pode comprar, ferir ou criar criaturas; bônus no terreno da própria classe ou no campo da família; bônus por criatura criada; efeitos só do turno 5 em diante; efeitos para a carta sozinha no local.
+- **Equilíbrio:** as cartas do deck padrão não mudaram. Só a força das criaturas novas foi ajustada, com os segundos decks jogando contra os padrão no simulador.
+- **Capa:** a batalha dos três reinos pelo castelo abre o aplicativo e ocupa a tela inicial. O ícone é o castelo da mesma pintura.

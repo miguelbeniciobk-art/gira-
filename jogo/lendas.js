@@ -423,5 +423,6 @@ Pequena e faminta. Vai crescer.`,
 };
 const LENDA = {};
 for (const cl in LENDAS) LENDAS[cl].split('\n').forEach((t, i) => { LENDA[i === 19 ? CLASSE[cl].ficha : CLASSE[cl].deck[i]] = t; });
+for (const cl in NOVAS) for (const l of NOVAS[cl].split('\n').slice(1)) { const x = l.split('|'); LENDA[x[0]] = x[6]; }
 // O que cada tipo de carta faz ao ser jogado, em uma frase.
 const TIPO_EXPLICA = { feitiço: 'Faz o efeito na hora e sai do jogo.', combo: 'Magia forte, que só funciona com a criatura pedida em jogo.', reação: 'Usada depois da revelação, com a mana que sobrou, em um local onde o oponente jogou.', clima: 'Troca o clima da partida para os dois jogadores.', campo: 'Troca o local onde você jogar por este.' };

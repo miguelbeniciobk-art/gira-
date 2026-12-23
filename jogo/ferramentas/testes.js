@@ -48,8 +48,28 @@ test('21 classes com 21 cartas: 14 criaturas, 1 feitiço, 2 reações, 2 combos,
     A.deepEqual([n('criatura') + n('lendária'), n('lendária'), n('feitiço'), n('reação'), n('combo'), n('clima'), n('campo')], [14, 1, 1, 2, 2, 1, 1], k);
     for (const id of D) { const c = R.CARTA[id]; if (c.req) A.ok(D.includes(c.req) && !R.CARTA[c.req].magia, id); }
   }
-  A.equal(nomes.filter(n => !R.CARTA[n].ficha).length, 434);
+  A.equal(nomes.filter(n => !R.CARTA[n].ficha).length, 434 + 168);
 });
+test('8 cartas extras por classe e um segundo deck válido de 21, com as 8 dentro', () => {
+  for (const k of K) {
+    const C = R.CLASSE[k], n = t => C.novas.filter(id => R.CARTA[id].ty === t).length; A.equal(C.todas.length, 29, k); A.equal(new Set(C.todas).size, 29, k);
+    A.deepEqual([n('criatura'), n('feitiço'), n('reação'), n('combo')], [5, 1, 1, 1], k); A.equal(R.erroDeck(k, '', C.alt), '', k);
+    A.ok(C.novas.every(id => C.alt.includes(id)), k); A.ok(C.alt.includes(C.deck[13]), k); A.equal(C.alt.filter(id => !R.CARTA[id].magia).length, 14, k);
+    for (const id of C.todas) { const q = R.CARTA[id].req; if (q) { A.ok(C.todas.includes(q), id); if (C.alt.includes(id)) A.ok(C.alt.includes(q), id); } }
+    for (const id of C.novas.slice(0, 5)) { const f = R.fisicoDe(id); A.ok(f.alt > 0 && f.peso > 0, id); A.ok(R.porteDe(id), id); }
+  }
+});
+test('efeitos novos: ao ser destruída compra, fere e cria; terreno da classe, fichas, turno 5 e carta sozinha', () => {
+  const lado = (G, l, p) => G.loc[l].lado[p];
+  let G = mesa({ a: 'Humanos' }), c = poe(G, 0, 0, 'Fogo-Fátuo'), n = G.p[0].mao.length; G.p[0].deck = [VAZIA, VAZIA]; R.destroi(G, c); A.equal(G.p[0].mao.length, n + 1);
+  G = mesa({ a: 'Humanos' }); c = poe(G, 0, 0, 'Bode Expiatório'); const x = poe(G, 0, 1, VAZIA, 9); R.destroi(G, c); A.equal(x.m, -4);
+  G = mesa({ a: 'Insetoides' }); for (let i = 0; i < 3; i++) poe(G, 0, 0, VAZIA); c = poe(G, 0, 0, 'Legião Acorrentada'); R.destroi(G, c); A.equal(lado(G, 0, 0).length, 4);
+  G = mesa({ a: 'Humanos' }); c = poe(G, 0, 0, 'Lince da Névoa', 1); let b = R.forca(G, 0, 0, c); G.loc[0].id = 'Cidade de Prata'; A.equal(R.forca(G, 0, 0, c), b + 3); G.loc[0].rev = false; A.equal(R.forca(G, 0, 0, c), b);
+  G = mesa({ a: 'Humanos' }); c = poe(G, 0, 0, 'Lanceiros da Ponte'); b = R.forca(G, 0, 0, c); poe(G, 1, 0, 'Soldado'); poe(G, 2, 0, 'Soldado'); poe(G, 2, 1, 'Soldado'); A.equal(R.forca(G, 0, 0, c), b + 2);
+  for (const [t, m] of [[4, 0], [5, 3], [6, 3]]) { G = mesa({ a: 'Humanos', turno: t }); c = R.nova(G, 'Guardião do Calendário'); R.revela(G, 0, c, 0); A.equal(c.m, m, 'turno ' + t); }
+  G = mesa({ a: 'Humanos' }); c = R.nova(G, 'Ursoruja'); R.revela(G, 0, c, 0); A.equal(c.m, 2); c = R.nova(G, 'Ursoruja'); R.revela(G, 0, c, 0); A.equal(c.m, 0);
+});
+test('plano salvo guarda jogadas em todos os locais, inclusive o quarto', () => { const G = R.novaPartida('Humanos', 'Anões', 3), c = mao(G, 0, 'Recruta da Muralha'); A.equal(JSON.stringify(R.limpaSalvo({ G: JSON.parse(JSON.stringify(G)), plano: [{ uid: c.uid, l: 3 }] }).plano), JSON.stringify([{ uid: c.uid, l: 3 }])); });
 test('vantagem: cada classe vence 10 e perde para 10, e vale +1 por local', () => {
   for (const a of K) { A.equal(K.filter(b => R.vence(a, b)).length, 10); for (const b of K) if (a !== b) A.notEqual(R.vence(a, b), R.vence(b, a)); }
   const G = mesa({ a: 'Elfos', b: 'Fadas' }); A.equal(R.total(G, 0, 0), 1); A.equal(R.total(G, 0, 1), 0);
@@ -133,8 +153,8 @@ test('construtor: exatamente 21, sem repetir e só das duas classes', () => {
   const D = [...R.CLASSE.Elfos.deck]; A.ok(R.erroDeck('Elfos', '', D.slice(1))); A.ok(R.erroDeck('Elfos', '', [...D, VAZIA])); A.ok(R.erroDeck('Elfos', '', [...D.slice(1), D[1]])); A.ok(R.erroDeck('Elfos', '', [...D.slice(1), VAZIA])); A.equal(R.erroDeck('Elfos', 'Humanos', [...D.slice(1), VAZIA]), '');
 });
 test('partida aleatória: dois decks válidos, nunca iguais, e todos podem sair', () => {
-  const vi = [new Set, new Set]; A.equal(R.PRONTOS.length, 23);
-  for (let i = 0; i < 4000; i++) { const [a, b] = R.sorteiaDois(); A.notEqual(a.n, b.n); vi[0].add(a.n); vi[1].add(b.n); } A.deepEqual(vi.map(s => s.size), [23, 23]);
+  const vi = [new Set, new Set]; A.equal(R.PRONTOS.length, 44);
+  for (let i = 0; i < 4000; i++) { const [a, b] = R.sorteiaDois(); A.notEqual(a.n, b.n); vi[0].add(a.n); vi[1].add(b.n); } A.deepEqual(vi.map(s => s.size), [44, 44]);
   const [a, b] = R.sorteiaDois(), G = R.novaPartida(a.cl, b.cl, 9, a.deck, b.deck); A.deepEqual([...G.p[0].deck, ...G.p[0].mao.map(c => c.id)].sort(), [...a.deck].sort());
 });
 test('IA: joga e reage dentro das regras, sem ver a mão do oponente', () => {

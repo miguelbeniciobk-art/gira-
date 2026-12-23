@@ -57,27 +57,26 @@ const maius = s => s[0].toUpperCase() + s.slice(1);
 const cabeca = (tit, sub, volta) => `<div class="topo"><div><h1>${tit}</h1><p>${sub}</p></div><div class="acoes"><span class="frag">${frags(salvo.frag)}</span>${volta ? '<button class="sec" data-v="inicio">Voltar</button>' : ''}${volta ? '' : botaoAnim() + botaoRel() + botaoSom()}<button class="sec" data-a="regras">Como jogar</button></div></div>`;
 function menu() { G = null; Som.partida(false); ({ inicio: telaInicial, construtor, galeria, historia, dois: telaDois })[vista](); }
 function telaInicial() {
-  const leque = ['Vermithrax, o Céu em Chamas', 'Serafiel, Lâmina da Aurora', 'Ghorruum, o Fundo do Mar', 'Ilyra, a Última Flecha', 'Azhkar, Senhor dos Contratos'];
-  app.innerHTML = cabeca('O Reino da Conquista', 'Quatro locais, seis turnos e um clima que muda tudo.') + `<div class="inicio"><div class="leque" aria-hidden="true">${leque.map(id => `<div><span class="quadro">${Arte.url(id) ? `<img src="${Arte.url(id)}" alt="">` : img(id)}<b>${id}</b></span></div>`).join('')}</div>
+  app.innerHTML = `<div class="abertura">${cabeca('O Reino da Conquista', 'Quatro locais, seis turnos e um clima que muda tudo.')}<div class="capa" aria-hidden="true"></div><div class="inicio">
   <div class="modos">${salvo.G ? '<button class="ouro" data-a="voltar"><b>Continuar partida</b><span>Volta ao turno em que você parou</span></button>' : ''}
   <button data-a="aleatoria"><b>Partida aleatória</b><span>O jogo sorteia o seu deck e o do oponente</span></button>
   <button data-a="misto"><b>Cartas misturadas</b><span>Os dois decks vêm com cartas de todas as classes, sorteadas</span></button>
   <button data-v="construtor"><b>Escolher meu deck</b><span>Escolha uma das 21 classes ou monte suas 21 cartas</span></button>
   <button data-a="dois"><b>Dois jogadores</b><span>Jogue com alguém perto, por Wi-Fi, IP ou Bluetooth</span></button>
   <button class="sec" data-v="galeria"><b>Ver todas as cartas</b><span>${Object.values(CARTA).filter(c => !c.ficha).length} cartas, com filtro por classe e tipo</span></button>
-  <button class="sec" data-v="historia"><b>História</b><span>Os três reinos e as 21 classes que disputam o mundo</span></button></div></div>`;
+  <button class="sec" data-v="historia"><b>História</b><span>Os três reinos e as 21 classes que disputam o mundo</span></button></div></div></div>`;
 }
 const linhaCarta = (id, at) => { const d = CARTA[id]; return `<button ${at}><span class="mini">${img(id)}</span><span class="custo">${d.cost}</span><span class="txt"><b>${id}</b><small>${maius(d.ty)}</small><span>${descreve(id)}</span></span>${d.magia ? '<span></span>' : `<span class="forca">${d.p}</span>`}</button>`; };
 const porCusto = (a, b) => CARTA[a].cost - CARTA[b].cost || a.localeCompare(b);
 function construtor() {
   const cl = salvo.cl, k = CLASSE[cl], F = FAMILIAS[k.f], D = deckDe(cl), erro = erroDeck(cl, D.al, D.ids);
   const R = reserva(cl, D.al).sort(porCusto), curva = [1, 2, 3, 4, 5, 6].map(c => D.ids.filter(id => CARTA[id].cost === c).length), topo = Math.max(1, ...curva);
-  app.innerHTML = cabeca('Escolher meu deck', 'Escolha a classe e jogue com o deck pronto, ou troque cartas até fechar 21.', true) + `<div class="sel"><div class="classes">${nomes.map(n => `<button data-cl="${n}" aria-pressed="${n === cl}">${retrato(n)}<b>${n}</b></button>`).join('')}</div>
+  app.innerHTML = cabeca('Escolher meu deck', 'Escolha a classe e use um dos dois decks prontos, ou monte o seu: são 29 cartas por classe, e você leva 21.', true) + `<div class="sel"><div class="classes">${nomes.map(n => `<button data-cl="${n}" aria-pressed="${n === cl}">${retrato(n)}<b>${n}</b></button>`).join('')}</div>
   <section class="ficha" id="ficha"><header><div class="ret">${retrato(cl)}</div><div><h2>${cl}</h2><p>${k.estilo}. Família ${F.n}.</p><p><b>${k.traco}:</b> ${k.tt}</p></div></header>
   <dl><dt>Vence</dt><dd>${nomes.filter(n => vence(cl, n)).join(', ')}</dd><dt>Perde para</dt><dd>${nomes.filter(n => vence(n, cl)).join(', ')}</dd><dt>Clima bom</dt><dd>${k.fav}</dd><dt>Clima ruim</dt><dd>${k.hos}</dd><dt>Vitórias</dt><dd>${salvo.vit[cl] || 0}</dd></dl>
   <div class="jogar"><label for="op">Oponente<select id="op"><option value="">Sortear deck</option>${PRONTOS.map(({ n }) => `<option ${n === salvo.op ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button data-a="jogar" ${erro ? 'disabled' : ''}>Jogar com este deck</button></div>
   <h3>Seu deck</h3>
-  <div class="monta"><label for="al">Classe aliada<select id="al"><option value="">Nenhuma</option>${nomes.filter(n => n !== cl).map(n => `<option ${n === D.al ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button class="sec" data-a="padrao">Deck padrão</button><button class="sec" data-a="limpar">Limpar</button></div>
+  <div class="monta"><label for="al">Classe aliada<select id="al"><option value="">Nenhuma</option>${nomes.filter(n => n !== cl).map(n => `<option ${n === D.al ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button class="sec" data-a="padrao">Deck padrão</button><button class="sec" data-a="segundo" title="${k.altD}">${k.altN}</button><button class="sec" data-a="limpar">Limpar</button></div>
   <div class="monta"><span>Decks mistos:</span>${ARQUETIPOS.map((a, i) => `<button class="sec" data-arq="${i}" title="${a.d}">${a.n} <small>${a.cl} e ${a.al}</small></button>`).join('')}</div>
   <div class="resumo"><p class="conta ${erro ? 'falta' : ''}" aria-live="polite"><b>${D.ids.length}/${DECK_N}</b> ${erro || 'Pronto para jogar'}</p>
   <div class="curva" role="img" aria-label="Curva de mana: ${curva.map((n, i) => `custo ${i + 1}, ${n}`).join('; ')}">${curva.map((n, i) => `<div><span>${n}</span><i style="height:${n / topo * 100}%"></i><b>${i + 1}</b></div>`).join('')}</div></div>
@@ -90,7 +89,7 @@ function historia() {
 }
 function galeria() {
   const tipos = ['criatura', 'lendária', 'feitiço', 'reação', 'combo', 'clima', 'campo'];
-  const L = Object.values(CARTA).filter(c => !c.ficha && (!filtro.cl || CLASSE[filtro.cl].deck.includes(c.n)) && (!filtro.ty || c.ty === filtro.ty));
+  const L = Object.values(CARTA).filter(c => !c.ficha && (!filtro.cl || CLASSE[filtro.cl].todas.includes(c.n)) && (!filtro.ty || c.ty === filtro.ty));
   app.innerHTML = cabeca('Todas as cartas', `<span aria-live="polite">${L.length} ${L.length === 1 ? 'carta' : 'cartas'}</span>`, true) + `<div class="gal"><div class="monta"><label for="fcl">Classe<select id="fcl"><option value="">Todas</option>${nomes.map(n => `<option ${n === filtro.cl ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label for="fty">Tipo<select id="fty"><option value="">Todos</option>${tipos.map(n => `<option value="${n}" ${n === filtro.ty ? 'selected' : ''}>${maius(n)}</option>`).join('')}</select></label></div>
   <div class="grade">${L.map(c => `<article class="${Moldura.classe(c)}">${cartaH(c.n, { at: `data-ver="${c.n}"` })}<div><b>${c.n}</b><small>${TERRENO[c.n] ? 'Terreno' : maius(c.ty)}${c.cl ? ', ' + c.cl : ''}</small><p><strong>O que faz:</strong> ${CAMPOS[c.n] || TERRENO[c.n]?.txt || descreve(c.n)}</p>${LENDA[c.n] ? `<p class="quemq">${LENDA[c.n]}</p>` : ''}</div></article>`).join('')}</div></div>`;
 }
@@ -187,7 +186,7 @@ function comecaCom(eu, op, modo) { // eu e op: { n, cl, deck }
     pedida = [eu, op, modo]; const v = Math.min(salvo.frag, valor(salvo.G));
     return abre(`<h2>Abandonar a partida atual?</h2><p>Você tem uma partida no turno ${salvo.G.turno}. Começar outra conta como fuga: ${v ? `você perde ${frags(v)}` : 'você não tem fragmentos a perder'}.</p><div class="ac"><button class="ouro" data-a="abandona">Abandonar e começar</button><button class="sec" data-a="volta1">Continuar a atual</button><button class="sec" data-a="fecha">Cancelar</button></div>`);
   }
-  rodada++; G = novaPartida(eu.cl, op.cl, Date.now(), eu.deck, op.deck); G.modo = modo; G.nomeOp = op.n === op.cl ? op.cl : `${op.n} (${op.cl})`;
+  rodada++; G = novaPartida(eu.cl, op.cl, Date.now(), eu.deck, op.deck); G.modo = modo; G.nomeOp = op.n === op.cl || op.n.startsWith(op.cl + ':') ? op.n : `${op.n} (${op.cl})`;
   plano = []; sel = info = null; antes = {}; ocupado = false; salvarG(); scrollTo(0, 0); jogo(); aviso(`${eu.n} contra ${op.n}`, 1300);
 }
 function comeca() {
@@ -421,7 +420,7 @@ const ACAO = {
   recolhe: () => { if (!ocupado && plano.length) recolhe(plano[plano.length - 1].uid); }, segue: () => segue?.(),
   som: () => { const m = Som.troca(); if (m !== 'mudo') Som.toca('revela'); for (const b of document.querySelectorAll('[data-a=som]')) { if (b.classList.contains('isom')) b.outerHTML = iconeSom(); else b.textContent = `Som: ${NOMESOM[m]}`; } if ($('.isom')) aviso(`Som ${NOMESOM[m]}`, 700); },
   rel: b => { comRelogio = !comRelogio; try { localStorage.setItem(CHR, comRelogio ? 'sim' : 'nao'); } catch { } b.textContent = `Relógio: ${comRelogio ? 'ligado' : 'desligado'}`; },
-  padrao: () => gravaDeck('', [...CLASSE[salvo.cl].deck]), limpar: () => gravaDeck(deckDe(salvo.cl).al, []),
+  padrao: () => gravaDeck('', [...CLASSE[salvo.cl].deck]), segundo: () => gravaDeck('', [...CLASSE[salvo.cl].alt]), limpar: () => gravaDeck(deckDe(salvo.cl).al, []),
   traco: b => { const p = +b.dataset.p, c = CLASSE[G.cl[p]], o = G.cl[1 - p]; info = { id: c.n, txt: `<strong>${c.traco}:</strong> ${c.tt}${vence(c.n, o) ? ` Tem vantagem sobre ${o}: +${VANTAGEM} em cada local.` : ''}` }; if (!ocupado) jogo(); },
   clima: () => { info = G.clima ? { id: G.clima, txt: CLIMAS[G.clima] } : { id: 'Céu limpo', txt: 'Nenhum clima ativo ainda.' }; if (!ocupado) jogo(); },
   fugir: () => { const v = Math.min(salvo.frag, valor(G)); if (net) return abre(`<h2>Fugir da partida?</h2><p>${v ? `Você perde ${frags(v)}` : 'Você não tem fragmentos a perder'}, o oponente vence e a partida termina agora.</p><div class="ac"><button class="ouro" data-a="foge">Fugir</button><button class="sec" data-a="fecha">Continuar jogando</button></div>`); abre(`<h2>Sair da partida</h2><p>Guarde a partida para continuar depois, sem custo. Ou fuja: ${v ? `você perde ${frags(v)}` : 'você não tem fragmentos a perder'} e ela termina agora.</p><div class="ac"><button data-a="deixa">Guardar e sair</button><button class="ouro" data-a="foge">Fugir</button><button class="sec" data-a="fecha">Continuar jogando</button></div><p>${botaoAnim()}</p>`); },

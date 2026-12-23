@@ -41,6 +41,14 @@ Precisão à distância. Família Raiz. Clima bom: Névoa. Clima ruim: Calor Abr
 | Tiro Perfeito | Combo | 4 | – | Precisa de Mestra dos Arcos em jogo. Destrói a carta inimiga mais forte aqui. |
 | Névoa | Clima | 1 | – | Muda o clima. Cartas não podem ser destruídas. |
 | Cidade de Prata | Campo | 2 | – | Transforma este local. Cartas da classe Elfos têm +1 aqui. No fim do turno, a carta inimiga mais forte aqui perde 1. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Lince da Névoa | Criatura (extra) | 1 | 3 | Constante: Tem +2 de força se este local for o terreno da sua classe ou o campo da sua família. |
+| Falcoeira de Prata | Criatura (extra) | 2 | 3 | Ímpeto. Ao Revelar: Uma carta sorteada da mão inimiga custa 1 a mais. |
+| Druida da Raiz Funda | Criatura (extra) | 3 | 4 | Ao Revelar: Suas outras cartas em jogo recebem +1 de força. |
+| Guardiã dos Portais | Criatura (extra) | 4 | 6 | Ao Revelar: O oponente não pode jogar aqui no próximo turno. |
+| Unicórnio Ancestral | Criatura (extra) | 5 | 6 | Escudo. Ao Revelar: Suas cartas enfraquecidas voltam à força normal. |
+| Véu de Folhas | Feitiço (extra) | 2 | – | Todas as suas cartas aqui ganham Escudo. |
+| Contra-Flecha | Reação (extra) | 3 | – | A última carta revelada aqui pelo oponente perde 4 de força. |
+| Caça ao Luar | Combo (extra) | 3 | – | Precisa de Falcoeira de Prata em jogo. A carta inimiga mais forte aqui perde 3 de força. Compre 1 carta. |
 
 ## 2. Fadas
 
@@ -73,6 +81,14 @@ Truques e feitiços baratos. Família Raiz. Clima bom: Névoa. Clima ruim: Tempe
 | Pegadinha Real | Combo | 4 | – | Precisa de Duende Trapaceiro em jogo. Toma a carta inimiga mais forte aqui com força 6 ou menos. |
 | Névoa | Clima | 1 | – | Muda o clima. Cartas não podem ser destruídas. |
 | Jardim Encantado | Campo | 2 | – | Transforma este local. Cartas da classe Fadas têm +1 aqui. Quando você usa um feitiço, combo ou reação aqui, sua carta mais fraca aqui recebe +3. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Traquinas do Sótão | Criatura (extra) | 1 | 3 | Ao ser destruída, compre 1 carta. |
+| Ladra de Sombras | Criatura (extra) | 2 | 5 | Ao Revelar: Uma carta sorteada da mão inimiga custa 2 a mais. |
+| Mariposa de Cristal | Criatura (extra) | 3 | 7 | Escudo. Ao Revelar: Uma carta sorteada da sua mão custa 1 a menos. |
+| Sapo Encantado | Criatura (extra) | 3 | 7 | Ao Revelar: Fica com a força da carta inimiga mais forte aqui, se for maior. |
+| Juíza das Flores | Criatura (extra) | 5 | 8 | Ao Revelar: Devolve a carta inimiga mais fraca daqui para a mão do dono. Ao Revelar: Sua outra carta mais fraca em jogo recebe +2 de força. |
+| Chuva de Purpurina | Feitiço (extra) | 1 | – | Sua carta mais fraca em jogo recebe +1 de força. Uma carta sorteada da sua mão custa 1 a menos. |
+| Riso no Escuro | Reação (extra) | 2 | – | Move para outro local a última carta revelada aqui pelo oponente. |
+| Festa Sem Fim | Combo (extra) | 3 | – | Precisa de Sapo Encantado em jogo. O oponente não pode jogar aqui no próximo turno. Suas cartas aqui recebem +2 de força. |
 
 ## 3. Silvanos
 
@@ -105,6 +121,14 @@ Crescer turno a turno. Família Raiz. Clima bom: Tempestade. Clima ruim: Calor A
 | Raízes Profundas | Combo | 4 | – | Precisa de Ent do Pântano em jogo. Dobra a força da sua carta mais forte aqui. |
 | Tempestade | Clima | 1 | – | Muda o clima. No fim do turno, um raio tira 1 da carta mais forte em jogo. |
 | Bosque Sagrado | Campo | 2 | – | Transforma este local. Cartas da classe Silvanos têm +1 aqui. No fim do turno, sua carta mais fraca aqui recebe +1. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Esquilo de Bolota | Criatura (extra) | 1 | 1 | Ao Revelar: Cria 1 Mudinha de força 1 aqui. |
+| Raizeiro | Criatura (extra) | 2 | 3 | Ao ser destruída, cria 2 Mudinhas de força 1 aqui. |
+| Cervo de Galhos | Criatura (extra) | 3 | 2 | Ímpeto. Constante: Tem +2 de força se este local for o terreno da sua classe ou o campo da sua família. |
+| Pastora de Brotos | Criatura (extra) | 4 | 1 | Constante: Tem +1 de força para cada criatura sua em jogo que foi criada por um efeito. Ao Revelar: Cria 2 Mudinhas de força 1 aqui. |
+| Árvore dos Mil Olhos | Criatura (extra) | 5 | 4 | Ao Revelar: A carta inimiga mais forte aqui perde 2 de força. No fim de cada turno, recebe +1 de força. |
+| Chuva Verde | Feitiço (extra) | 2 | – | Suas cartas em jogo recebem +1 de força. |
+| Muro de Espinhos | Reação (extra) | 2 | – | Cada carta que o oponente revelou aqui neste turno perde 1 de força. Sua carta mais forte aqui ganha Escudo. |
+| O Bosque Desperta | Combo (extra) | 3 | – | Precisa de Pastora de Brotos em jogo. Cria 1 Mudinha de força 2 em cada um dos outros locais. |
 
 ## 4. Tritões
 
@@ -137,6 +161,14 @@ Surfar as mudanças de clima. Família Maré. Clima bom: Tempestade. Clima ruim:
 | Coro dos Mares | Combo | 3 | – | Precisa de Cantora de Conchas em jogo. Suas cartas em jogo recebem +1 de força. Compre 1 carta. |
 | Tempestade | Clima | 1 | – | Muda o clima. No fim do turno, um raio tira 1 da carta mais forte em jogo. |
 | Palácio de Coral | Campo | 2 | – | Transforma este local. Cartas da classe Tritões têm +1 aqui. Seu lado vale +2 enquanto houver um clima ativo. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Peixe-Voador | Criatura (extra) | 1 | 1 | Ímpeto. Constante: Tem +1 de força enquanto houver um clima ativo. |
+| Sentinela da Corrente | Criatura (extra) | 2 | 3 | Constante: Tem +2 de força enquanto houver um clima ativo. |
+| Feiticeira das Marés | Criatura (extra) | 3 | 1 | Ao Revelar: A carta inimiga mais forte aqui perde 1 de força. Ao Revelar: Sua outra carta mais fraca em jogo recebe +1 de força. |
+| Orca de Guerra | Criatura (extra) | 4 | 4 | Constante: Tem +1 de força se este local for o terreno da sua classe ou o campo da sua família. |
+| Leviatã de Coral | Criatura (extra) | 5 | 3 | Constante: Tem +3 de força enquanto houver um clima ativo. |
+| Vento Sul | Feitiço (extra) | 1 | – | Muda o clima para o que favorece sua classe. Sua carta mais fraca em jogo recebe +1 de força. |
+| Redemoinho | Reação (extra) | 3 | – | Move para outro local a última carta revelada aqui pelo oponente. O oponente não pode jogar aqui no próximo turno. |
+| Canção da Tempestade | Combo (extra) | 3 | – | Precisa de Feiticeira das Marés em jogo. Todas as cartas inimigas aqui perdem 1 de força. Suas cartas em jogo recebem +1 de força. |
 
 ## 5. Krakens
 
@@ -169,6 +201,14 @@ Poucas cartas, todas enormes. Família Maré. Clima bom: Tempestade. Clima ruim:
 | Banquete Submerso | Combo | 3 | – | Precisa de Peixe-Lanterna em jogo. Dá +3 de mana no próximo turno a quem jogou. |
 | Tempestade | Clima | 1 | – | Muda o clima. No fim do turno, um raio tira 1 da carta mais forte em jogo. |
 | Cemitério de Navios | Campo | 2 | – | Transforma este local. Cartas da classe Krakens têm +1 aqui. Suas cartas de custo 5 ou mais têm +2 a mais aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Ouriço-Bomba | Criatura (extra) | 1 | 3 | Ao ser destruída, a carta inimiga mais forte aqui perde 3 de força. |
+| Isca Viva | Criatura (extra) | 2 | 4 | Ao ser destruída, compre 2 cartas. |
+| Arraia Sombria | Criatura (extra) | 3 | 6 | Ímpeto. |
+| Náutilo Colossal | Criatura (extra) | 4 | 8 | Escudo. |
+| Besta do Naufrágio | Criatura (extra) | 5 | 7 | Ao Revelar: Destrói sua outra carta mais fraca aqui. Se destruir, recebe +4 de força. |
+| Maré Negra | Feitiço (extra) | 2 | – | Destrói sua carta mais fraca aqui. Dá +3 de mana no próximo turno a quem jogou. |
+| Puxão das Profundezas | Reação (extra) | 3 | – | Destrói a última carta revelada aqui pelo oponente, se tiver força 4 ou menos. |
+| Frota Perdida | Combo (extra) | 4 | – | Precisa de Besta do Naufrágio em jogo. Cria 1 Tentáculo de força 3 em cada um dos outros locais. |
 
 ## 6. Nagas
 
@@ -201,6 +241,14 @@ Veneno que não para. Família Maré. Clima bom: Calor Abrasador. Clima ruim: N�
 | Mordida Fatal | Combo | 3 | – | Precisa de Naja de Guerra em jogo. Destrói a carta inimiga mais forte aqui com força 7 ou menos. |
 | Calor Abrasador | Clima | 1 | – | Muda o clima. Efeitos que tiram força tiram 1 a mais. |
 | Templo da Serpente | Campo | 2 | – | Transforma este local. Cartas da classe Nagas têm +1 aqui. No fim do turno, a carta inimiga mais fraca aqui perde 1. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Serpente de Jade | Criatura (extra) | 1 | 3 | Ao ser destruída, a carta inimiga mais forte aqui perde 1 de força. |
+| Vigia do Poço | Criatura (extra) | 2 | 2 | Ao Revelar: O oponente não pode jogar aqui no próximo turno. |
+| Alquimista de Venenos | Criatura (extra) | 3 | 3 | Ao Revelar: Todas as cartas inimigas aqui perdem 1 de força. |
+| Cobra de Duas Cabeças | Criatura (extra) | 4 | 4 | Ao Revelar: A carta inimiga mais forte aqui perde 2 de força. Ao Revelar: A carta inimiga mais forte aqui perde 1 de força. |
+| Imperador Escamado | Criatura (extra) | 5 | 4 | Constante: As cartas inimigas aqui têm -1 de força. |
+| Banho de Peçonha | Feitiço (extra) | 2 | – | Suas cartas aqui recebem +1 de força. A carta inimiga mais forte aqui perde 2 de força. |
+| Bote da Serpente | Reação (extra) | 2 | – | Destrói a última carta revelada aqui pelo oponente, se tiver força 3 ou menos. |
+| Olhar de Pedra | Combo (extra) | 4 | – | Precisa de Medusa Exilada em jogo. Todas as cartas inimigas em jogo perdem 1 de força. O oponente não pode jogar aqui no próximo turno. |
 
 ## 7. Alienígenas
 
@@ -233,6 +281,14 @@ Copiar e abduzir. Família Estrela. Clima bom: Chuva de Meteoros. Clima ruim: Te
 | Colheita Planetária | Combo | 3 | – | Precisa de Cientista de Órion em jogo. As criaturas na sua mão recebem +2 de força. A carta inimiga mais forte aqui perde 2 de força. |
 | Chuva de Meteoros | Clima | 1 | – | Muda o clima. No fim do turno, um meteoro tira 2 de uma carta sorteada. |
 | Planeta Distante | Campo | 2 | – | Transforma este local. Cartas da classe Alienígenas têm +1 aqui. Seu lado vale +2 se o oponente tiver 2 ou mais cartas aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Pulga Orbital | Criatura (extra) | 1 | 3 | Ímpeto. |
+| Incubadora | Criatura (extra) | 2 | 4 | Ao Revelar: Cria 2 Clones de força 1 aqui. |
+| Colono Mental | Criatura (extra) | 3 | 3 | Constante: Tem +1 de força para cada criatura sua em jogo que foi criada por um efeito. |
+| Devorador de Luz | Criatura (extra) | 4 | 6 | Ao Revelar: A carta inimiga mais forte aqui perde 2 de força. Ao Revelar: Sua outra carta mais fraca em jogo recebe +2 de força. |
+| Arauto do Vazio | Criatura (extra) | 5 | 4 | Ao Revelar: Coloca na sua mão uma cópia da carta inimiga mais forte aqui. Constante: Tem +2 de força se este local for o terreno da sua classe ou o campo da sua família. |
+| Cópia Barata | Feitiço (extra) | 2 | – | Cria 1 Clone de força 1 aqui. Uma carta sorteada da sua mão custa 1 a menos. |
+| Escudo de Plasma | Reação (extra) | 2 | – | Todas as suas cartas aqui ganham Escudo. |
+| Exército de Clones | Combo (extra) | 3 | – | Precisa de Colono Mental em jogo. Cria 1 Clone de força 2 em cada um dos outros locais. |
 
 ## 8. Autômatos
 
@@ -265,6 +321,14 @@ Peças que se encaixam. Família Estrela. Clima bom: Nevasca. Clima ruim: Tempes
 | Fusão de Núcleos | Combo | 4 | – | Precisa de Sentinela de Latão em jogo. Dobra a força da sua carta mais forte aqui. |
 | Nevasca | Clima | 1 | – | Muda o clima. Cartas de custo 1 têm -1 de força. |
 | Fundição Eterna | Campo | 2 | – | Transforma este local. Cartas da classe Autômatos têm +1 aqui. Cada criatura que você revela aqui recebe +2. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Rato de Corda | Criatura (extra) | 1 | 3 | Ao Revelar: Uma carta sorteada da sua mão custa 1 a menos. |
+| Bomba Ambulante | Criatura (extra) | 2 | 5 | Ao ser destruída, a carta inimiga mais forte aqui perde 3 de força. |
+| Soldador Incansável | Criatura (extra) | 3 | 6 | Ao Revelar: Suas outras cartas aqui recebem +1 de força. |
+| Guindaste Vivo | Criatura (extra) | 4 | 5 | Ao Revelar: Move a carta inimiga mais forte daqui para outro local. |
+| Titã Remendado | Criatura (extra) | 5 | 5 | Escudo. Constante: Tem +1 de força para cada outra carta sua aqui. |
+| Óleo Novo | Feitiço (extra) | 1 | – | Sua carta mais fraca em jogo recebe +2 de força. |
+| Alarme | Reação (extra) | 2 | – | Cria 1 Engrenagem de força 1 aqui. Sua carta mais forte aqui ganha Escudo. |
+| Montagem Final | Combo (extra) | 4 | – | Precisa de Soldador Incansável em jogo. Suas cartas aqui recebem +2 de força. |
 
 ## 9. Cronomantes
 
@@ -297,6 +361,14 @@ Mana e cartas adiantadas. Família Estrela. Clima bom: Chuva de Meteoros. Clima 
 | Paradoxo | Combo | 4 | – | Precisa de Duelista do Amanhã em jogo. Dobra a força da sua carta mais forte aqui. |
 | Chuva de Meteoros | Clima | 1 | – | Muda o clima. No fim do turno, um meteoro tira 2 de uma carta sorteada. |
 | Templo do Tempo | Campo | 2 | – | Transforma este local. Cartas da classe Cronomantes têm +1 aqui. No fim do turno, você ganha +1 de mana para o próximo turno. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Pardal do Meio-Dia | Criatura (extra) | 1 | 3 | Ao ser destruída, compre 1 carta. |
+| Guardião do Calendário | Criatura (extra) | 2 | 5 | Ao Revelar: Recebe +3 se for o turno 5 ou depois. |
+| Gêmea de Amanhã | Criatura (extra) | 3 | 5 | Ao Revelar: As criaturas na sua mão recebem +1 de força. |
+| Relógio de Guerra | Criatura (extra) | 4 | 3 | Ao Revelar: O oponente não pode jogar aqui no próximo turno. No fim de cada turno, recebe +1 de força. |
+| Dragão do Tempo | Criatura (extra) | 5 | 6 | Ao Revelar: Recebe +4 se for o turno 5 ou depois. |
+| Hora Extra | Feitiço (extra) | 1 | – | Dá +2 de mana no próximo turno a quem jogou. |
+| Volta no Tempo | Reação (extra) | 3 | – | Devolve à mão do dono a última carta revelada aqui pelo oponente. Uma carta sorteada da sua mão custa 1 a menos. |
+| Último Segundo | Combo (extra) | 4 | – | Precisa de Relógio de Guerra em jogo. Suas cartas em jogo recebem +2 de força. |
 
 ## 10. Humanos
 
@@ -329,6 +401,14 @@ Número e união. Família Reino. Clima bom: Sol Pleno. Clima ruim: Nevasca.
 | Carga Final | Combo | 4 | – | Precisa de Cavaleiro Errante em jogo. Suas cartas em jogo recebem +2 de força. |
 | Sol Pleno | Clima | 1 | – | Muda o clima. No fim do turno, a carta mais fraca de cada jogador recebe +1. |
 | Castelo da União | Campo | 2 | – | Transforma este local. Cartas da classe Humanos têm +1 aqui. Seu lado vale +3 se você tiver 3 ou mais cartas aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Tambor da Tropa | Criatura (extra) | 1 | 3 | Ao Revelar: Sua outra carta mais fraca em jogo recebe +1 de força. |
+| Padeira da Guerra | Criatura (extra) | 2 | 3 | Ao Revelar: Cria 1 Soldado de força 1 aqui. |
+| Lanceiros da Ponte | Criatura (extra) | 3 | 4 | Constante: Tem +1 de força para cada criatura sua em jogo que foi criada por um efeito. |
+| Capelã do Exército | Criatura (extra) | 4 | 6 | Escudo. Ao Revelar: Suas cartas enfraquecidas voltam à força normal. |
+| Aríete do Povo | Criatura (extra) | 5 | 7 | Ao Revelar: Destrói a carta inimiga mais forte aqui com força 5 ou menos. |
+| Banquete da Vila | Feitiço (extra) | 2 | – | Suas cartas em jogo recebem +1 de força. |
+| Formação Tartaruga | Reação (extra) | 2 | – | Todas as suas cartas aqui ganham Escudo. |
+| Levante Popular | Combo (extra) | 4 | – | Precisa de Padeira da Guerra em jogo. Cria 1 Soldado de força 2 em cada um dos outros locais. Sua carta mais fraca em jogo recebe +2 de força. |
 
 ## 11. Anões
 
@@ -361,6 +441,14 @@ Melhorar as mesmas cartas. Família Reino. Clima bom: Nevasca. Clima ruim: Lua d
 | Arsenal Completo | Combo | 4 | – | Precisa de Mestre Armeiro em jogo. Suas cartas em jogo recebem +2 de força. |
 | Nevasca | Clima | 1 | – | Muda o clima. Cartas de custo 1 têm -1 de força. |
 | Salão da Forja | Campo | 2 | – | Transforma este local. Cartas da classe Anões têm +1 aqui. No fim dos turnos 2, 4 e 6, sua carta mais forte aqui recebe +1. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Toupeira de Carga | Criatura (extra) | 1 | 2 | Ao ser destruída, compre 1 carta. |
+| Sentinela da Mina | Criatura (extra) | 2 | 3 | Escudo. |
+| Engenheira de Pólvora | Criatura (extra) | 3 | 3 | Ao Revelar: A carta inimiga mais forte aqui perde 2 de força. Ao Revelar: A carta inimiga mais forte aqui perde 1 de força. |
+| Urso Encouraçado | Criatura (extra) | 4 | 5 | Constante: Tem +2 de força se este local for o terreno da sua classe ou o campo da sua família. |
+| Colosso da Forja | Criatura (extra) | 5 | 7 | Escudo. Ao Revelar: Sua outra carta mais forte em jogo recebe +1 de força. |
+| Barril de Cerveja | Feitiço (extra) | 1 | – | Sua carta mais fraca em jogo recebe +1 de força. Uma carta sorteada da sua mão custa 1 a menos. |
+| Porta Trancada | Reação (extra) | 2 | – | O oponente não pode jogar aqui no próximo turno. Sua carta mais forte aqui ganha Escudo. |
+| Fogo na Mina | Combo (extra) | 4 | – | Precisa de Engenheira de Pólvora em jogo. Todas as cartas inimigas aqui perdem 2 de força. |
 
 ## 12. Gigantes
 
@@ -393,6 +481,14 @@ Força bruta e direta. Família Reino. Clima bom: Nevasca. Clima ruim: Calor Abr
 | Pisão | Combo | 4 | – | Precisa de Troll da Ponte em jogo. Destrói a carta inimiga mais forte aqui. |
 | Nevasca | Clima | 1 | – | Muda o clima. Cartas de custo 1 têm -1 de força. |
 | Pico Gelado | Campo | 2 | – | Transforma este local. Cartas da classe Gigantes têm +1 aqui. Suas cartas de custo 4 ou mais têm +2 a mais aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Iaque Lanudo | Criatura (extra) | 1 | 2 | Ao Revelar: Dá +1 de mana no próximo turno a quem jogou. |
+| Quebra-Gelo | Criatura (extra) | 2 | 3 | Ao Revelar: A carta inimiga mais forte aqui perde 1 de força. |
+| Xamã da Nevasca | Criatura (extra) | 3 | 3 | Ao Revelar: Suas outras cartas em jogo recebem +1 de força. |
+| Mamute de Guerra | Criatura (extra) | 4 | 6 | Ímpeto. |
+| Sentinela da Montanha | Criatura (extra) | 5 | 6 | Ao Revelar: O oponente não pode jogar aqui no próximo turno. |
+| Pedra Rúnica | Feitiço (extra) | 2 | – | Sua carta mais forte em jogo recebe +2 de força. Dá +1 de mana no próximo turno a quem jogou. |
+| Muro de Neve | Reação (extra) | 2 | – | A última carta revelada aqui pelo oponente perde 1 de força. O oponente não pode jogar aqui no próximo turno. |
+| Avalanche | Combo (extra) | 4 | – | Precisa de Xamã da Nevasca em jogo. Todas as cartas inimigas aqui perdem 2 de força. |
 
 ## 13. Anjos
 
@@ -425,6 +521,14 @@ Proteger e fortalecer. Família Véu. Clima bom: Sol Pleno. Clima ruim: Lua de S
 | Coro da Alvorada | Combo | 4 | – | Precisa de Cantora do Coro em jogo. Suas cartas em jogo recebem +2 de força. |
 | Sol Pleno | Clima | 1 | – | Muda o clima. No fim do turno, a carta mais fraca de cada jogador recebe +1. |
 | Palácio das Nuvens | Campo | 2 | – | Transforma este local. Cartas da classe Anjos têm +1 aqui. No fim do turno, sua carta mais fraca aqui ganha Escudo. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Pomba da Paz | Criatura (extra) | 1 | 3 | Ao ser destruída, a carta inimiga mais forte aqui perde 1 de força. |
+| Escudeira Celeste | Criatura (extra) | 2 | 5 | Ao Revelar: Sua outra carta mais forte aqui ganha Escudo. |
+| Anjo do Silêncio | Criatura (extra) | 3 | 7 | Ao Revelar: Uma carta sorteada da mão inimiga custa 2 a mais. |
+| Carruagem Solar | Criatura (extra) | 4 | 8 | Ímpeto. |
+| Sentinela dos Portões | Criatura (extra) | 5 | 8 | Escudo. Constante: Suas outras cartas aqui têm +1 de força. |
+| Hino da Manhã | Feitiço (extra) | 2 | – | Suas cartas aqui recebem +1 de força. Suas cartas enfraquecidas voltam à força normal. |
+| Asa Protetora | Reação (extra) | 2 | – | Todas as suas cartas aqui ganham Escudo. |
+| Exército da Luz | Combo (extra) | 4 | – | Precisa de Escudeira Celeste em jogo. Cria 1 Pena de Luz de força 2 em cada um dos outros locais. Todas as suas cartas aqui ganham Escudo. |
 
 ## 14. Demônios
 
@@ -457,6 +561,14 @@ Sacrificar para ganhar poder. Família Véu. Clima bom: Lua de Sangue. Clima rui
 | Pacto Selado | Combo | 4 | – | Precisa de Tentadora em jogo. Destrói a carta inimiga mais forte aqui. |
 | Lua de Sangue | Clima | 1 | – | Muda o clima. Quando uma carta é destruída, a mais forte do dono dela recebe +2. |
 | Fortaleza Infernal | Campo | 2 | – | Transforma este local. Cartas da classe Demônios têm +1 aqui. Quando uma carta sua é destruída aqui, sua carta mais forte em jogo recebe +2. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Fogo-Fátuo | Criatura (extra) | 1 | 3 | Ao ser destruída, compre 1 carta. |
+| Bode Expiatório | Criatura (extra) | 2 | 5 | Ao ser destruída, a carta inimiga mais forte aqui perde 4 de força. |
+| Leiloeiro do Inferno | Criatura (extra) | 3 | 4 | Ao Revelar: Destrói sua outra carta mais fraca aqui. Se destruir, recebe +2 de força. Ao Revelar: Compre 1 carta. |
+| Gárgula Rubra | Criatura (extra) | 4 | 8 | Escudo. Constante: Tem +1 de força se este local for o terreno da sua classe ou o campo da sua família. |
+| Legião Acorrentada | Criatura (extra) | 5 | 6 | Ao ser destruída, cria 3 Diabinhos de força 1 aqui. Ao Revelar: A carta inimiga mais forte aqui perde 2 de força. |
+| Juros Altos | Feitiço (extra) | 1 | – | Destrói sua carta mais fraca aqui. Sua carta mais forte em jogo recebe +3 de força. |
+| Cláusula Oculta | Reação (extra) | 2 | – | Uma carta sorteada da mão inimiga custa 2 a mais. A última carta revelada aqui pelo oponente perde 1 de força. |
+| Liquidação Total | Combo (extra) | 3 | – | Precisa de Leiloeiro do Inferno em jogo. Destrói sua carta mais fraca aqui. Todas as cartas inimigas aqui perdem 2 de força. |
 
 ## 15. Mortos-Vivos
 
@@ -489,6 +601,14 @@ Morrer e voltar mais forte. Família Véu. Clima bom: Névoa. Clima ruim: Sol Pl
 | Colheita Sombria | Combo | 3 | – | Precisa de Corvo do Cemitério em jogo. Destrói a carta inimiga mais forte aqui com força 6 ou menos. |
 | Névoa | Clima | 1 | – | Muda o clima. Cartas não podem ser destruídas. |
 | Cemitério sem Paz | Campo | 2 | – | Transforma este local. Cartas da classe Mortos-Vivos têm +1 aqui. Seu lado vale +2 para cada carta sua destruída na partida, até +6. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Rato da Peste | Criatura (extra) | 1 | 1 | Ao ser destruída, a carta inimiga mais forte aqui perde 2 de força. |
+| Cão Esquelético | Criatura (extra) | 2 | 3 | Ímpeto. |
+| Boticária da Cripta | Criatura (extra) | 3 | 1 | Ao Revelar: Uma carta sorteada da sua mão custa 1 a menos. Ao ser destruída, compre 1 carta. |
+| Carruagem Fúnebre | Criatura (extra) | 4 | 3 | Ao Revelar: Cria 1 Ossinho de força 1 em cada um dos outros locais. |
+| Dragão de Ossos | Criatura (extra) | 5 | 4 | Constante: Tem +1 de força para cada carta sua destruída na partida. |
+| Velório | Feitiço (extra) | 2 | – | Destrói sua carta mais fraca aqui. Compre 2 cartas. |
+| Mãos da Cova | Reação (extra) | 2 | – | A última carta revelada aqui pelo oponente perde 2 de força. Cria 1 Ossinho de força 1 aqui. |
+| Levantai-vos | Combo (extra) | 4 | – | Precisa de Boticária da Cripta em jogo. Traz de volta para cá sua criatura destruída mais forte. Suas cartas em jogo recebem +1 de força. |
 
 ## 16. Dragões
 
@@ -521,6 +641,14 @@ Guardar mana e devastar. Família Chama. Clima bom: Calor Abrasador. Clima ruim:
 | Revoada | Combo | 4 | – | Precisa de Guardiã do Ninho em jogo. Suas cartas em jogo recebem +2 de força. |
 | Calor Abrasador | Clima | 1 | – | Muda o clima. Efeitos que tiram força tiram 1 a mais. |
 | Covil do Tesouro | Campo | 2 | – | Transforma este local. Cartas da classe Dragões têm +1 aqui. Seu lado vale +2 se você tiver uma carta de custo 5 ou mais aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Dragonete de Bolso | Criatura (extra) | 1 | 3 | Ímpeto. Constante: Tem +1 de força se este local for o terreno da sua classe ou o campo da sua família. |
+| Chocadeira de Lava | Criatura (extra) | 2 | 1 | Ao Revelar: Cria 1 Ovo de Dragão de força 1 aqui. |
+| Cavaleira de Dragões | Criatura (extra) | 3 | 4 | Ao Revelar: A carta inimiga mais forte aqui perde 2 de força. |
+| Dragão de Obsidiana | Criatura (extra) | 4 | 3 | Escudo. |
+| Hidra Vulcânica | Criatura (extra) | 5 | 3 | Ao Revelar: Todas as cartas inimigas aqui perdem 1 de força. Ao ser destruída, a carta inimiga mais forte aqui perde 3 de força. |
+| Moeda de Ouro | Feitiço (extra) | 1 | – | Dá +1 de mana no próximo turno a quem jogou. Sua carta mais fraca em jogo recebe +1 de força. |
+| Batida de Asas | Reação (extra) | 2 | – | Move para outro local a última carta revelada aqui pelo oponente. |
+| Ninhada Furiosa | Combo (extra) | 3 | – | Precisa de Chocadeira de Lava em jogo. Cria 3 Ovos de Dragão de força 1 aqui. |
 
 ## 17. Elementais
 
@@ -553,6 +681,14 @@ Tirar força de qualquer clima. Família Chama. Clima bom: Chuva de Meteoros. Cl
 | Dança dos Quatro | Combo | 4 | – | Precisa de Dançarina das Chamas em jogo. Suas cartas em jogo recebem +2 de força. |
 | Chuva de Meteoros | Clima | 1 | – | Muda o clima. No fim do turno, um meteoro tira 2 de uma carta sorteada. |
 | Encontro dos Elementos | Campo | 2 | – | Transforma este local. Cartas da classe Elementais têm +1 aqui. Seu lado vale +1 enquanto houver um clima ativo. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Floco Cortante | Criatura (extra) | 1 | 3 | Ao Revelar: A carta inimiga mais forte aqui perde 1 de força. |
+| Lobo de Areia | Criatura (extra) | 2 | 3 | Constante: Tem +2 de força se este local for o terreno da sua classe ou o campo da sua família. |
+| Fênix de Cinzas | Criatura (extra) | 3 | 5 | Ao ser destruída, volta para sua mão com +3. |
+| Tartaruga-Ilha | Criatura (extra) | 4 | 5 | Escudo. Constante: Tem +1 de força enquanto houver um clima ativo. |
+| Senhor dos Raios | Criatura (extra) | 5 | 5 | Ao Revelar: A carta inimiga mais forte aqui perde 3 de força se houver um clima ativo. |
+| Céu Aberto | Feitiço (extra) | 1 | – | Muda o clima para o que favorece sua classe. |
+| Parede de Fogo | Reação (extra) | 2 | – | Cada carta que o oponente revelou aqui neste turno perde 2 de força. |
+| Fúria do Clima | Combo (extra) | 4 | – | Precisa de Senhor dos Raios em jogo. Todas as cartas inimigas em jogo perdem 1 de força. Suas cartas em jogo recebem +1 de força. |
 
 ## 18. Gênios
 
@@ -585,6 +721,14 @@ Mão cheia de opções. Família Chama. Clima bom: Sol Pleno. Clima ruim: Névoa
 | Palácio Instantâneo | Combo | 4 | – | Precisa de Mercador de Desejos em jogo. Cria 3 Fumaças de força 1 aqui. Suas cartas aqui recebem +1 de força. |
 | Sol Pleno | Clima | 1 | – | Muda o clima. No fim do turno, a carta mais fraca de cada jogador recebe +1. |
 | Palácio do Oásis | Campo | 2 | – | Transforma este local. Cartas da classe Gênios têm +1 aqui. Seu lado vale +2 se você tiver 4 ou mais cartas na mão. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Besouro de Lápis-Lazúli | Criatura (extra) | 1 | 2 | Ao ser destruída, compre 1 carta. |
+| Guarda do Palácio | Criatura (extra) | 2 | 1 | Escudo. |
+| Encantador de Tapetes | Criatura (extra) | 3 | 1 | Ao Revelar: Uma carta sorteada da sua mão custa 1 a menos. Ao Revelar: Compre 1 carta. |
+| Esfinge de Vidro | Criatura (extra) | 4 | 3 | Constante: Tem +1 de força para cada carta na sua mão. |
+| Gênio da Tempestade | Criatura (extra) | 5 | 4 | Ao Revelar: A carta inimiga mais forte aqui perde 2 de força. Ao Revelar: O oponente não pode jogar aqui no próximo turno. |
+| Bazar da Meia-Noite | Feitiço (extra) | 2 | – | Compre 1 carta. Uma carta sorteada da sua mão custa 1 a menos. |
+| De Volta à Garrafa | Reação (extra) | 3 | – | Devolve à mão do dono a última carta revelada aqui pelo oponente. |
+| Tapete Mágico Real | Combo (extra) | 3 | – | Precisa de Encantador de Tapetes em jogo. Suas cartas em jogo recebem +1 de força. Dá +1 de mana no próximo turno a quem jogou. |
 
 ## 19. Animalescos
 
@@ -617,6 +761,14 @@ Atacar onde está perdendo. Família Presa. Clima bom: Lua de Sangue. Clima ruim
 | Instinto Primitivo | Combo | 4 | – | Precisa de Rinoceronte em jogo. Dobra a força da sua carta mais forte aqui. |
 | Lua de Sangue | Clima | 1 | – | Muda o clima. Quando uma carta é destruída, a mais forte do dono dela recebe +2. |
 | Desfiladeiro da Alcateia | Campo | 2 | – | Transforma este local. Cartas da classe Animalescos têm +1 aqui. No fim do turno, se você estiver perdendo aqui, sua carta mais forte aqui recebe +2. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Lebre Veloz | Criatura (extra) | 1 | 2 | Ímpeto. Constante: Tem +1 de força se este local for o terreno da sua classe ou o campo da sua família. |
+| Hiena Risonha | Criatura (extra) | 2 | 2 | Ao Revelar: Destrói sua outra carta mais fraca aqui. Se destruir, recebe +3 de força. |
+| Coruja Vidente | Criatura (extra) | 3 | 1 | Ao Revelar: Compre 1 carta. Ao Revelar: Uma carta sorteada da mão inimiga custa 1 a mais. |
+| Lobisomem | Criatura (extra) | 4 | 3 | Ao Revelar: Recebe +3 se o oponente também jogou aqui neste turno. |
+| Rei Leão de Pedra | Criatura (extra) | 5 | 5 | Escudo. Ao Revelar: Suas outras cartas aqui recebem +1 de força. |
+| Marcar Território | Feitiço (extra) | 1 | – | Sua carta mais fraca em jogo recebe +1 de força. Sua carta mais forte aqui ganha Escudo. |
+| Emboscada Noturna | Reação (extra) | 2 | – | A última carta revelada aqui pelo oponente perde 2 de força. Sua carta mais fraca em jogo recebe +1 de força. |
+| Uivo da Lua Cheia | Combo (extra) | 3 | – | Precisa de Lobisomem em jogo. Suas cartas em jogo recebem +1 de força. Sua carta mais forte em jogo recebe +2 de força. |
 
 ## 20. Híbridos
 
@@ -649,6 +801,14 @@ Adaptar-se a qualquer lugar. Família Presa. Clima bom: Lua de Sangue. Clima rui
 | Quebra de Espécie | Combo | 3 | – | Precisa de Harpia em jogo. Toma a carta inimiga mais forte aqui com força 5 ou menos. |
 | Lua de Sangue | Clima | 1 | – | Muda o clima. Quando uma carta é destruída, a mais forte do dono dela recebe +2. |
 | Laboratório Tomado | Campo | 2 | – | Transforma este local. Cartas da classe Híbridos têm +1 aqui. Seu lado vale +4 se você tiver cartas de 2 ou mais custos diferentes aqui. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Coelho-Escorpião | Criatura (extra) | 1 | 3 | Ao ser destruída, a carta inimiga mais forte aqui perde 1 de força. |
+| Lagarto-Pavão | Criatura (extra) | 2 | 5 | Ao Revelar: Sua outra carta mais fraca em jogo recebe +1 de força. |
+| Ursoruja | Criatura (extra) | 3 | 4 | Ao Revelar: Recebe +2 se for sua única carta aqui. |
+| Pégaso Sombrio | Criatura (extra) | 4 | 6 | Ímpeto. Ao Revelar: A carta inimiga mais forte aqui perde 2 de força. |
+| Quimera Alfa | Criatura (extra) | 5 | 5 | Escudo. Ao Revelar: Coloca na sua mão uma cópia da carta inimiga mais forte aqui. |
+| Soro Verde | Feitiço (extra) | 1 | – | Sua carta mais fraca em jogo recebe +2 de força. |
+| Camuflagem | Reação (extra) | 2 | – | Todas as suas cartas aqui ganham Escudo. |
+| Mistura Proibida | Combo (extra) | 4 | – | Precisa de Ursoruja em jogo. Toma a carta inimiga mais forte aqui com força 6 ou menos. |
 
 ## 21. Insetoides
 
@@ -681,6 +841,14 @@ Encher a mesa. Família Presa. Clima bom: Calor Abrasador. Clima ruim: Nevasca.
 | Enxame Total | Combo | 4 | – | Precisa de Zangão em jogo. Suas cartas em jogo recebem +2 de força. |
 | Calor Abrasador | Clima | 1 | – | Muda o clima. Efeitos que tiram força tiram 1 a mais. |
 | Colmeia de Âmbar | Campo | 2 | – | Transforma este local. Cartas da classe Insetoides têm +1 aqui. No fim do turno 3, nasce uma Larva no seu lado, se houver vaga. O efeito só vale para quem tiver uma carta da classe aqui. |
+| Pulgão | Criatura (extra) | 1 | 1 | Ao ser destruída, cria 1 Larva de força 1 aqui. |
+| Babá das Larvas | Criatura (extra) | 2 | 2 | Constante: Tem +1 de força para cada criatura sua em jogo que foi criada por um efeito. |
+| Vaga-Lume Guia | Criatura (extra) | 3 | 1 | Ao Revelar: As criaturas na sua mão recebem +1 de força. Ao Revelar: Cria 1 Larva de força 1 em cada um dos outros locais. |
+| Tatuzão Blindado | Criatura (extra) | 4 | 3 | Escudo. Ao Revelar: Cria 1 Larva de força 1 aqui. |
+| Vespa Imperatriz | Criatura (extra) | 5 | 1 | Ímpeto. Constante: Tem +1 de força para cada criatura sua em jogo que foi criada por um efeito. |
+| Mel de Âmbar | Feitiço (extra) | 1 | – | Sua carta mais fraca em jogo recebe +1 de força. Sua carta mais forte aqui ganha Escudo. |
+| Túnel Secreto | Reação (extra) | 2 | – | Move para outro local a última carta revelada aqui pelo oponente. |
+| Mil Ferroadas | Combo (extra) | 4 | – | Precisa de Vespa Imperatriz em jogo. Todas as cartas inimigas em jogo perdem 1 de força. A carta inimiga mais forte aqui perde 2 de força. |
 
 ## Locais
 

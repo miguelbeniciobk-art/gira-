@@ -25,14 +25,14 @@ const FISICO = {
 };
 // Altura do personagem na mesa: 1 = pessoa de 1,75 m. Usa raiz, para o pequeno aparecer e o gigante caber.
 const escalaDe = alt => Math.max(.5, Math.min(1.85, Math.pow(alt / 1.75, .27)));
-function fisico(cl, i) { const [a, p, v] = FISICO[cl].split(' ')[i].split('/'); return { alt: +a, peso: +p, voa: v === 'v', esc: escalaDe(+a) }; }
+function fisico(cl, i) { const [a, p, v] = (i < 14 ? FISICO[cl].split(' ')[i] : NOVAS[cl].split('\n')[i - 20].split('|')[5]).split('/'); return { alt: +a, peso: +p, voa: v === 'v', esc: escalaDe(+a) }; }
 const txtAlt = a => a < 1 ? `${Math.round(a * 100)} cm` : `${a.toLocaleString('pt-BR')} m`;
 const txtPeso = p => p < 1 ? `${Math.round(p * 1000)} g` : p >= 1000 ? `${(p / 1000).toLocaleString('pt-BR')} t` : `${p.toLocaleString('pt-BR')} kg`;
 // Fichas criadas por efeitos, na ordem das classes.
 const FISICO_FICHA = '0.2/0.1 0.05/0.01/v 0.3/0.5 0.2/0.3/v 4/300 0.3/0.4 1.6/42 0.3/4 1.8/2/v 1.75/78 0.2/12 1.2/900 0.4/0.01/v 0.5/8 0.3/0.2 0.6/25 0.3/0.1/v 1.5/0.2/v 0.5/9 1.3/70 0.4/3';
 // Ficha física de uma criatura pelo nome, ou null para magias.
 function fisicoDe(id) {
-  const d = CARTA[id]; if (!d || d.magia) return null; const k = Object.keys(CLASSE), i = CLASSE[d.cl].deck.indexOf(id);
+  const d = CARTA[id]; if (!d || d.magia) return null; const k = Object.keys(CLASSE), i = CLASSE[d.cl].todas.indexOf(id);
   if (i >= 0) return fisico(d.cl, i); const [a, p, v] = FISICO_FICHA.split(' ')[k.indexOf(d.cl)].split('/'); return { alt: +a, peso: +p, voa: v === 'v', esc: escalaDe(+a) };
 }
 // Como cada personagem se mexe na cena de duelo. asa: bate asas; braco: lado da arma na pintura (-1 esquerda, 1 direita, 0 sem);

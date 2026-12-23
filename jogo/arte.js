@@ -2,7 +2,7 @@
 // Carta pequena sai da folha da classe (fundo CSS). Imagem grande, profundidade, figura e volume saem do pacote só quando alguém pede.
 const Arte = (() => {
   const I = typeof ARTE_INDICE === 'object' ? ARTE_INDICE : { g: {}, r: [] }, PRIV = typeof ARTE_PRIVADA === 'object' ? ARTE_PRIVADA : {}, COLS = 5, T = { img: 0, prof: 1, fig: 2, vol: 3, cos: 4 }, onde = {}, pac = {}, urls = new Map();
-  const nomes = Object.keys(CLASSE); nomes.forEach((n, k) => { CLASSE[n].deck.slice(0, 19).forEach((id, i) => { onde[id] = [n, i]; }); onde[CLASSE[n].ficha] = ['Fichas', k]; });
+  const nomes = Object.keys(CLASSE); nomes.forEach((n, k) => { [...CLASSE[n].deck.slice(0, 19), ...CLASSE[n].novas].forEach((id, i) => { onde[id] = [n, i]; }); onde[CLASSE[n].ficha] = ['Fichas', k]; });
   Object.keys(CLIMAS).forEach((id, i) => { onde[id] = ['Climas', i]; }); Object.keys(CAMPOS).forEach((id, i) => { onde[id] = ['Campos', i]; });
   const NT = Object.keys(TERRENO), CHAO = [0, 0, 0, 1, 8, 7, 2, 11, 2, 3, 12, 13, 4, 5, 10, 5, 8, 6, 9, 7, 6]; // chão de cada terreno, entre os 14 pintados
   const acha = id => { const [g, i] = onde[id] || [], G = I.g[g]; return G && G.i[i] ? { G, i, d: G.i[i] } : null; };
@@ -36,6 +36,7 @@ const Arte = (() => {
   async function carrega() {
     if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
     const ar = document.getElementById('cen-arena'); document.documentElement.style.setProperty('--arena', `url("${ar ? blob(bytes(ar.textContent)) : new URL('cenarios/arena.webp', location.href)}")`); // chão da mesa
+    const ca = document.getElementById('cen-capa'); document.documentElement.style.setProperty('--capa', `url("${ca ? blob(bytes(ca.textContent)) : new URL('cenarios/capa.webp', location.href)}")`); // capa da tela inicial
     const S = [...Object.values(I.g).map(g => g.s), ...(I.r.length ? ['retratos'] : [])]; let css = '';
     await Promise.all(S.map(async s => {
       const m = texto('mini-' + s), p = texto('pac-' + s); css += `.m-${s}{background-image:url("${m ? blob(bytes(m)) : `arte/mini-${s}.webp`}")}\n`;

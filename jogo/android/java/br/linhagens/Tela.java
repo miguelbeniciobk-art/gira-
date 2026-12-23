@@ -31,7 +31,7 @@ import java.util.Map;
 public class Tela extends Activity implements SensorEventListener {
     private static final String ENDERECO = "https://linhagens.local/", PAGINA = "jogo.html";
     private static final String CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
-    private WebView web; private Rede rede; private Bluetooth bt; private SensorManager sensores; private Sensor giro; private boolean pronta, giroLigado; private long ultimoGiro;
+    private WebView web; private android.widget.ImageView capa; private Rede rede; private Bluetooth bt; private SensorManager sensores; private Sensor giro; private boolean pronta, giroLigado; private long ultimoGiro;
     private WifiManager.MulticastLock trava;
 
     @Override protected void onCreate(Bundle b) {
@@ -51,9 +51,19 @@ public class Tela extends Activity implements SensorEventListener {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return entrega(r.getUrl().toString()); }
             // Falta de memória pode matar só a parte que desenha a página. Sem isto, o Android fecharia o aplicativo inteiro. (Android 8+; por isso não há @Override.)
             @SuppressWarnings("unused") public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) { if (v == web) renasce(); return true; }
-            @Override public void onPageFinished(WebView v, String url) { pronta = true; }
+            @Override public void onPageFinished(WebView v, String url) { pronta = true; if (v == web) tiraCapa(); }
         });
-        web.addJavascriptInterface(new Ponte(), "Nativo"); setContentView(web); web.loadUrl(ENDERECO);
+        web.addJavascriptInterface(new Ponte(), "Nativo"); mostraCapa(); web.loadUrl(ENDERECO);
+    }
+    /** A capa cobre a tela enquanto a página carrega; sai quando ela termina, ou em 15 segundos se algo falhar. */
+    private void mostraCapa() {
+        final android.widget.FrameLayout f = new android.widget.FrameLayout(this); f.addView(web); capa = new android.widget.ImageView(this);
+        capa.setImageResource(getResources().getIdentifier("capa", "drawable", getPackageName())); capa.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); f.addView(capa); setContentView(f);
+        final View c = capa; c.postDelayed(new Runnable() { @Override public void run() { if (capa == c) tiraCapa(); } }, 15000);
+    }
+    private void tiraCapa() {
+        final android.widget.ImageView c = capa; capa = null; if (c == null) return;
+        c.animate().alpha(0f).setStartDelay(500).setDuration(450).withEndAction(new Runnable() { @Override public void run() { c.setImageDrawable(null); android.view.ViewParent p = c.getParent(); if (p instanceof android.view.ViewGroup) ((android.view.ViewGroup) p).removeView(c); } });
     }
     /** Recria a página. A sala morre junto, porque a partida em rede vivia na página antiga. */
     private void renasce() { giroLigado = false; sensor(false); bt.fecha(); rede.fecha(); acorda(false); WebView w = web; criaWeb(); w.destroy(); }
