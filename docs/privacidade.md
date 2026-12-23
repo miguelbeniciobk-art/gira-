@@ -9,7 +9,7 @@ O jogo não coleta dados pessoais, não pede cadastro, não tem anúncios, compr
 Progresso, decks e preferências ficam guardados só no seu aparelho. O desenvolvedor não tem acesso a eles. Para apagar tudo, limpe os dados do aplicativo nas configurações do Android ou desinstale o jogo.
 
 ## Modo de dois jogadores
-Os aparelhos conversam direto entre si, pelo Wi-Fi da rede local ou por Bluetooth, sem passar por nenhum servidor. O outro jogador recebe o modelo do seu aparelho, o deck escolhido e as jogadas da partida. O modo só funciona quando você o abre, e nada disso é guardado depois da partida. Essa conversa não é criptografada pelo jogo: prefira redes de confiança.
+Os aparelhos conversam direto entre si, pelo Wi-Fi da rede local ou por Bluetooth, sem passar por nenhum servidor. O outro jogador recebe só o deck escolhido e as jogadas da partida. No Bluetooth, o próprio Android mostra a ele o nome do seu aparelho, como em qualquer conexão Bluetooth. O modo só funciona quando você o abre, e nada disso é guardado depois da partida. Essa conversa não é criptografada pelo jogo: prefira redes de confiança.
 
 ## Permissões
 | Permissão | Para que serve |

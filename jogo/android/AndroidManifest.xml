@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.linhagens" android:versionCode="7" android:versionName="2.1">
-  <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34" />
+  <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="36" />
   <!-- Wi-Fi e IP -->
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
@@ -9,17 +9,17 @@
   <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="30" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
-  <!-- Bluetooth do Android 12 em diante. monta.sh troca numColumns por usesPermissionFlags (neverForLocation), que a plataforma 23 não conhece. -->
+  <!-- Bluetooth do Android 12 em diante. A busca nunca é usada para saber a localização. -->
   <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
   <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
-  <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:numColumns="65536" />
+  <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
   <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
   <uses-feature android:name="android.hardware.wifi" android:required="false" />
   <uses-feature android:name="android.hardware.location" android:required="false" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-  <application android:label="O Reino da Conquista" android:icon="@mipmap/icone" android:theme="@style/Jogo" android:allowBackup="false" android:usesCleartextTraffic="false" android:hardwareAccelerated="true">
-    <!-- girar não recria a tela. monta.sh acrescenta "density" (Android 7), que a plataforma 23 não conhece. -->
-    <activity android:name=".Tela" android:exported="true" android:launchMode="singleTask" android:screenOrientation="unspecified" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale|locale|layoutDirection" android:windowSoftInputMode="adjustResize">
+  <application android:label="O Reino da Conquista" android:icon="@mipmap/icone" android:theme="@style/Jogo" android:allowBackup="false" android:usesCleartextTraffic="false" android:hardwareAccelerated="true" android:enableOnBackInvokedCallback="true">
+    <!-- girar não recria a tela. -->
+    <activity android:name="br.linhagens.Tela" android:exported="true" android:launchMode="singleTask" android:screenOrientation="unspecified" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale|locale|layoutDirection|density" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
     </activity>
   </application>

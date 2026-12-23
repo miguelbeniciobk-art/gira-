@@ -36,11 +36,13 @@ public class Tela extends Activity implements SensorEventListener {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        rede = new Rede(new Rede.Saida() { @Override public void evento(String j) { avisa(j); } }, new Rede.Pagina() { @Override public InputStream abre() throws IOException { return getAssets().open(PAGINA); } }, Build.MODEL);
+        rede = new Rede(new Rede.Saida() { @Override public void evento(String j) { avisa(j); } }, new Rede.Pagina() { @Override public InputStream abre() throws IOException { return getAssets().open(PAGINA); } }, "Sala " + (100 + new java.util.Random().nextInt(900)));
         bt = new Bluetooth(this, rede);
         sensores = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
         if (sensores != null) { giro = sensores.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR); if (giro == null) giro = sensores.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR); }
         criaWeb();
+        // No Android 16 o botão voltar não chama mais onBackPressed.
+        if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, new android.window.OnBackInvokedCallback() { @Override public void onBackInvoked() { if (pronta) avisa("{\"t\":\"voltar\"}"); else finish(); } });
     }
     private void criaWeb() {
         pronta = false; web = new WebView(this); web.setBackgroundColor(Color.rgb(0x14, 0x10, 0x0f)); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -49,8 +51,8 @@ public class Tela extends Activity implements SensorEventListener {
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !ENDERECO.equals(url); }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return entrega(r.getUrl().toString()); }
-            // Falta de memória pode matar só a parte que desenha a página. Sem isto, o Android fecharia o aplicativo inteiro. (Android 8+; por isso não há @Override.)
-            @SuppressWarnings("unused") public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) { if (v == web) renasce(); return true; }
+            // Falta de memória pode matar só a parte que desenha a página. Sem isto, o Android fecharia o aplicativo inteiro. (Android 8+)
+            @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) { if (v == web) renasce(); return true; }
             @Override public void onPageFinished(WebView v, String url) { pronta = true; if (v == web) tiraCapa(); }
         });
         web.addJavascriptInterface(new Ponte(), "Nativo"); mostraCapa(); web.loadUrl(ENDERECO);
@@ -59,6 +61,8 @@ public class Tela extends Activity implements SensorEventListener {
     private void mostraCapa() {
         final android.widget.FrameLayout f = new android.widget.FrameLayout(this); f.addView(web); capa = new android.widget.ImageView(this);
         capa.setImageResource(getResources().getIdentifier("capa", "drawable", getPackageName())); capa.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); f.addView(capa); setContentView(f);
+        // A tela vai de borda a borda; o teclado empurra a página para cima.
+        if (Build.VERSION.SDK_INT >= 30) f.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() { @Override public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets i) { v.setPadding(0, 0, 0, i.getInsets(android.view.WindowInsets.Type.ime()).bottom); return i; } });
         final View c = capa; c.postDelayed(new Runnable() { @Override public void run() { if (capa == c) tiraCapa(); } }, 15000);
     }
     private void tiraCapa() {

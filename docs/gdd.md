@@ -114,7 +114,7 @@ Medidas por simulação IA contra IA: cada classe entre 44% e 56% de vitórias; 
 - **Regras:** as mesmas da partida contra a IA. O turno é revelado quando os dois encerram. As reações são escolhidas às cegas, e age primeiro quem revelou primeiro. Se a primeira reação tirar o alvo da segunda, a segunda volta para a mão sem gastar mana.
 - **Segredo:** só o aparelho anfitrião roda as regras. Cada tela recebe a própria mão e, do outro jogador, apenas quantas cartas ele tem.
 - **Queda:** a partida volta sozinha por até 60 segundos. Depois disso, quem ficou pode encerrar sem ninguém ganhar nem perder fragmentos.
-- **Montar o APK:** `jogo/android/monta.sh`. O arquivo sai em `jogo/android/build/`. A chave de assinatura fica em `jogo/privado/`, fora do git; sem ela não dá para atualizar um aplicativo já instalado.
+- **Montar o APK:** `jogo/android/monta.sh`. Para a Google Play, `jogo/android/monta.sh --loja` gera o AAB; textos, imagens e passo a passo estão em `jogo/loja/`. O arquivo sai em `jogo/android/build/`. A chave de assinatura fica em `jogo/privado/`, fora do git; sem ela não dá para atualizar um aplicativo já instalado.
 - **Testes:** `node jogo/ferramentas/testes.js` (regras) e `node jogo/ferramentas/teste-rede.js` (navegadores reais e o servidor Java).
 
 ## Novidades da versão 1.1
