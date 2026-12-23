@@ -199,7 +199,7 @@ const Duelo3D = (() => {
       const ger = geracao, bo = c.corpo && window.Boneco3D !== null && typeof Boneco3D === 'object' ? await corpo3d(c) : null; if (ger !== geracao) { bo?.fim(); return; } // a cena já foi pulada
       some(A[l]); const a = A[l] = ator(l, c, bo); arruma(); a.g.position.x = a.x0; enquadra(); const cor = (GOLPES[c.cl] || GOLPES.Humanos).c, pesa = c.imp || .02;
       if (calmo || o.pronto) { a.nasce = 1; a.cheia.visible = false; return; }
-      let caiu = false; await roda(.5, t => { const q = 1 - (1 - t / .5) ** 3; a.carta.position.set(0, (1 - q) * 2.6, (1 - q) * 2.4); a.carta.rotation.set((1 - q) * 1.1, 0, (1 - q) * a.s * .7); if (q > .97 && !caiu) { caiu = true; treme = pesa * 1.3; for (let i = 0; i < 18; i++) { const z = rnd(0, 6.28); solta(a.g.position.x + Math.cos(z) * .7, .06, Math.sin(z) * .9, Math.cos(z) * rnd(.6, 1.8), rnd(.1, .5), Math.sin(z) * rnd(.6, 1.8), rnd(.5, .9), .15, .5, ['#8a7468', '#5a4a44'], { luz: false, op: .35, at: 3 }); } } });
+      let caiu = false; await roda(.5, t => { const q = 1 - (1 - t / .5) ** 3; a.carta.position.set(0, (1 - q) * 2.6, (1 - q) * 2.4); a.carta.rotation.set((1 - q) * 1.1, 0, (1 - q) * a.s * .7); if (q > .97 && !caiu) { caiu = true; toca('toca', 'queda'); treme = pesa * 1.3; for (let i = 0; i < 18; i++) { const z = rnd(0, 6.28); solta(a.g.position.x + Math.cos(z) * .7, .06, Math.sin(z) * .9, Math.cos(z) * rnd(.6, 1.8), rnd(.1, .5), Math.sin(z) * rnd(.6, 1.8), rnd(.5, .9), .15, .5, ['#8a7468', '#5a4a44'], { luz: false, op: .35, at: 3 }); } } });
       a.carta.position.set(0, 0, 0); a.carta.rotation.set(0, 0, 0); await roda(1.15, (t, dt) => { a.cheia.material.opacity = 1 - lim(t / .3); a.cheia.visible = t < .3; a.nasce = lim((t - .1) / 1.0); a.pose.f = -.5 * Math.sin(Math.PI * a.nasce); luz.color.set(cor[1]); luz.position.set(a.g.position.x, .7, .6); luz.intensity = 2.2 * Math.sin(Math.PI * a.nasce); if (Math.random() < dt * 90 && t < .8) { const z = rnd(0, 6.28), r = rnd(.2, .65); solta(a.g.position.x + Math.cos(z) * r, .1, Math.sin(z) * r, 0, rnd(.8, 2.2), 0, rnd(.5, 1), rnd(.05, .12), .01, cor); } });
       a.nasce = 1; luz.intensity = 0; a.pose.f = 0; treme = pesa * (c.voa ? .3 : 1);
     }
@@ -284,21 +284,23 @@ const Duelo3D = (() => {
       },
     };
 
+    const toca = (f, ...x) => { if (typeof Som === 'object') Som[f](...x); }; // o duelo também roda sozinho, sem o módulo de som
     async function golpe(l, o = {}) {
       const a = A[l], b = A[1 - l]; if (!a || !b) return; const G = GOLPES[a.c.cl] || GOLPES.Humanos, bloq = o.bloqueou ?? !!b.c.defende, perda = o.perda || 0; let ergueu = null;
       const mostra = () => { const y = Math.min(b.pivo.position.y + b.h + .3, altA * 1.62); rotulo(bloq ? 'Bloqueou!' : perda ? `−${perda}` : G.n, bloq ? '#8fd8ff' : '#ff5548'); num.position.set(b.g.position.x * (bloq ? .55 : .9), y, .8); num.material.opacity = 1; num.visible = true; return roda(1.25, t => { num.position.set(b.g.position.x * (bloq ? .55 : .9), y + sm(t / .5) * .22, .8); num.material.opacity = 1 - sm((t - .85) / .4); }, () => { num.visible = false; }); };
-      if (calmo) { await mostra(); return; }
+      if (calmo) { toca('impacto', a.c.cl, 1, bloq); await mostra(); return; }
       if (bloq) { // o defensor firma os pés e ergue o escudo antes do impacto
         matEsc.uniforms.c.value.set((GOLPES[b.c.cl] || GOLPES.Anões).c[1]); if (b.bo && b.bo.repouso) b.bo.toca('escudo', { fade: .16, vel: 1.6 }); esc.visible = true; esc.scale.setScalar(Math.max(.8, b.h * .72)); ergueu = roda(.35, t => { const k = sm(t / .35); matEsc.uniforms.a.value = k; b.pose.b = .22 * k; b.pose.a = 1.2 * k; b.pose.r = .03 * k; b.pose.y = -.03 * k; });
         fila.push({ t: 0, dur: 1e9, esc: true, r() { }, fn: (t, dt) => { matEsc.uniforms.t.value += dt; matEsc.uniforms.h.value *= Math.exp(-dt * 4.5); const v = peito(b); esc.position.set(v.x - b.s * -1 * (.52 + b.w * .12) + b.pose.x * 0, v.y, .5); esc.rotation.y = b.s * .85; } });
       }
       let ultimo = Promise.resolve(); const acerta = (final = 1, primeiro = true) => {
+        toca('impacto', a.c.cl, final, bloq);
         treme = Math.max(treme, .035 + (a.c.imp || .02) * (final ? 1.1 : .5)); const s = a.s, f = bloq ? .22 : final ? 1 : .45; if (bloq) { matEsc.uniforms.h.value = 1; const v = esc.position; estoura(v.x - s * .1, v.y + rnd(-.3, .3), .7, 14, 3, [GOLPES.Humanos.c[0], matEsc.uniforms.c.value.getStyle(), '#401808']); } if (final || primeiro) { const v = peito(b); if (final) brilha(new T.Vector3(bloq ? esc.position.x : v.x, v.y, .8), G.c[1], bloq ? 1.6 : 2.4); }
         ultimo = roda(final ? .95 : .3, t => { const p = b.pose, d = final ? .95 : .3, k = kf(t, [[0, 0], [.07, 1], [d * .45, .55], [d, 0]]) * f; p.x = s * .34 * k; p.b = (bloq ? .22 : 0) - .75 * k; p.g = -.35 * s * k * Math.cos(t * 9); p.tz = -s * .13 * k; p.r = .07 * k; p.tom = bloq ? 0 : kf(t, [[0, 0], [.04, 1], [.34, 0]]) * (final ? 1 : .5); p.f = -.4 * k; }); if (final) mostra();
       };
-      if (ergueu) await ergueu; await EF[G.t](a, b, G.c, acerta, G); await ultimo;
+      if (ergueu) await ergueu; toca('golpe', a.c.cl); await EF[G.t](a, b, G.c, acerta, G); await ultimo;
       if (bloq) { volta(b, .35); await roda(.35, t => { const k = 1 - sm(t / .35); matEsc.uniforms.a.value = k; b.pose.b = .22 * k; b.pose.a = 1.2 * k; b.pose.r = .03 * k; b.pose.y = -.03 * k; }); esc.visible = false; for (let i = fila.length - 1; i >= 0; i--) if (fila[i].esc) fila.splice(i, 1); }
-      if (o.morreu) { const cor = (GOLPES[b.c.cl] || GOLPES.Humanos).c, v = peito(b); estoura(v.x, v.y, .3, 40, 2.4, cor); await roda(.45, t => { b.nasce = 1 - sm(t / .45); }); }
+      if (o.morreu) { toca('toca', 'morre'); const cor = (GOLPES[b.c.cl] || GOLPES.Humanos).c, v = peito(b); estoura(v.x, v.y, .3, 40, 2.4, cor); await roda(.45, t => { b.nasce = 1 - sm(t / .45); }); }
       for (const x of [a, b]) Object.assign(x.pose, { x: 0, y: 0, z: 0, gira: 0, b: 0, g: 0, a: 0, r: 0, f: 0, tom: 0, tz: 0 }); enquadra();
     }
     return { poe, golpe, campo, tiraCampo, olha: (y, p) => { yA = y; pA = p; }, cenario, pausa, pula, zera, quadros: () => feitos, nitidez: n => { R.setPixelRatio(Math.min(devicePixelRatio || 1, n)); mp.uniforms.esc.value = el.clientHeight * R.getPixelRatio() * 1.6; }, info: () => ({ ...R.info.memory, programas: R.info.programs.length, fila: fila.length }), el: R.domElement, gira: (dx, dy) => { yA = lim(yA + dx, -1.2, 1.2); pA = lim(pA + dy, .04, .8); }, mira: m => { mx = m.x || 0; my = m.y || 0; }, tira: l => { if (!A[l]) return; some(A[l]); A[l] = null; arruma(); enquadra(); },

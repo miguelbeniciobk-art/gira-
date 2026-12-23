@@ -120,3 +120,13 @@ Medidas por simulação IA contra IA: cada classe entre 44% e 56% de vitórias; 
 - **Explicações:** cada carta mostra o que faz, como usar e quem é.
 - **Quatro locais:** abrem nos turnos 1 a 4. Vence quem ganhar mais locais. Com empate no fim do turno 6, abre o quinto local e há um turno 7 de desempate; se ainda empatar, decide a força total. Onde este documento falar em 3 locais, vale esta regra.
 - **Cartas na mão:** cada um começa com 4 e, a cada novo turno, compra 1 aleatória do deck.
+
+## Som
+
+Todos os sons são criados pelo navegador na hora (`jogo/som.js`), sem arquivos de áudio.
+
+- **Golpes:** um por classe (21), com o impacto no instante do acerto e som próprio para o bloqueio.
+- **Mesa:** jogar, recolher e revelar carta, lendária, feitiço, clima (7), início, turno, desempate, reação, aposta dobrada, últimos 5 segundos e fim do tempo.
+- **Música:** harpa, coro e tambor em ré menor, com melodia sorteada; mais calma no menu e com tambor na partida.
+- **Final:** vitória, derrota e empate.
+- **Botão:** ligado, sem música ou desligado. A escolha fica guardada. O som para quando o jogo sai da frente.

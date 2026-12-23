@@ -36,7 +36,7 @@ const Cena = (() => {
       D.olha(-.95, .2); // por trás do seu personagem: ele de costas, o inimigo de frente
       const roteiro = (async () => { await D.poe(L, a); if (pulou) return; if (golpe && b) await D.golpe(L, golpe); else await new Promise(r => setTimeout(r, calmo() ? 900 : 350)); })();
       await Promise.race([roteiro, solta]); const s = (performance.now() - ini) / 1000, fps = (D.quadros() - q0) / s; if (s > 1 && !document.hidden) { if (fps < 14) { lentas++; D.nitidez(1); if (lentas > 2) falhou = true; } else lentas = 0; }
-      if (pulou) await D.pula(roteiro);
+      if (pulou) { Som.corta(); await D.pula(roteiro); }
     } catch (e) { console.warn('cena pulada', e); falhou = true; }
     finally { clearTimeout(vigia); document.removeEventListener('visibilitychange', oculta); pulo = null; c.hidden = true; if (D) { D.pausa(true); D.zera(); D.tira(0); D.tira(1); if (falhou || caiu) encerra(); } }
   }

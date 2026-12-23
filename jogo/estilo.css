@@ -157,6 +157,7 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 
 /* os seus, de costas e mais perto da câmera: mais claros e abaixo do placar */
 .lado:not(.ini){top:9px}.lado:not(.ini) .fig img{filter:brightness(1.75) contrast(1.04) saturate(1.3)}
+.isom{grid-area:locais;place-self:start end;z-index:3;width:42px;height:42px;min-height:0;margin:2px 2px 0;padding:8px;border-radius:50%;background:#0c0908b0;color:var(--ink);box-shadow:0 0 0 1px var(--fio)}.isom svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* carta tocada: onde jogar */
 .jogar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.jogar b{flex:1 0 100%;font-size:20px;color:var(--ouro)}.jogar b.x{color:var(--mal)}.jogar button{flex:1 1 40%;min-height:48px;padding:6px 10px;font-size:18px;line-height:1.1}
 .volta{pointer-events:auto}.volta::after{content:'';position:absolute;inset:-9px}

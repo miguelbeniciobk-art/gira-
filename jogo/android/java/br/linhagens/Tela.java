@@ -106,8 +106,8 @@ public class Tela extends Activity implements SensorEventListener {
         super.onWindowFocusChanged(foco);
         if (foco) getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
     }
-    @Override protected void onResume() { super.onResume(); web.onResume(); if (giroLigado) sensor(true); }
-    @Override protected void onPause() { sensor(false); super.onPause(); } // o WebView segue vivo para a conversa não cair em saídas rápidas
+    @Override protected void onResume() { super.onResume(); web.onResume(); web.evaluateJavascript("window.somFora&&somFora(false)", null); if (giroLigado) sensor(true); }
+    @Override protected void onPause() { sensor(false); web.evaluateJavascript("window.somFora&&somFora(true)", null); super.onPause(); } // o WebView segue vivo para a conversa não cair em saídas rápidas
     @Override public void onBackPressed() { if (pronta) avisa("{\"t\":\"voltar\"}"); else super.onBackPressed(); }
     @Override protected void onActivityResult(int p, int r, Intent d) { bt.resposta(p, r); }
     @Override public void onRequestPermissionsResult(int p, String[] n, int[] r) { bt.permissao(p, r); }
