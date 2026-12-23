@@ -37,7 +37,7 @@ Nenhum estilo domina: todos ficaram entre 47% e 54%.
 
 ## O que fica para decidir
 
-- **Desempate:** 4 em cada 10 partidas abrem o quinto local. Se parecer demais, dá para decidir pela força total quando a diferença for grande, e abrir o quinto local só em jogo apertado.
+- **Desempate:** 4 em cada 10 partidas abrem o quinto local. Decidido: fica como está.
 - **Reações ainda pouco usadas:** Reanimar, Luz Restauradora, Contra-Flecha, Sussurro da Tumba e Oferenda. Elas dependem do momento certo; vale ver com jogadores de verdade antes de mexer.
 
 # Varredura de segurança
