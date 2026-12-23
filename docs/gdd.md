@@ -113,7 +113,7 @@ Medidas por simulação IA contra IA: cada classe entre 44% e 56% de vitórias; 
 - **Testes:** `node jogo/ferramentas/testes.js` (regras) e `node jogo/ferramentas/teste-rede.js` (navegadores reais e o servidor Java).
 
 ## Novidades da versão 1.1
-- **Relógio:** 30 segundos em todos os turnos, no desempate e na janela de reação. Ao zerar, vale o que estiver na mesa. Contra o computador ele para enquanto a pessoa lê uma carta ou olha o campo, e pode ser desligado. Entre duas pessoas, vale sempre.
+- **Relógio:** 40 segundos em todos os turnos, no desempate e na janela de reação. Ao zerar, vale o que estiver na mesa. Contra o computador ele para enquanto a pessoa lê uma carta ou olha o campo, e pode ser desligado. Entre duas pessoas, vale sempre.
 - **Recolher:** as cartas do turno atual podem voltar para a mão ou mudar de local até a confirmação. As de turnos anteriores ficam travadas.
 - **Personagens em pé** sobre a carta na mesa e **visão do campo**: ao tocar em um local, os seus aparecem de costas e os inimigos de frente.
 - **Cartas misturadas:** cada deck é sorteado com cartas de todas as classes. A classe líder dá o traço e a vantagem.
@@ -130,3 +130,10 @@ Todos os sons são criados pelo navegador na hora (`jogo/som.js`), sem arquivos 
 - **Música:** harpa, coro e tambor em ré menor, com melodia sorteada; mais calma no menu e com tambor na partida.
 - **Final:** vitória, derrota e empate.
 - **Botão:** ligado, sem música ou desligado. A escolha fica guardada. O som para quando o jogo sai da frente.
+
+## Mesa e leitura das cartas
+
+- **Arena:** um chão único de pedra (`cenarios/arena.webp`, feito por `ferramentas/arena.py`), com três setores para os reinos, estrela de 7 pontas e 21 runas. As placas dos locais ficam no centro, com a força de cada lado nas pontas, e o clima aparece como céu.
+- **Barra do alto:** você à esquerda, aposta no centro, oponente à direita. Tocar em um jogador mostra o traço da classe.
+- **Carta aberta:** sem texto repetido. O X vermelho fica sempre visível embaixo; tocar fora também fecha.
+- **Letras:** o nome da carta usa uma fonte própria de cada classe (21, SIL OFL). Efeitos e instruções seguem em Alegreya Sans, para leitura fácil.

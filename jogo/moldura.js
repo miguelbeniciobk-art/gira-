@@ -17,7 +17,7 @@ const Moldura = (() => {
   }
   const uri = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
   const neutra = ['#5d5a4e', '#d8cfae'], corDe = d => d.cl && CLASSE[d.cl] ? FAMILIAS[CLASSE[d.cl].f].cor : neutra;
-  const classe = d => `mf${d.cl && CLASSE[d.cl] ? CLASSE[d.cl].f : 'n'} mt-${tipo(d)[0]}`;
+  const classe = d => `mf${d.cl && CLASSE[d.cl] ? CLASSE[d.cl].f : 'n'} mt-${tipo(d)[0]}${d.cl && CLASSE[d.cl] ? ` fc${CLASSE[d.cl].i}` : ''}`;
   const css = [...FAMILIAS.map((x, i) => [i, x.cor]), ['n', neutra]].map(([i, cor]) => Object.keys(METAL).map(t => `.mf${i}.mt-${t[0]}{--mol:${uri(svg(cor, t, 500, 600, false))};--molg:${uri(svg(cor, t, 540, 720, true))};--brilho:${cor[1]}}`).join('')).join('');
   document.head.append(Object.assign(document.createElement('style'), { textContent: css })); return { classe, svg, corDe, tipo };
 })();

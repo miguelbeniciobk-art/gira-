@@ -35,6 +35,7 @@ const Arte = (() => {
   }
   async function carrega() {
     if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+    const ar = document.getElementById('cen-arena'); document.documentElement.style.setProperty('--arena', `url("${ar ? blob(bytes(ar.textContent)) : new URL('cenarios/arena.webp', location.href)}")`); // chão da mesa
     const S = [...Object.values(I.g).map(g => g.s), ...(I.r.length ? ['retratos'] : [])]; let css = '';
     await Promise.all(S.map(async s => {
       const m = texto('mini-' + s), p = texto('pac-' + s); css += `.m-${s}{background-image:url("${m ? blob(bytes(m)) : `arte/mini-${s}.webp`}")}\n`;
