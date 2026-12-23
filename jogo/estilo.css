@@ -257,3 +257,5 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 .mini .peca>.sb{display:none}
 /* tentativas do modo história */
 .chan{font-weight:700;color:var(--ouro)}
+/* cenário animado: por cima da pintura e por baixo das cartas */
+.vivo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.capa{position:relative;touch-action:manipulation}.ato .segr{display:grid;place-items:center;grid-template:none;background:#1b1420;color:#d9c48a;font:700 54px/1 var(--t)}

@@ -425,17 +425,22 @@ test('empate em locais no turno 6: abre o quinto local e há um só turno de des
   G = nova(); poe(G, 0, 0, VAZIA, 9); passa(G); A.equal(G.fim, 0); A.equal(G.turno, 6); A.equal(G.loc.length, 4);
 });
 
-test('modo história: 14 rivais, um por classe dos outros reinos, e o próprio reino misturado no fim', () => {
+test('modo história: 9 batalhas, 4 classes sorteadas de cada reino rival e o Rei Antigo no fim', () => {
+  const sorteios = new Set();
   for (const cl of Object.keys(R.CLASSE)) for (const sem of [1, 77, 4000000000]) {
-    const L = R.batalhas({ cl, sem }), meu = R.reinoDe(cl), rivais = R.HISTORIA.reinos.filter(r => r !== meu); A.equal(L.length, R.BATALHAS);
-    rivais.forEach((r, a) => A.deepEqual([...L.slice(a * 7, a * 7 + 7).map(b => b.cl)].sort(), [...Object.keys(r.classes)].sort()));
-    for (const b of L.slice(0, 14)) A.equal(R.erroDeck(b.cl, '', b.deck), '', b.n);
-    const F = L[14], C = F.deck.map(n => R.CARTA[n]); A.deepEqual([...F.resto].sort(), Object.keys(meu.classes).filter(k => k !== cl).sort());
-    A.equal(new Set(F.deck).size, 21); A.ok(C.every(Boolean)); A.equal(C.filter(c => !c.magia).length, 14);
-    const vistas = new Set(C.filter(c => !c.magia).map(c => c.cl)); A.ok(!vistas.has(cl)); A.deepEqual([...vistas].sort(), [...F.resto].sort()); A.ok(F.resto.includes(F.cl));
-    A.deepEqual(R.batalhas({ cl, sem })[14].deck, F.deck); // perder e tentar de novo encontra o mesmo deck
+    const L = R.batalhas({ cl, sem }), meu = R.reinoDe(cl), rivais = R.HISTORIA.reinos.filter(r => r !== meu); A.equal(L.length, 9); A.equal(R.BATALHAS, 9);
+    rivais.forEach((r, a) => { const Q = L.slice(a * 4, a * 4 + 4); A.equal(new Set(Q.map(b => b.cl)).size, 4); for (const b of Q) { A.ok(r.classes[b.cl], b.cl); A.equal(R.erroDeck(b.cl, '', b.deck), '', b.n); } });
+    A.ok(!L.some(b => meu.classes[b.cl])); A.equal(L[8].cl, R.REI); if (cl === 'Humanos') sorteios.add(L.map(b => b.cl).sort().join());
+    A.deepEqual(R.batalhas({ cl, sem }).map(b => b.cl), L.map(b => b.cl)); // perder e tentar de novo encontra os mesmos rivais
   }
-  for (const k of Object.keys(R.CLASSE)) { A.ok(R.FALAS[k], k); A.ok(R.FINAIS[k], k); }
+  A.equal(sorteios.size, 3); for (const k of [...Object.keys(R.CLASSE), R.REI]) A.ok(R.FALAS[k], k); for (const k of Object.keys(R.CLASSE)) A.ok(R.FINAIS[k], k);
+});
+test('Rei Antigo: deck de 21 cartas próprias, secreto, sem vantagem de classe e com o Reinado', () => {
+  const K = R.CLASSE[R.REI], C = K.deck.map(n => R.CARTA[n]); A.equal(new Set(K.deck).size, 21); A.ok(C.every(Boolean)); A.equal(C.filter(c => !c.magia).length, 14); A.equal(R.CARTA[K.deck[13]].ty, 'lendária');
+  A.ok(!Object.keys(R.CLASSE).includes(R.REI)); for (const c of C) { if (c.cl === R.REI) A.ok(!Object.keys(R.CARTA).includes(c.n), c.n); if (!c.magia) A.ok(R.fisicoDe(c.n).alt > 0, c.n); if (c.ty !== 'clima' && c.ty !== 'campo') A.ok(R.LENDA[c.n], c.n); }
+  for (let s = 1; s < 40; s++) A.ok(!R.deckMisto().deck.some(n => R.CARTA[n].cl === R.REI)); for (const k of Object.keys(R.CLASSE)) A.ok(!R.vence(k, R.REI) && !R.vence(R.REI, k), k);
+  for (const [turno, muda] of [[2, 0], [3, 2], [4, 0], [5, 2]]) { const G = R.novaPartida('Humanos', R.REI, 9); while (G.turno < turno) { R.revelar(G, [[], []]); R.encerrar(G); } for (const L of G.loc) { L.id = 'Ruínas Silenciosas'; L.lado = [[], []]; } G.clima = null; const a = poe(G, 0, 0, VAZIA, 7), b = poe(G, 1, 0, VAZIA, 3), r = poe(G, 2, 1, VAZIA, 2); R.revelar(G, [[], []]); R.encerrar(G); A.deepEqual([a.m, b.m, r.m], [-muda || 0, 0, muda], `turno ${turno}`); }
+  const G = R.novaPartida('Elfos', R.REI, 4, R.CLASSE.Elfos.deck, K.deck); while (G.fim === null) { A.ok(R.partidaValida(JSON.parse(JSON.stringify(G)))); const pl = [R.planoIA(G, 0, 4), R.planoIA(G, 1, 4)]; R.revelar(G, pl); for (const p of [0, 1]) R.reagir(G, p, R.reacaoIA(G, p)); R.encerrar(G); }
 });
 test('modo história: 5 tentativas por batalha e 15 chances na jornada; depois volta ao início', () => {
   const novo = () => R.limpaSalvo({ saga: { cl: 'Elfos', sem: 5, i: 0, dk: 'a', quedas: 0, t: 0 } }), joga = (s, fim, fuga) => { const G = R.novaPartida('Elfos', 'Nagas', 3); G.saga = R.idSaga(s.saga); if (!fuga) { G.fim = fim; G.fase = 'fim'; } R.acerta(s, G, fuga); R.acerta(s, G, fuga); };
@@ -445,13 +450,14 @@ test('modo história: 5 tentativas por batalha e 15 chances na jornada; depois v
   A.deepEqual(JSON.parse(JSON.stringify(R.limpaSalvo(JSON.parse(JSON.stringify(s))).saga)), JSON.parse(JSON.stringify(s.saga)));
   s = novo(); for (let k = 0; k < 14; k++) { joga(s, 1); if (k % 4 === 3) joga(s, 0); } A.deepEqual([s.saga.i, s.saga.quedas], [3, 14]); A.match(R.txtChances(s.saga), /Resta 1 chance/); joga(s, 1); A.deepEqual([s.saga.i, s.saga.quedas], [0, 0]); A.match(R.txtCaiu(s.saga.caiu), /15 chances/);
   A.equal(R.limpaSalvo({ saga: { cl: 'Elfos', sem: 5, i: 9, dk: 'p', quedas: 22 } }).saga.quedas, 0); // jornada antiga
+  for (const [i, n] of [[0, 0], [1, 1], [7, 4], [14, 8], [15, 9]]) { const S = R.limpaSalvo({ saga: { cl: 'Elfos', sem: 5, i, dk: 'p', quedas: 3, t: 0 } }).saga; A.deepEqual([S.i, S.quedas], [n, 3]); A.equal(R.limpaSalvo(JSON.parse(JSON.stringify({ saga: S }))).saga.i, n); } // de 15 para 9 batalhas, uma vez só
 });
 test('modo história: só a vitória avança, uma vez, e o progresso salvo volta', () => {
   const s = R.limpaSalvo({ saga: { cl: 'Elfos', sem: 5, i: 0, dk: 'a', quedas: 0 } }), luta = fim => { const G = R.novaPartida('Elfos', 'Nagas', 3); G.saga = R.idSaga(s.saga); G.fim = fim; G.fase = 'fim'; return G; };
   R.acerta(s, luta(1)); A.deepEqual([s.saga.i, s.saga.quedas], [0, 1]); R.acerta(s, luta(2)); A.deepEqual([s.saga.i, s.saga.quedas], [0, 1]);
   const G = luta(0); R.acerta(s, G); R.acerta(s, G); A.equal(s.saga.i, 1); const velha = luta(0); velha.saga = '5-0'; R.acerta(s, velha); A.equal(s.saga.i, 1);
   const solta = luta(0); delete solta.saga; R.acerta(s, solta); A.equal(s.saga.i, 1);
-  s.saga.i = 14; R.acerta(s, luta(0)); A.equal(s.saga.i, 15); A.equal(s.coroas.Elfos, 1); const v = R.limpaSalvo(JSON.parse(JSON.stringify(s))); A.deepEqual({ ...v.saga }, { ...s.saga }); A.equal(v.coroas.Elfos, 1);
+  s.saga.i = 8; R.acerta(s, luta(0)); A.equal(s.saga.i, 9); A.equal(s.coroas.Elfos, 1); const v = R.limpaSalvo(JSON.parse(JSON.stringify(s))); A.deepEqual({ ...v.saga }, { ...s.saga }); A.equal(v.coroas.Elfos, 1);
   for (const x of [{ cl: 'X', sem: 5, i: 0, quedas: 0 }, { cl: 'Elfos', sem: 5, i: 16, quedas: 0 }, { cl: 'Elfos', sem: 0, i: 1, quedas: 0 }, 7]) A.equal(R.limpaSalvo({ saga: x }).saga, null);
   const P = R.novaPartida('Elfos', 'Nagas', 3); P.saga = '5-3'; A.ok(R.partidaValida(P)); P.saga = '<b>'; A.ok(!R.partidaValida(P));
 });

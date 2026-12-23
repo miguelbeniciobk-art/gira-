@@ -33,7 +33,7 @@ const FISICO_FICHA = '0.2/0.1 0.05/0.01/v 0.3/0.5 0.2/0.3/v 4/300 0.3/0.4 1.6/42
 // Ficha física de uma criatura pelo nome, ou null para magias.
 function fisicoDe(id) {
   const d = CARTA[id]; if (!d || d.magia) return null; const k = Object.keys(CLASSE), i = CLASSE[d.cl].todas.indexOf(id);
-  if (i >= 0) return fisico(d.cl, i); const [a, p, v] = FISICO_FICHA.split(' ')[k.indexOf(d.cl)].split('/'); return { alt: +a, peso: +p, voa: v === 'v', esc: escalaDe(+a) };
+  if (i >= 0) return fisico(d.cl, i); const [a, p, v] = (CLASSE[d.cl].fisFicha || FISICO_FICHA.split(' ')[k.indexOf(d.cl)]).split('/'); return { alt: +a, peso: +p, voa: v === 'v', esc: escalaDe(+a) };
 }
 // Como cada personagem se mexe na cena de duelo. asa: bate asas; braco: lado da arma na pintura (-1 esquerda, 1 direita, 0 sem);
 // boca: de onde sai o sopro, em fração da largura e da altura, de baixo para cima; vira: a pintura olha para a esquerda.

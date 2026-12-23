@@ -6,7 +6,7 @@
 const Cena = (() => {
   let D = null, noLugar, falhou = false, caiu = false, quedas = 0, pulo = null, lentas = 0; const el = () => document.getElementById('cena'), LIMITE = 7000, calmo = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   const temMotor = typeof Duelo3D === 'object' && !!window.THREE;
-  const CORPO = { Dragões: 'dragao', Humanos: 'rainha', Demônios: 'cavaleiro', Anões: 'anao', Animalescos: 'lobo', 'Mortos-Vivos': 'rei', Anjos: 'serafim', Elfos: 'elfo', Fadas: 'fada', Silvanos: 'silvano', Tritões: 'tritao', Krakens: 'kraken', Nagas: 'naga', Alienígenas: 'alien', Autômatos: 'automato', Cronomantes: 'crono', Gigantes: 'gigante', Elementais: 'elemental', Gênios: 'genio', Híbridos: 'hibrido', Insetoides: 'inseto' }, lidos = {};
+  const CORPO = { Dragões: 'dragao', Humanos: 'rainha', Demônios: 'cavaleiro', Anões: 'anao', Animalescos: 'lobo', 'Mortos-Vivos': 'rei', Anjos: 'serafim', Elfos: 'elfo', Fadas: 'fada', Silvanos: 'silvano', Tritões: 'tritao', Krakens: 'kraken', Nagas: 'naga', Alienígenas: 'alien', Autômatos: 'automato', Cronomantes: 'crono', Gigantes: 'gigante', Elementais: 'elemental', Gênios: 'genio', Híbridos: 'hibrido', Insetoides: 'inseto', 'Rei Antigo': 'rei' }, lidos = {};
   // no arquivo único os corpos vêm como texto na página; no projeto aberto, da pasta corpos/
   const le = k => lidos[k] ??= (async () => { const s = document.getElementById('corpo-' + k); return s ? JSON.parse(s.textContent) : (await fetch(`corpos/${k}.json`)).json(); })().catch(() => { delete lidos[k]; return null; });
   const proprio = q => typeof ARTE_PRIVADA === 'object' && !!ARTE_PRIVADA[q]?.fig; // carta com figura própria usa a figura, não o corpo da classe
@@ -32,7 +32,7 @@ const Cena = (() => {
     const vigia = setTimeout(() => pulo?.(), LIMITE), oculta = () => { if (document.hidden) pulo?.(); }; document.addEventListener('visibilitychange', oculta); c.onclick = () => pulo?.();
     try {
       const [a, b, fundo, chao] = await Promise.all([carta(atacante), alvo && pode(alvo.id) ? carta(alvo) : null, Arte.imagem(Arte.cenario(lugar)), Arte.imagem(Arte.cenario(lugar, 'chao'))]); if (!a || pulou || falhou) return;
-      c.querySelector('p').innerHTML = titulo; if (lugar !== noLugar) { D.cenario(fundo && { fundo, chao }); noLugar = lugar; } c.hidden = false; const L = atacante.p, q0 = D.quadros(), ini = performance.now(); D.pausa(false); if (b) D.poe(1 - L, b, { pronto: true });
+      Vivo.duelo(c, lugar); c.querySelector('p').innerHTML = titulo; if (lugar !== noLugar) { D.cenario(fundo && { fundo, chao }); noLugar = lugar; } c.hidden = false; const L = atacante.p, q0 = D.quadros(), ini = performance.now(); D.pausa(false); if (b) D.poe(1 - L, b, { pronto: true });
       D.olha(-.95, .2); // por trás do seu personagem: ele de costas, o inimigo de frente
       const roteiro = (async () => { await D.poe(L, a); if (pulou) return; if (golpe && b) await D.golpe(L, golpe); else await new Promise(r => setTimeout(r, calmo() ? 900 : 350)); })();
       await Promise.race([roteiro, solta]); const s = (performance.now() - ini) / 1000, fps = (D.quadros() - q0) / s; if (s > 1 && !document.hidden) { if (fps < 14) { lentas++; D.nitidez(1); if (lentas > 2) falhou = true; } else lentas = 0; }
@@ -48,7 +48,7 @@ const Cena = (() => {
     const clica = e => { if (andou > 12) { e.stopImmediatePropagation(); andou = 0; } }; c.addEventListener('click', clica, true); c.onclick = () => sai(); c.addEventListener('pointerdown', baixa); c.addEventListener('pointermove', move); addEventListener('pointerup', solto);
     try {
       const [cs, fundo, chao] = await Promise.all([Promise.all(L.map(async x => ({ l: x.p, c: await carta(x) }))), Arte.imagem(Arte.cenario(lugar)), Arte.imagem(Arte.cenario(lugar, 'chao'))]);
-      if (D && !caiu) { D.cenario(fundo && { fundo, chao }); noLugar = lugar; c.querySelector('p').innerHTML = titulo; dica.textContent = 'Arraste para girar. Toque para voltar à mesa.'; c.hidden = false; D.olha(0, .24); D.pausa(false); D.campo(cs.filter(x => x.c)).catch(() => sai()); await solta; }
+      if (D && !caiu) { D.cenario(fundo && { fundo, chao }); noLugar = lugar; Vivo.duelo(c, lugar); c.querySelector('p').innerHTML = titulo; dica.textContent = 'Arraste para girar. Toque para voltar à mesa.'; c.hidden = false; D.olha(0, .24); D.pausa(false); D.campo(cs.filter(x => x.c)).catch(() => sai()); await solta; }
     } catch (e) { console.warn('campo fechado', e); }
     finally { document.removeEventListener('visibilitychange', oculta); c.removeEventListener('click', clica, true); c.removeEventListener('pointerdown', baixa); c.removeEventListener('pointermove', move); removeEventListener('pointerup', solto); pulo = null; c.hidden = true; dica.textContent = velha; if (D) { D.pausa(true); D.zera(); D.tiraCampo(); if (caiu) encerra(); } }
     return true;

@@ -39,6 +39,7 @@ function criaSons(X, FX, MU) {
     Gigantes(t) { for (let i = 0; i < 5; i++) baque(t + i * .13 + Math.random() * .04, .3, 70 + Math.random() * 45); chia(t, 1.1, [150, 420, 90], { v: .6, filtro: 'lowpass', at: .1, treme: { f: 16, n: .8 } }); },
     Anjos(t) { [523, 659, 784, 1047].forEach((f, i) => { sino(t + i * .06, f, .1, 1.5); nota(t, 1.2, f / 2, { v: .05, at: .4, vib: [5, 3] }); }); chia(t + .2, .9, [3000, 8000], { v: .05, at: .5 }); },
     'Demônios'(t) { [73, 87, 110].forEach(f => nota(t, 1.2, [f, f * .94], { onda: 'sawtooth', v: .13, at: .25, filtro: 'lowpass', corte: [350, 900, 250], vib: [4, 2] })); fogo(t + .2, 1, .32); },
+    'Rei Antigo'(t) { GOLPE['Demônios'](t); nota(t, 1.6, [110, 104, 82], { v: .16, at: .05, vib: [4, 10] }); },
     'Mortos-Vivos'(t) { for (const k of [1, 1.19]) nota(t, 1.2, [250 * k, 480 * k, 190 * k], { v: .13, at: .3, vib: [6, 16] }); chia(t, 1.1, [500, 1300, 380], { v: .2, q: 5, at: .35 }); },
     'Dragões'(t) { rosna(t, .5, 78, .34); fogo(t + .3, 1.15, .5); },
     Elementais(t) { nota(t, .3, [90, 1400], { onda: 'sawtooth', v: .1, at: .25, filtro: 'highpass', corte: [300, 900] }); trovao(t + .3, .5); },

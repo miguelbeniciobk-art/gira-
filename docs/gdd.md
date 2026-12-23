@@ -59,9 +59,11 @@ Dentro da família, a primeira vence a segunda, a segunda vence a terceira e a t
 - **21 terrenos de classe:** a 21ª carta de cada deck. Troca um local pelo terreno. No deck da classe, qualquer carta tem +1 ali, mesmo de outra classe; em outro deck, só as da classe. Um efeito extra vale só para o lado que tiver uma dessas cartas no local. O deck misturado leva o terreno do líder. Lista em `docs/cartas.md`. O campo da família continua disponível no construtor.
 - **Campo de batalha:** cada local e cada terreno tem paisagem e chão próprios, na mesa e no duelo em 3D.
 - **História:** 3 reinos com 7 classes cada, em `docs/historia.md`. É só contexto.
-- **Modo história:** o jogador escolhe uma classe e luta 15 batalhas (`jogo/jornada.js`).
-  - Batalhas 1 a 7 e 8 a 14: uma contra cada classe dos dois reinos rivais. Em cada reino vêm antes as classes que a do jogador vence, e por último as que a vencem.
-  - Batalha 15: um deck misturado das outras seis classes do próprio reino, com 2 líderes. É sempre o mesmo ao tentar de novo. Nas simulações, o jogador vence cerca de 42% das vezes, contra 50% nas outras batalhas.
+- **Modo história:** o jogador escolhe uma classe e luta 9 batalhas (`jogo/jornada.js`).
+  - Batalhas 1 a 4 e 5 a 8: 4 classes sorteadas de cada um dos dois reinos rivais, nunca do próprio reino. O sorteio vale para a jornada inteira. Em cada reino vêm antes as classes que a do jogador vence, e por último as que a vencem.
+  - Batalha 9: o **Rei Antigo**, chefe secreto com deck próprio (`jogo/reiantigo.js`). O deck não aparece na galeria, no construtor nem nos sorteios. Não há vantagem de classe contra ele. Traço Reinado: no fim dos turnos 3 e 5, a carta inimiga mais forte perde 2 e a mais fraca dele recebe +2.
+  - Vencer o Rei Antigo faz o celular vibrar e, depois da tela de vitória, abre o final da classe.
+  - Jornadas da versão antiga, de 15 batalhas, continuam no ponto equivalente.
   - Quem perde repete a mesma batalha, com limite: 5 tentativas por batalha e 15 chances (derrotas) na jornada inteira. Vencer renova as tentativas, mas não as chances. Se uma das duas acabar, a jornada volta à batalha 1 com a mesma classe. Fugir conta como derrota; empate não gasta nada. O deck pode ser trocado entre batalhas.
   - Final: quatro cenas pintadas por classe, com a guerra contra cada reino rival, a última muralha e o líder no trono (`jogo/finais.js`). Pode ser revisto.
 - **Fenômeno:** campo de família com o clima certo dá mais +3 no local ao lado que tiver ali ao menos uma carta que ganha o bônus do campo.
@@ -101,6 +103,8 @@ Modo escuro. Três colunas com força do jogador e da IA, efeito do local e turn
 **Mesa vista de cima:** a carta jogada cai deitada no chão do local, em até 2 x 2 por lado. O personagem em pé, em 3D, aparece na cena de duelo. Cada criatura tem altura, peso e se voa (`jogo/fichas.js`), mostrados no verso da carta. A altura define o tamanho no duelo, o peso define a força do impacto e quem voa flutua acima da carta. São dados visuais: não mudam custo nem força.
 
 **Ataque:** quando um efeito enfraquece ou destrói uma carta inimiga, o personagem golpeia o alvo na cena de duelo. Na mesa, a perda aparece em vermelho sobre a carta. As regras de pontuação continuam as mesmas.
+
+**Cenário animado:** `vivo.js` desenha por cima das pinturas paradas. Na capa, fogo no castelo e criaturas voando, que se espantam com o toque. Na mesa e no duelo, o movimento de cada terreno (fogo, bolhas, folhas, neve, almas e outros) e do clima. Pode ser desligado na tela inicial, respeita o pedido de menos movimento do aparelho e se reduz sozinho em aparelho lento.
 
 **Cena de duelo:** `cena.js` escolhe as jogadas mais importantes de cada etapa, até uns 6 segundos, e mostra o atacante e o alvo frente a frente, com o golpe da classe, que não pode ser trocado. Magias usam a lendária da classe. Um toque pula. Em **Animações**: completas; rápidas, só lendárias e destruições; desligadas, tudo na mesa. Sem WebGL, com a aba oculta ou em aparelho lento, a cena é pulada.
 

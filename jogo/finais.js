@@ -46,19 +46,20 @@ const FINAIS = {
   Híbridos: 'Kaimera se senta no trono, e cada povo reconhece nela alguma coisa sua. Os três pedaços se juntam sem forja, como um dia a juntaram. Ninguém mais é chamado de erro.',
   Alienígenas: 'O Observador se senta no trono e sente, de uma vez, tudo o que este mundo sente. Apaga o relatório. O novo tem três palavras: “planeta sob proteção”.',
 };
+const REI_CAI = 'No salão, o Rei Antigo se levantou para defender o que era seu. Caiu pela segunda vez, e a Coroa não caiu com ele.';
 // As quatro cenas do final: título, texto e o nome da imagem em cenarios/ (fim-…).
 const semAcento = s => s.normalize('NFD').replace(/[^a-z]/gi, '').toLowerCase();
 function cenasFinais(cl) {
   const meu = reinoDe(cl), [a, b] = HISTORIA.reinos.filter(r => r !== meu), k = semAcento(cl);
-  return [[`A guerra contra o ${a.n}`, `guerra1-${k}`], [`A marcha sobre o ${b.n}`, `guerra2-${k}`], ['A última muralha', `portao-${semAcento(meu.n.split(' ').at(-1))}`], ['No trono', `trono-${k}`]].map(([t, im], i) => ({ t, im: `fim-${im}`, txt: i < 3 ? GUERRAS[cl][i] : FINAIS[cl] }));
+  return [[`A guerra contra o ${a.n}`, `guerra1-${k}`], [`A marcha sobre o ${b.n}`, `guerra2-${k}`], ['A última muralha', `portao-${semAcento(meu.n.split(' ').at(-1))}`], ['No trono', `trono-${k}`]].map(([t, im], i) => ({ t, im: `fim-${im}`, txt: i < 2 ? GUERRAS[cl][i] : i < 3 ? `${GUERRAS[cl][2]} ${REI_CAI}` : FINAIS[cl] }));
 }
 // O que se conta no começo de cada parte da jornada ('' nas outras batalhas).
 function introDe(cl, i) {
   const meu = reinoDe(cl), [a, b] = HISTORIA.reinos.filter(r => r !== meu);
-  return { 0: `Você deixa o ${meu.n} para juntar os três pedaços da Coroa. O primeiro está no ${a.n}, guardado por sete povos.`, 7: `O primeiro pedaço é seu. Agora a marcha segue para o ${b.n}, e a notícia chegou antes de você.`, 14: `Você volta para casa com dois pedaços da Coroa e encontra o portão fechado. Os outros seis povos do ${meu.n} se juntaram: nenhum deles aceita ver você no trono.` }[i] || '';
+  return { 0: `Você deixa o ${meu.n} para juntar os três pedaços da Coroa. O primeiro está no ${a.n}, guardado por quem não pretende devolver.`, 4: `O primeiro pedaço é seu. Agora a marcha segue para o ${b.n}, e a notícia chegou antes de você.`, 8: `Os três pedaços da Coroa estão juntos, e a sala do trono deveria estar vazia. Não está. O último rei nunca morreu: ele esperou alguém trazer de volta o que é dele.` }[i] || '';
 }
 // Tudo o que a voz narra: { nome do arquivo em vozes/: texto }. ferramentas/vozes.py grava a partir daqui.
 function narracoes() {
-  const T = {}; for (const cl of Object.keys(CLASSE)) { const k = semAcento(cl); cenasFinais(cl).forEach((c, i) => { T[`final-${k}-${i}`] = i < 3 ? `${c.t}. ${c.txt}` : c.txt; }); T[`fala-${k}`] = FALAS[cl]; for (const i of [0, 7, 14]) T[`intro-${semAcento(reinoDe(cl).n.split(' ').at(-1))}-${i}`] = introDe(cl, i); }
+  const T = { 'fala-reiantigo': FALAS[REI] }; for (const cl of Object.keys(CLASSE)) { const k = semAcento(cl); cenasFinais(cl).forEach((c, i) => { T[`final-${k}-${i}`] = i < 3 ? `${c.t}. ${c.txt}` : c.txt; }); T[`fala-${k}`] = FALAS[cl]; for (const i of [0, 4, 8]) T[`intro-${semAcento(reinoDe(cl).n.split(' ').at(-1))}-${i}`] = introDe(cl, i); }
   return T;
 }

@@ -17,4 +17,6 @@ for k, t in T.items():
         with wave.open(w.name, 'wb') as o: P.synthesize_wav(t, o, syn_config=SynthesisConfig(length_scale=1.14))
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w.name, '-af', F, '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '40k', f'{out}/{k}.mp3'], check=True)
     feito[k] = h; json.dump(feito, open(I, 'w'), indent=0)
+for k in [k for k in feito if k not in T]: # textos que saíram do jogo
+    del feito[k]; os.path.exists(f'{out}/{k}.mp3') and os.remove(f'{out}/{k}.mp3'); json.dump(feito, open(I, 'w'), indent=0)
 print(len(feito), 'gravações')

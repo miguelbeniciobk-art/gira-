@@ -6,6 +6,7 @@ const GOLPES = { // t: tipo; c: cores (do miolo quente até o fim); n: nome do g
   Dragões: { t: 'sopro', n: 'Sopro de fogo', c: ['#fff3c0', '#ff9a1f', '#c42a08'] },
   Nagas: { t: 'sopro', n: 'Jato de veneno', c: ['#e9ffb0', '#6fd32a', '#1d5a18'] },
   Humanos: { t: 'corte', n: 'Golpe de espada', c: ['#ffffff', '#ffe2a6', '#c98a3a'] },
+  'Rei Antigo': { t: 'corte', n: 'Sentença do Rei', c: ['#ffffff', '#c9a0ff', '#5a2a9a'] },
   Animalescos: { t: 'garras', n: 'Garras', c: ['#ffffff', '#ffb27a', '#b52b16'] },
   Híbridos: { t: 'garras', n: 'Bote selvagem', c: ['#f4ffd8', '#b4e04a', '#4b7a1c'] },
   Elfos: { t: 'flecha', n: 'Flecha dourada', c: ['#ffffff', '#ffe27a', '#5fb35a'], q: 1 },
@@ -100,7 +101,7 @@ const Duelo3D = (() => {
       return { G, u, w, h };
     }
     // ---- personagem 3D com esqueleto (Boneco3D), quando a carta traz `corpo`
-    const ARMA = { Humanos: 'espada', Demônios: 'espada', Anjos: 'espada', Anões: 'martelo', Tritões: 'tridente', Cronomantes: 'cajado', Elfos: 'arco' }, LAM = { Demônios: '#ff5a30', Anjos: '#ffe9a0' };
+    const ARMA = { Humanos: 'espada', Demônios: 'espada', Anjos: 'espada', Anões: 'martelo', Tritões: 'tridente', Cronomantes: 'cajado', Elfos: 'arco', 'Rei Antigo': 'espada' }, LAM = { 'Rei Antigo': '#b98aff', Demônios: '#ff5a30', Anjos: '#ffe9a0' };
     async function corpo3d(c) {
       const bo = await Boneco3D.cria(c.corpo, { aro: (GOLPES[c.cl] || GOLPES.Humanos).c[1], arma: ARMA[c.cl], corArma: LAM[c.cl], parte: { Nagas: 'cauda', Krakens: 'tentaculos', Alienígenas: 'olhos', Elementais: 'orbes' }[c.cl], asas: { Anjos: 'penas', Fadas: 'borboleta', Insetoides: 'inseto' }[c.cl] }), G = new T.Group, dr = bo.tipo === 'dragao', h = dr ? Math.min(2.0, 1.2 * c.esc) : Math.min(2.3, 1.5 * c.esc); bo.g.scale.setScalar(h); G.add(bo.g); bo.repouso = dr ? '' : ARMA[c.cl] && ARMA[c.cl] !== 'arco' ? 'guarda' : 'punhos'; if (!dr) { bo.toca(bo.repouso, { ini: Math.random() }); } for (let i = 0; i < 6; i++) bo.passo(.03);
       bo.G = G; bo.h = h; bo.w = h * (dr ? 1.3 : .55); G.traverse(m => { if (m.material && !bo.mats.includes(m.material)) bo.mats.push(m.material); }); bo.corte = new T.Plane(new T.Vector3(0, 1, 0), -.075); for (const m of bo.mats) m.clippingPlanes = [bo.corte]; return bo;

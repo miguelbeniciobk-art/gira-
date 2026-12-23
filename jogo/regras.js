@@ -54,6 +54,7 @@ function textoDe(ef, ficha, magia) {
     return `Ao ser destruída, ${AO_CAIR[e.op](e.n, ficha)}.`;
   }).join(' ');
 }
+const comForca = t => t.replace(/((?:recebe[m]?|perde[m]?|t[eê]m|Tem|ganha[m]?) [+-]?\d+)(?! de)/g, '$1 de força');
 // Segundo deck da classe: as 8 extras no lugar de 2 feitiços, de 1 reação e de 5 criaturas de custo parecido. A lendária e as criaturas que combinam melhor com os feitiços (campo par) ficam.
 function segundoDeck(K) {
   const D = [...K.deck], C = D.slice(0, 14), tira = id => D.splice(D.indexOf(id), 1), de = t => D.filter(id => CARTA[id]?.ty === t), P = D.filter(id => CARTA[id]?.par);
@@ -66,7 +67,7 @@ DECKS.forEach((d, i) => {
   const [cab, ...extra] = NOVAS[d.n].split('\n'), [altN, altD] = cab.split('|'), K = CLASSE[d.n] = { ...d, i, pos: i % 3, deck: [], novas: extra.map(l => l.split('|')[0]), altN, altD }; delete K.c;
   [...d.c.trim().split('\n'), ...extra].forEach((l, j) => {
     const [n, cost, p, cod, par] = l.split('|'), magia = p === '-' || p === 'r', ef = lerEfeitos(cod);
-    CARTA[n] = { n, cl: d.n, cost: +cost, p: magia ? 0 : +p, magia, ty: p === 'r' ? 'reação' : magia ? 'feitiço' : j === 13 ? 'lendária' : 'criatura', par, ef, kw: ef.filter(e => e.q === 'K').map(e => e.op), txt: textoDe(ef, d.ficha, magia).replace(/((?:recebe[m]?|perde[m]?|t[eê]m|Tem|ganha[m]?) [+-]?\d+)(?! de)/g, '$1 de força') };
+    CARTA[n] = { n, cl: d.n, cost: +cost, p: magia ? 0 : +p, magia, ty: p === 'r' ? 'reação' : magia ? 'feitiço' : j === 13 ? 'lendária' : 'criatura', par, ef, kw: ef.filter(e => e.q === 'K').map(e => e.op), txt: comForca(textoDe(ef, d.ficha, magia)) };
     if (j < 19) K.deck.push(n);
   });
   CARTA[d.ficha] = { n: d.ficha, cl: d.n, cost: 1, p: 1, ef: [], kw: [], ty: 'criatura', ficha: true, txt: '' };
@@ -98,7 +99,7 @@ function erroDeck(cl, al, deck) {
 }
 
 function vence(a, b) {
-  const x = CLASSE[a], y = CLASSE[b];
+  const x = CLASSE[a], y = CLASSE[b]; if (x.chefe || y.chefe) return false;
   return x.f === y.f ? (y.pos - x.pos + 3) % 3 === 1 : [1, 2, 4].includes((y.f - x.f + 7) % 7);
 }
 const tr = (G, p, cl) => G.cl[p] === cl;
@@ -427,6 +428,7 @@ function fimTurno(G) {
   }
   for (const p of [0, 1]) {
     if (tr(G, p, 'Silvanos')) da(G, p, noJogo(G, p, null, -1), 1);
+    if (CLASSE[G.cl[p]].chefe && (G.turno === 3 || G.turno === 5)) { tiraF(G, p, noJogo(G, 1 - p, null, 1), 2); da(G, p, noJogo(G, p, null, -1), 2); }
     if (tr(G, p, 'Nagas')) tiraF(G, p, noJogo(G, 1 - p, null, 1), 1);
     if (tr(G, p, 'Anjos')) { const x = G.loc.flatMap(L => L.lado[p]).filter(c => c.m < 0).sort((a, b) => a.m - b.m)[0]; if (x) x.m = 0; }
     if (tr(G, p, 'Animalescos')) for (let l = 0; l < G.loc.length; l++) if (total(G, l, p) < total(G, l, 1 - p)) da(G, p, melhor(G, l, p, G.loc[l].lado[p]), 1);
@@ -536,7 +538,7 @@ function acerta(salvo, G, fuga) {
   if (G.pago || (!fuga && G.fim === null)) return 0;
   const v = valor(G), tinha = salvo.frag; G.pago = true; if (fuga) { G.fim = 1; G.fase = 'fim'; G.fugiu = true; }
   if (G.fim === 0) { salvo.frag += v; salvo.vit[G.cl[0]] = (salvo.vit[G.cl[0]] || 0) + 1; } else if (G.fim === 1) salvo.frag = Math.max(0, tinha - v);
-  const s = salvo.saga; if (s && G.saga === `${s.sem}-${s.i}`) { contaSaga(s, G.fim); if (s.i === 15) salvo.coroas[s.cl] = 1; } // modo história: só a vitória avança
+  const s = salvo.saga; if (s && G.saga === `${s.sem}-${s.i}`) { contaSaga(s, G.fim); if (s.i === BATALHAS) salvo.coroas[s.cl] = 1; } // modo história: só a vitória avança
   salvo.G = null; return G.mudou = Math.abs(salvo.frag - tinha);
 }
 const inteiro = (n, a = 0, b = 1e9) => Number.isInteger(n) && n >= a && n <= b, temNo = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
@@ -552,10 +554,15 @@ function partidaValida(G, terminada) { // uma partida salva só volta se cada ca
       && lista(h => inteiro(h.t, 0, TURNOS + 1) && [0, 1, null].includes(h.p) && txt(h.txt))(G.hist) && (G.nomeOp === undefined || txt(G.nomeOp)) && (G.saga === undefined || /^\d{1,10}-\d{1,2}$/.test(G.saga)));
   } catch { return false; }
 }
+// Até a versão 2.4 a jornada tinha 15 batalhas. Uma em andamento continua no ponto equivalente das 9 de agora; uma terminada continua terminada.
+function sagaNova9(j, G) {
+  if (!j || typeof j !== 'object' || j.v === 2 || !inteiro(j.i, 0, 15)) return j; const i = j.i === 15 ? BATALHAS : Math.round(j.i * (BATALHAS - 1) / 14);
+  if (G && G.saga === `${j.sem}-${j.i}`) G.saga = `${j.sem}-${i}`; const { caiu, ...r } = j; return { ...r, i };
+}
 // Aceita qualquer coisa vinda do navegador e devolve um salvo utilizável. res = última partida terminada ainda na tela.
 function limpaSalvo(x) {
   const o = x && typeof x === 'object' ? x : {}, S = { frag: inteiro(o.frag) ? o.frag : 0, vit: {}, cl: temNo(CLASSE, o.cl) ? o.cl : 'Dragões', op: PRONTOS.some(d => d.n === o.op) ? o.op : '', G: partidaValida(o.G) ? o.G : null, res: partidaValida(o.res, true) ? o.res : null, plano: [], pagas: [], sala: null, decks: {}, saga: null, coroas: {} };
-  const j = o.saga; if (j && typeof j === 'object' && temNo(CLASSE, j.cl) && inteiro(j.sem, 1, 4294967295) && inteiro(j.i, 0, 15) && inteiro(j.quedas)) S.saga = { cl: j.cl, sem: j.sem, i: j.i, dk: ['p', 'a', 'm'].includes(j.dk) ? j.dk : 'p', ...(inteiro(j.t, 0, TENTATIVAS - 1) && j.quedas < CHANCES ? { quedas: j.quedas, t: j.t } : { quedas: j.i === 15 ? j.quedas : 0, t: 0 }), ...(j.caiu && inteiro(j.caiu.de, 1, 4294967295) && inteiro(j.caiu.i, 0, 14) && inteiro(j.caiu.m, 0, 1) ? { caiu: { de: j.caiu.de, i: j.caiu.i, m: j.caiu.m } } : {}) }; // jornada de versão antiga recebe todas as chances
+  const j = sagaNova9(o.saga, S.G); if (j && typeof j === 'object' && temNo(CLASSE, j.cl) && inteiro(j.sem, 1, 4294967295) && inteiro(j.i, 0, BATALHAS) && inteiro(j.quedas)) S.saga = { v: 2, cl: j.cl, sem: j.sem, i: j.i, dk: ['p', 'a', 'm'].includes(j.dk) ? j.dk : 'p', ...(inteiro(j.t, 0, TENTATIVAS - 1) && j.quedas < CHANCES ? { quedas: j.quedas, t: j.t } : { quedas: j.i === BATALHAS ? j.quedas : 0, t: 0 }), ...(j.caiu && inteiro(j.caiu.de, 1, 4294967295) && inteiro(j.caiu.i, 0, BATALHAS - 1) && inteiro(j.caiu.m, 0, 1) ? { caiu: { de: j.caiu.de, i: j.caiu.i, m: j.caiu.m } } : {}) }; // jornada de versão antiga recebe todas as chances
   if (Array.isArray(o.pagas)) S.pagas = o.pagas.filter(x => x && /^[0-9a-f]{12}$/.test(x.id) && inteiro(x.v)).map(x => ({ id: x.id, v: x.v })).slice(-30);
   const s = o.sala; if (s && typeof s === 'object' && /^\d{4}$/.test(s.cod) && /^[0-9a-f]{32}$/.test(s.ficha) && inteiro(s.em, 0, 1e14) && ['web', 'wifi', 'bt'].includes(s.via) && /^[\w.:-]{1,64}$/.test(s.ip) && inteiro(s.porta, 0, 65535)) S.sala = { via: s.via, ip: s.ip, porta: s.porta, cod: s.cod, ficha: s.ficha, em: s.em };
   if (S.G && Array.isArray(o.plano)) S.plano = planoValido(S.G, o.plano);

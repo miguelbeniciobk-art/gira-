@@ -12,7 +12,7 @@ const deckDe = cl => salvo.decks[cl] || { al: '', ids: [...CLASSE[cl].deck] };
 const img = Arte.mini, retrato = Arte.retrato;
 // Preferência deste aparelho. Completas: cena em 3D nas jogadas; rápidas: só lendárias e destruições; desligadas: tudo na mesa.
 const CHA = 'linhagens-anim', ANIM = ['completas', 'rápidas', 'desligadas']; let anim = ANIM[0]; try { anim = ANIM.find(x => x === localStorage.getItem(CHA)) || anim; } catch { }
-const botaoAnim = () => `<button class="sec" data-a="anim">Animações: ${anim}</button>`;
+const botaoAnim = () => `<button class="sec" data-a="anim">Animações: ${anim}</button><button class="sec" data-a="vivo">Cenário animado: ${Vivo.ligado ? 'ligado' : 'desligado'}</button>`;
 
 // Relógio de cada turno, em segundos, e da janela de reação. Entre duas pessoas ele vale sempre; contra o computador dá para desligar.
 const TEMPO = 40, CHR = 'linhagens-relogio'; let comRelogio = true; try { comRelogio = localStorage.getItem(CHR) !== 'nao'; } catch { }
@@ -78,7 +78,7 @@ function menu() { G = null; if (vista !== 'final' && vista !== 'jornada') Som.ca
 function telaInicial() {
   app.innerHTML = `<div class="abertura">${cabeca('O Reino da Conquista', 'Quatro locais, seis turnos e um clima que muda tudo.')}<div class="capa" aria-hidden="true"></div><div class="inicio">
   <div class="modos">${salvo.G ? '<button class="ouro" data-a="voltar"><b>Continuar partida</b><span>Volta ao turno em que você parou</span></button>' : ''}
-  <button data-v="jornada"><b>Modo história</b><span>${!salvo.saga ? 'Escolha um deck e enfrente os três reinos em 15 batalhas' : salvo.saga.i >= BATALHAS ? `${salvo.saga.cl}: jornada concluída` : `${salvo.saga.cl}: batalha ${salvo.saga.i + 1} de ${BATALHAS}`}</span></button>
+  <button data-v="jornada"><b>Modo história</b><span>${!salvo.saga ? 'Escolha um deck e vença 9 batalhas pela Coroa' : salvo.saga.i >= BATALHAS ? `${salvo.saga.cl}: jornada concluída` : `${salvo.saga.cl}: batalha ${salvo.saga.i + 1} de ${BATALHAS}`}</span></button>
   <button data-a="aleatoria"><b>Partida aleatória</b><span>O jogo sorteia o seu deck e o do oponente</span></button>
   <button data-a="misto"><b>Cartas misturadas</b><span>Os dois decks vêm com cartas de todas as classes, sorteadas</span></button>
   <button data-v="construtor"><b>Escolher meu deck</b><span>Escolha uma das 21 classes ou monte suas 21 cartas</span></button>
@@ -86,6 +86,7 @@ function telaInicial() {
   <button class="sec" data-v="galeria"><b>Ver todas as cartas</b><span>${Object.values(CARTA).filter(c => !c.ficha).length} cartas, com filtro por classe e tipo</span></button>
   <button class="sec" data-v="historia"><b>Os três reinos</b><span>A história do mundo e das 21 classes</span></button>
   <button class="sec" data-v="sobre"><b>Sobre o jogo</b><span>Privacidade, créditos e licenças</span></button></div></div></div>`;
+  Vivo.capa($('.capa'));
 }
 const linhaCarta = (id, at) => { const d = CARTA[id]; return `<button ${at}><span class="mini">${img(id)}</span><span class="custo">${d.cost}</span><span class="txt"><b>${id}</b><small>${simb(d)}${maius(d.ty)}${nomeSimb(d)}</small><span>${descreve(id)}</span></span>${d.magia ? '<span></span>' : `<span class="forca">${d.p}</span>`}</button>`; };
 const porCusto = (a, b) => CARTA[a].cost - CARTA[b].cost || a.localeCompare(b);
@@ -125,15 +126,15 @@ function autoNarra(chave, ks) { narraAgora = () => ks; if (ultNarra === chave) r
 const musClasse = cl => 'classe:' + semAcento(cl);
 function jornada() {
   const s = salvo.saga; if (!s) { Som.musica('menu'); return escolheJornada(); } const L = batalhas(s), b = L[s.i], meu = reinoDe(s.cl), acabou = !b;
-  const atos = [0, 1, 2].map(a => L.filter(x => x.ato === a)), nomesAto = atos.map(x => x[0].ato < 2 ? x[0].r.n : 'A última muralha');
+  const atos = [0, 1, 2].map(a => L.filter(x => x.ato === a)), nomesAto = atos.map(x => x[0].r.n);
   Som.musica(acabou ? 'menu' : musClasse(b.cl)); const intro = introDe(s.cl, s.i);
-  const topo = acabou ? `<section class="duelo fimj" style="--r:${meu.cor}"><img class="fdj" src="${Arte.cenario(TERRENOS[s.cl][0])}" alt="">${quadro(chefe(s.cl))}<div><h2>A Coroa é sua</h2><p class="fala">${FINAIS[s.cl]}</p><p>${s.quedas ? `15 vitórias e ${s.quedas} ${s.quedas === 1 ? 'derrota' : 'derrotas'} no caminho.` : '15 vitórias, sem nenhuma derrota.'}</p><div class="ac"><button data-a="verFinal">Ver o final</button><button class="sec" data-a="sagaNova">Nova jornada</button></div></div></section>`
-    : `<section class="duelo" style="--r:${b.r.cor}"><img class="fdj" src="${Arte.cenario(TERRENOS[b.cl][0])}" alt="">${quadro(chefe(b.cl))}<div><h2>${b.resto ? b.r.n : b.cl}</h2>${intro ? `<p>${intro}</p>` : ''}<p class="fala">“${FALAS[b.cl]}”</p>
+  const topo = acabou ? `<section class="duelo fimj" style="--r:${meu.cor}"><img class="fdj" src="${Arte.cenario(TERRENOS[s.cl][0])}" alt="">${quadro(chefe(s.cl))}<div><h2>A Coroa é sua</h2><p class="fala">${FINAIS[s.cl]}</p><p>${s.quedas ? `${BATALHAS} vitórias e ${s.quedas} ${s.quedas === 1 ? 'derrota' : 'derrotas'} no caminho.` : `${BATALHAS} vitórias, sem nenhuma derrota.`}</p><div class="ac"><button data-a="verFinal">Ver o final</button><button class="sec" data-a="sagaNova">Nova jornada</button></div></div></section>`
+    : `<section class="duelo" style="--r:${b.r.cor}"><img class="fdj" src="${Arte.cenario(TERRENOS[b.cl][0])}" alt="">${quadro(chefe(b.cl))}<div><h2>${b.cl}</h2>${intro ? `<p>${intro}</p>` : ''}<p class="fala">“${FALAS[b.cl]}”</p>
     ${s.caiu && !s.i && !s.quedas ? `<p class="chan">${txtCaiu(s.caiu)}</p>` : ''}<p class="chan">${txtChances(s)}</p>
-    <p>${b.resto ? `Deck misturado de ${b.resto.slice(0, -1).join(', ')} e ${b.resto.at(-1)}, liderado por ${b.cl}. ` : ''}${vence(s.cl, b.cl) ? 'Sua classe tem vantagem.' : vence(b.cl, s.cl) ? 'O oponente tem vantagem de classe.' : 'Ninguém tem vantagem de classe.'}</p>
+    <p>${b.chefe ? `Batalha final, contra um deck que ninguém mais usa. <b>${CLASSE[REI].traco}:</b> ${CLASSE[REI].tt} ` : ''}${vence(s.cl, b.cl) ? 'Sua classe tem vantagem.' : vence(b.cl, s.cl) ? 'O oponente tem vantagem de classe.' : 'Ninguém tem vantagem de classe.'}</p>
     <div class="ac"><button data-a="${salvo.G?.saga === idSaga(s) ? 'voltar' : 'sagaLuta'}">${salvo.G?.saga === idSaga(s) ? 'Continuar batalha' : 'Lutar'}</button>${escolheDk(s.cl, s.dk)}<button class="sec" data-a="sagaDeck">Montar deck</button>${botaoVoz()}</div></div></section>`;
   app.innerHTML = cabeca('Modo história', acabou ? `${s.cl}: três reinos conquistados.` : `${s.cl}, batalha ${s.i + 1} de ${BATALHAS}.`, true) + `<div class="jorn">${topo}
-  ${atos.map((x, a) => `<section class="ato" style="--r:${x[0].r.cor}"><h3>${nomesAto[a]}</h3><ol>${x.map(y => { const n = L.indexOf(y), est = n < s.i ? 'venc' : n === s.i ? 'agora' : ''; return `<li class="${est}" ${n === s.i ? 'aria-current="step"' : ''}>${y.resto ? `<span class="rs">${y.resto.map(k => retrato(k)).join('')}</span>` : retrato(y.cl)}<b>${y.resto ? 'Os seis juntos' : y.cl}</b><small>${est === 'venc' ? 'Vencida' : est ? 'Agora' : `Batalha ${n + 1}`}</small></li>`; }).join('')}</ol></section>`).join('')}
+  ${atos.map((x, a) => `<section class="ato" style="--r:${x[0].r.cor}"><h3>${nomesAto[a]}</h3><ol>${x.map(y => { const n = L.indexOf(y), est = n < s.i ? 'venc' : n === s.i ? 'agora' : ''; return `<li class="${est}" ${n === s.i ? 'aria-current="step"' : ''}>${y.chefe && n > s.i ? '<span class="rs segr" aria-hidden="true">?</span>' : retrato(y.cl)}<b>${y.chefe && n > s.i ? 'Alguém espera' : y.cl}</b><small>${est === 'venc' ? 'Vencida' : est ? 'Agora' : `Batalha ${n + 1}`}</small></li>`; }).join('')}</ol></section>`).join('')}
   ${acabou ? '' : '<p><button class="sec" data-a="sagaNova">Recomeçar com outra classe</button></p>'}</div>`;
   if (acabou) Som.cala(); else autoNarra(idSaga(s), [...(introDe(s.cl, s.i) ? [`intro-${semAcento(meu.n.split(' ').at(-1))}-${s.i}`] : []), `fala-${semAcento(b.cl)}`]);
 }
@@ -143,7 +144,7 @@ function sobre() {
   app.innerHTML = cabeca('Sobre o jogo', 'O Reino da Conquista. Jogo gratuito, sem anúncios e sem compras.', true) + `<div class="lenda sobre"><h2>Privacidade</h2>
   <p>O jogo não pede cadastro, não coleta dados pessoais e não envia nada para a internet. Não há anúncios nem rastreadores.</p><p>Seu progresso, seus decks e suas preferências ficam só neste aparelho. Para apagar tudo, limpe os dados do aplicativo ou desinstale o jogo.</p>
   <p>No modo de dois jogadores, os aparelhos conversam direto entre si, por Wi-Fi ou Bluetooth. O outro jogador recebe só o seu deck e as suas jogadas; no Bluetooth, o Android também mostra a ele o nome do seu aparelho. Nada fica guardado depois da partida.</p>
-  <p>O Bluetooth e, no Android 11 ou anterior, a localização são pedidos só para achar o outro aparelho. Sua posição não é lida nem guardada. O sensor de movimento serve só para inclinar as cartas.</p>
+  <p>A vibração é usada uma vez, quando você vence o modo história.</p><p>O Bluetooth e, no Android 11 ou anterior, a localização são pedidos só para achar o outro aparelho. Sua posição não é lida nem guardada. O sensor de movimento serve só para inclinar as cartas.</p>
   <h2>Créditos</h2><p><b>Desenvolvedor: Corel BK</b><br>Feito com ajuda do Claude, a inteligência artificial da Anthropic.</p><p>Nomes, regras, histórias, sons e músicas foram criados para este jogo. As pinturas e os modelos 3D foram feitos com ajuda de inteligência artificial.</p>
   <ul><li>Movimentos dos personagens: parte dos dados veio de mocap.cs.cmu.edu, da Universidade Carnegie Mellon, base criada com apoio da NSF EIA-0196217.</li><li>Narração: voz “cadu” do Piper, treinada com gravações em domínio público (CC0).</li><li>Imagens e modelos: LCM Dreamshaper v7, TripoSR, ControlNet, Depth Anything V2 e BiRefNet.</li><li>Músicas das classes: feitas para este jogo com o ACE-Step 1.5, licença MIT.</li><li>Cenas em 3D: three.js, licença MIT.</li><li>Letras: Cormorant, Alegreya Sans e as fontes das 21 classes, licença SIL Open Font.</li></ul>
   <p>Este jogo é independente e não tem ligação com nenhum outro jogo de cartas. As empresas e ferramentas citadas acima não são parceiras nem patrocinadoras.</p>
@@ -172,7 +173,7 @@ function escolheJornada() {
   Som.cala(); ultNarra = '';
   const cl = salvo.cl, meu = reinoDe(cl), k = CLASSE[cl], rivais = HISTORIA.reinos.filter(r => r !== meu); if (dkNovo === 'm' && !meuValido(cl)) dkNovo = 'p';
   app.innerHTML = cabeca('Modo história', 'Escolha a classe que vai atrás da Coroa.', true) + `<div class="jorn"><section class="ficha" id="ficha" style="--r:${meu.cor}"><header><div class="ret">${retrato(cl)}</div><div><h2>${cl}</h2><p>${meu.n}. ${k.estilo}.${salvo.coroas[cl] ? ' <b class="coroa">Jornada já concluída</b>' : ''}</p></div></header>
-  <p class="motivo">${meu.classes[cl]}</p><p>São 14 batalhas contra o ${rivais[0].n} e o ${rivais[1].n}, uma por classe. A última é contra as outras seis classes do ${meu.n}, em um deck misturado.</p><p>Você tem ${TENTATIVAS} tentativas por batalha e ${CHANCES} chances na jornada inteira. Cada derrota gasta uma. Se acabarem, você volta à primeira batalha.</p><div class="jogar">${escolheDk(cl, dkNovo)}<button data-a="sagaComeca">Começar jornada</button>${salvo.coroas[cl] ? '<button class="sec" data-a="reverFinal">Rever o final</button>' : ''}</div></section>
+  <p class="motivo">${meu.classes[cl]}</p><p>São 9 batalhas: 4 classes sorteadas do ${rivais[0].n}, 4 do ${rivais[1].n} e, no fim, alguém que espera pela Coroa há muito tempo.</p><p>Você tem ${TENTATIVAS} tentativas por batalha e ${CHANCES} chances na jornada inteira. Cada derrota gasta uma. Se acabarem, você volta à primeira batalha.</p><div class="jogar">${escolheDk(cl, dkNovo)}<button data-a="sagaComeca">Começar jornada</button>${salvo.coroas[cl] ? '<button class="sec" data-a="reverFinal">Rever o final</button>' : ''}</div></section>
   ${HISTORIA.reinos.map(r => `<section class="ato" style="--r:${r.cor}"><h3>${r.n}</h3><div class="classes">${Object.keys(r.classes).map(n => `<button data-cl="${n}" aria-pressed="${n === cl}">${retrato(n)}<b>${n}${salvo.coroas[n] ? '<small>Concluída</small>' : ''}</b></button>`).join('')}</div></section>`).join('')}</div>`;
 }
 function lutaSaga() {
@@ -259,7 +260,7 @@ function desenhaJogo(S, revel) {
     : `${plano.length && !par ? '<button class="sec" data-a="recolhe">Recolher</button>' : `<button class="sec" data-a="fugir" ${par && !aguarda ? 'disabled' : ''}>Sair</button>`}<span class="en" aria-label="Mana ${livre0}"><span>${Math.max(0, livre0)}<small>mana</small></span></span>${revel ? '<button class="pular" data-a="pulaTudo">Pular</button>' : `<button class="fim" data-a="fim" ${par ? 'disabled' : ''}>${plano.length && !par ? 'Confirmar jogada' : 'Encerrar turno'}<small>${S.turno > TURNOS ? 'Desempate' : `${S.turno} de ${TURNOS}`}</small></button>`}`}</div></div>
   <aside class="hist" aria-label="Histórico da partida"><header><h3>Histórico</h3><button class="sec cj" data-a="regras">Como jogar</button><button class="sec" data-a="hist">Fechar</button></header><div class="rola">${historico(S)}</div></aside></div>`;
   const ro = $('.rola'); ro.scrollTop = ro.scrollHeight;
-  antes = agora; poeFiguras(); arruma(); mostraTempo();
+  antes = agora; poeFiguras(); arruma(); Vivo.mesa($('.arena'), [...document.querySelectorAll('.local')].map((e, l) => [S.loc[l].rev && S.loc[l].id, e]).filter(x => x[0]), S.clima, () => Cena.ligada()); mostraTempo();
 }
 // Texto curto do local, para caber inteiro na mesa. O completo aparece ao tocar.
 const CURTO = { 'Floresta Ancestral': 'Fim do turno: a mais fraca ganha +1.', 'Fossa Abissal': 'Custo 5 ou mais: +2.', 'Cratera Estelar': 'A 1ª carta de cada um compra 1.', 'Cidadela de Ferro': 'Custo 2 ou menos: +1.', 'Catedral do Crepúsculo': 'Destruiu uma? As outras ganham +2.', 'Vulcão Desperto': 'Fim do turno 5: destrói a mais fraca.', 'Savana Selvagem': 'Carta sozinha: +3.', 'Ruínas Silenciosas': 'Sem efeito.', 'Olho do Furacão': 'Clima vale em dobro nas cartas.', 'Torre dos Ecos': '“Ao Revelar” acontece 2 vezes.', 'Pântano Esquecido': 'Cada carta: -1.', 'Trono Vazio': 'Quem tem mais cartas: +3.', 'Abrigo de Pedra': 'Sem destruição e sem clima.', 'Ponte Quebrada': 'Só 2 cartas por lado.' };
@@ -379,11 +380,13 @@ function telaFim({ t, tom, extra, botoes }) {
   <ul class="placar"><li class="cab"><span class="lo">Locais ${pl.v[0]} a ${pl.v[1]}</span><b>Você</b><span class="x"></span><b>Oponente</b></li>${ops}<li class="soma"><span class="lo">Força total</span><b>${pl.t[0]}</b><span class="x"></span><b>${pl.t[1]}</b></li></ul>${pl.v[0] === pl.v[1] && G.fim !== 2 && !G.nula && !G.fugiu && !G.opFugiu ? '<p>Empate em locais: decide a força total.</p>' : ''}${extra}<div class="ac">${botoes}</div></div>`, 'fimd ' + tom);
 }
 const saldo = v => `<p class="frag">${v ? `${G.fim === 0 ? '+' : '−'}${frags(v)} do Coração` : G.fim === 1 && !G.nula ? 'Você não tinha fragmentos a perder' : 'Nenhum fragmento muda de mãos'}<small>Total: ${salvo.frag}</small></p>`;
+let vibrou = null;
 function resultado() {
   if (net) return resultadoRede(); const g = G.fim === 0, s = salvo.saga;
   const caiu = G.saga && s?.caiu && G.saga === `${s.caiu.de}-${s.caiu.i}` ? s.caiu : null;
   if (G.saga && s && (caiu || G.saga.startsWith(s.sem + '-'))) { // batalha do modo história
-    const n = +G.saga.split('-')[1], L = batalhas(s), fim = g && s.i >= BATALHAS, txt = caiu ? `<p><b>${txtCaiu(caiu)}</b></p>` : !g ? `<p>${txtChances(s)}</p><p>A jornada continua na batalha ${n + 1}, contra ${L[n].resto ? 'o ' : ''}${L[n].n}.</p>` : fim ? '<p><b>Os três pedaços da Coroa estão juntos.</b></p>' : n === 6 ? `<p><b>O ${L[6].r.n} caiu.</b> O primeiro pedaço da Coroa é seu.</p>` : n === 13 ? `<p><b>O ${L[13].r.n} caiu.</b> O segundo pedaço da Coroa é seu.</p>` : `<p>Batalha ${n + 1} de ${BATALHAS} vencida.${L[n + 1] ? ` A próxima é contra ${L[n + 1].n}.` : ''}</p>`;
+    const n = +G.saga.split('-')[1], L = batalhas(s), fim = g && s.i >= BATALHAS, esta = G, txt = caiu ? `<p><b>${txtCaiu(caiu)}</b></p>` : !g ? `<p>${txtChances(s)}</p><p>A jornada continua na batalha ${n + 1}, contra ${L[n].chefe ? 'o ' : ''}${L[n].n}.</p>` : fim ? '<p><b>O Rei Antigo caiu. A Coroa é sua.</b></p>' : n === 3 ? `<p><b>O ${L[3].r.n} caiu.</b> O primeiro pedaço da Coroa é seu.</p>` : n === 7 ? `<p><b>O ${L[7].r.n} caiu.</b> O segundo pedaço da Coroa é seu.</p>` : `<p>Batalha ${n + 1} de ${BATALHAS} vencida.${L[n + 1] ? ` A próxima é contra ${L[n + 1].n}.` : ''}</p>`;
+    if (fim && vibrou !== G) { vibrou = G; App.vibra([180, 90, 180, 90, 650]); setTimeout(() => { if (G === esta && dlg.open) ACAO.verFinal(); }, 6000); } // venceu o Rei Antigo: o celular vibra, a vitória aparece e o final da classe começa sozinho
     return telaFim({ t: G.fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota', tom: G.fugiu ? 'fuga' : g ? 'vit' : G.fim === 2 ? 'emp' : 'der', extra: txt + saldo(G.fim === 2 ? 0 : G.mudou), botoes: `${g ? `<button data-a="${fim ? 'verFinal' : 'jornada'}">${fim ? 'Ver o final' : 'Continuar jornada'}</button>` : caiu ? '<button data-a="jornada">Voltar ao início da jornada</button>' : '<button data-a="sagaLuta">Tentar de novo</button><button class="sec" data-a="jornada">Trocar deck</button>'}<button class="sec" data-a="menu">Tela inicial</button><button class="sec" data-a="fecha">Ver a mesa</button>` });
   }
   telaFim({ t: G.fugiu ? 'Você fugiu' : g ? 'Vitória!' : G.fim === 2 ? 'Empate' : 'Derrota', tom: G.fugiu ? 'fuga' : g ? 'vit' : G.fim === 2 ? 'emp' : 'der', extra: saldo(G.fim === 2 ? 0 : G.mudou), botoes: `<button data-a="${['aleatoria', 'misto'].includes(G.modo) ? G.modo : 'jogar'}">Jogar de novo</button><button class="sec" data-a="menu">Tela inicial</button><button class="sec" data-a="fecha">Ver a mesa</button>` });
@@ -506,6 +509,7 @@ const ACAO_REDE = {
 const ACAO = {
   regras, fecha: () => dlg.close(), joga: t => { dlg.close(); if (G && !ocupado) tenta(+t.dataset.u, +t.dataset.em); }, tiraesta: t => { dlg.close(); if (G && !ocupado) recolhe(+t.dataset.u); },
   anim: b => { anim = ANIM[(ANIM.indexOf(anim) + 1) % 3]; try { localStorage.setItem(CHA, anim); } catch { } b.textContent = `Animações: ${anim}`; },
+  vivo: b => { b.textContent = `Cenário animado: ${Vivo.troca() ? 'ligado' : 'desligado'}`; },
   ampliar: () => { if (info && CARTA[info.id]) verCarta(info.id); },
   verso: b => { Som.toca('vira'); const v = dlg.querySelector('.vira').classList.toggle('costas'); b.textContent = v ? 'Ver frente' : 'Ver verso'; b.setAttribute('aria-pressed', v); dlg.querySelector('.verso').setAttribute('aria-hidden', !v); },
   giro: async b => {
@@ -524,7 +528,7 @@ const ACAO = {
   narra: () => { if (Som.narrando()) Som.cala(); else { if (Som.modo === 'mudo') ACAO.som(); fala(); } },
   cenaPausa: () => { const f = filme; if (!f) return; f.pausa = !f.pausa; Som.pausa(f.pausa); $('[data-a=cenaPausa]').textContent = f.pausa ? 'Continuar' : 'Pausar'; if (!f.pausa && f.fim && f.i < 3) passaCena(1); }, cenaDeNovo: () => { filme.i = 0; passaCena(0); },
   cenaVai: () => passaCena(1), cenaVolta: () => passaCena(-1), fimFilme: () => { filme = null; ultNarra = ''; Som.cala(); vista = 'jornada'; menu(); scrollTo(0, 0); },
-  sagaComeca: () => { salvo.saga = { cl: salvo.cl, sem: (Date.now() >>> 0) || 1, i: 0, dk: dkNovo, quedas: 0, t: 0 }; guarda(); menu(); scrollTo(0, 0); },
+  sagaComeca: () => { salvo.saga = { v: 2, cl: salvo.cl, sem: (Date.now() >>> 0) || 1, i: 0, dk: dkNovo, quedas: 0, t: 0 }; guarda(); menu(); scrollTo(0, 0); },
   sagaDeck: () => { salvo.cl = salvo.saga.cl; salvo.saga.dk = 'm'; if (!salvo.decks[salvo.cl]) salvo.decks[salvo.cl] = { al: '', ids: [...CLASSE[salvo.cl].deck] }; guarda(); vista = 'construtor'; menu(); scrollTo(0, 0); },
   sagaNova: () => { if (salvo.saga.i >= BATALHAS) return ACAO.sagaZera(); abre(`<h2>Recomeçar a jornada?</h2><p>Você está na batalha ${salvo.saga.i + 1} com ${salvo.saga.cl}. Esse progresso será apagado.</p><div class="ac"><button class="ouro" data-a="sagaZera">Apagar e recomeçar</button><button class="sec" data-a="fecha">Cancelar</button></div>`); },
   sagaZera: () => { if (dlg.open) dlg.close(); salvo.saga = null; guarda(); menu(); scrollTo(0, 0); },

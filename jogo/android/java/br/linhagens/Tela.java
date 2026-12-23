@@ -94,6 +94,11 @@ public class Tela extends Activity implements SensorEventListener {
         @JavascriptInterface public void btSala() { runOnUiThread(new Runnable() { @Override public void run() { bt.recebe(); } }); }
         @JavascriptInterface public void btLista() { runOnUiThread(new Runnable() { @Override public void run() { bt.procura(); } }); }
         @JavascriptInterface public void giro(final boolean liga) { runOnUiThread(new Runnable() { @Override public void run() { giroLigado = liga; sensor(liga); } }); }
+        @JavascriptInterface public void vibra(String p) {
+            if (p == null || !p.matches("\\d{1,4}(,\\d{1,4}){0,10}")) return;
+            String[] x = p.split(","); long[] v = new long[x.length + 1]; for (int i = 0; i < x.length; i++) v[i + 1] = Long.parseLong(x[i]); // o primeiro valor do Android é a espera
+            android.os.Vibrator m = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE); if (m != null && m.hasVibrator()) m.vibrate(v, -1);
+        }
         @JavascriptInterface public void sai() { runOnUiThread(new Runnable() { @Override public void run() { finish(); } }); }
         private boolean valido(String cod, String ficha) { return cod != null && cod.matches("\\d{4}") && ficha != null && ficha.matches("[0-9a-f]{32}"); }
     }

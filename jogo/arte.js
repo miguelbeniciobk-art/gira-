@@ -3,6 +3,7 @@
 const Arte = (() => {
   const I = typeof ARTE_INDICE === 'object' ? ARTE_INDICE : { g: {}, r: [] }, PRIV = typeof ARTE_PRIVADA === 'object' ? ARTE_PRIVADA : {}, COLS = 5, T = { img: 0, prof: 1, fig: 2, vol: 3, cos: 4 }, onde = {}, pac = {}, urls = new Map();
   const nomes = Object.keys(CLASSE); nomes.forEach((n, k) => { [...CLASSE[n].deck.slice(0, 19), ...CLASSE[n].novas].forEach((id, i) => { onde[id] = [n, i]; }); onde[CLASSE[n].ficha] = ['Fichas', k]; });
+  [...CLASSE[REI].deck.slice(0, 19), CLASSE[REI].ficha].forEach((id, i) => { onde[id] = [REI, i]; });
   Object.keys(CLIMAS).forEach((id, i) => { onde[id] = ['Climas', i]; }); Object.keys(CAMPOS).forEach((id, i) => { onde[id] = ['Campos', i]; });
   const NT = Object.keys(TERRENO), CHAO = [0, 0, 0, 1, 8, 7, 2, 11, 2, 3, 12, 13, 4, 5, 10, 5, 8, 6, 9, 7, 6]; // chão de cada terreno, entre os 14 pintados
   const acha = id => { const [g, i] = onde[id] || [], G = I.g[g]; return G && G.i[i] ? { G, i, d: G.i[i] } : null; };
@@ -25,7 +26,7 @@ const Arte = (() => {
     if (PRIV[id]) return `<img src="${PRIV[id].img}" alt="">`; const a = acha(id), d = CARTA[id];
     return a && a.d[1] ? cela(a.G.s, a.i, COLS, a.G.l) : neutro(d?.cl ? CLASSE[d.cl].f : FAMILIAS.findIndex(f => f.campo === id || f.clima === id));
   }
-  function retrato(cl) { const id = CLASSE[cl].deck[13], k = nomes.indexOf(cl); return PRIV[id] ? mini(id) : I.r.includes(k) ? cela('retratos', k, 7, 3) : neutro(CLASSE[cl].f); }
+  function retrato(cl) { const id = CLASSE[cl].deck[13], k = nomes.indexOf(cl); return PRIV[id] || cl === REI ? mini(id) : I.r.includes(k) ? cela('retratos', k, 7, 3) : neutro(CLASSE[cl].f); }
   const imagem = u => u ? new Promise(r => { const m = new Image(); m.onload = () => r(m); m.onerror = () => r(null); m.src = u; }) : Promise.resolve(null);
   // Campo de batalha de um local: endereço da paisagem ('fundo') ou do chão ('chao'). '' quando não há.
   const NC = Object.keys(CAMPOS); function cenario(id, tipo = 'fundo') {

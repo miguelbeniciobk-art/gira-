@@ -1,5 +1,5 @@
-// Modo história: 14 batalhas contra as classes dos outros dois reinos e a última contra as 6 que sobraram no próprio reino, misturadas.
-// Nada aqui muda as regras da partida. O progresso fica em salvo.saga = { cl, sem, i, dk, quedas, t, caiu }; i vai de 0 a BATALHAS (terminada).
+// Modo história: 8 batalhas contra classes sorteadas dos outros dois reinos, 4 de cada, e a última contra o Rei Antigo.
+// Nada aqui muda as regras da partida. O progresso fica em salvo.saga = { v, cl, sem, i, dk, quedas, t, caiu }; i vai de 0 a BATALHAS (terminada).
 // t = derrotas na batalha atual; quedas = derrotas na jornada inteira; caiu = { de, i, m } diz de onde a última jornada voltou ao início (m: 0 = tentativas, 1 = chances).
 const FALAS = { // o que o líder diz antes da batalha
   Humanos: 'Já casei exércitos que se odiavam. Dobrar o seu vai ser mais fácil.', Anjos: 'O trono foi confiado a nós. Ajoelhe-se, e eu guardo a espada.', Anões: 'Quem quer a Coroa paga a conta de quem a forjou. Com juros.',
@@ -8,8 +8,9 @@ const FALAS = { // o que o líder diz antes da batalha
   Krakens: 'Lá embaixo não existe reino, nem grito. Venha ver.', Gênios: 'Faça um desejo. Deseje, por exemplo, ter ficado em casa.', Insetoides: 'Você não é inimigo. Você é espaço.',
   Silvanos: 'Lembro de cada machado. Do seu também vou lembrar.', Fadas: 'Vamos brincar? Eu escolho as regras, e mudo quando estiver perdendo.', Animalescos: 'Você entrou no nosso território. A alcateia já sentiu seu cheiro.', Gigantes: 'Fale mais alto. Daqui de cima, exércitos parecem poeira.',
   Elementais: 'Somos quatro inimigos que fizeram as pazes por sua causa. Sinta-se honrado.', Híbridos: 'Tenho um pouco do seu sangue. Vamos ver qual metade é a mais forte.', Alienígenas: 'Anotação final: a espécie local resiste. Corrigir.',
+  'Rei Antigo': 'Você juntou a minha Coroa. Agradeço. Agora ajoelhe-se e devolva.',
 };
-const BATALHAS = 15, TENTATIVAS = 5, CHANCES = 15; // derrotas seguidas na mesma batalha e derrotas na jornada inteira
+const BATALHAS = 9, TENTATIVAS = 5, CHANCES = 15; // derrotas seguidas na mesma batalha e derrotas na jornada inteira
 // Conta uma batalha terminada. Empate não gasta nada. Sem tentativas ou sem chances, a jornada volta ao início com a mesma classe e o mesmo deck.
 function contaSaga(s, fim) {
   if (fim === 0) { s.i++; s.t = 0; } if (fim !== 1) return;
@@ -18,22 +19,12 @@ function contaSaga(s, fim) {
 }
 const txtCaiu = c => `${c.m ? `As ${CHANCES} chances da jornada acabaram` : `Foram ${TENTATIVAS} derrotas na batalha ${c.i + 1}`}. A jornada volta à batalha 1.`;
 const txtChances = s => { const r = CHANCES - s.quedas; return `Tentativa ${s.t + 1} de ${TENTATIVAS} nesta batalha. ${r === 1 ? 'Resta 1 chance' : `Restam ${r} de ${CHANCES} chances`} na jornada.`; };
-// Reino misturado: LIDERES líderes e as outras criaturas tiradas sempre da classe que tem menos cartas no deck.
-// De cada custo ficam as de maior força entre algumas sorteadas: é a última batalha, tem de ser a mais difícil. Depois, 4 magias, o clima e o terreno do líder.
-const LIDERES = 2, ESCOLHA = 3;
-function deckReino(classes, sem) {
-  const S = { seed: sem >>> 0 }, tira = L => L.splice(sorte(S, L.length), 1)[0], T = Object.values(CARTA).filter(c => classes.includes(c.cl) && !c.ficha && !['clima', 'campo'].includes(c.ty)), cl = classes[sorte(S, classes.length)];
-  const ids = [], outros = classes.filter(k => k !== cl); for (const k of [cl, ...Array.from({ length: LIDERES - 1 }, () => tira(outros))]) { const n = CLASSE[k].deck[13]; if (!ids.includes(n)) ids.push(n); }
-  const falta = [3, 4, 3, 2, 1, 1], conta = k => ids.filter(n => CARTA[n].cl === k && !CARTA[n].magia).length, criaturas = () => ids.filter(n => !CARTA[n].magia).length; for (const n of ids) if (!CARTA[n].magia) falta[CARTA[n].cost - 1]--;
-  const poe = c => { const L = T.filter(x => !x.magia && x.cost === c && !ids.includes(x.n)), menor = Math.min(...L.map(x => conta(x.cl))), Q = L.filter(x => conta(x.cl) === menor), V = Array.from({ length: Math.min(ESCOLHA, Q.length) }, () => tira(Q)); ids.push(V.sort((a, b) => b.p - a.p)[0].n); };
-  for (const c of [4, 3, 2, 5, 1]) while (falta[c - 1]-- > 0 && criaturas() < 14) poe(c); while (criaturas() < 14) poe(2);
-  const M = T.filter(c => c.ty === 'feitiço' || c.ty === 'reação'); while (ids.length < 19) ids.push(tira(M).n);
-  return { cl, deck: [...ids, CLASSE[cl].fav, TERRENOS[cl][0]] };
-}
-// As 15 batalhas, na ordem. Em cada reino vêm antes as classes que a sua vence e por último as que vencem a sua.
+// As 9 batalhas, na ordem: 4 classes sorteadas de cada reino rival e, por último, o Rei Antigo (reiantigo.js).
+// Em cada reino vêm antes as classes que a sua vence e por último as que vencem a sua. A semente da jornada decide o sorteio, então sair e voltar não muda nada.
+const POR_REINO = 4, TRONO = { n: 'O trono', cor: '#d9c48a' };
 function batalhas({ cl, sem }) {
-  const meu = reinoDe(cl), peso = k => vence(cl, k) ? 0 : vence(k, cl) ? 2 : 1, L = [];
-  HISTORIA.reinos.filter(r => r !== meu).forEach((r, ato) => Object.keys(r.classes).sort((a, b) => peso(a) - peso(b)).forEach(k => L.push({ ato, r, cl: k, n: k, deck: ato ? CLASSE[k].alt : CLASSE[k].deck })));
-  const resto = Object.keys(meu.classes).filter(k => k !== cl); return [...L, { ato: 2, r: meu, n: meu.n, resto, ...deckReino(resto, sem) }];
+  const meu = reinoDe(cl), peso = k => vence(cl, k) ? 0 : vence(k, cl) ? 2 : 1, S = { seed: sem >>> 0 }, L = []; for (let i = 0; i < 5; i++) sorte(S, 2);
+  HISTORIA.reinos.filter(r => r !== meu).forEach((r, ato) => { const C = Object.keys(r.classes), Q = Array.from({ length: POR_REINO }, () => C.splice(sorte(S, C.length), 1)[0]); Q.sort((a, b) => peso(a) - peso(b)).forEach(k => L.push({ ato, r, cl: k, n: k, deck: ato ? CLASSE[k].alt : CLASSE[k].deck })); });
+  return [...L, { ato: 2, r: TRONO, cl: REI, n: REI, chefe: true, deck: CLASSE[REI].deck }];
 }
 const idSaga = s => `${s.sem}-${s.i}`;

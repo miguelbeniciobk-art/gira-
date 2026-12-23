@@ -3,6 +3,7 @@
   <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="36" />
   <!-- Wi-Fi e IP -->
   <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.VIBRATE" />
   <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
   <!-- Bluetooth até o Android 11; a busca de aparelhos exige localização nessas versões -->
   <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
