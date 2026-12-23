@@ -55,7 +55,7 @@ const descreve = id => { const d = CARTA[id]; return `${d.req ? `Combo: precisa 
 const fichaCurta = id => { const d = CARTA[id]; return `${TERRENO[id] ? 'Terreno' : maius(d.ty)}${d.cl ? ', ' + d.cl : ''}, custo ${d.cost}${d.magia ? '' : `, força ${d.p}`}`; };
 const maius = s => s[0].toUpperCase() + s.slice(1);
 const cabeca = (tit, sub, volta) => `<div class="topo"><div><h1>${tit}</h1><p>${sub}</p></div><div class="acoes"><span class="frag">${frags(salvo.frag)}</span>${volta ? '<button class="sec" data-v="inicio">Voltar</button>' : ''}${volta ? '' : botaoAnim() + botaoRel() + botaoSom()}<button class="sec" data-a="regras">Como jogar</button></div></div>`;
-function menu() { G = null; if (vista !== 'final' && vista !== 'jornada') Som.cala(); if (vista !== 'final') Som.musica('menu'); ({ inicio: telaInicial, construtor, galeria, historia, jornada, final, dois: telaDois })[vista](); }
+function menu() { G = null; if (vista !== 'final' && vista !== 'jornada') Som.cala(); if (vista !== 'final') Som.musica('menu'); ({ inicio: telaInicial, construtor, galeria, historia, jornada, final, sobre, dois: telaDois })[vista](); }
 function telaInicial() {
   app.innerHTML = `<div class="abertura">${cabeca('O Reino da Conquista', 'Quatro locais, seis turnos e um clima que muda tudo.')}<div class="capa" aria-hidden="true"></div><div class="inicio">
   <div class="modos">${salvo.G ? '<button class="ouro" data-a="voltar"><b>Continuar partida</b><span>Volta ao turno em que você parou</span></button>' : ''}
@@ -65,7 +65,8 @@ function telaInicial() {
   <button data-v="construtor"><b>Escolher meu deck</b><span>Escolha uma das 21 classes ou monte suas 21 cartas</span></button>
   <button data-a="dois"><b>Dois jogadores</b><span>Jogue com alguém perto, por Wi-Fi, IP ou Bluetooth</span></button>
   <button class="sec" data-v="galeria"><b>Ver todas as cartas</b><span>${Object.values(CARTA).filter(c => !c.ficha).length} cartas, com filtro por classe e tipo</span></button>
-  <button class="sec" data-v="historia"><b>Os três reinos</b><span>A história do mundo e das 21 classes</span></button></div></div></div>`;
+  <button class="sec" data-v="historia"><b>Os três reinos</b><span>A história do mundo e das 21 classes</span></button>
+  <button class="sec" data-v="sobre"><b>Sobre o jogo</b><span>Privacidade, créditos e licenças</span></button></div></div></div>`;
 }
 const linhaCarta = (id, at) => { const d = CARTA[id]; return `<button ${at}><span class="mini">${img(id)}</span><span class="custo">${d.cost}</span><span class="txt"><b>${id}</b><small>${maius(d.ty)}</small><span>${descreve(id)}</span></span>${d.magia ? '<span></span>' : `<span class="forca">${d.p}</span>`}</button>`; };
 const porCusto = (a, b) => CARTA[a].cost - CARTA[b].cost || a.localeCompare(b);
@@ -113,6 +114,19 @@ function jornada() {
   ${atos.map((x, a) => `<section class="ato" style="--r:${x[0].r.cor}"><h3>${nomesAto[a]}</h3><ol>${x.map(y => { const n = L.indexOf(y), est = n < s.i ? 'venc' : n === s.i ? 'agora' : ''; return `<li class="${est}" ${n === s.i ? 'aria-current="step"' : ''}>${y.resto ? `<span class="rs">${y.resto.map(k => retrato(k)).join('')}</span>` : retrato(y.cl)}<b>${y.resto ? 'Os seis juntos' : y.cl}</b><small>${est === 'venc' ? 'Vencida' : est ? 'Agora' : `Batalha ${n + 1}`}</small></li>`; }).join('')}</ol></section>`).join('')}
   ${acabou ? '' : '<p><button class="sec" data-a="sagaNova">Recomeçar com outra classe</button></p>'}</div>`;
   if (acabou) Som.cala(); else autoNarra(idSaga(s), [...(introDe(s.cl, s.i) ? [`intro-${semAcento(meu.n.split(' ').at(-1))}-${s.i}`] : []), `fala-${semAcento(b.cl)}`]);
+}
+// Privacidade, créditos e licenças. O texto completo das licenças vem de lib/ e fontes/, posto na página por gerar.js.
+function sobre() {
+  const l = document.getElementById('licencas');
+  app.innerHTML = cabeca('Sobre o jogo', 'O Reino da Conquista. Jogo gratuito, sem anúncios e sem compras.', true) + `<div class="lenda sobre"><h2>Privacidade</h2>
+  <p>O jogo não pede cadastro, não coleta dados pessoais e não envia nada para a internet. Não há anúncios nem rastreadores.</p><p>Seu progresso, seus decks e suas preferências ficam só neste aparelho. Para apagar tudo, limpe os dados do aplicativo ou desinstale o jogo.</p>
+  <p>No modo de dois jogadores, os aparelhos conversam direto entre si, por Wi-Fi ou Bluetooth. O outro jogador recebe o modelo do seu aparelho, o seu deck e as suas jogadas. Nada fica guardado depois da partida.</p>
+  <p>O Bluetooth e, no Android 11 ou anterior, a localização são pedidos só para achar o outro aparelho. Sua posição não é lida nem guardada. O sensor de movimento serve só para inclinar as cartas.</p>
+  <h2>Créditos</h2><p><b>Desenvolvedor: Corel BK</b><br>Feito com ajuda do Claude, a inteligência artificial da Anthropic.</p><p>Nomes, regras, histórias, sons e músicas foram criados para este jogo. As pinturas e os modelos 3D foram feitos com ajuda de inteligência artificial.</p>
+  <ul><li>Movimentos dos personagens: parte dos dados veio de mocap.cs.cmu.edu, da Universidade Carnegie Mellon, base criada com apoio da NSF EIA-0196217.</li><li>Narração: voz “cadu” do Piper, treinada com gravações em domínio público (CC0).</li><li>Imagens e modelos: LCM Dreamshaper v7, TripoSR, ControlNet, Depth Anything V2 e BiRefNet.</li><li>Cenas em 3D: three.js, licença MIT.</li><li>Letras: Cormorant, Alegreya Sans e as fontes das 21 classes, licença SIL Open Font.</li></ul>
+  <p>Este jogo é independente e não tem ligação com nenhum outro jogo de cartas. As empresas e ferramentas citadas acima não são parceiras nem patrocinadoras.</p>
+  <details><summary>Texto completo das licenças</summary><pre></pre></details></div>`;
+  $('.sobre pre').textContent = l ? l.textContent : 'Veja lib/LICENCA-three.txt e fontes/LICENCA-OFL.txt.';
 }
 // O final é um filme de quatro cenas (filme.js). Passa sozinho no tempo da voz; sem som, no tempo de leitura.
 let filme = null; // { cl, i, p, pausa, fim }
@@ -194,7 +208,7 @@ function mantemFoco(desenha) {
   focoGuardado = e ? null : chave; if (e) e.focus({ preventScroll: true });
 }
 function regras() {
-  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 4 locais. No fim, vence quem tiver mais força em mais locais. Se der empate, abre o quinto local e há um turno 7 de desempate; se ainda empatar, decide a força total.</li><li>Jogue quantas cartas a sua mana pagar. Você começa com 3 de mana e ganha 1 a mais por turno, até 8. O que sobra não acumula. Você começa com 4 cartas e, a cada novo turno, compra 1 carta aleatória do seu deck. Guarda até ${MAO_MAX} na mão.</li><li>Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Mudou de ideia? Toque na carta que você pôs, arraste-a de volta ou use Recolher. Isso vale só para as cartas do turno atual: depois de Confirmar jogada, elas ficam na mesa até o fim.</li><li>O relógio dá ${TEMPO} segundos em cada turno. Quando zera, vale o que estiver na mesa. Contra o computador, ele para enquanto você lê uma carta.</li><li>Toque em um local para ver o campo de batalha: seus personagens de costas e os inimigos de frente.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Combo: jogue a criatura pedida e a carta de combo, no mesmo turno se quiser. Quando dá para fazer um, as cartas brilham na sua mão.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Todo deck tem o terreno da própria classe: jogue-o para trocar um local e dar vantagem às suas cartas ali.</li><li>Um campo de família dá +1 às cartas dessa família. Com o clima certo, vira um Fenômeno: mais +3 no local para quem tiver uma carta da família ali.</li><li>Confiante? Toque em Dobrar para dobrar a aposta. Está perdendo? Fuja antes do fim e perca menos.</li><li>Para ver uma carta grande, em 3D e com o verso, toque nela, na mão ou na mesa. Na mão, os botões mostram em quais locais dá para jogar. Também dá para arrastar a carta até o local.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
+  abre(`<h2>Como jogar</h2><ol><li>São 6 turnos e 4 locais. No fim, vence quem tiver mais força em mais locais. Se der empate, abre o quinto local e há um turno 7 de desempate; se ainda empatar, decide a força total.</li><li>Jogue quantas cartas a sua mana pagar. Você começa com 3 de mana e ganha 1 a mais por turno, até 8. O que sobra não acumula. Você começa com 4 cartas e, a cada novo turno, compra 1 carta aleatória do seu deck. Guarda até ${MAO_MAX} na mão.</li><li>Arraste uma carta até um local, ou toque na carta e depois no local.</li><li>Mudou de ideia? Toque na carta que você pôs, arraste-a de volta ou use Recolher. Isso vale só para as cartas do turno atual: depois de Confirmar jogada, elas ficam na mesa até o fim.</li><li>O relógio dá ${TEMPO} segundos em cada turno. Quando zera, vale o que estiver na mesa. Contra o computador, ele para enquanto você lê uma carta.</li><li>Toque em um local para ver o campo de batalha: seus personagens de costas e os inimigos de frente.</li><li>Os dois jogam ao mesmo tempo. As cartas são reveladas quando você encerra o turno, e quem está ganhando revela primeiro. Com Ímpeto, a carta passa na frente.</li><li>Sobrou mana? Depois da revelação você pode usar 1 Reação em um local onde o oponente jogou.</li><li>Combo: jogue a criatura pedida e a carta de combo, no mesmo turno se quiser. Quando dá para fazer um, as cartas brilham na sua mão.</li><li>Cabem 4 cartas suas por local. Feitiços, climas e campos fazem efeito e somem.</li><li>O clima muda nos turnos 3 e 5, e a previsão aparece no topo. Clima bom dá +1 às suas cartas; clima ruim tira 1.</li><li>Quem tem vantagem de classe ganha +${VANTAGEM} em cada local.</li><li>Todo deck tem o terreno da própria classe: jogue-o para trocar um local e dar vantagem às suas cartas ali.</li><li>Um campo de família dá +1 às cartas dessa família. Com o clima certo, vira um Fenômeno: mais +3 no local para quem tiver uma carta da família ali.</li><li>Confiante? Toque em Dobrar para dobrar os fragmentos em jogo. Está perdendo? Fuja antes do fim e perca menos.</li><li>Para ver uma carta grande, em 3D e com o verso, toque nela, na mão ou na mesa. Na mão, os botões mostram em quais locais dá para jogar. Também dá para arrastar a carta até o local.</li></ol><h3>Palavras-chave</h3><ul>${Object.entries(CHAVES).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul><div class="ac"><button data-a="fecha">Entendi</button></div>`);
 }
 
 /* ---------- partida ---------- */
@@ -319,7 +333,7 @@ async function fimT() { // etapa 1: as jogadas saem e são reveladas
   if (dobra) G.dobrou[1] = 1; jogo(); // desliga os botões enquanto a cena carrega e já mostra a aposta nova
   plano = []; const de = structuredClone(G);
   revelar(G, [meu, pi], filma(q)); salvarG(); // salvo já revelado: recarregar a página não refaz o turno
-  if (dobra) await aviso('O oponente dobrou a aposta!', 1200);
+  if (dobra) await aviso('O oponente dobrou o valor da partida!', 1200);
   if (!await anima(q, r, de)) return;
   if (reacoes(G, 0).length) { ocupado = false; reagDesde = Date.now(); jogo(); return aviso('Quer reagir?', 800); }
   fechaTurno(null, true);
@@ -407,7 +421,7 @@ async function trata(m) {
   G = m.G; net.passo = m.passo; if (novo) { plano = []; sel = info = null; }
   net.aguarda = m.pede === 'espera' || (m.feito && m.pede !== 'fim'); ocupado = net.aguarda; if (m.pede === 'reacao' && novo) reagDesde = Date.now(); jogo();
   if (m.pede === 'fim') return resultadoRede();
-  if (m.novo === 'opDobrou') aviso('O oponente dobrou a aposta!', 1200); else if (m.novo === 'dobrou') aviso('Aposta dobrada!', 900); else if (m.novo === 'semAlvo') aviso('Sua reação ficou sem alvo e voltou para a mão', 1600);
+  if (m.novo === 'opDobrou') aviso('O oponente dobrou o valor da partida!', 1200); else if (m.novo === 'dobrou') aviso('Valor dobrado!', 900); else if (m.novo === 'semAlvo') aviso('Sua reação ficou sem alvo e voltou para a mão', 1600);
   else if (outra) aviso(`${G.cl[0]} contra ${G.cl[1]}`, 1300); else if (m.pede === 'reacao' && novo) aviso('Quer reagir?', 800); else if (turno !== G.turno) aviso(G.clima !== clima ? `Turno ${G.turno}: ${G.clima}` : G.turno > TURNOS ? 'Empate! Abriu o quinto local' : `Turno ${G.turno}`, 900);
 }
 let relogio = 0;
@@ -475,7 +489,7 @@ const ACAO = {
     b.disabled = true; nota.textContent = 'Procurando o giroscópio…'; App.giro(true); const ok = await Carta3D.liga(); if (!ok || !dlg.open) App.giro(false); b.disabled = false; b.textContent = ok ? 'Desligar giroscópio' : 'Ligar giroscópio'; nota.textContent = ok ? 'Incline o celular.' : 'Este aparelho não enviou movimento. Arraste o dedo na carta.';
   }, verres: () => resultado(), menu: () => { rodada++; Cena.encerra(); if (net) saiDaRede(); salvo.res = null; guarda(); ocupado = false; if (dlg.open) dlg.close(); vista = 'inicio'; menu(); scrollTo(0, 0); },
   jogar: () => { if (dlg.open) dlg.close(); comeca(); }, voltar: () => { rodada++; G = structuredClone(salvo.G); plano = [...salvo.plano]; sel = info = null; antes = {}; ocupado = false; scrollTo(0, 0); jogo(); if (G.fase === 'reacao' && !reacoes(G, 0).length) fechaTurno(null); },
-  fim: fimT, pulaTudo: () => { pulaResto = true; segue?.(); Cena.pula(); }, dobra: () => { if (ocupado) return; if (net) return envia({ t: 'dobra' }); G.dobrou[0] = 1; salvarG(); jogo(); aviso('Aposta dobrada!', 900); },
+  fim: fimT, pulaTudo: () => { pulaResto = true; segue?.(); Cena.pula(); }, dobra: () => { if (ocupado) return; if (net) return envia({ t: 'dobra' }); G.dobrou[0] = 1; salvarG(); jogo(); aviso('Valor dobrado!', 900); },
   hist: () => { hist = !hist; $('.mesa').classList.toggle('comhist', hist); },
   aleatoria: () => { if (dlg.open) dlg.close(); ocupado = false; mostraSorteio(); }, misto: () => { if (dlg.open) dlg.close(); ocupado = false; mostraSorteio(true); }, comecar: () => comecaCom(par2[0], par2[1], sortMisto ? 'misto' : 'aleatoria'),
   recolhe: () => { if (!ocupado && plano.length) recolhe(plano[plano.length - 1].uid); }, segue: () => segue?.(),

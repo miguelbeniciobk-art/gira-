@@ -13,7 +13,7 @@ const vozes = () => { const d = path.join(R.dir, 'vozes'); return !fs.existsSync
 // extra: script posto antes dos demais (só a versão privada usa)
 function pagina(extra = '') {
   let h = R.le('index.html').replace('<link rel="stylesheet" href="fontes/fontes.css">', () => `<style>\n${fontes}</style>`).replace('<link rel="stylesheet" href="estilo.css">', () => `<style>\n${R.le('estilo.css')}</style>`);
-  h = h.replace(/(<script src="[^"]+"><\/script>)+/, () => extra + scripts.map(f => `<script>\n${R.le(f)}</script>`).join('\n') + '\n' + dados() + '\n' + corpos() + '\n' + cenarios() + '\n' + vozes());
+  h = h.replace(/(<script src="[^"]+"><\/script>)+/, () => extra + scripts.map(f => `<script>\n${R.le(f)}</script>`).join('\n') + '\n' + dados() + '\n' + corpos() + '\n' + cenarios() + '\n' + vozes() + `\n<script type="text/plain" id="licencas">${['lib/LICENCA-three.txt', 'fontes/LICENCA-OFL.txt'].map(R.le).join('\n\n').replace(/<(?=\/?script|!--)/gi, '&lt;')}</script>`);
   if (/(src|href)="(?!https:)[^"#]/.test(h.replace(/<script[ >][\s\S]*?<\/script>/g, ''))) throw Error('sobrou dependência local'); return h;
 }
 const html = pagina();

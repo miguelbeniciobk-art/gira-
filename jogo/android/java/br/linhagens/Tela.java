@@ -30,7 +30,7 @@ import java.util.Map;
 /** Uma tela só: o jogo em HTML dentro de um WebView que nunca sai da página local. */
 public class Tela extends Activity implements SensorEventListener {
     private static final String ENDERECO = "https://linhagens.local/", PAGINA = "jogo.html";
-    private static final String CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+    private static final String CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
     private WebView web; private android.widget.ImageView capa; private Rede rede; private Bluetooth bt; private SensorManager sensores; private Sensor giro; private boolean pronta, giroLigado; private long ultimoGiro;
     private WifiManager.MulticastLock trava;
 
@@ -45,7 +45,7 @@ public class Tela extends Activity implements SensorEventListener {
     private void criaWeb() {
         pronta = false; web = new WebView(this); web.setBackgroundColor(Color.rgb(0x14, 0x10, 0x0f)); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setGeolocationEnabled(false); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setSupportMultipleWindows(false);
-        s.setTextZoom(100); s.setUseWideViewPort(true);
+        s.setTextZoom(100); s.setMediaPlaybackRequiresUserGesture(false); s.setUseWideViewPort(true);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !ENDERECO.equals(url); }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return entrega(r.getUrl().toString()); }
