@@ -15,6 +15,7 @@ Os aparelhos conversam direto entre si, pelo Wi-Fi da rede local ou por Bluetoot
 | Permissão | Para que serve |
 |---|---|
 | Rede e Wi-Fi | Partida entre dois aparelhos na mesma rede |
+| Vibração | O aparelho vibra uma vez quando você vence o modo história |
 | Bluetooth | Achar e conectar o outro aparelho na partida por aproximação |
 | Localização (só no Android 11 ou anterior) | Exigida pelo Android para procurar aparelhos Bluetooth. O jogo não lê nem guarda a sua posição |
 

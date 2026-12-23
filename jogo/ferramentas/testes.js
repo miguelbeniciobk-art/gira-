@@ -393,7 +393,7 @@ test('ficha física: toda criatura e toda ficha tem altura, peso e porte', () =>
   for (const c of Object.values(R.CARTA)) { const f = R.fisicoDe(c.n); if (c.magia) { A.equal(f, null, c.n); continue; } A.ok(f.alt > 0 && f.peso > 0 && f.esc >= .5 && f.esc <= 1.85, c.n); const p = R.porteDe(c.n); A.ok([-1, 0, 1].includes(p.braco) && p.boca.length === 2 && p.boca.every(x => x >= 0 && x <= 1), c.n); }
 });
 test('índice da arte aponta para imagens inteiras', () => {
-  const D = R.dir + '/arte/', I = new Function(R.le('arte/indice.js') + ';return ARTE_INDICE')(); A.equal(Object.keys(I.g).length, 24);
+  const D = R.dir + '/arte/', I = new Function(R.le('arte/indice.js') + ';return ARTE_INDICE')(); A.equal(Object.keys(I.g).length, 25);
   for (const [g, x] of Object.entries(I.g)) { const b = fs.readFileSync(`${D}pac-${x.s}.bin`); for (const [i, [ini, ...r]] of Object.entries(x.i)) { let o = ini; for (const n of r.slice(0, 4)) if (n) { A.equal(o % 3, 0); A.equal(b.toString('latin1', o, o + 4), 'RIFF', g + i); A.ok(o + n <= b.length); o += Math.ceil(n / 3) * 3; } } }
 });
 test('a tela não redefine funções das regras', () => {

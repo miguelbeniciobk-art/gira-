@@ -23,7 +23,7 @@ MONTE O SEU DECK
 Leve 21 cartas, use um deck pronto ou deixe a sorte escolher. São mais de 600 cartas ilustradas, com combos, feitiços, reações, climas e terrenos.
 
 MODO HISTÓRIA
-Enfrente os 14 povos dos reinos rivais e, na última batalha, os do seu próprio reino. Cada classe tem um final narrado, com cenas da guerra e o seu líder no trono.
+Vença quatro povos de cada reino rival e, na última batalha, enfrente o Rei Antigo, que voltou para buscar a Coroa. Cada classe tem um final narrado, com cenas da guerra e o seu líder no trono.
 
 DUELOS EM 3D
 Os personagens saem das cartas e se enfrentam, cada classe com o próprio golpe.

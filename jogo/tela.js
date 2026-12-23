@@ -110,7 +110,7 @@ function historia() {
   app.innerHTML = cabeca('Os três reinos', 'Três reinos divididos e um trono vazio.', true) + `<div class="lenda"><div class="abre">${HISTORIA.abre.map(t => `<p>${t}</p>`).join('')}</div>${HISTORIA.reinos.map(r => `<section style="--r:${r.cor}"><header><img src="${Arte.cenario(r.lugar)}" alt=""><div><h2>${r.n}</h2><i>“${r.lema}”</i><p>${r.t}</p></div></header>
     <div class="povos">${Object.entries(r.classes).map(([k, t]) => `<article><button data-ver="${CLASSE[k].deck[13]}" aria-label="Ver a carta ${CLASSE[k].deck[13]}">${retrato(k)}</button><div><h3>${k}</h3><small>${CLASSE[k].deck[13]}. Terreno: ${TERRENOS[k][0]}</small><p>${t}</p></div></article>`).join('')}</div></section>`).join('')}<p class="fecha">${HISTORIA.fecha}</p></div>`;
 }
-// Modo história: escolha da classe, mapa das 15 batalhas e o final. As regras da jornada estão em jornada.js.
+// Modo história: escolha da classe, mapa das 9 batalhas e o final. As regras da jornada estão em jornada.js.
 let dkNovo = 'p';
 const meuValido = cl => salvo.decks[cl] && !erroDeck(cl, salvo.decks[cl].al, salvo.decks[cl].ids);
 const deckSaga = (cl, dk) => dk === 'a' ? CLASSE[cl].alt : dk === 'm' && meuValido(cl) ? salvo.decks[cl].ids : CLASSE[cl].deck;
