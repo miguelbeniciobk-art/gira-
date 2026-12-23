@@ -109,7 +109,7 @@ const Som = (() => {
   const CHS = 'linhagens-som', MODOS = ['tudo', 'efeitos', 'mudo']; let modo = 'tudo', X = null, S = null, fx, mu, mestre, silencio = 0, tema = 'menu', pista = null, prox = 0, n = 0, fora = false; const ult = {};
   try { const v = localStorage.getItem(CHS); if (MODOS.includes(v)) modo = v; } catch { }
   function abre() { // o navegador só libera o som depois de um toque
-    if (modo === 'mudo') return; if (X) { if (X.state !== 'running' && !fora) X.resume().catch(() => { }); return; }
+    if (modo === 'mudo') return; if (X) { if (X.state !== 'running' && !fora) X.resume().catch(() => { }); if (faixa?.paused) tocaFaixa(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     try {
       X = new C(); mestre = X.createDynamicsCompressor(); mestre.threshold.value = -14; mestre.ratio.value = 5; mestre.connect(X.destination); fx = X.createGain(); fx.gain.value = .8; mu = X.createGain(); mu.gain.value = modo === 'tudo' ? .42 : 0;
@@ -118,25 +118,32 @@ const Som = (() => {
     } catch { X = S = null; }
   }
   // Cada música tem a sua pista: ao trocar, a antiga some aos poucos e a nova começa depois de `espera` segundos.
-  function novaPista(espera = .1) { if (!S) return; const t = X.currentTime, v = pista; if (v) { v.gain.setTargetAtTime(0, t, .35); setTimeout(() => v.disconnect(), 6000); } pista = X.createGain(); pista.gain.value = { guerra: 2.4, gloria: 2.8 }[tema] || 1; pista.connect(mu); S.musicaEm(pista); prox = t + espera; n = 0; }
+  function novaPista(espera = .1) { if (!S) return; const t = X.currentTime, v = pista; if (v) { v.gain.setTargetAtTime(0, t, .35); setTimeout(() => v.disconnect(), 6000); } pista = X.createGain(); pista.gain.value = { guerra: 2.4, gloria: 2.8 }[tema] || 1; pista.connect(mu); S.musicaEm(pista); prox = t + espera; n = 0; novaFaixa(espera); }
+  // Música gravada de uma classe (tema 'classe:elfos'). Sem o arquivo, toca o tema de guerra feito na hora.
+  let faixa = null;
+  function novaFaixa(espera) {
+    const v = faixa; faixa = null; if (v) setTimeout(() => { v.pause(); v.removeAttribute('src'); }, 2500); const u = tema.startsWith('classe:') && url('mus', 'musicas', tema.slice(7)); if (!u) return;
+    const a = faixa = new Audio(u); a.loop = true; a.onerror = () => { if (faixa === a) { faixa = null; pista.gain.value = 2.4; } }; X.createMediaElementSource(a).connect(pista); setTimeout(() => { if (faixa === a) tocaFaixa(); }, espera * 1000);
+  }
+  const tocaFaixa = () => { if (!faixa) return; if (modo === 'tudo' && !fora) faixa.play().catch(() => { }); else faixa.pause(); };
   // Voz que narra a história: toca os arquivos em fila e abaixa a música enquanto fala.
   let voz = null, fila = [], aoFim = null; const endVoz = {};
-  const urlVoz = k => endVoz[k] ??= (s => s ? URL.createObjectURL(new Blob([Uint8Array.from(atob(s.textContent), c => c.charCodeAt(0))], { type: 'audio/mpeg' })) : document.querySelector('[id^="voz-"]') ? '' : `vozes/${k}.mp3`)(document.getElementById('voz-' + k));
+  const url = (id, pasta, k) => endVoz[id + k] ??= (s => s ? URL.createObjectURL(new Blob([Uint8Array.from(atob(s.textContent), c => c.charCodeAt(0))], { type: 'audio/mpeg' })) : document.querySelector(`[id^="${id}-"]`) ? '' : `${pasta}/${k}.mp3`)(document.getElementById(`${id}-${k}`)), urlVoz = k => url('voz', 'vozes', k);
   const volume = () => mu && mu.gain.setTargetAtTime(modo === 'tudo' ? (voz ? .17 : .42) : 0, X.currentTime, .25);
   function proxima() { const k = fila.shift(), u = k && urlVoz(k); if (k && !u) return proxima(); if (!k) { voz = null; volume(); const f = aoFim; aoFim = null; f?.(); return; } const a = voz = new Audio(u); a.onended = a.onerror = () => { if (voz === a) proxima(); }; volume(); if (!fora) a.play().catch(() => { if (voz === a) cala(); }); }
   function cala() { const f = aoFim; fila = []; aoFim = null; if (voz) { voz.onended = voz.onerror = null; voz.pause(); voz = null; } volume(); f?.(); }
   const vivo = () => S && X.state === 'running' && modo !== 'mudo' && !fora && performance.now() > silencio;
   function faz(k, f, min = 70) { if (!vivo() || performance.now() - (ult[k] || -1e9) < min) return; ult[k] = performance.now(); try { f(X.currentTime + .01); } catch { } }
   setInterval(() => { // agenda a música com um pouco de folga
-    if (!S || X.state !== 'running' || modo !== 'tudo' || fora) return; if (prox < X.currentTime) prox = X.currentTime + .15; if (prox < X.currentTime + 1.2) prox += S.TEMA[tema](prox, n++);
+    if (!S || X.state !== 'running' || modo !== 'tudo' || fora || faixa) return; if (prox < X.currentTime) prox = X.currentTime + .15; if (prox < X.currentTime + 1.2) prox += (S.TEMA[tema] || S.TEMA.guerra)(prox, n++);
   }, 300);
-  const acerta = () => { if (!X) return; if (fora || modo === 'mudo') X.suspend().catch(() => { }); else X.resume().catch(() => { }); volume(); };
+  const acerta = () => { if (!X) return; if (fora || modo === 'mudo') X.suspend().catch(() => { }); else X.resume().catch(() => { }); volume(); tocaFaixa(); };
   const some = f => { fora = f; if (voz) { if (f) voz.pause(); else voz.play().catch(() => { }); } acerta(); };
   document.addEventListener('visibilitychange', () => some(document.hidden)); for (const e of ['pointerup', 'keydown', 'click']) document.addEventListener(e, abre, true);
   return {
     toca: (k, min) => faz(k, t => S.EF[k](t), min), golpe: cl => faz('golpe', t => S.GOLPE[cl]?.(t)), clima: c => faz('clima', t => S.CLIMA[c]?.(t)), impacto: (cl, final, bloq) => faz(final ? 'imp' : 'imp2', t => S.impacto(t, cl, final, bloq)),
     narra(ks, fim) { cala(); if (modo === 'mudo') return false; abre(); fila = [...ks]; aoFim = fim; proxima(); return !!voz; }, cala, voz: () => voz && voz.duration > 0 ? { t: voz.currentTime, d: voz.duration } : null, pausa(p) { if (voz) { if (p) voz.pause(); else voz.play().catch(() => { }); } }, narrando: () => !!voz,
-    musica(t, espera) { if (t === tema) return; tema = t; novaPista(espera); }, partida: p => Som.musica(p ? 'partida' : 'menu'), get tema() { return tema; }, some, get modo() { return modo; }, info: () => X && X.state,
+    musica(t, espera) { if (t === tema) return; tema = t; novaPista(espera); }, partida: p => Som.musica(p ? 'partida' : 'menu'), get tema() { return tema; }, gravada: () => faixa && { t: faixa.currentTime, d: faixa.duration, toca: !faixa.paused }, some, get modo() { return modo; }, info: () => X && X.state,
     corta() { if (!X) return; silencio = performance.now() + 350; const t = X.currentTime; fx.gain.cancelScheduledValues(t); fx.gain.setTargetAtTime(0, t, .04); fx.gain.setTargetAtTime(.8, t + .4, .05); }, // cena pulada: cala o que ficou no meio
     troca() { modo = MODOS[(MODOS.indexOf(modo) + 1) % 3]; try { localStorage.setItem(CHS, modo); } catch { } if (modo === 'mudo') cala(); abre(); acerta(); return modo; },
   };
