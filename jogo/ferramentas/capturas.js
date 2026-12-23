@@ -19,9 +19,9 @@ const T = { celular: [360, 640, 3], tablet7: [600, 960, 2], tablet10: [800, 1280
       }
       if (t === 3) await f(2); else await p.click('.fim');
     }
-    await guarda({ G: null, res: null, saga: { cl: 'Humanos', sem: 1, i: 15, dk: 'p', quedas: 0 }, coroas: { Humanos: 1 } }); await p.reload(); await p.waitForTimeout(1500);
+    await guarda({ G: null, res: null, saga: { cl: 'Humanos', v: 2, sem: 1, i: 9, dk: 'p', quedas: 0 }, coroas: { Humanos: 1 } }); await p.reload(); await p.waitForTimeout(1500);
     await p.click('[data-v=jornada]'); await p.evaluate(() => scrollTo(0, 0)); await f(5);
-    await p.click('[data-a=verFinal]'); await p.waitForTimeout(900); await f(4); for (let i = 0; i < 3; i++) { await p.click('[data-a=cenaVai]'); await p.waitForTimeout(500); } await p.waitForTimeout(2500); await f(6);
+    await p.click('[data-a=verFinal]'); await p.waitForTimeout(900); await f(4); for (let i = 0; i < 3; i++) { await p.click('[data-a=cenaVai]', { timeout: 1500 }).catch(() => { }); await p.waitForTimeout(500); } await p.waitForTimeout(2500); await f(6);
     console.log(n, 'erros', E); await p.close();
   }
   await b.close();
