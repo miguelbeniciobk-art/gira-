@@ -1,0 +1,11 @@
+MOVIMENTOS DOS PERSONAGENS (todos CC0 1.0, domínio público)
+- Universal Animation Library, de Quaternius (quaternius.com), pelo pacote gratuito da KinemIQ
+- RPG Characters, de Quaternius (quaternius.com)
+- KayKit Character Pack: Adventurers, de Kay Lousberg (kaylousberg.com)
+
+SONS (todos CC0 1.0, domínio público)
+- Kenney (kenney.nl): RPG Audio, Impact Sounds, Sci-fi Sounds, Music Jingles
+- Sons CC0 de autores do OpenGameArt, reunidos no pacote game-sound-effects
+- Pacote @fastmotion/sfx
+
+MÚSICA: feita para este jogo.
