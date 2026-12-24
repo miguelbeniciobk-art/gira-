@@ -1,0 +1,13 @@
+// Junta tudo em aventura/a-queda-da-coroa.html (arquivo único). Uso: node aventura/montar.js
+const fs = require('fs'), path = require('path'), A = __dirname, J = path.join(A, '..', 'jogo'), le = f => fs.readFileSync(f, 'utf8'), b64 = f => fs.readFileSync(f).toString('base64');
+const CORPOS = ['rainha', 'dragao', 'elfo', 'serafim', 'rei', 'lobo', 'cavaleiro', 'gigante', 'clipes'], CHAOS = ['03', '04', '05', '07', '09', '10', '12', '13'];
+const js = s => s.replace(/<\/script/gi, '<\\/script'), dado = (id, t) => `<script type="text/plain" id="${id}">${t.replace(/</g, '\\u003c')}</script>`;
+const fontes = le(path.join(J, 'fontes/fontes.css')).split('\n.fc0{')[0].replace(/url\(([\w-]+\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${b64(path.join(J, 'fontes', f))})`);
+const partes = [
+  `<style>${fontes}</style>`,
+  ...CORPOS.map(k => dado('corpo-' + k, le(path.join(J, 'corpos', k + '.json')))),
+  ...CHAOS.map(k => dado('chao-' + k, b64(path.join(J, 'cenarios', `chao${k}.webp`)))), dado('capa', b64(path.join(J, 'cenarios/capa.webp'))),
+  ...['helena', 'vermithrax', 'ilyra', 'serafiel'].map(k => dado('ret-' + k, b64(path.join(A, 'arte', k + '.webp')))),
+  dado('licencas', le(path.join(J, 'lib/LICENCA-three.txt')) + '\n\n' + le(path.join(J, 'fontes/LICENCA-OFL.txt'))),
+  ...[path.join(J, 'lib/three.min.js'), path.join(J, 'boneco3d.js'), path.join(J, 'som.js'), path.join(A, 'jogo.js')].map(f => `<script>\n${js(le(f))}</script>`)];
+const h = le(path.join(A, 'pagina.html')).replace('<!--PARTES-->', () => partes.join('\n')); fs.writeFileSync(path.join(A, 'a-queda-da-coroa.html'), h); console.log((h.length / 1048576).toFixed(1) + ' MB');
