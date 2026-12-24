@@ -1,3 +1,8 @@
+DRAGÃO
+- Baseado em "European Dragon", de Nonexistent101 (Sketchfab), licença Creative Commons Atribuição 4.0 (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/ | modelo obtido pelo acervo Objaverse.
+  Mudanças: cores, menos detalhes para celular e golpes novos (bola de fogo, mordida, sopro, asas, rugido, dano e queda).
+
 MOVIMENTOS DOS PERSONAGENS (todos CC0 1.0, domínio público)
 - Universal Animation Library, de Quaternius (quaternius.com), pelo pacote gratuito da KinemIQ
 - RPG Characters, de Quaternius (quaternius.com)
