@@ -11,7 +11,7 @@ import { closeTable, isNative, openTable, resolveTable, type TableAddress } from
 import { openLink, type Link } from '../net/link';
 import type { GuestMessage, HostMessage, LobbySeat, RelayToHost } from '../net/protocol';
 import { createRunner } from './runner';
-import { activeStyles, buildSeats, DEFAULT_SETUP, publicName, seatFirst, uniqueName, type GameId, type Setup } from './setup';
+import { activeStyles, buildSeats, DEFAULT_SETUP, publicName, seatFirst, usualDecks, uniqueName, type GameId, type Setup } from './setup';
 
 export type Screen = 'login' | 'history' | 'hub' | 'setup' | 'lobby' | 'join' | 'table';
 export type Role = 'local' | 'host' | 'guest';
@@ -408,7 +408,7 @@ export const useGame = create<Store>()(
         forgetProfile: (name) => set({ profiles: get().profiles.filter((p) => p !== name), profile: get().profile === name ? null : get().profile }),
         clearHistory: () => set({ history: [], session: {} }),
         notify: (text) => set({ toast: { text, id: Date.now() + Math.random() } }),
-        pickGame: (game) => set({ setup: { ...get().setup, game, decks: game === 'pife' ? 2 : 1 }, screen: 'setup' }),
+        pickGame: (game) => set({ setup: { ...get().setup, game, decks: usualDecks(game, get().setup.players) }, screen: 'setup' }),
 
         startLocal() {
           try {

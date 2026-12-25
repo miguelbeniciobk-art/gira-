@@ -31,7 +31,7 @@ export const DEFAULT_SETUP: Setup = {
   names: ['Você', 'Tião', 'Dona Zefa', 'Juninho'],
   botNames: ['', 'Tião', 'Dona Zefa', 'Juninho'],
   bots: ['esperto', 'esperto', 'esperto', 'esperto'],
-  decks: 2,
+  decks: 3,
   styles: [DECK_PRESETS[0].id, DECK_PRESETS[1].id, DECK_PRESETS[0].id, DECK_PRESETS[1].id],
   uniform: false,
   pife: { wildMode: 'sem', distinctSuits: true, aceHigh: true, cutOnDiscard: true, autoKnock: true, mode: 'avulsa', target: 3 },
@@ -39,6 +39,9 @@ export const DEFAULT_SETUP: Setup = {
     deckMode: 'sorteio', ranks: [1, 13, 12, 11], signal: 'centro', windowMs: 3000, toleranceMs: 80, word: 'BURRO', calm: false,
   },
 };
+
+/** Costume da casa no Pife: 2 pessoas, 1 baralho; 3 pessoas, 2; 4 pessoas, 3. O Burro usa poucas cartas e sai de um só. */
+export const usualDecks = (game: GameId, players: number) => (game === 'pife' ? players - 1 : 1);
 
 export const activeStyles = (s: Setup) =>
   Array.from({ length: s.decks }, (_, i) => (s.uniform ? s.styles[0] : s.styles[i]));

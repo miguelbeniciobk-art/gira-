@@ -7,7 +7,7 @@ import { MAX_DECKS, rankLabel } from '../engine/deck';
 import { checkPifeSetup } from '../engine/pifeEngine';
 import { BOT_LEVELS, type BotLevel, type Card } from '../engine/types';
 import { useGame } from '../store/gameStore';
-import { activeStyles, publicName, type Setup } from '../store/setup';
+import { activeStyles, publicName, usualDecks, type Setup } from '../store/setup';
 
 const SAMPLE: Card[] = [
   { id: 'a', deck: 0, rank: 1, suit: 'S' },
@@ -37,7 +37,8 @@ function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
         label="Tipo de mesa" value={setup.mode} onChange={(mode) => patch({ mode })}
         options={[{ value: 'bots', label: 'Contra o jogo' }, { value: 'passa', label: 'Passa e joga' }, { value: 'wifi', label: 'Wi-Fi' }]}
       />
-      <div className="field"><span>Jogadores</span><Segmented label="Jogadores" value={setup.players} options={nums(2, 3, 4)} onChange={(players) => patch({ players })} /></div>
+      <div className="field"><span>Jogadores</span><Segmented label="Jogadores" value={setup.players} options={nums(2, 3, 4)} onChange={(players) => patch({ players, decks: usualDecks(setup.game, players) })} /></div>
+      <DeckCount setup={setup} patch={patch} />
       {setup.mode === 'bots' && (
         <div className="field"><span>Dificuldade</span>
           <Segmented<BotLevel | ''> label="Dificuldade" value={level} options={BOT_LEVELS} onChange={(l) => l && patch({ bots: setup.bots.map(() => l) })} />
@@ -68,24 +69,32 @@ function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
   );
 }
 
-function Decks({ setup, patch }: { setup: Setup; patch: Patch }) {
-  const [slot, setSlot] = useState(0);
-  const current = setup.uniform ? 0 : Math.min(slot, setup.decks - 1);
-  const preset = presetById(setup.styles[current]);
-  const choose = (id: string) => patch({ styles: setup.styles.map((s, i) => (setup.uniform || i === current ? id : s)) });
+/** Quantos baralhos vão para a mesa: acompanha o número de jogadores, mas quem manda é a pessoa. */
+function DeckCount({ setup, patch }: { setup: Setup; patch: Patch }) {
   const pife = checkPifeSetup(setup.players, setup.decks, setup.pife.wildMode);
   const burro = planBurro(setup.players, { ...setup.burro, decks: setup.decks });
   const status = setup.game === 'pife' ? pife : { level: burro.ok ? 'ok' : 'erro', message: burro.message };
   return (
-    <section>
-      <h2>Baralhos</h2>
-      <div className="field"><span>Quantos na mesa</span><Segmented label="Quantidade de baralhos" value={setup.decks} options={nums(1, 2, 3, 4)} onChange={(decks) => patch({ decks })} /></div>
+    <>
+      <div className="field"><span>Baralhos</span><Segmented label="Quantidade de baralhos" value={setup.decks} options={nums(1, 2, 3, 4)} onChange={(decks) => patch({ decks })} /></div>
       <div className={`check ${status.level}`} role="status">
         <p>{status.message}</p>
         {setup.game === 'pife' && pife.level !== 'ok' && (
           <button className="btn small" onClick={() => patch({ decks: Math.min(MAX_DECKS, pife.suggested) })}>Auto-ajustar baralhos</button>
         )}
       </div>
+    </>
+  );
+}
+
+function Decks({ setup, patch }: { setup: Setup; patch: Patch }) {
+  const [slot, setSlot] = useState(0);
+  const current = setup.uniform ? 0 : Math.min(slot, setup.decks - 1);
+  const preset = presetById(setup.styles[current]);
+  const choose = (id: string) => patch({ styles: setup.styles.map((s, i) => (setup.uniform || i === current ? id : s)) });
+  return (
+    <section>
+      <h2>Verso das cartas</h2>
       {setup.decks > 1 && <Toggle label="Mesmo verso em todos" hint="Desligado, cada baralho tem o seu" checked={setup.uniform} onChange={(uniform) => patch({ uniform })} />}
       <div className="deck-preview">
         <div className="stack">

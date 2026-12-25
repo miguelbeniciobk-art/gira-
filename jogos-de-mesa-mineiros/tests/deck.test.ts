@@ -1,3 +1,5 @@
+import { usualDecks } from '../src/store/setup';
+import { checkPifeSetup } from '../src/engine/pifeEngine';
 import { describe, expect, it } from 'vitest';
 import { buildDecks, shuffle } from '../src/engine/deck';
 import { secureRng, seededRng } from '../src/engine/rng';
@@ -61,4 +63,9 @@ describe('aleatoriedade', () => {
   it('a semente existe só para reproduzir testes', () => {
     expect(shuffle([1, 2, 3, 4, 5, 6], seededRng(9))).toEqual(shuffle([1, 2, 3, 4, 5, 6], seededRng(9)));
   });
+});
+
+it('baralhos de costume: 2, 3 e 4 pessoas saem com 1, 2 e 3, sem alerta em nenhum tipo de curinga', () => {
+  expect([2, 3, 4].map((n) => usualDecks('pife', n))).toEqual([1, 2, 3]);
+  for (const n of [2, 3, 4]) for (const wild of ['sem', 'coringa', 'vira'] as const) expect(checkPifeSetup(n, usualDecks('pife', n), wild).level).toBe('ok');
 });
