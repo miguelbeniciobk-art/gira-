@@ -1,0 +1,403 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { applyAction, nextRound, viewFor, type GameState, type PlayerAction } from '../engine/actions';
+import { createBurro } from '../engine/burroEngine';
+import { createPife, currentPlayer } from '../engine/pifeEngine';
+import { secureRng } from '../engine/rng';
+import { RuleError, type Seat } from '../engine/types';
+import { feedback, type Cue } from '../lib/feedback';
+import { closeTable, openTable, resolveTable, type TableAddress } from '../net/lan';
+import { openLink, type Link } from '../net/link';
+import type { GuestMessage, HostMessage, LobbySeat, RelayToHost } from '../net/protocol';
+import { createRunner } from './runner';
+import { activeStyles, buildSeats, DEFAULT_SETUP, publicName, uniqueName, type GameId, type Setup } from './setup';
+
+export type Screen = 'hub' | 'setup' | 'lobby' | 'join' | 'table';
+export type Role = 'local' | 'host' | 'guest';
+
+export interface SessionScore {
+  pife: number;
+  burro: number;
+}
+
+interface Store {
+  screen: Screen;
+  setup: Setup;
+  muted: boolean;
+  /** Placar da sessão, por nome: partidas de Pife vencidas e vezes que foi o Burro. */
+  session: Record<string, SessionScore>;
+  guestName: string;
+  lastTable: string;
+
+  role: Role;
+  /** Mesa completa (local ou dono) ou só a minha visão (convidado). */
+  state: GameState | null;
+  styles: string[];
+  me: string | null;
+  /** No passa-e-joga, quem está com o celular na mão. */
+  holder: string | null;
+  /** Instante em que a reação do Burro começa a valer neste aparelho. */
+  reactOpensAt: number;
+  lobby: LobbySeat[];
+  address: TableAddress | null;
+  link: 'off' | 'conectando' | 'ok' | 'caiu';
+  toast: { text: string; id: number } | null;
+
+  go(screen: Screen): void;
+  patchSetup(patch: Partial<Setup>): void;
+  toggleMute(): void;
+  resetSession(): void;
+  notify(text: string): void;
+  pickGame(game: GameId): void;
+  startLocal(): void;
+  act(action: PlayerAction, as?: string): void;
+  takePhone(playerId: string): void;
+  next(): void;
+  leave(): void;
+  hostTable(): Promise<void>;
+  startHosted(): void;
+  joinTable(where: string, name: string): Promise<void>;
+}
+
+const REACTION_GRACE_NET = 700;
+let link: Link | null = null;
+/** Conexão da rede → lugar na mesa, e aparelho → lugar, para reconhecer quem volta. */
+const seatByClient = new Map<string, string>();
+const seatByToken = new Map<string, string>();
+
+function deviceToken(): string {
+  const make = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(36)).join('');
+  try {
+    // Por aba: dois jogadores no mesmo navegador não se confundem.
+    const saved = sessionStorage.getItem('jmm-token') ?? make();
+    sessionStorage.setItem('jmm-token', saved);
+    return saved;
+  } catch {
+    return make();
+  }
+}
+
+export const humansOf = (s: GameState) => s.players.filter((p) => p.kind === 'human');
+
+/** Quem esta tela representa agora; null = ninguém (celular entre duas pessoas). */
+export function viewerOf(s: Pick<Store, 'role' | 'me' | 'holder' | 'state'>): string | null {
+  if (!s.state) return null;
+  if (s.role !== 'local') return s.me;
+  const humans = humansOf(s.state);
+  return humans.length === 1 ? humans[0].id : s.holder;
+}
+
+export const isPassAndPlay = (s: Pick<Store, 'role' | 'state'>) =>
+  s.role === 'local' && !!s.state && humansOf(s.state).length > 1;
+
+const matchOver = (s: GameState) => (s.game === 'pife' ? s.matchWinner : s.matchLoser);
+
+export const useGame = create<Store>()(
+  persist(
+    (set, get) => {
+      const cue = (c: Cue) => feedback(c, get().muted);
+
+      const runner = createRunner({
+        state: () => get().state,
+        act: (id, action) => attempt(id, action),
+        replace: (next) => commit(next),
+        opensIn: () => Math.max(0, get().reactOpensAt - performance.now()),
+        graceMs: () => (get().role === 'host' ? REACTION_GRACE_NET : 0),
+      });
+
+      const sendTo = (to: string, data: HostMessage) => link?.send({ to, data });
+
+      function broadcast() {
+        const { role, state, styles, lobby, setup } = get();
+        if (role !== 'host') return;
+        for (const [client, seat] of seatByClient) {
+          sendTo(
+            client,
+            state
+              ? { t: 'view', you: seat, seats: lobby, styles, state: viewFor(state, seat) }
+              : { t: 'lobby', you: seat, seats: lobby, game: setup.game },
+          );
+        }
+      }
+
+      /** Efeitos comuns a uma mesa que andou, no dono e no convidado. */
+      function onStateChange(prev: GameState | null, next: GameState) {
+        if (next.game === 'burro' && next.phase === 'reaction' && (prev?.game !== 'burro' || prev.phase !== 'reaction')) {
+          const wait = isPassAndPlay({ role: get().role, state: next }) ? 2500 + secureRng() * 2500 : 0;
+          set({ reactOpensAt: performance.now() + wait });
+          if (next.rules.signal !== 'discreto') cue('sinal');
+        }
+        if (prev && next.phase === 'roundEnd' && prev.phase !== 'roundEnd') {
+          cue(matchOver(next) ? 'vitoria' : 'batida');
+          recordMatch(next);
+        } else if (next.game === 'pife' && prev?.game === 'pife' && next.seq !== prev.seq) {
+          if (next.falseKnock?.seq === next.seq) cue('erro');
+          else if (next.phase === 'draw' && currentPlayer(next).id === viewerOf({ ...get(), state: next })) cue('vez');
+          else cue(next.phase === 'draw' ? 'carta' : 'compra');
+        } else if (next.game === 'burro' && prev?.game === 'burro' && next.passes !== prev.passes) cue('carta');
+      }
+
+      function recordMatch(s: GameState) {
+        const id = matchOver(s);
+        if (!id) return;
+        const name = s.players.find((p) => p.id === id)!.name;
+        const old = get().session[name] ?? { pife: 0, burro: 0 };
+        set({ session: { ...get().session, [name]: { ...old, [s.game]: old[s.game] + 1 } } });
+      }
+
+      function commit(next: GameState) {
+        const prev = get().state;
+        if (next === prev) return;
+        let holder = get().holder;
+        if (isPassAndPlay({ role: get().role, state: next }) && prev && next.phase !== 'roundEnd') {
+          const turnMoved = next.game === 'pife' && prev.game === 'pife' && (next.turn !== prev.turn || next.round !== prev.round);
+          const passed = next.game === 'burro' && prev.game === 'burro' && (next.passes !== prev.passes || next.phase !== prev.phase || (holder !== null && next.selections[holder] !== undefined));
+          if (turnMoved || passed) holder = null;
+        }
+        set({ state: next, holder });
+        onStateChange(prev, next);
+        broadcast();
+        runner.sync();
+      }
+
+      /** Aplica uma jogada. O erro de regra volta para quem tentou. */
+      function attempt(playerId: string, action: PlayerAction, onError: (msg: string) => void = () => undefined) {
+        const { state } = get();
+        if (!state) return;
+        try {
+          commit(applyAction(state, playerId, action));
+        } catch (e) {
+          if (!(e instanceof RuleError)) throw e;
+          onError(e.message);
+        }
+      }
+
+      function deal(seats: Seat[], role: Role) {
+        const { setup } = get();
+        const state =
+          setup.game === 'pife'
+            ? createPife(seats, { ...setup.pife, decks: setup.decks })
+            : createBurro(seats, { ...setup.burro, decks: setup.decks });
+        runner.clear();
+        set({ role, state, styles: activeStyles(setup), holder: null, me: role === 'host' ? 'p0' : null, screen: 'table' });
+        broadcast();
+        runner.sync();
+      }
+
+      const patchSeat = (id: string, patch: Partial<LobbySeat>) =>
+        set({ lobby: get().lobby.map((s) => (s.id === id ? { ...s, ...patch } : s)) });
+
+      /** Quem cai é substituído por um bot; quando volta, reassume o lugar. */
+      function setAway(seatId: string, away: boolean) {
+        patchSeat(seatId, { away });
+        const { state } = get();
+        if (!state) return;
+        const kind = away ? ('casual' as const) : ('human' as const);
+        const swap = <T extends Seat>(players: T[]) => players.map((p) => (p.id === seatId ? { ...p, kind } : p));
+        commit(state.game === 'pife' ? { ...state, players: swap(state.players) } : { ...state, players: swap(state.players) });
+      }
+
+      function dropClient(client: string, forget: boolean) {
+        const seat = seatByClient.get(client);
+        if (!seat) return;
+        seatByClient.delete(client);
+        if ([...seatByClient.values()].includes(seat)) return; // já voltou por outra conexão
+        const name = get().lobby.find((s) => s.id === seat)?.name;
+        if (get().state) {
+          setAway(seat, true);
+          get().notify(`${name} caiu da rede. Um bot segura o lugar.`);
+        } else {
+          patchSeat(seat, { kind: 'aberto', name: 'Lugar livre', away: false });
+          for (const [token, id] of seatByToken) if (id === seat) seatByToken.delete(token);
+        }
+        if (forget) for (const [token, id] of seatByToken) if (id === seat) seatByToken.delete(token);
+        broadcast();
+      }
+
+      function hello(client: string, token: string, name: string) {
+        const known = seatByToken.get(token);
+        const { lobby, state } = get();
+        // Lugar reservado a quem volta; depois, lugar livre; no meio do jogo, o de quem saiu.
+        const seat = lobby.find((s) => s.id === known) ?? lobby.find((s) => s.kind === 'aberto' || (state && s.away));
+        if (!seat) return sendTo(client, { t: 'full' });
+        for (const [t, id] of seatByToken) if (id === seat.id && t !== token) seatByToken.delete(t);
+        for (const [c, id] of seatByClient) if (id === seat.id && c !== client) seatByClient.delete(c);
+        seatByToken.set(token, seat.id);
+        seatByClient.set(client, seat.id);
+        if (state) {
+          setAway(seat.id, false);
+          get().notify(`${seat.name} voltou para a mesa.`);
+        } else {
+          const used = new Set(lobby.filter((s) => s.id !== seat.id && s.kind === 'human').map((s) => s.name));
+          patchSeat(seat.id, { kind: 'human', away: false, name: uniqueName(publicName(name, 'Visitante'), used) });
+        }
+        broadcast();
+      }
+
+      function onRelay(msg: RelayToHost) {
+        if (msg.event === 'leave') return dropClient(msg.from, false);
+        if (msg.event !== 'msg' || !msg.data || typeof msg.data !== 'object') return;
+        const data = msg.data;
+        if (data.t === 'hello') return hello(msg.from, String(data.token), String(data.name ?? ''));
+        if (data.t === 'bye') return dropClient(msg.from, true);
+        const seat = seatByClient.get(msg.from);
+        if (data.t === 'action' && seat && data.action && typeof data.action === 'object') {
+          attempt(seat, data.action, (message) => sendTo(msg.from, { t: 'toast', message }));
+        }
+      }
+
+      function onHostMessage(msg: HostMessage) {
+        switch (msg.t) {
+          case 'lobby':
+            return set({ me: msg.you, lobby: msg.seats, state: null, screen: 'lobby', link: 'ok', setup: { ...get().setup, game: msg.game } });
+          case 'view': {
+            const prev = get().state;
+            set({ me: msg.you, lobby: msg.seats, styles: msg.styles, state: msg.state, screen: 'table', link: 'ok' });
+            return onStateChange(prev, msg.state);
+          }
+          case 'toast':
+            cue('erro');
+            return get().notify(msg.message);
+          case 'full':
+            get().leave();
+            set({ screen: 'join' });
+            return get().notify('A mesa já está completa.');
+        }
+      }
+
+      function hangUp() {
+        link?.close();
+        link = null;
+        seatByClient.clear();
+        seatByToken.clear();
+        runner.clear();
+      }
+
+      return {
+        screen: 'hub',
+        setup: DEFAULT_SETUP,
+        muted: false,
+        session: {},
+        guestName: '',
+        lastTable: '',
+        role: 'local',
+        state: null,
+        styles: [],
+        me: null,
+        holder: null,
+        reactOpensAt: 0,
+        lobby: [],
+        address: null,
+        link: 'off',
+        toast: null,
+
+        go: (screen) => set({ screen }),
+        patchSetup: (patch) => set({ setup: { ...get().setup, ...patch } }),
+        toggleMute: () => set({ muted: !get().muted }),
+        resetSession: () => set({ session: {} }),
+        notify: (text) => set({ toast: { text, id: Date.now() + Math.random() } }),
+        pickGame: (game) => set({ setup: { ...get().setup, game, decks: game === 'pife' ? 2 : 1 }, screen: 'setup' }),
+
+        startLocal() {
+          try {
+            deal(buildSeats(get().setup), 'local');
+          } catch (e) {
+            get().notify((e as Error).message);
+          }
+        },
+
+        act(action, as) {
+          const s = get();
+          const id = as ?? viewerOf(s);
+          if (!id || !s.state) return;
+          if (s.role === 'guest') {
+            // Arrumar a mão aparece na hora; o resto espera a mesa confirmar.
+            if (action.t === 'order') set({ state: applyAction(s.state, id, action) });
+            link?.send({ t: 'action', action } satisfies GuestMessage);
+            return;
+          }
+          attempt(id, action, (message) => {
+            cue('erro');
+            get().notify(message);
+          });
+        },
+
+        takePhone: (playerId) => set({ holder: playerId }),
+
+        next() {
+          const { state, role } = get();
+          if (state && role !== 'guest') commit(nextRound(state));
+        },
+
+        leave() {
+          const { role } = get();
+          if (role === 'guest') link?.send({ t: 'bye' } satisfies GuestMessage);
+          hangUp();
+          if (role === 'host') void closeTable();
+          set({ role: 'local', state: null, me: null, holder: null, lobby: [], address: null, link: 'off', screen: 'hub' });
+        },
+
+        async hostTable() {
+          hangUp();
+          const { setup } = get();
+          const { address, url } = await openTable();
+          const lobby = Array.from({ length: setup.players }, (_, i): LobbySeat =>
+            i === 0
+              ? { id: 'p0', name: publicName(setup.names[0], 'Anfitrião').slice(0, 14), kind: 'human', away: false }
+              : { id: `p${i}`, name: 'Lugar livre', kind: 'aberto', away: false },
+          );
+          set({ role: 'host', me: 'p0', state: null, lobby, address, link: 'conectando', screen: 'lobby' });
+          link = openLink(url, {
+            onOpen: () => set({ link: 'ok' }),
+            onMessage: (m) => onRelay(m as RelayToHost),
+            onDrop: () => set({ link: 'caiu' }),
+          });
+        },
+
+        startHosted() {
+          const { lobby, setup } = get();
+          const used = new Set(lobby.filter((s) => s.kind === 'human').map((s) => s.name));
+          const filled = lobby.map((s, i): LobbySeat =>
+            s.kind === 'aberto' ? { ...s, name: uniqueName(setup.names[i], used), kind: setup.bots[i] } : s,
+          );
+          set({ lobby: filled });
+          try {
+            deal(filled.map(({ id, name, kind }) => ({ id, name, kind: kind as Seat['kind'] })), 'host');
+          } catch (e) {
+            set({ lobby });
+            get().notify((e as Error).message);
+          }
+        },
+
+        async joinTable(where, name) {
+          const target = await resolveTable(where);
+          hangUp();
+          set({ role: 'guest', guestName: name, lastTable: where, link: 'conectando', state: null, lobby: [] });
+          const token = deviceToken();
+          let entered = false;
+          link = openLink(`ws://${target}/ws?role=guest`, {
+            onOpen: () => link?.send({ t: 'hello', token, name } satisfies GuestMessage),
+            onMessage: (m) => {
+              entered = true;
+              onHostMessage(m as HostMessage);
+            },
+            onDrop: (code) => {
+              set({ link: 'caiu' });
+              if (entered) return; // segue tentando voltar
+              hangUp();
+              set({ role: 'local', link: 'off' });
+              get().notify(
+                code === 4004 ? 'Não tem mesa aberta nesse endereço.' : code === 4005 ? 'A mesa já está completa.' : 'Não achei a mesa. Confira o número e se os dois estão no mesmo Wi-Fi.',
+              );
+            },
+          });
+        },
+      };
+    },
+    {
+      name: 'jogos-de-mesa-mineiros',
+      version: 1,
+      partialize: ({ setup, muted, session, guestName, lastTable }) => ({ setup, muted, session, guestName, lastTable }),
+    },
+  ),
+);

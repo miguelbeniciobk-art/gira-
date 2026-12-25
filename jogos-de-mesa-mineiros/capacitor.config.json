@@ -1,0 +1,7 @@
+{
+  "appId": "br.mesamineira.jogos",
+  "appName": "Jogos de Mesa Mineiros",
+  "webDir": "dist",
+  "server": { "androidScheme": "http", "cleartext": true },
+  "android": { "allowMixedContent": true, "backgroundColor": "#0b3a2c" }
+}

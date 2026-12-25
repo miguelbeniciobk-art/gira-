@@ -1,0 +1,59 @@
+import { useState, type ReactNode } from 'react';
+import type { Card } from '../engine/types';
+import { useGame } from '../store/gameStore';
+import type { GameId } from '../store/setup';
+import { CardBack } from './PlayingCard';
+import { RulesSheet } from './RulesSheet';
+import { IconButton, MuteButton } from './ui';
+
+export function TableHeader({ title, note, game, onLeave }: { title: string; note: ReactNode; game: GameId; onLeave(): void }) {
+  const [rules, setRules] = useState(false);
+  const link = useGame((s) => s.link);
+  return (
+    <header className="table-head">
+      <IconButton icon="back" label="Sair da mesa" onClick={onLeave} />
+      <div><h1>{title}</h1><p>{link === 'caiu' ? 'Sem conexão. Tentando voltar…' : note}</p></div>
+      <IconButton icon="book" label="Regras da mesa" onClick={() => setRules(true)} />
+      <MuteButton />
+      {rules && <RulesSheet game={game} onClose={() => setRules(false)} />}
+    </header>
+  );
+}
+
+export function Opponent({ name, cards, styles, active, out, detail, badge }: {
+  name: string; cards: Card[]; styles: string[]; active: boolean; out?: boolean; detail: ReactNode; badge?: ReactNode;
+}) {
+  return (
+    <div className="opponent" data-active={active} data-out={out}>
+      <div className="fan" aria-hidden="true">
+        {cards.slice(0, 5).map((c, i) => <CardBack key={i} styleId={styles[c.deck]} />)}
+        {cards.length > 0 && <b>{cards.length}</b>}
+      </div>
+      <strong>{name}</strong>
+      <span className="detail">{detail}</span>
+      {badge && <span className="badge">{badge}</span>}
+    </div>
+  );
+}
+
+/** Barra inferior quando o celular está entre duas pessoas. */
+export function PhoneBar({ name, onTake, children }: { name: string | null; onTake(): void; children?: ReactNode }) {
+  return (
+    <div className="phone-bar">
+      {name ? (
+        <>
+          <p>Passe o celular para <strong>{name}</strong></p>
+          <button className="btn primary" onClick={onTake}>Sou {name}, ver minhas cartas</button>
+        </>
+      ) : <p>Os bots estão jogando…</p>}
+      {children}
+    </div>
+  );
+}
+
+export function NextButton({ over }: { over: boolean }) {
+  const role = useGame((s) => s.role);
+  const next = useGame((s) => s.next);
+  if (role === 'guest') return <p className="wait">Esperando o dono da mesa dar as cartas…</p>;
+  return <button className="btn primary" onClick={next}>{over ? 'Revanche' : 'Próxima rodada'}</button>;
+}

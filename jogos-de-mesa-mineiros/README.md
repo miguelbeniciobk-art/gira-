@@ -1,0 +1,53 @@
+# Jogos de Mesa Mineiros
+
+Pife Mineiro e Burro para 2 a 4 jogadores: contra bots, passando o celular, ou cada um no seu pelo Wi-Fi.
+
+## Rodar no celular
+
+**Aplicativo Android:** instale o APK. Quem abre a mesa vira o servidor; os outros entram pelo número da mesa ou pelo QR code, inclusive sem o aplicativo, pelo navegador (iPhone também). Não precisa de internet, só da mesma rede Wi-Fi ou do roteador de um dos celulares. O celular do dono precisa ficar com o jogo aberto na tela.
+
+**Pelo computador**, sem APK (Node 20 ou mais novo):
+
+```sh
+cd jogos-de-mesa-mineiros && npm install && npm run celular
+```
+
+Abra no celular o endereço que aparecer, no mesmo Wi-Fi.
+
+## Desenvolvimento
+
+```sh
+npm run dev         # recarrega ao salvar (sem mesa Wi-Fi)
+npm test            # regras, embaralhamento e simulações com bots
+npm run build && node server/relay.mjs                 # num terminal
+node tests/e2e/wifi.cjs http://localhost:8765          # noutro: 4 celulares na mesma mesa (requer Playwright)
+```
+
+APK assinado (requer JDK 21 e Android SDK 35):
+
+```sh
+npm run build && npx cap sync android
+cd android && MESA_KEYSTORE=/caminho/chave.jks MESA_KEYSTORE_PASS=... ./gradlew assembleRelease
+```
+
+A chave usa o apelido `mesa`. Um APK assinado com outra chave não atualiza o instalado: é preciso desinstalar antes.
+
+## Arquivos
+
+| Caminho | Papel |
+| --- | --- |
+| `src/data/copagPresets.ts` | Estilos de baralho: verso, tipografia, medidas |
+| `src/engine/rng.ts`, `deck.ts` | Sorteio criptográfico, multi-baralho, embaralhamento |
+| `src/engine/melds.ts` | Trincas, sequências, curinga, divisão da mão |
+| `src/engine/pifeEngine.ts`, `burroEngine.ts` | Regras de cada jogo e a visão de cada jogador |
+| `src/engine/ai.ts` | Decisões e tempos dos bots, só com o que eles podem ver |
+| `src/engine/actions.ts` | Entrada única das jogadas, local ou da rede |
+| `src/store/` | Partida, placar da sessão, configuração, agenda dos bots |
+| `src/net/` | Protocolo e conexão da mesa Wi-Fi |
+| `src/screens/`, `src/components/` | Telas e peças |
+| `server/relay.mjs` | Servidor da mesa no computador |
+| `android/` | Aplicativo; `MesaServer.java` é o servidor da mesa no celular |
+
+A partida mora no aparelho do dono. Cada convidado recebe só a própria visão: as cartas dos outros e o monte nunca saem do aparelho do dono.
+
+Os baralhos são desenhos próprios, inspirados nos baralhos brasileiros. Este projeto não tem vínculo com a Copag.

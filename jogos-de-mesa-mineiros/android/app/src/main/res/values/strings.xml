@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Jogos de Mesa Mineiros</string>
+    <string name="title_activity_main">Jogos de Mesa Mineiros</string>
+    <string name="package_name">br.mesamineira.jogos</string>
+    <string name="custom_url_scheme">br.mesamineira.jogos</string>
+</resources>

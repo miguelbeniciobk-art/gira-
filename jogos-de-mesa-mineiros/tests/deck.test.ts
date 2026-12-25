@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { buildDecks, shuffle } from '../src/engine/deck';
+import { secureRng, seededRng } from '../src/engine/rng';
+import { createPife } from '../src/engine/pifeEngine';
+import { createBurro } from '../src/engine/burroEngine';
+import { burroRules, pifeRules, seats } from './helpers';
+
+describe('multi-baralho', () => {
+  it.each([1, 2, 3, 4])('%i baralho(s): quantidade certa e IDs únicos', (decks) => {
+    const plain = buildDecks({ decks });
+    expect(plain).toHaveLength(52 * decks);
+    expect(new Set(plain.map((c) => c.id)).size).toBe(52 * decks);
+    expect(buildDecks({ decks, jokers: true })).toHaveLength(54 * decks);
+    expect(plain.filter((c) => c.rank === 7 && c.suit === 'H')).toHaveLength(decks);
+  });
+
+  it('recusa quantidade fora de 1 a 4', () => {
+    expect(() => buildDecks({ decks: 0 })).toThrow(RangeError);
+    expect(() => buildDecks({ decks: 5 })).toThrow(RangeError);
+  });
+});
+
+describe('aleatoriedade', () => {
+  it('embaralhar conserva as cartas e não mexe na entrada', () => {
+    const deck = buildDecks({ decks: 3 });
+    const before = deck.map((c) => c.id);
+    const out = shuffle(deck);
+    expect(deck.map((c) => c.id)).toEqual(before);
+    expect(out.map((c) => c.id).sort()).toEqual([...before].sort());
+  });
+
+  it('cada carta cai em cada posição com a mesma chance (qui-quadrado)', () => {
+    const n = 13;
+    const rounds = 26000;
+    const grid = Array.from({ length: n }, () => new Array<number>(n).fill(0));
+    const items = Array.from({ length: n }, (_, i) => i);
+    for (let r = 0; r < rounds; r++) shuffle(items, secureRng).forEach((item, pos) => grid[item][pos]++);
+    const expected = rounds / n;
+    const chi = grid.flat().reduce((s, x) => s + (x - expected) ** 2 / expected, 0);
+    // 144 graus de liberdade: média 144, desvio ~17. 250 fica a mais de 6 desvios.
+    expect(chi).toBeLessThan(250);
+  });
+
+  it('300 mãos seguidas de Pife e nenhuma repetida', () => {
+    const seen = new Set<string>();
+    const starters = new Set<number>();
+    for (let i = 0; i < 300; i++) {
+      const s = createPife(seats(4), pifeRules());
+      seen.add(s.players[0].hand.map((c) => c.id).sort().join());
+      starters.add(s.turn);
+    }
+    expect(seen.size).toBe(300);
+    expect(starters.size).toBe(4);
+  });
+
+  it('no modo sorteio, os valores do Burro mudam de uma mesa para outra', () => {
+    const seen = new Set(Array.from({ length: 40 }, () => createBurro(seats(4), burroRules({ deckMode: 'sorteio' })).ranks.slice().sort().join()));
+    expect(seen.size).toBeGreaterThan(20);
+  });
+
+  it('a semente existe só para reproduzir testes', () => {
+    expect(shuffle([1, 2, 3, 4, 5, 6], seededRng(9))).toEqual(shuffle([1, 2, 3, 4, 5, 6], seededRng(9)));
+  });
+});

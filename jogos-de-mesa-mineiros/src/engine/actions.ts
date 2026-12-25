@@ -1,0 +1,53 @@
+import * as burro from './burroEngine';
+import * as pife from './pifeEngine';
+import { secureRng, type Rng } from './rng';
+import { RuleError } from './types';
+
+export type GameState = pife.PifeState | burro.BurroState;
+
+/** Tudo o que um jogador pode pedir, no mesmo aparelho ou pelo Wi-Fi. */
+export type PlayerAction =
+  | { t: 'draw'; from: 'stock' | 'discard' }
+  | { t: 'discard'; cardId: string }
+  | { t: 'knock'; discardId: string | null }
+  | { t: 'cut' }
+  | { t: 'order'; ids: string[] }
+  | { t: 'pass'; cardId: string | null }
+  | { t: 'signal' }
+  | { t: 'react'; ms: number };
+
+/** Ponto único de entrada: as regras valem igual para gente, bot e convidado da rede. */
+export function applyAction(s: GameState, playerId: string, a: PlayerAction, rng: Rng = secureRng): GameState {
+  if (s.game === 'pife') {
+    switch (a.t) {
+      case 'draw':
+        return pife.draw(s, playerId, a.from === 'discard' ? 'discard' : 'stock', rng);
+      case 'discard':
+        return pife.discard(s, playerId, a.cardId);
+      case 'knock':
+        return pife.knock(s, playerId, a.discardId);
+      case 'cut':
+        return pife.cut(s, playerId);
+      case 'order':
+        return pife.reorderHand(s, playerId, Array.isArray(a.ids) ? a.ids : []);
+    }
+  } else {
+    switch (a.t) {
+      case 'pass':
+        return burro.selectPass(s, playerId, a.cardId);
+      case 'signal':
+        // Duas quadras quase juntas: o segundo sinal, ainda a caminho pela rede, vale como reação imediata.
+        if (s.phase === 'reaction' && burro.quadraHolders(s).some((p) => p.id === playerId)) return burro.react(s, playerId, 0);
+        return burro.signal(s, playerId);
+      case 'react':
+        return burro.react(s, playerId, a.ms);
+    }
+  }
+  throw new RuleError('Jogada desconhecida.');
+}
+
+export const viewFor = (s: GameState, viewerId: string | null): GameState =>
+  s.game === 'pife' ? pife.pifeViewFor(s, viewerId) : burro.burroViewFor(s, viewerId);
+
+export const nextRound = (s: GameState, rng: Rng = secureRng): GameState =>
+  s.game === 'pife' ? pife.nextPifeRound(s, rng) : burro.nextBurroRound(s, rng);
