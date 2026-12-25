@@ -4,7 +4,7 @@ import { useGame } from '../store/gameStore';
 
 export function JoinScreen() {
   const s = useGame();
-  const [name, setName] = useState(s.guestName);
+  const [name, setName] = useState(s.profile ?? '');
   const [where, setWhere] = useState(s.lastTable);
   const busy = s.link === 'conectando';
   return (

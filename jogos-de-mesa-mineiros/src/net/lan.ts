@@ -11,8 +11,9 @@ interface MesaWifiPlugin {
   start(): Promise<TableAddress>;
   stop(): Promise<void>;
   addresses(): Promise<{ ips: string[] }>;
+  rotate(options: { landscape: boolean }): Promise<void>;
 }
-const MesaWifi = registerPlugin<MesaWifiPlugin>('MesaWifi');
+export const MesaWifi = registerPlugin<MesaWifiPlugin>('MesaWifi');
 
 export const DEFAULT_PORT = 8765;
 export const isNative = () => Capacitor.isNativePlatform();

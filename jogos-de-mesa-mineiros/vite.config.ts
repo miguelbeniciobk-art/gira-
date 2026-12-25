@@ -4,6 +4,6 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react()],
   base: './',
-  build: { target: 'es2020' },
+  build: { target: 'es2020', cssTarget: 'chrome80' },
   test: { include: ['tests/**/*.test.ts'] },
 });

@@ -1,5 +1,6 @@
 package br.mesamineira.jogos;
 
+import android.content.pm.ActivityInfo;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -61,6 +62,18 @@ public class MesaWifiPlugin extends Plugin {
         JSObject out = new JSObject();
         out.put("ips", new JSArray(lanAddresses()));
         call.resolve(out);
+    }
+
+    /** Vira a tela mesmo com a rotação automática do aparelho desligada. */
+    @PluginMethod
+    public void rotate(PluginCall call) {
+        boolean landscape = Boolean.TRUE.equals(call.getBoolean("landscape", true));
+        getActivity().runOnUiThread(() -> {
+            getActivity().setRequestedOrientation(
+                landscape ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            );
+            call.resolve();
+        });
     }
 
     @Override

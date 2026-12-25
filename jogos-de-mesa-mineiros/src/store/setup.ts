@@ -30,7 +30,7 @@ export const DEFAULT_SETUP: Setup = {
   decks: 2,
   styles: [DECK_PRESETS[0].id, DECK_PRESETS[1].id, DECK_PRESETS[0].id, DECK_PRESETS[1].id],
   uniform: false,
-  pife: { wildMode: 'sem', distinctSuits: true, aceHigh: true, cutOnDiscard: true, mode: 'avulsa', target: 3 },
+  pife: { wildMode: 'sem', distinctSuits: true, aceHigh: true, cutOnDiscard: true, autoKnock: true, mode: 'avulsa', target: 3 },
   burro: {
     deckMode: 'sorteio', ranks: [1, 13, 12, 11], signal: 'centro', windowMs: 3000, toleranceMs: 80, word: 'BURRO', calm: false,
   },

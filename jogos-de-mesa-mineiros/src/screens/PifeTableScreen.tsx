@@ -6,7 +6,7 @@ import { Sheet } from '../components/ui';
 import { useDrag } from '../components/useDrag';
 import { cardLabel, rankLabel, suitSymbol } from '../engine/deck';
 import { analyzeHand, isWild } from '../engine/melds';
-import { arrangeHand, canTryCut, currentPlayer, meldContext, pifeViewFor, topDiscard, type PifePlayer, type PifeState } from '../engine/pifeEngine';
+import { arrangeHand, autoWin, canTryCut, currentPlayer, meldContext, pifeViewFor, topDiscard, type PifePlayer, type PifeState } from '../engine/pifeEngine';
 import type { Card } from '../engine/types';
 import { humansOf, isPassAndPlay, useGame, viewerOf } from '../store/gameStore';
 
@@ -71,13 +71,14 @@ export function PifeTableScreen({ onLeave }: { onLeave(): void }) {
   if (me?.out) status = me.eliminated ? 'Você foi eliminado. Acompanhe a mesa.' : 'Falsa batida: você está fora desta rodada.';
   else if (!myTurn) status = `Vez de ${turn.name}`;
   else if (s.phase === 'draw') status = top ? 'Sua vez: compre do monte ou pegue o lixo' : 'Sua vez: compre do monte';
+  else if (autoWin(s, turn.id)) status = 'Fechou o jogo!';
   else status = selected ? `${cardLabel(selected)} escolhida` : 'Escolha a carta que vai sair';
 
   const drawnId = s.drawn?.cardId;
   const marks = (c: Card) => [inMeld.has(c.id) ? 'in-meld' : '', isWild(c, ctx) ? 'wild' : '', c.id === drawnId ? 'fresh' : ''].join(' ');
 
   return (
-    <main className="table pife">
+    <main className={`table pife${me ? '' : ' no-hand'}`}>
       <TableHeader
         title="Pife Mineiro" game="pife" onLeave={onLeave}
         note={`Rodada ${s.round}${s.rules.mode === 'avulsa' ? '' : ` · ${s.rules.mode === 'vidas' ? 'último de pé vence' : `até ${s.rules.target} pontos`}`}`}
@@ -135,7 +136,7 @@ export function PifeTableScreen({ onLeave }: { onLeave(): void }) {
               </>
             ) : (
               <>
-                <button className="btn danger" onClick={() => setConfirm('bater')}>Bater</button>
+                {!s.rules.autoKnock && <button className="btn danger" onClick={() => setConfirm('bater')}>Bater</button>}
                 <button className="btn primary" disabled={!selected} onClick={() => selected && discardCard(selected.id)}>Descartar</button>
               </>
             )) : s.rules.cutOnDiscard && (
@@ -172,7 +173,7 @@ export function PifeTableScreen({ onLeave }: { onLeave(): void }) {
           <button className="btn primary" onClick={closeKnock}>Seguir o jogo</button>
         </Sheet>
       )}
-      {s.phase === 'roundEnd' && s.result && <RoundEnd s={s} viewer={viewer} onLeave={onLeave} />}
+      {s.phase === 'roundEnd' && s.result && <RoundEnd s={s} viewer={passPlay ? null : viewer} onLeave={onLeave} />}
     </main>
   );
 }
@@ -193,7 +194,7 @@ function RoundEnd({ s, viewer, onLeave }: { s: PifeState; viewer: string | null;
   const w = s.players.find((p) => p.id === r.winnerId);
   const you = w?.id === viewer;
   const who = you ? 'Você' : w?.name;
-  const title = !w ? 'Rodada morta' : s.matchWinner && s.rules.mode !== 'avulsa' ? `${who} venceu a partida` : r.kind === 'corte' ? `${who} cortou e bateu` : r.kind === 'sobrou' ? `${who} levou a rodada` : `${who} bateu`;
+  const title = !w ? 'Rodada morta' : s.matchWinner && s.rules.mode !== 'avulsa' ? `${who} ganhou a partida!` : r.kind === 'corte' ? `${who} cortou e ganhou!` : r.kind === 'sobrou' ? `${who} levou a rodada` : `${who} ganhou!`;
   return (
     <Sheet title={title}>
       {!w && <p>O monte acabou vezes demais e ninguém bateu. Ninguém perde nada.</p>}

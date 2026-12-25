@@ -1,7 +1,7 @@
 import { chooseDraw, choosePass, choosePlay, reactionDelay, signalDelay, wantsCut } from '../engine/ai';
 import type { GameState, PlayerAction } from '../engine/actions';
 import { allSelected, closeReaction, pendingReactions, quadraHolders, resolvePasses, selectPass, type BurroState } from '../engine/burroEngine';
-import { canTryCut, currentPlayer, type PifeState } from '../engine/pifeEngine';
+import { autoWin, canTryCut, currentPlayer, type PifeState } from '../engine/pifeEngine';
 import { secureRng } from '../engine/rng';
 
 export interface Table {
@@ -35,7 +35,12 @@ function pifeJobs(s: PifeState, table: Table): Job[] {
       run: () => wantsCut(now(), p.id) && table.act(p.id, { t: 'cut' }),
     });
   }
-  if (player.kind === 'human') return jobs;
+  if (player.kind === 'human') {
+    const win = autoWin(s, player.id);
+    // Um instante para a pessoa ver a carta que fechou o jogo.
+    if (win) jobs.push({ key: `vitoria:${s.seq}`, delay: () => 800, run: () => table.act(player.id, { t: 'knock', discardId: win.discardId }) });
+    return jobs;
+  }
   if (s.phase === 'draw') {
     // Dá tempo de alguém cortar antes de o bot comprar.
     const someoneMayCut = s.players.some((p) => canTryCut(s, p.id));

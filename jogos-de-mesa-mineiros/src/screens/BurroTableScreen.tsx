@@ -116,7 +116,7 @@ export function BurroTableScreen({ onLeave }: { onLeave(): void }) {
   else status = picked ? `Toque de novo ou em Passar para ${left?.name}` : 'Escolha a carta que vai embora';
 
   return (
-    <main className="table burro">
+    <main className={`table burro${me ? '' : ' no-hand'}`}>
       <TableHeader title="Burro" game="burro" onLeave={onLeave} note={`Rodada ${s.round} · valores ${[...s.ranks].sort((a, b) => a - b).map(rankLabel).join(' ')}`} />
       <div className="opponents">
         {others.map((p) => (
@@ -151,7 +151,7 @@ export function BurroTableScreen({ onLeave }: { onLeave(): void }) {
       )}
 
       {passPlay && s.phase === 'reaction' && <ReactionPads s={s} onReact={(id) => act({ t: 'react', ms: performance.now() - reactOpensAt }, id)} />}
-      {s.phase === 'roundEnd' && <RoundEnd s={s} viewer={viewer} onLeave={onLeave} />}
+      {s.phase === 'roundEnd' && <RoundEnd s={s} viewer={passPlay ? null : viewer} onLeave={onLeave} />}
     </main>
   );
 }

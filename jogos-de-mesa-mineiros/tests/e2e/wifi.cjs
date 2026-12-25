@@ -14,6 +14,8 @@ const phone = async (browser, name) => {
   // O servidor do APK sorteia a chave do dono; no teste ela é conhecida.
   if (key) await page.addInitScript((k) => { const W = WebSocket; window.WebSocket = class extends W { constructor(u) { super(String(u).replace(/key=\w+/, `key=${k}`)); } }; }, key);
   await page.goto(url);
+  await page.fill('#login-nome', name);
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   return page;
 };
 const labels = (p) => p.locator('.hand-card .face').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
@@ -28,6 +30,9 @@ async function enter(p) {
 async function openTable(host, guests, game) {
   await host.getByRole('button', { name: game }).click();
   await host.getByRole('radio', { name: 'Wi-Fi' }).click();
+  // As falsas batidas do teste precisam do botão Bater.
+  const auto = host.getByRole('switch', { name: /Vitória automática/ });
+  if (await auto.count()) await auto.uncheck();
   await host.getByRole('button', { name: /Abrir mesa/ }).click();
   await host.getByText('Número da mesa').waitFor();
   for (const g of guests) { await g.goto(url); await enter(g); await g.getByText(/Você está na mesa/).waitFor(); }
@@ -99,6 +104,13 @@ const turnOf = async (all) => {
   console.log('falsa batida e revanche com cartas novas');
   await host.getByLabel('Sair da mesa').click();
   await host.locator('.sheet .danger').click();
+
+  for (const p of guests) {
+    await p.getByText(/^Histórico/).click();
+    assert.ok(await p.getByText(/ganhou no Pife/).count(), 'partida fora do histórico');
+    assert.ok(await p.getByRole('cell', { name: 'Ana', exact: true }).count(), 'dono fora da classificação');
+  }
+  console.log('login e histórico: a partida ficou registrada em cada celular');
 
   // --- Burro
   await openTable(host, guests, /^Burro/);

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Toast } from './components/ui';
 import { tableHere } from './net/lan';
 import { BurroTableScreen } from './screens/BurroTableScreen';
+import { HistoryScreen } from './screens/HistoryScreen';
+import { LoginScreen } from './screens/LoginScreen';
 import { HubScreen } from './screens/HubScreen';
 import { JoinScreen } from './screens/JoinScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
@@ -18,8 +20,9 @@ export function App() {
   useEffect(() => {
     void tableHere().then((host) => {
       const s = useGame.getState();
-      if (host && s.screen === 'hub') {
-        useGame.setState({ lastTable: host });
+      if (!host) return;
+      useGame.setState({ lastTable: host, invited: true });
+      if (s.screen === 'hub') {
         s.go('join');
       }
     });
@@ -27,7 +30,7 @@ export function App() {
 
   // Botão voltar do Android: volta uma tela, e no meio do jogo pergunta antes.
   useEffect(() => {
-    if (screen === 'hub') return;
+    if (screen === 'hub' || screen === 'login') return;
     history.pushState({ screen }, '');
     const onBack = () => {
       if (screen === 'table' || screen === 'lobby') {
@@ -41,6 +44,8 @@ export function App() {
 
   return (
     <>
+      {screen === 'login' && <LoginScreen />}
+      {screen === 'history' && <HistoryScreen />}
       {screen === 'hub' && <HubScreen />}
       {screen === 'setup' && <SetupScreen />}
       {screen === 'join' && <JoinScreen />}

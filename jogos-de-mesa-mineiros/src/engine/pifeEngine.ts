@@ -16,6 +16,8 @@ export interface PifeRules extends MeldRules {
   decks: number;
   /** Fora da vez, pegar a carta recém-descartada para bater. */
   cutOnDiscard: boolean;
+  /** Fechou a mão, ganhou: a mesa bate sozinha, sem botão. */
+  autoKnock: boolean;
   mode: PifeMode;
   /** Vidas iniciais ou pontos para vencer, conforme o modo. */
   target: number;
@@ -339,6 +341,13 @@ export function findKnock(hand: Card[], ctx: MeldContext, mustUse?: string): { d
     if (melds) return { discardId: card.id, melds };
   }
   return null;
+}
+
+/** Com a batida automática, a vitória que o jogador da vez já tem na mão. */
+export function autoWin(s: PifeState, playerId: string): { discardId: string | null } | null {
+  const player = currentPlayer(s);
+  if (!s.rules.autoKnock || s.phase !== 'discard' || player.id !== playerId) return null;
+  return findKnock(player.hand, meldContext(s));
 }
 
 export function canTryCut(s: PifeState, playerId: string): boolean {

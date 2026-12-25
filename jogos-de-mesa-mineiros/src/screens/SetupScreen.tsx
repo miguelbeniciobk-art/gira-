@@ -19,6 +19,7 @@ const nums = (...n: number[]) => n.map((value) => ({ value, label: String(value)
 type Patch = (p: Partial<Setup>) => void;
 
 function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
+  const profiles = useGame((s) => s.profiles);
   const names = setup.mode === 'wifi' ? 1 : setup.players;
   return (
     <section>
@@ -32,7 +33,7 @@ function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
         {Array.from({ length: names }, (_, i) => (
           <li key={i}>
             <input
-              id={`nome-${i}`} aria-label={`Nome do jogador ${i + 1}`} maxLength={14} value={setup.mode === 'bots' ? setup.names[i] : publicName(setup.names[i], '')}
+              id={`nome-${i}`} list="nomes"  aria-label={`Nome do jogador ${i + 1}`} maxLength={14} value={setup.mode === 'bots' ? setup.names[i] : publicName(setup.names[i], '')}
               placeholder={setup.mode === 'wifi' ? 'Seu nome' : `Jogador ${i + 1}`}
               onChange={(e) => patch({ names: setup.names.map((n, j) => (j === i ? e.target.value : n)) })}
             />
@@ -46,6 +47,7 @@ function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
           </li>
         ))}
       </ul>
+      <datalist id="nomes">{profiles.map((n) => <option key={n} value={n} />)}</datalist>
       {setup.mode === 'wifi' && <p className="hint">Os outros entram pelos celulares deles, no mesmo Wi-Fi. Lugar que sobrar vira bot.</p>}
     </section>
   );
@@ -99,6 +101,7 @@ function PifeRulesForm({ setup, patch }: { setup: Setup; patch: Patch }) {
       {r.mode !== 'avulsa' && <div className="field"><span>{r.mode === 'vidas' ? 'Vidas de cada um' : 'Pontos para vencer'}</span><Segmented label="Meta" value={r.target} options={nums(3, 5, 7)} onChange={(target) => set({ target })} /></div>}
       <Toggle label="Trinca com naipes diferentes" hint="Desligado, vale naipe repetido de outro baralho" checked={r.distinctSuits} onChange={(distinctSuits) => set({ distinctSuits })} />
       <Toggle label="Ás também depois do K" hint="Q-K-A fecha sequência" checked={r.aceHigh} onChange={(aceHigh) => set({ aceHigh })} />
+      <Toggle label="Vitória automática" hint="Fechou o jogo, a mesa já mostra que ganhou" checked={r.autoKnock} onChange={(autoKnock) => set({ autoKnock })} />
       <Toggle label="Cortar no descarte" hint="Bater fora da vez com a carta do lixo" checked={r.cutOnDiscard} onChange={(cutOnDiscard) => set({ cutOnDiscard })} />
     </section>
   );

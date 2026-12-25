@@ -26,7 +26,7 @@ export const seats = (n: number, kind: Seat['kind'] = 'human'): Seat[] =>
   Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `Jogador ${i + 1}`, kind }));
 
 export const pifeRules = (r: Partial<PifeRules> = {}): PifeRules => ({
-  decks: 2, wildMode: 'sem', distinctSuits: true, aceHigh: true, cutOnDiscard: true, mode: 'avulsa', target: 3, ...r,
+  decks: 2, wildMode: 'sem', distinctSuits: true, aceHigh: true, cutOnDiscard: true, autoKnock: false, mode: 'avulsa', target: 3, ...r,
 });
 
 export const burroRules = (r: Partial<BurroRules> = {}): BurroRules => ({

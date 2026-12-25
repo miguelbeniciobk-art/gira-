@@ -22,8 +22,11 @@ export function applyAction(s: GameState, playerId: string, a: PlayerAction, rng
     switch (a.t) {
       case 'draw':
         return pife.draw(s, playerId, a.from === 'discard' ? 'discard' : 'stock', rng);
-      case 'discard':
-        return pife.discard(s, playerId, a.cardId);
+      case 'discard': {
+        // Descartou antes de a mesa mostrar a vitória: quem já fechou não perde a batida.
+        const win = pife.autoWin(s, playerId);
+        return win ? pife.knock(s, playerId, win.discardId) : pife.discard(s, playerId, a.cardId);
+      }
       case 'knock':
         return pife.knock(s, playerId, a.discardId);
       case 'cut':

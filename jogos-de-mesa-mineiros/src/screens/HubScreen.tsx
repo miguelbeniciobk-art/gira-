@@ -1,16 +1,21 @@
 import { CardBack, CardFace } from '../components/PlayingCard';
-import { Icon, MuteButton } from '../components/ui';
+import { Icon, IconButton, MuteButton } from '../components/ui';
 import type { Card } from '../engine/types';
+import { rotateScreen } from '../lib/orientation';
 import { useGame } from '../store/gameStore';
 
 const c = (rank: Card['rank'], suit: Card['suit']): Card => ({ id: `${rank}${suit}`, deck: 0, rank, suit });
 
 export function HubScreen() {
-  const { pickGame, go, session, resetSession, saved, resume } = useGame();
+  const { pickGame, go, session, resetSession, saved, resume, profile, history } = useGame();
   const scores = Object.entries(session);
   return (
     <main className="hub">
-      <header><MuteButton /></header>
+      <header>
+        <button className="who" onClick={() => go('login')} aria-label={`Você entrou como ${profile}. Trocar de jogador`}><Icon name="user" /><b>{profile}</b><span>Trocar</span></button>
+        <IconButton icon="rotate" label="Virar a tela" onClick={() => void rotateScreen()} />
+        <MuteButton />
+      </header>
       <div className="poster" aria-hidden="true">
         <CardBack styleId="boteco" />
         <CardBack styleId="157-azul" />
@@ -24,6 +29,7 @@ export function HubScreen() {
         <button className="game" onClick={() => pickGame('pife')}><b>Pife Mineiro</b><span>Trincas e sequências, 9 cartas</span></button>
         <button className="game" onClick={() => pickGame('burro')}><b>Burro</b><span>Junte a quadra e não seja o último</span></button>
         <button className="btn quiet" onClick={() => go('join')}><Icon name="wifi" /> Entrar numa mesa por Wi-Fi</button>
+        <button className="btn quiet" onClick={() => go('history')}>Histórico{history.length ? ` · ${history.length} ${history.length === 1 ? 'partida' : 'partidas'}` : ''}</button>
       </nav>
       {scores.length > 0 && (
         <section className="session">

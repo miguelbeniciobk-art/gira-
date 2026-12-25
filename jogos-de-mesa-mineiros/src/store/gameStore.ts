@@ -6,13 +6,14 @@ import { createPife, currentPlayer } from '../engine/pifeEngine';
 import { secureRng } from '../engine/rng';
 import { RuleError, type Seat } from '../engine/types';
 import { feedback, type Cue } from '../lib/feedback';
+import { addMatch, matchRecord, type MatchRecord } from './history';
 import { closeTable, openTable, resolveTable, type TableAddress } from '../net/lan';
 import { openLink, type Link } from '../net/link';
 import type { GuestMessage, HostMessage, LobbySeat, RelayToHost } from '../net/protocol';
 import { createRunner } from './runner';
 import { activeStyles, buildSeats, DEFAULT_SETUP, publicName, uniqueName, type GameId, type Setup } from './setup';
 
-export type Screen = 'hub' | 'setup' | 'lobby' | 'join' | 'table';
+export type Screen = 'login' | 'history' | 'hub' | 'setup' | 'lobby' | 'join' | 'table';
 export type Role = 'local' | 'host' | 'guest';
 
 export interface SessionScore {
@@ -26,8 +27,14 @@ interface Store {
   muted: boolean;
   /** Placar da sessão, por nome: partidas de Pife vencidas e vezes que foi o Burro. */
   session: Record<string, SessionScore>;
-  guestName: string;
+  /** Quem está usando este aparelho e quem já usou. */
+  profile: string | null;
+  profiles: string[];
+  /** Partidas terminadas que passaram por este aparelho, da mais nova para a mais velha. */
+  history: MatchRecord[];
   lastTable: string;
+  /** Chegou pelo QR code: depois do nome, vai direto para a mesa. */
+  invited: boolean;
 
   role: Role;
   /** Mesa completa (local ou dono) ou só a minha visão (convidado). */
@@ -49,6 +56,9 @@ interface Store {
   patchSetup(patch: Partial<Setup>): void;
   toggleMute(): void;
   resetSession(): void;
+  login(name: string): void;
+  forgetProfile(name: string): void;
+  clearHistory(): void;
   notify(text: string): void;
   pickGame(game: GameId): void;
   startLocal(): void;
@@ -153,6 +163,7 @@ export const useGame = create<Store>()(
         if (!id) return;
         const name = s.players.find((p) => p.id === id)!.name;
         const old = get().session[name] ?? { pife: 0, burro: 0 };
+        set({ history: addMatch(get().history, matchRecord(s, get().lobby, Date.now())) });
         set({ session: { ...get().session, [name]: { ...old, [s.game]: old[s.game] + 1 } } });
       }
 
@@ -307,12 +318,15 @@ export const useGame = create<Store>()(
       }
 
       return {
-        screen: 'hub',
+        screen: 'login',
         setup: DEFAULT_SETUP,
         muted: false,
         session: {},
-        guestName: '',
+        profile: null,
+        profiles: [],
+        history: [],
         lastTable: '',
+        invited: false,
         role: 'local',
         state: null,
         styles: [],
@@ -329,6 +343,21 @@ export const useGame = create<Store>()(
         patchSetup: (patch) => set({ setup: { ...get().setup, ...patch } }),
         toggleMute: () => set({ muted: !get().muted }),
         resetSession: () => set({ session: {} }),
+        login(name) {
+          const clean = name.trim().slice(0, 14);
+          if (!clean) return;
+          const { profiles, setup } = get();
+          // "corel" e "Corel" são a mesma pessoa.
+          const known = profiles.find((p) => p.toLowerCase() === clean.toLowerCase()) ?? clean;
+          set({
+            profile: known,
+            profiles: [known, ...profiles.filter((p) => p !== known)],
+            setup: { ...setup, names: [known, ...setup.names.slice(1)] },
+            screen: get().invited ? 'join' : 'hub',
+          });
+        },
+        forgetProfile: (name) => set({ profiles: get().profiles.filter((p) => p !== name), profile: get().profile === name ? null : get().profile }),
+        clearHistory: () => set({ history: [], session: {} }),
         notify: (text) => set({ toast: { text, id: Date.now() + Math.random() } }),
         pickGame: (game) => set({ setup: { ...get().setup, game, decks: game === 'pife' ? 2 : 1 }, screen: 'setup' }),
 
@@ -423,7 +452,7 @@ export const useGame = create<Store>()(
         async joinTable(where, name) {
           const target = await resolveTable(where);
           hangUp();
-          set({ role: 'guest', guestName: name, lastTable: where, link: 'conectando', state: null, lobby: [] });
+          set({ role: 'guest', lastTable: where, link: 'conectando', state: null, lobby: [] });
           const token = deviceToken();
           let entered = false;
           link = openLink(`ws://${target}/ws?role=guest`, {
@@ -448,7 +477,15 @@ export const useGame = create<Store>()(
     {
       name: 'jogos-de-mesa-mineiros',
       version: 1,
-      partialize: ({ setup, muted, session, guestName, lastTable, saved }) => ({ setup, muted, session, guestName, lastTable, saved }),
+      partialize: ({ setup, muted, session, profile, profiles, history, lastTable, saved }) => ({
+        setup, muted, session, profile, profiles, history, lastTable, saved,
+      }),
+      // Opções novas ganham o valor padrão em quem já tinha o jogo.
+      merge: (stored, current) => {
+        const old = (stored ?? {}) as Partial<Store>;
+        const setup = { ...DEFAULT_SETUP, ...old.setup, pife: { ...DEFAULT_SETUP.pife, ...old.setup?.pife }, burro: { ...DEFAULT_SETUP.burro, ...old.setup?.burro } };
+        return { ...current, ...old, setup, screen: old.profile ? 'hub' : 'login' };
+      },
     },
   ),
 );

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { rotateScreen } from '../lib/orientation';
 import type { Card } from '../engine/types';
 import { useGame } from '../store/gameStore';
 import type { GameId } from '../store/setup';
@@ -14,6 +15,7 @@ export function TableHeader({ title, note, game, onLeave }: { title: string; not
       <IconButton icon="back" label="Sair da mesa" onClick={onLeave} />
       <div><h1>{title}</h1><p>{link === 'caiu' ? 'Sem conexão. Tentando voltar…' : note}</p></div>
       <IconButton icon="book" label="Regras da mesa" onClick={() => setRules(true)} />
+      <IconButton icon="rotate" label="Virar a tela" onClick={() => void rotateScreen().then((ok) => ok || useGame.getState().notify('Vire o celular de lado para jogar na horizontal.'))} />
       <MuteButton />
       {rules && <RulesSheet game={game} onClose={() => setRules(false)} />}
     </header>
