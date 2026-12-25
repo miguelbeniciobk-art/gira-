@@ -18,19 +18,26 @@ function table(kinds: Seat['kind'][], rules: Partial<BurroRules> = {}): BurroSta
 const H4: Seat['kind'][] = ['human', 'human', 'human', 'human'];
 
 describe('dimensionamento das quadras', () => {
-  it.each([2, 3, 4])('%i jogadores: N valores × 4 cartas', (n) => {
+  it.each([3, 4])('%i jogadores: N valores × 4 cartas', (n) => {
     const plan = planBurro(n, burroRules());
     expect(plan).toMatchObject({ ok: true, dealt: n * 4, total: n * 4, rotating: 0 });
     const s = createBurro(seats(n), burroRules());
     expect(s.players.every((p) => p.hand.length === 4 && !hasQuadra(p.hand))).toBe(true);
     for (const r of s.ranks) expect(s.players.flatMap((p) => p.hand).filter((c) => c.rank === r)).toHaveLength(4);
   });
+  it.each([[2, false], [3, true], [4, true]])('%i jogadores, calmo=%s: um valor a mais gira no monte', (n, calm) => {
+    expect(planBurro(n, burroRules({ calm }))).toMatchObject({ dealt: n * 4, total: n * 4 + 4, rotating: 4, ranksNeeded: n + 1 });
+    expect(createBurro(seats(n), burroRules({ calm })).stock).toHaveLength(4);
+  });
   it('automático usa A, K, Q, J', () => expect(createBurro(seats(4), burroRules()).ranks).toEqual([1, 13, 12, 11]));
-  it('vários baralhos dividem as quadras, cada uma com os quatro naipes', () => {
-    const deck = buildBurroDeck([1, 13, 12, 11], 3, false);
-    expect(deck).toHaveLength(16);
-    expect(new Set(deck.map((c) => c.deck)).size).toBe(3);
-    expect(new Set(deck.filter((c) => c.rank === 1).map((c) => c.suit)).size).toBe(4);
+  it('vários baralhos: quadra com quatro naipes, e o verso não entrega o valor', () => {
+    const decksOfAce = new Set<string>();
+    for (let i = 0; i < 60; i++) {
+      const deck = buildBurroDeck([1, 13, 12, 11], 4, false);
+      expect(new Set(deck.map((c) => `${c.rank}${c.suit}`)).size).toBe(16);
+      decksOfAce.add(deck.filter((c) => c.rank === 1).map((c) => c.deck).join());
+    }
+    expect(decksOfAce.size).toBeGreaterThan(30);
   });
   it.each([1, 4])('estendido com %i baralho(s) deixa o resto girando', (decks) => {
     const plan = planBurro(4, burroRules({ decks, deckMode: 'estendido' }));
@@ -92,6 +99,10 @@ describe('sinal e reação', () => {
   });
 });
 
+it('quem queima a largada perde de quem só não reagiu', () => {
+  for (const id of ['p1', 'p2', 'p3']) expect(lastToReact(react(signal(table(H4), 'p0'), id, -50))).toEqual({ loserId: id, tieBreak: null });
+});
+
 describe('desempate de reação', () => {
   it('dentro da tolerância, perde quem está mais longe do sinal', () => {
     const s = react(react(react(signal(table(H4), 'p0'), 'p1', 700), 'p2', 660), 'p3', 300);
@@ -117,6 +128,19 @@ describe('modo calmo', () => {
     sent.forEach((c, i) => (s = selectPass(s, `p${i}`, cards(c)[0].id)));
     return resolvePasses(s);
   };
+  it.each([2, 3, 4])('com %i jogadores a partida sempre acaba', (n) => {
+    const rng = seededRng(n);
+    let s = createBurro(seats(n, 'esperto'), burroRules({ calm: true }), rng);
+    let rounds = 0;
+    let empty = 0;
+    while (!s.matchLoser && rounds < 300) {
+      if (s.phase === 'roundEnd') { rounds++; if (!s.result!.loserId) empty++; s = nextBurroRound(s, rng); continue; }
+      for (const p of s.players) s = selectPass(s, p.id, choosePass(p.hand, p.kind, rng));
+      s = resolvePasses(s);
+    }
+    expect(s.matchLoser).not.toBeNull();
+    expect(empty).toBeLessThanOrEqual(rounds / 3);
+  });
   it('a quadra encerra sozinha e perde quem estava mais longe dela', () => {
     // p1 termina com um par; p2 e p3, com três iguais.
     const s = roda(['AS AH AC KS', 'QS QH JS KH', 'QC KC KD QD', 'JH JC JD AD'], ['KS', 'KH', 'QC', 'AD']);

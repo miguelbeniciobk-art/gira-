@@ -88,7 +88,8 @@ const turnOf = async (all) => {
     await p.getByRole('button', { name: 'Comprar', exact: true }).click();
     await p.locator('.actions .danger').filter({ hasText: 'Bater' }).click();
     await p.locator('.sheet .danger').click();
-    await p.waitForTimeout(200);
+    await p.locator('.sheet .false-hand').waitFor();
+    if (i < 2) for (const q of all) await q.getByRole('button', { name: 'Seguir o jogo' }).click();
   }
   for (const p of all) await p.getByText('Só sobrou um jogador').waitFor();
   assert.equal(await guests[0].getByRole('button', { name: 'Revanche' }).count(), 0);
@@ -129,7 +130,9 @@ const turnOf = async (all) => {
   if (shots) await guests[0].screenshot({ path: `${shots}/wifi-burro.png` });
 
   // O dono sai: a mesa fecha para todos.
-  await host.locator('.sheet').waitFor();
+  await host.locator('.sheet').getByText('Sair da mesa').click();
+  await host.getByRole('button', { name: 'Sair', exact: true }).click();
+  for (const g of guests) await g.locator('.hub').waitFor();
   assert.deepEqual(all.flatMap((p) => p.erros), []);
   await browser.close();
   console.log('ok');

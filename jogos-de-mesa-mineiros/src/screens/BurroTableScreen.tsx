@@ -81,7 +81,10 @@ export function BurroTableScreen({ onLeave }: { onLeave(): void }) {
   const passPlay = isPassAndPlay(store);
   const sent = me ? s.selections[me.id] : undefined;
   const reacted = !!me && (s.reactions[me.id] !== undefined || s.burned.includes(me.id));
-  const nextHuman = humansOf(s).find((p) => !s.selections[p.id]) ?? null;
+  // Quem pega o celular primeiro muda a cada roda, para ninguém ter sempre a chance de ver a quadra antes.
+  const humans = humansOf(s);
+  const first = (s.round + s.passes) % Math.max(1, humans.length);
+  const nextHuman = [...humans.slice(first), ...humans.slice(0, first)].find((p) => !s.selections[p.id]) ?? null;
 
   useEffect(() => setPicked(null), [s.passes, s.round, viewer]);
 
@@ -148,12 +151,12 @@ export function BurroTableScreen({ onLeave }: { onLeave(): void }) {
       )}
 
       {passPlay && s.phase === 'reaction' && <ReactionPads s={s} onReact={(id) => act({ t: 'react', ms: performance.now() - reactOpensAt }, id)} />}
-      {s.phase === 'roundEnd' && <RoundEnd s={s} viewer={viewer} />}
+      {s.phase === 'roundEnd' && <RoundEnd s={s} viewer={viewer} onLeave={onLeave} />}
     </main>
   );
 }
 
-function RoundEnd({ s, viewer }: { s: BurroState; viewer: string | null }) {
+function RoundEnd({ s, viewer, onLeave }: { s: BurroState; viewer: string | null; onLeave(): void }) {
   const styles = useGame((x) => x.styles);
   const r = s.result!;
   const get = (id: string | null) => s.players.find((p) => p.id === id);
@@ -165,18 +168,18 @@ function RoundEnd({ s, viewer }: { s: BurroState; viewer: string | null }) {
   const why = r.reason === 'sinal-falso' ? 'Deu o sinal sem ter quadra.'
     : r.reason === 'calmo' ? 'Era quem estava mais longe de fechar.'
     : r.tieBreak === 'tolerancia' ? 'Empate na reação: entre pessoa e bot, perde o bot.'
-    : r.tieBreak === 'assento' ? 'Empate na reação: perdeu quem estava mais longe do sinal.' : 'Foi o último a reagir.';
+    : r.tieBreak === 'assento' ? 'Empate na reação: perdeu quem estava mais longe do sinal.' : loser && s.burned.includes(loser.id) ? 'Queimou a largada.' : s.players.length === 2 ? `${get(s.signalBy)?.name} fechou a quadra e deu o sinal primeiro.` : 'Foi o último a reagir.';
   return (
     <Sheet title={title}>
       {loser && <p>{why}</p>}
-      {r.quadraIds.map((id) => <div key={id} className="quadra"><span>Quadra de {id === viewer ? 'você' : get(id)?.name}</span><div className="meld">{[...get(id)!.hand].sort(byRank).map((c) => <CardFace key={c.id} card={c} styleId={styles[c.deck]} />)}</div></div>)}
+      {r.quadraIds.map((id) => <div key={id} className="quadra"><span>{id === viewer ? 'Sua quadra' : `Quadra de ${get(id)?.name}`}</span><div className="meld">{[...get(id)!.hand].sort(byRank).map((c) => <CardFace key={c.id} card={c} styleId={styles[c.deck]} />)}</div></div>)}
       <ul className="scores">
         {(r.order.length ? r.order.map((o) => get(o.playerId)!) : s.players).map((p) => {
           const ms = r.order.find((o) => o.playerId === p.id)?.ms;
           return <li key={p.id} data-loser={p.id === r.loserId}><span>{p.name}</span>{r.order.length > 0 && <em>{ms === 0 ? 'deu o sinal' : ms == null ? 'não deu tempo' : `${(ms / 1000).toFixed(2)} s`}</em>}<Letters s={s} p={p} /></li>;
         })}
       </ul>
-      <NextButton over={!!s.matchLoser} />
+      <NextButton over={!!s.matchLoser} onLeave={onLeave} />
     </Sheet>
   );
 }

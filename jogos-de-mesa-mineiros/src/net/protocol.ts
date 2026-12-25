@@ -20,7 +20,8 @@ export type HostMessage =
   | { t: 'lobby'; you: string; seats: LobbySeat[]; game: 'pife' | 'burro' }
   | { t: 'view'; you: string; seats: LobbySeat[]; state: GameState; styles: string[] }
   | { t: 'toast'; message: string }
-  | { t: 'full' };
+  | { t: 'full' }
+  | { t: 'bye' };
 
 export type RelayToHost =
   | { from: string; event: 'join' | 'leave' }

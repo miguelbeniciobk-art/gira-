@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { choosePlay, chooseDraw, wantsCut } from '../src/engine/ai';
 import { applyAction } from '../src/engine/actions';
 import {
-  checkPifeSetup, createPife, cut, discard, draw, knock, nextPifeRound, pifeViewFor, reorderHand, reshuffleDiscard,
+  canTryCut, checkPifeSetup, createPife, cut, discard, draw, knock, nextPifeRound, pifeViewFor, reorderHand, reshuffleDiscard,
   type PifeRules, type PifeState,
 } from '../src/engine/pifeEngine';
 import { seededRng } from '../src/engine/rng';
@@ -104,6 +104,24 @@ describe('falsa batida', () => {
     const s = knock(draw(table([WIN, JUNK, JUNK]), 'p0', 'stock'), 'p0', card('4H').id);
     expect(s.players[0].out).toBe(true);
     expect(s.matchWinner).toBeNull();
+  });
+  it('custa uma vida só, mesmo quando a rodada acaba', () => {
+    const duo = knock(draw(table([JUNK, JUNK], {}, { mode: 'vidas' }), 'p0', 'stock'), 'p0', null);
+    expect(duo.players.map((p) => p.score)).toEqual([2, 3]);
+    let trio = knock(draw(table([JUNK, WIN, JUNK], {}, { mode: 'vidas' }), 'p0', 'stock'), 'p0', null);
+    trio = draw(trio, 'p1', 'stock');
+    trio = knock(trio, 'p1', trio.drawn!.cardId);
+    expect(trio.players.map((p) => p.score)).toEqual([2, 3, 2]);
+  });
+  it('sem lixo, a mão vai para o fundo do monte', () => {
+    const s = knock(draw(table([JUNK, JUNK, JUNK]), 'p0', 'stock'), 'p0', null);
+    expect(s.discard).toEqual([]);
+    expect(s.stock).toHaveLength(13);
+  });
+  it('carta velha que volta ao topo não serve para cortar', () => {
+    const s = table([JUNK, JUNK, JUNK, JUNK], { discard: cards('KH KD'), lastDiscarder: 'p3' });
+    const after = knock(draw(s, 'p0', 'discard'), 'p0', null);
+    expect(after.players.some((p) => canTryCut(after, p.id))).toBe(false);
   });
   it('se sobra um só, ele leva', () => {
     const s = knock(draw(table([JUNK, JUNK]), 'p0', 'stock'), 'p0', null);

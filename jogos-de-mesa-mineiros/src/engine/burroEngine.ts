@@ -1,5 +1,5 @@
 import { buildDecks, hiddenCard, RANKS, shuffle } from './deck';
-import { secureRng, type Rng } from './rng';
+import { randomInt, secureRng, type Rng } from './rng';
 import { RuleError, type Card, type Rank, type Seat } from './types';
 
 export const QUADRA = 4;
@@ -71,43 +71,57 @@ export interface BurroState {
   matchLoser: string | null;
 }
 
-export function planBurro(players: number, rules: Pick<BurroRules, 'decks' | 'deckMode' | 'ranks'>): BurroPlan {
+type RankRules = Pick<BurroRules, 'deckMode' | 'ranks' | 'calm'>;
+
+/**
+ * Um valor por jogador. A dois, e no modo calmo, entra um valor a mais girando no
+ * monte: sem ele, quando um fecha a quadra os outros fecham junto e ninguém perde.
+ */
+const minRanks = (players: number, calm: boolean) => players + (players === 2 || calm ? 1 : 0);
+
+export function planBurro(players: number, rules: RankRules & Pick<BurroRules, 'decks'>): BurroPlan {
   const dealt = players * QUADRA;
+  const needed = minRanks(players, rules.calm);
   const rankCount =
-    rules.deckMode === 'escolha' ? new Set(rules.ranks).size : rules.deckMode === 'estendido' ? players + EXTRA_RANKS : players;
+    rules.deckMode === 'escolha' ? new Set(rules.ranks).size : rules.deckMode === 'estendido' ? players + EXTRA_RANKS : needed;
   const total = rankCount * QUADRA * (rules.deckMode === 'estendido' ? rules.decks : 1);
-  const ok = rankCount >= players;
+  const ok = rankCount >= needed;
   const rotating = Math.max(0, total - dealt);
-  const missing = players - rankCount;
+  const missing = needed - rankCount;
   return {
     ok,
     dealt,
     total,
     rotating,
-    ranksNeeded: players,
+    ranksNeeded: needed,
     message: ok
       ? `${players} jogadores × 4 = ${dealt} cartas${rotating ? `, mais ${rotating} girando no monte` : ''}.`
-      : `Escolha mais ${missing} ${missing === 1 ? 'valor' : 'valores'}: é um para cada jogador.`,
+      : `Escolha mais ${missing} ${missing === 1 ? 'valor' : 'valores'}: esta mesa precisa de ${needed}.`,
   };
 }
 
-export function chooseRanks(players: number, rules: Pick<BurroRules, 'deckMode' | 'ranks'>, rng: Rng = secureRng): Rank[] {
+export function chooseRanks(players: number, rules: RankRules, rng: Rng = secureRng): Rank[] {
   switch (rules.deckMode) {
     case 'escolha':
       return [...new Set(rules.ranks)];
     case 'sorteio':
-      return shuffle(RANKS, rng).slice(0, players);
+      return shuffle(RANKS, rng).slice(0, minRanks(players, rules.calm));
     case 'estendido':
       return HIGH_RANKS.slice(0, players + EXTRA_RANKS);
     case 'auto':
-      return HIGH_RANKS.slice(0, players);
+      return HIGH_RANKS.slice(0, minRanks(players, rules.calm));
   }
 }
 
-/** Uma quadra completa por valor, revezando os baralhos; no estendido entram todas as cópias. */
-export function buildBurroDeck(ranks: readonly Rank[], decks: number, extended: boolean): Card[] {
+/**
+ * Uma quadra completa por valor; no estendido entram todas as cópias. Cada carta sai de um
+ * baralho sorteado: se um valor viesse inteiro do mesmo baralho, o verso entregaria a carta.
+ */
+export function buildBurroDeck(ranks: readonly Rank[], decks: number, extended: boolean, rng: Rng = secureRng): Card[] {
   const cards = buildDecks({ decks, ranks });
-  return extended ? cards : cards.filter((c) => c.deck === ranks.indexOf(c.rank) % decks);
+  if (extended) return cards;
+  const perDeck = cards.length / decks;
+  return Array.from({ length: perDeck }, (_, i) => cards[randomInt(decks, rng) * perDeck + i]);
 }
 
 const countByRank = (hand: Card[]) => {
@@ -122,9 +136,8 @@ export const quadraHolders = (s: BurroState) => s.players.filter((p) => hasQuadr
 function dealBurro(base: Omit<BurroState, 'stock' | 'ranks'>, rng: Rng): BurroState {
   const n = base.players.length;
   const ranks = chooseRanks(n, base.rules, rng);
-  const deck = buildBurroDeck(ranks, base.rules.decks, base.rules.deckMode === 'estendido');
   for (;;) {
-    const cards = shuffle(deck, rng);
+    const cards = shuffle(buildBurroDeck(ranks, base.rules.decks, base.rules.deckMode === 'estendido', rng), rng);
     const hands = base.players.map((_, i) => cards.slice(i * QUADRA, (i + 1) * QUADRA));
     // Quadra servida não tem graça: embaralha e dá de novo.
     if (hands.some((h) => biggestGroup(h) >= QUADRA)) continue;
@@ -279,7 +292,7 @@ export const pendingReactions = (s: BurroState) =>
 
 /**
  * Quem ficou por último. Critérios, em ordem:
- * 1. não reagir (ou queimar a largada) perde para qualquer reação;
+ * 1. queimar a largada perde de todos; não reagir perde de qualquer reação;
  * 2. o tempo mais lento; quem ficou dentro da tolerância empata com ele;
  * 3. no empate entre gente e bot, perde o bot;
  * 4. persistindo, perde quem está mais longe de quem deu o sinal.
@@ -289,7 +302,10 @@ export function lastToReact(s: BurroState): { loserId: string; tieBreak: BurroRe
     const ms = s.reactions[p.id];
     return ms === undefined || s.burned.includes(p.id) || ms > s.rules.windowMs ? Infinity : ms;
   };
-  const racers = s.players.filter((p) => p.id !== s.signalBy);
+  let racers = s.players.filter((p) => p.id !== s.signalBy);
+  const burned = racers.filter((p) => s.burned.includes(p.id));
+  if (burned.length === 1) return { loserId: burned[0].id, tieBreak: null };
+  if (burned.length) racers = burned;
   const slowest = Math.max(...racers.map(time));
   let tied = racers.filter((p) => (slowest === Infinity ? time(p) === Infinity : slowest - time(p) <= s.rules.toleranceMs));
   if (tied.length === 1) return { loserId: tied[0].id, tieBreak: null };

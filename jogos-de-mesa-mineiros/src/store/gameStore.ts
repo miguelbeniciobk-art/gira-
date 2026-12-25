@@ -42,6 +42,8 @@ interface Store {
   address: TableAddress | null;
   link: 'off' | 'conectando' | 'ok' | 'caiu';
   toast: { text: string; id: number } | null;
+  /** Partida neste aparelho, guardada para o caso de o app ser fechado no meio. */
+  saved: { state: GameState; styles: string[] } | null;
 
   go(screen: Screen): void;
   patchSetup(patch: Partial<Setup>): void;
@@ -54,12 +56,21 @@ interface Store {
   takePhone(playerId: string): void;
   next(): void;
   leave(): void;
+  resume(): void;
   hostTable(): Promise<void>;
   startHosted(): void;
   joinTable(where: string, name: string): Promise<void>;
 }
 
 const REACTION_GRACE_NET = 700;
+/** Atraso de rede aceito no tempo que o convidado declara. */
+const MAX_LAG_MS = 1000;
+/** Quanto tempo o lugar de quem caiu fica guardado antes de aceitar outra pessoa. */
+const SEAT_HOLD_MS = 60_000;
+/** Depois que a mesa volta de uma queda, o prazo para os convidados voltarem. */
+const REGROUP_MS = 6000;
+let regroup: ReturnType<typeof setTimeout> | undefined;
+const awaySince = new Map<string, number>();
 let link: Link | null = null;
 /** Conexão da rede → lugar na mesa, e aparelho → lugar, para reconhecer quem volta. */
 const seatByClient = new Map<string, string>();
@@ -152,9 +163,9 @@ export const useGame = create<Store>()(
         if (isPassAndPlay({ role: get().role, state: next }) && prev && next.phase !== 'roundEnd') {
           const turnMoved = next.game === 'pife' && prev.game === 'pife' && (next.turn !== prev.turn || next.round !== prev.round);
           const passed = next.game === 'burro' && prev.game === 'burro' && (next.passes !== prev.passes || next.phase !== prev.phase || (holder !== null && next.selections[holder] !== undefined));
-          if (turnMoved || passed) holder = null;
+          if (turnMoved || passed || prev.phase === 'roundEnd') holder = null;
         }
-        set({ state: next, holder });
+        set({ state: next, holder, ...(get().role === 'local' ? { saved: { state: next, styles: get().styles } } : {}) });
         onStateChange(prev, next);
         broadcast();
         runner.sync();
@@ -179,7 +190,7 @@ export const useGame = create<Store>()(
             ? createPife(seats, { ...setup.pife, decks: setup.decks })
             : createBurro(seats, { ...setup.burro, decks: setup.decks });
         runner.clear();
-        set({ role, state, styles: activeStyles(setup), holder: null, me: role === 'host' ? 'p0' : null, screen: 'table' });
+        set({ role, state, styles: activeStyles(setup), holder: null, me: role === 'host' ? 'p0' : null, screen: 'table', saved: role === 'local' ? { state, styles: activeStyles(setup) } : null });
         broadcast();
         runner.sync();
       }
@@ -190,6 +201,8 @@ export const useGame = create<Store>()(
       /** Quem cai é substituído por um bot; quando volta, reassume o lugar. */
       function setAway(seatId: string, away: boolean) {
         patchSeat(seatId, { away });
+        if (away) awaySince.set(seatId, Date.now());
+        else awaySince.delete(seatId);
         const { state } = get();
         if (!state) return;
         const kind = away ? ('casual' as const) : ('human' as const);
@@ -202,6 +215,16 @@ export const useGame = create<Store>()(
         if (!seat) return;
         seatByClient.delete(client);
         if ([...seatByClient.values()].includes(seat)) return; // já voltou por outra conexão
+        vacate(seat, forget);
+      }
+
+      /** A mesa caiu e voltou: quem não reapareceu perde a vez para um bot. */
+      function sweepMissing() {
+        const present = new Set(seatByClient.values());
+        for (const s of get().lobby) if (s.id !== 'p0' && s.kind === 'human' && !s.away && !present.has(s.id)) vacate(s.id, false);
+      }
+
+      function vacate(seat: string, forget: boolean) {
         const name = get().lobby.find((s) => s.id === seat)?.name;
         if (get().state) {
           setAway(seat, true);
@@ -210,15 +233,18 @@ export const useGame = create<Store>()(
           patchSeat(seat, { kind: 'aberto', name: 'Lugar livre', away: false });
           for (const [token, id] of seatByToken) if (id === seat) seatByToken.delete(token);
         }
-        if (forget) for (const [token, id] of seatByToken) if (id === seat) seatByToken.delete(token);
+        if (forget) {
+          for (const [token, id] of seatByToken) if (id === seat) seatByToken.delete(token);
+          awaySince.set(seat, 0); // saiu por vontade própria: o lugar já está livre
+        }
         broadcast();
       }
 
       function hello(client: string, token: string, name: string) {
-        const known = seatByToken.get(token);
+        const known = seatByClient.get(client) ?? seatByToken.get(token);
         const { lobby, state } = get();
         // Lugar reservado a quem volta; depois, lugar livre; no meio do jogo, o de quem saiu.
-        const seat = lobby.find((s) => s.id === known) ?? lobby.find((s) => s.kind === 'aberto' || (state && s.away));
+        const seat = lobby.find((s) => s.id === known) ?? lobby.find((s) => s.kind === 'aberto' || (state && s.away && Date.now() - (awaySince.get(s.id) ?? 0) > SEAT_HOLD_MS));
         if (!seat) return sendTo(client, { t: 'full' });
         for (const [t, id] of seatByToken) if (id === seat.id && t !== token) seatByToken.delete(t);
         for (const [c, id] of seatByClient) if (id === seat.id && c !== client) seatByClient.delete(c);
@@ -242,7 +268,9 @@ export const useGame = create<Store>()(
         if (data.t === 'bye') return dropClient(msg.from, true);
         const seat = seatByClient.get(msg.from);
         if (data.t === 'action' && seat && data.action && typeof data.action === 'object') {
-          attempt(seat, data.action, (message) => sendTo(msg.from, { t: 'toast', message }));
+          const action = data.action;
+          if (action.t === 'react') action.ms = Math.max(action.ms, performance.now() - get().reactOpensAt - MAX_LAG_MS);
+          attempt(seat, action, (message) => sendTo(msg.from, { t: 'toast', message }));
         }
       }
 
@@ -258,6 +286,9 @@ export const useGame = create<Store>()(
           case 'toast':
             cue('erro');
             return get().notify(msg.message);
+          case 'bye':
+            get().leave();
+            return get().notify('O dono encerrou a mesa.');
           case 'full':
             get().leave();
             set({ screen: 'join' });
@@ -266,6 +297,8 @@ export const useGame = create<Store>()(
       }
 
       function hangUp() {
+        clearTimeout(regroup);
+        awaySince.clear();
         link?.close();
         link = null;
         seatByClient.clear();
@@ -290,6 +323,7 @@ export const useGame = create<Store>()(
         address: null,
         link: 'off',
         toast: null,
+        saved: null,
 
         go: (screen) => set({ screen }),
         patchSetup: (patch) => set({ setup: { ...get().setup, ...patch } }),
@@ -329,12 +363,22 @@ export const useGame = create<Store>()(
           if (state && role !== 'guest') commit(nextRound(state));
         },
 
+        resume() {
+          const { saved } = get();
+          if (!saved) return;
+          runner.clear();
+          set({ role: 'local', state: saved.state, styles: saved.styles, me: null, holder: null, reactOpensAt: performance.now(), screen: 'table' });
+          runner.sync();
+        },
+
         leave() {
           const { role } = get();
           if (role === 'guest') link?.send({ t: 'bye' } satisfies GuestMessage);
+          if (role === 'host') sendTo('*', { t: 'bye' });
           hangUp();
-          if (role === 'host') void closeTable();
-          set({ role: 'local', state: null, me: null, holder: null, lobby: [], address: null, link: 'off', screen: 'hub' });
+          // Dá um instante para o aviso sair antes de desligar o servidor.
+          if (role === 'host') setTimeout(() => get().role !== 'host' && void closeTable(), 400);
+          set({ saved: null, role: 'local', state: null, me: null, holder: null, lobby: [], address: null, link: 'off', screen: 'hub' });
         },
 
         async hostTable() {
@@ -348,9 +392,16 @@ export const useGame = create<Store>()(
           );
           set({ role: 'host', me: 'p0', state: null, lobby, address, link: 'conectando', screen: 'lobby' });
           link = openLink(url, {
-            onOpen: () => set({ link: 'ok' }),
+            onOpen: () => {
+              if (get().link === 'caiu') regroup = setTimeout(sweepMissing, REGROUP_MS);
+              set({ link: 'ok' });
+            },
             onMessage: (m) => onRelay(m as RelayToHost),
-            onDrop: () => set({ link: 'caiu' }),
+            onDrop: () => {
+              clearTimeout(regroup);
+              seatByClient.clear();
+              set({ link: 'caiu' });
+            },
           });
         },
 
@@ -397,7 +448,7 @@ export const useGame = create<Store>()(
     {
       name: 'jogos-de-mesa-mineiros',
       version: 1,
-      partialize: ({ setup, muted, session, guestName, lastTable }) => ({ setup, muted, session, guestName, lastTable }),
+      partialize: ({ setup, muted, session, guestName, lastTable, saved }) => ({ setup, muted, session, guestName, lastTable, saved }),
     },
   ),
 );

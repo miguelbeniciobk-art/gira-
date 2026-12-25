@@ -28,6 +28,8 @@ export function PifeTableScreen({ onLeave }: { onLeave(): void }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<'bater' | 'cortar' | null>(null);
   const [cutter, setCutter] = useState<string | null>(null);
+  const [seenKnock, setSeenKnock] = useState<number | null>(null);
+  const closeKnock = () => setSeenKnock(s.falseKnock?.seq ?? null);
   const [showPile, setShowPile] = useState(false);
 
   const me = s.players.find((p) => p.id === viewer) ?? null;
@@ -108,17 +110,16 @@ export function PifeTableScreen({ onLeave }: { onLeave(): void }) {
           )}
         </div>
         <p className="status" role="status" data-mine={myTurn}>{status}</p>
-        {s.falseKnock && s.seq - s.falseKnock.seq < 4 && <p className="alert">Falsa batida de {nameOf(s.falseKnock.playerId)}</p>}
       </section>
 
       {me ? (
         <section className="mine" data-drop="hand">
           <div className="mine-head"><strong>{me.name}</strong><span>{scoreText(s, me)}</span>
-            <div className="sorts">
+            {!me.out && <div className="sorts">
               <button onClick={() => sort('naipe')} aria-label="Ordenar por naipe">Naipe</button>
               <button onClick={() => sort('valor')} aria-label="Ordenar por valor">Valor</button>
               <button onClick={() => sort('jogos')} aria-label="Auto-agrupar jogos">Agrupar</button>
-            </div>
+            </div>}
           </div>
           <Hand
             cards={me.hand} styles={styles} selected={picked} marks={marks}
@@ -165,12 +166,28 @@ export function PifeTableScreen({ onLeave }: { onLeave(): void }) {
           <ol className="pile-history">{[...s.history].reverse().map((h, i) => <li key={`${h.card.id}-${i}`}><CardFace card={h.card} styleId={styles[h.card.deck]} /><span>{nameOf(h.playerId)}</span></li>)}</ol>
         </Sheet>
       )}
-      {s.phase === 'roundEnd' && s.result && <RoundEnd s={s} viewer={viewer} />}
+      {s.falseKnock && s.falseKnock.seq !== seenKnock && s.phase !== 'roundEnd' && (
+        <Sheet title={s.falseKnock.playerId === viewer ? 'Sua batida foi falsa' : `Falsa batida de ${nameOf(s.falseKnock.playerId)}`} onClose={closeKnock}>
+          <FalseHand s={s} />
+          <button className="btn primary" onClick={closeKnock}>Seguir o jogo</button>
+        </Sheet>
+      )}
+      {s.phase === 'roundEnd' && s.result && <RoundEnd s={s} viewer={viewer} onLeave={onLeave} />}
     </main>
   );
 }
 
-function RoundEnd({ s, viewer }: { s: PifeState; viewer: string | null }) {
+function FalseHand({ s }: { s: PifeState }) {
+  const styles = useGame((x) => x.styles);
+  return (
+    <>
+      <p>As cartas não fecham{s.rules.mode === 'vidas' ? ': perde 1 vida' : s.rules.mode === 'pontos' ? ': perde 1 ponto' : ''} e fica fora da rodada.</p>
+      <div className="false-hand">{s.falseKnock!.hand.map((c) => <CardFace key={c.id} card={c} styleId={styles[c.deck]} />)}</div>
+    </>
+  );
+}
+
+function RoundEnd({ s, viewer, onLeave }: { s: PifeState; viewer: string | null; onLeave(): void }) {
   const styles = useGame((x) => x.styles);
   const r = s.result!;
   const w = s.players.find((p) => p.id === r.winnerId);
@@ -180,10 +197,10 @@ function RoundEnd({ s, viewer }: { s: PifeState; viewer: string | null }) {
   return (
     <Sheet title={title}>
       {!w && <p>O monte acabou vezes demais e ninguém bateu. Ninguém perde nada.</p>}
-      {r.kind === 'sobrou' && <p>Só sobrou um jogador na rodada.</p>}
+      {r.kind === 'sobrou' && <><p>Só sobrou um jogador na rodada. Última falsa batida: {s.players.find((p) => p.id === s.falseKnock?.playerId)?.name}.</p>{s.falseKnock && <FalseHand s={s} />}</>}
       <div className="melds">{r.melds.map((m, i) => <div key={i} className="meld">{m.cards.map((c) => <CardFace key={c.id} card={c} styleId={styles[c.deck]} />)}</div>)}</div>
       {s.rules.mode !== 'avulsa' && <ul className="scores">{s.players.map((p) => <li key={p.id}><span>{p.name}</span><b>{p.eliminated ? 'eliminado' : s.rules.mode === 'vidas' ? plural(p.score, 'vida', 'vidas') : plural(p.score, 'ponto', 'pontos')}</b></li>)}</ul>}
-      <NextButton over={!!s.matchWinner} />
+      <NextButton over={!!s.matchWinner} onLeave={onLeave} />
     </Sheet>
   );
 }

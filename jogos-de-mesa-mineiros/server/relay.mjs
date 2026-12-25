@@ -24,7 +24,8 @@ export function startRelay({ dist, port = 8765, host = '0.0.0.0' }) {
   let nextId = 1;
 
   const http = createServer(async (req, res) => {
-    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let path;
+    try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { return res.writeHead(400).end(); }
     if (path === '/mesa.json') {
       const address = http.address();
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -66,6 +67,7 @@ export function startRelay({ dist, port = 8765, host = '0.0.0.0' }) {
       ws.on('message', (raw) => {
         let msg;
         try { msg = JSON.parse(raw); } catch { return; }
+        if (!msg || typeof msg !== 'object' || !msg.data) return;
         const text = JSON.stringify(msg.data);
         for (const [id, guest] of guests) if (msg.to === '*' || msg.to === id) guest.send(text);
       });

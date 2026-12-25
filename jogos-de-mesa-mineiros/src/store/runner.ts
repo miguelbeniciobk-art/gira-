@@ -41,7 +41,7 @@ function pifeJobs(s: PifeState, table: Table): Job[] {
     const someoneMayCut = s.players.some((p) => canTryCut(s, p.id));
     jobs.push({
       key: `compra:${s.seq}`,
-      delay: () => (someoneMayCut ? spread(1700, 2300) : spread(700, 1200)),
+      delay: () => (someoneMayCut ? spread(2400, 3000) : spread(700, 1200)),
       run: () => table.act(player.id, { t: 'draw', from: chooseDraw(now(), player.id) }),
     });
   } else {

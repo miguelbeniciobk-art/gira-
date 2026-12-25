@@ -6,7 +6,7 @@ import { useGame } from '../store/gameStore';
 const c = (rank: Card['rank'], suit: Card['suit']): Card => ({ id: `${rank}${suit}`, deck: 0, rank, suit });
 
 export function HubScreen() {
-  const { pickGame, go, session, resetSession } = useGame();
+  const { pickGame, go, session, resetSession, saved, resume } = useGame();
   const scores = Object.entries(session);
   return (
     <main className="hub">
@@ -20,6 +20,7 @@ export function HubScreen() {
       </div>
       <h1>Jogos de Mesa Mineiros</h1>
       <nav>
+        {saved && <button className="btn danger" onClick={resume}>Continuar a partida de {saved.state.game === 'pife' ? 'Pife' : 'Burro'}</button>}
         <button className="game" onClick={() => pickGame('pife')}><b>Pife Mineiro</b><span>Trincas e sequências, 9 cartas</span></button>
         <button className="game" onClick={() => pickGame('burro')}><b>Burro</b><span>Junte a quadra e não seja o último</span></button>
         <button className="btn quiet" onClick={() => go('join')}><Icon name="wifi" /> Entrar numa mesa por Wi-Fi</button>

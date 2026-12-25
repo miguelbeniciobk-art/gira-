@@ -207,7 +207,8 @@ function endRound(s: PifeState, result: PifeResult): PifeState {
       if (players.some((p) => p.score >= target)) matchWinner = result.winnerId;
     } else {
       players = players.map((p) => {
-        if (p.id === result.winnerId || p.eliminated) return p;
+        // Quem bateu em falso já pagou a sua vida na hora.
+        if (p.id === result.winnerId || p.out) return p;
         const score = p.score - 1;
         return { ...p, score, eliminated: score <= 0 };
       });
@@ -294,7 +295,11 @@ function penalize(s: PifeState, playerId: string): PifeState {
     ...s,
     seq: s.seq + 1,
     players,
-    discard: [...cheated.hand, ...s.discard],
+    // Sem lixo na mesa, a mão vai para o fundo do monte: ninguém ganha uma carta dela de presente.
+    discard: s.discard.length ? [...cheated.hand, ...s.discard] : [],
+    stock: s.discard.length ? s.stock : [...cheated.hand, ...s.stock],
+    // A carta do topo voltou a ser antiga: ninguém pode cortar com ela.
+    lastDiscarder: wasTurn && s.drawn?.from === 'discard' ? null : s.lastDiscarder,
     falseKnock: { playerId, hand: cheated.hand, seq: s.seq + 1 },
     drawn: wasTurn ? null : s.drawn,
     phase: 'draw',
