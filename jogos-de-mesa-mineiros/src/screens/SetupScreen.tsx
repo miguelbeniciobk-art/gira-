@@ -28,6 +28,7 @@ function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
   const profiles = useGame((s) => s.profiles);
   const rivals = setup.bots.slice(1, setup.players);
   const level = rivals.every((b) => b === rivals[0]) ? rivals[0] : '';
+  const isBot = (i: number) => setup.mode === 'bots' && i > 0;
   const names = setup.mode === 'wifi' ? 1 : setup.players;
   return (
     <section>
@@ -47,13 +48,13 @@ function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
         {Array.from({ length: names }, (_, i) => (
           <li key={i}>
             <input
-              id={`nome-${i}`} list="nomes"  aria-label={`Nome do jogador ${i + 1}`} maxLength={14} value={setup.mode === 'bots' ? setup.names[i] : publicName(setup.names[i], '')}
+              id={`nome-${i}`} list={isBot(i) ? undefined : 'nomes'} aria-label={`Nome do jogador ${i + 1}`} maxLength={14} value={isBot(i) ? setup.botNames[i] : setup.mode === 'bots' ? setup.names[i] : publicName(setup.names[i], '')}
               placeholder={setup.mode === 'wifi' ? 'Seu nome' : `Jogador ${i + 1}`}
-              onChange={(e) => patch({ names: setup.names.map((n, j) => (j === i ? e.target.value : n)) })}
+              onChange={(e) => patch({ [isBot(i) ? 'botNames' : 'names']: (isBot(i) ? setup.botNames : setup.names).map((n, j) => (j === i ? e.target.value : n)) })}
             />
             {setup.mode === 'bots' && i > 0 && (
               <Segmented
-                label={`Nível do bot ${setup.names[i]}`} value={setup.bots[i]}
+                label={`Nível do bot ${setup.botNames[i]}`} value={setup.bots[i]}
                 options={BOT_LEVELS}
                 onChange={(k) => patch({ bots: setup.bots.map((b, j) => (j === i ? k : b)) })}
               />

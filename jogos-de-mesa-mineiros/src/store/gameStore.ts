@@ -11,7 +11,7 @@ import { closeTable, isNative, openTable, resolveTable, type TableAddress } from
 import { openLink, type Link } from '../net/link';
 import type { GuestMessage, HostMessage, LobbySeat, RelayToHost } from '../net/protocol';
 import { createRunner } from './runner';
-import { activeStyles, buildSeats, DEFAULT_SETUP, publicName, uniqueName, type GameId, type Setup } from './setup';
+import { activeStyles, buildSeats, DEFAULT_SETUP, publicName, seatFirst, uniqueName, type GameId, type Setup } from './setup';
 
 export type Screen = 'login' | 'history' | 'hub' | 'setup' | 'lobby' | 'join' | 'table';
 export type Role = 'local' | 'host' | 'guest';
@@ -290,7 +290,7 @@ export const useGame = create<Store>()(
         const { lobby, state } = get();
         const wanted = publicName(name, 'Visitante');
         // Lugar reservado a quem volta (pelo aparelho ou pelo nome); depois, lugar livre; no meio do jogo, o de quem saiu.
-        const mine = lobby.find((s) => s.id === known) ?? lobby.find((s) => state && s.away && s.name === wanted);
+        const mine = lobby.find((s) => s.id === known) ?? lobby.find((s) => state && s.away && s.name.toLowerCase() === wanted.toLowerCase());
         const seat = mine ?? lobby.find((s) => s.kind === 'aberto' || (state && s.away && Date.now() - (awaySince.get(s.id) ?? 0) > SEAT_HOLD_MS));
         if (!seat) return sendTo(client, { t: 'full' });
         for (const [t, id] of seatByToken) if (id === seat.id && t !== token) seatByToken.delete(t);
@@ -401,7 +401,7 @@ export const useGame = create<Store>()(
           set({
             profile: known,
             profiles: [known, ...profiles.filter((p) => p !== known)],
-            setup: { ...setup, names: [known, ...setup.names.slice(1)] },
+            setup: { ...setup, names: seatFirst(setup.names, known) },
             screen: get().invited ? 'join' : 'hub',
           });
         },
@@ -490,7 +490,7 @@ export const useGame = create<Store>()(
           const { lobby, setup } = get();
           const used = new Set(lobby.filter((s) => s.kind === 'human').map((s) => s.name));
           const filled = lobby.map((s, i): LobbySeat =>
-            s.kind === 'aberto' ? { ...s, name: uniqueName(setup.names[i], used), kind: setup.bots[i] } : s,
+            s.kind === 'aberto' ? { ...s, name: uniqueName(setup.botNames[i], used), kind: setup.bots[i] } : s,
           );
           set({ lobby: filled });
           try {

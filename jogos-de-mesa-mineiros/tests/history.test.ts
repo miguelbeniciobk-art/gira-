@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { applyAction } from '../src/engine/actions';
 import { autoWin, createPife, draw } from '../src/engine/pifeEngine';
 import { addMatch, standings, type MatchRecord } from '../src/store/history';
+import { buildSeats, DEFAULT_SETUP, seatFirst, uniqueName } from '../src/store/setup';
 import { cards, pifeRules, seats } from './helpers';
 
 const m = (game: 'pife' | 'burro', decided: string, ...names: string[]): MatchRecord => ({
@@ -36,4 +37,15 @@ it('vitória automática: reconhece a mão fechada e não deixa jogar a vitória
 it('sem mão fechada, ou com a regra desligada, nada acontece sozinho', () => {
   expect(autoWin(table(true, '4H 5H 6H 9S 9D 9C JC QC 2D'), 'p0')).toBeNull();
   expect(autoWin(table(false, '4H 5H 6H 9S 9D 9C JC QC KC'), 'p0')).toBeNull();
+});
+
+it('a mesma pessoa não vira duas: caixa do nome e troca de jogador', () => {
+  expect(standings([m('pife', 'Paulinho', 'Corel', 'Paulinho'), m('pife', 'paulinho', 'Corel', 'paulinho')]).map((r) => [r.name, r.pifeWins])).toEqual([['Paulinho', 2], ['Corel', 0]]);
+  expect(seatFirst(['Corel', 'paulinho', 'Ana Paula'], 'Paulinho')).toEqual(['Paulinho', 'Corel', 'Ana Paula']);
+  expect(uniqueName('paulinho', new Set(['Paulinho']))).toBe('paulinho 2');
+});
+
+it('bot nunca usa o nome de um amigo', () => {
+  const names = seatFirst(['Corel', 'Paulinho', 'Ana Paula', 'Bento'], 'Paulinho');
+  expect(buildSeats({ ...DEFAULT_SETUP, mode: 'bots', players: 4, names }).map((s) => s.name)).toEqual(['Paulinho', 'Tião', 'Dona Zefa', 'Juninho']);
 });
