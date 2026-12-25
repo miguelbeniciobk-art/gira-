@@ -13,6 +13,8 @@ export interface LobbySeat {
 export type GuestMessage =
   | { t: 'hello'; token: string; name: string }
   | { t: 'action'; action: PlayerAction }
+  /** Resposta ao sinal de vida do dono. */
+  | { t: 'pong' }
   | { t: 'bye' };
 
 /** Dono da mesa → convidado. A visão já vem sem as cartas dos outros. */
@@ -20,6 +22,9 @@ export type HostMessage =
   | { t: 'lobby'; you: string; seats: LobbySeat[]; game: 'pife' | 'burro' }
   | { t: 'view'; you: string; seats: LobbySeat[]; state: GameState; styles: string[] }
   | { t: 'toast'; message: string }
+  | { t: 'ping' }
+  /** O dono não reconhece esta conexão: apresente-se de novo. */
+  | { t: 'who' }
   | { t: 'full' }
   | { t: 'bye' };
 

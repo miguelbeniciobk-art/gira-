@@ -16,9 +16,9 @@
     "@fontsource/barlow-condensed": "^6.0.0",
     "@fontsource/bowlby-one": "^6.0.0",
     "@fontsource/rozha-one": "^6.0.0",
-    "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "uqr": "^0.1.2",
     "zustand": "^5.1.1"
   },
   "devDependencies": {

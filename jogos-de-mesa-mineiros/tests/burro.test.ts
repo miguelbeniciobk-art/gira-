@@ -66,7 +66,7 @@ describe('passagem simultânea', () => {
     const front = s.stock[0].id;
     const last = s.players[2].hand[0].id;
     s.players.forEach((p) => (s = selectPass(s, p.id, p.hand[0].id)));
-    s = resolvePasses(s);
+    s = resolvePasses(s, () => 0);
     expect(s.players[0].hand[0].id).toBe(front);
     expect(s.stock[s.stock.length - 1].id).toBe(last);
   });
@@ -176,7 +176,7 @@ it.each([2, 3, 4])('%i bots sempre chegam à quadra', (n) => {
       let s = createBurro(seats(n).map((p, i) => ({ ...p, kind: i % 2 ? 'casual' : 'esperto' })), burroRules({ deckMode }), rng);
       while (!quadraHolders(s).length) {
         for (const p of s.players) s = selectPass(s, p.id, choosePass(p.hand, p.kind, rng));
-        s = resolvePasses(s);
+        s = resolvePasses(s, rng);
         if (s.passes > 500) throw new Error('travou');
       }
       longest = Math.max(longest, s.passes);

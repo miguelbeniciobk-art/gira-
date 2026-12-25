@@ -193,8 +193,10 @@ public class MesaServer extends NanoWSD {
                 }
                 Peer previous = host;
                 host = this;
-                if (previous != null) previous.reject(4000, "reconectado");
-                for (String guest : guests.keySet()) toHost(guest, "join", null);
+                if (previous == null) return;
+                previous.reject(4000, "reconectado");
+                // O dono voltou por outra conexão e não conhece mais ninguém: todos se reapresentam.
+                for (Peer guest : guests.values()) guest.reject(4001, "mesa religada");
                 return;
             }
             if (host == null) {

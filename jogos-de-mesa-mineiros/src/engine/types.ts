@@ -13,7 +13,15 @@ export interface Card {
   hidden?: boolean;
 }
 
-export type SeatKind = 'human' | 'casual' | 'esperto';
+/** Níveis do jogo: casual (fácil), esperto (médio) e craque (difícil). */
+export type SeatKind = 'human' | 'casual' | 'esperto' | 'craque';
+export type BotLevel = Exclude<SeatKind, 'human'>;
+export const BOT_LEVELS: readonly { value: BotLevel; label: string }[] = [
+  { value: 'casual', label: 'Fácil' },
+  { value: 'esperto', label: 'Médio' },
+  { value: 'craque', label: 'Difícil' },
+];
+export const levelLabel = (kind: SeatKind) => BOT_LEVELS.find((l) => l.value === kind)?.label ?? '';
 
 export interface Seat {
   id: string;

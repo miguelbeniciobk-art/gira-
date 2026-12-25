@@ -122,7 +122,7 @@ export function BurroTableScreen({ onLeave }: { onLeave(): void }) {
         {others.map((p) => (
           <Opponent
             key={p.id} name={p.name} cards={p.hand} styles={styles} active={false} detail={<Letters s={s} p={p} />}
-            badge={s.phase === 'reaction' && s.reactions[p.id] !== undefined ? <><Icon name="hand" /><span className="sr">deu o sinal</span></> : s.phase === 'passing' && s.selections[p.id] ? 'pronto' : store.lobby.find((l) => l.id === p.id)?.away ? 'caiu' : null}
+            badge={store.lobby.find((l) => l.id === p.id)?.away ? 'caiu' : s.phase === 'reaction' && s.reactions[p.id] !== undefined ? <><Icon name="hand" /><span className="sr">deu o sinal</span></> : s.phase === 'passing' && s.selections[p.id] ? 'pronto' : null}
           />
         ))}
       </div>

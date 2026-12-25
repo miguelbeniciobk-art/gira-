@@ -63,7 +63,8 @@ export function startRelay({ dist, port = 8765, host = '0.0.0.0' }) {
       const previous = table;
       table = { ws, key };
       previous?.ws.close(4000, 'reconectado');
-      for (const id of guests.keys()) toHost({ from: id, event: 'join' });
+      // O dono voltou por outra conexão e não conhece mais ninguém: todos se reapresentam.
+      if (previous) for (const guest of guests.values()) guest.close(4001, 'mesa religada');
       ws.on('message', (raw) => {
         let msg;
         try { msg = JSON.parse(raw); } catch { return; }

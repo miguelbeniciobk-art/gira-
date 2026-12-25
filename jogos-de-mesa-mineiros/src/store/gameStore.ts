@@ -7,7 +7,7 @@ import { secureRng } from '../engine/rng';
 import { RuleError, type Seat } from '../engine/types';
 import { feedback, type Cue } from '../lib/feedback';
 import { addMatch, matchRecord, type MatchRecord } from './history';
-import { closeTable, openTable, resolveTable, type TableAddress } from '../net/lan';
+import { closeTable, isNative, openTable, resolveTable, type TableAddress } from '../net/lan';
 import { openLink, type Link } from '../net/link';
 import type { GuestMessage, HostMessage, LobbySeat, RelayToHost } from '../net/protocol';
 import { createRunner } from './runner';
@@ -77,6 +77,11 @@ const REACTION_GRACE_NET = 700;
 const MAX_LAG_MS = 1000;
 /** Quanto tempo o lugar de quem caiu fica guardado antes de aceitar outra pessoa. */
 const SEAT_HOLD_MS = 60_000;
+const PING_MS = 4000;
+const SILENCE_MS = 13_000;
+let heartbeat: ReturnType<typeof setInterval> | undefined;
+/** Última mensagem de cada conexão. */
+const heardAt = new Map<string, number>();
 /** Depois que a mesa volta de uma queda, o prazo para os convidados voltarem. */
 const REGROUP_MS = 6000;
 let regroup: ReturnType<typeof setTimeout> | undefined;
@@ -89,9 +94,11 @@ const seatByToken = new Map<string, string>();
 function deviceToken(): string {
   const make = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(36)).join('');
   try {
-    // Por aba: dois jogadores no mesmo navegador não se confundem.
-    const saved = sessionStorage.getItem('jmm-token') ?? make();
-    sessionStorage.setItem('jmm-token', saved);
+    // No navegador, por aba: dois jogadores na mesma máquina não se confundem.
+    // No aplicativo, por aparelho: fechar e reabrir devolve o mesmo lugar.
+    const store = isNative() ? localStorage : sessionStorage;
+    const saved = store.getItem('jmm-token') ?? make();
+    store.setItem('jmm-token', saved);
     return saved;
   } catch {
     return make();
@@ -110,6 +117,9 @@ export function viewerOf(s: Pick<Store, 'role' | 'me' | 'holder' | 'state'>): st
 
 export const isPassAndPlay = (s: Pick<Store, 'role' | 'state'>) =>
   s.role === 'local' && !!s.state && humansOf(s.state).length > 1;
+
+/** No passa-e-joga, o tempo de pôr o celular no meio da mesa antes do "Já!". */
+const phoneDownMs = (s: GameState) => (humansOf(s).length > 1 ? 2500 + secureRng() * 2500 : 0);
 
 const matchOver = (s: GameState) => (s.game === 'pife' ? s.matchWinner : s.matchLoser);
 
@@ -144,7 +154,7 @@ export const useGame = create<Store>()(
       /** Efeitos comuns a uma mesa que andou, no dono e no convidado. */
       function onStateChange(prev: GameState | null, next: GameState) {
         if (next.game === 'burro' && next.phase === 'reaction' && (prev?.game !== 'burro' || prev.phase !== 'reaction')) {
-          const wait = isPassAndPlay({ role: get().role, state: next }) ? 2500 + secureRng() * 2500 : 0;
+          const wait = get().role === 'local' ? phoneDownMs(next) : 0;
           set({ reactOpensAt: performance.now() + wait });
           if (next.rules.signal !== 'discreto') cue('sinal');
         }
@@ -201,7 +211,7 @@ export const useGame = create<Store>()(
             ? createPife(seats, { ...setup.pife, decks: setup.decks })
             : createBurro(seats, { ...setup.burro, decks: setup.decks });
         runner.clear();
-        set({ role, state, styles: activeStyles(setup), holder: null, me: role === 'host' ? 'p0' : null, screen: 'table', saved: role === 'local' ? { state, styles: activeStyles(setup) } : null });
+        set({ role, state, styles: activeStyles(setup), holder: null, me: role === 'host' ? 'p0' : null, screen: 'table', saved: role === 'local' ? { state, styles: activeStyles(setup) } : get().saved });
         broadcast();
         runner.sync();
       }
@@ -216,7 +226,7 @@ export const useGame = create<Store>()(
         else awaySince.delete(seatId);
         const { state } = get();
         if (!state) return;
-        const kind = away ? ('casual' as const) : ('human' as const);
+        const kind = away ? ('esperto' as const) : ('human' as const);
         const swap = <T extends Seat>(players: T[]) => players.map((p) => (p.id === seatId ? { ...p, kind } : p));
         commit(state.game === 'pife' ? { ...state, players: swap(state.players) } : { ...state, players: swap(state.players) });
       }
@@ -251,42 +261,79 @@ export const useGame = create<Store>()(
         broadcast();
       }
 
+      function renameSeat(id: string, name: string) {
+        patchSeat(id, { name });
+        const { state } = get();
+        const rename = <T extends Seat>(players: T[]) => players.map((p) => (p.id === id ? { ...p, name } : p));
+        if (state) set({ state: state.game === 'pife' ? { ...state, players: rename(state.players) } : { ...state, players: rename(state.players) } });
+      }
+
+      /**
+       * Sinal de vida. O navegador responde ao servidor mesmo com a página travada,
+       * por isso quem confere é o próprio jogo: calado demais, um bot segura o lugar.
+       */
+      function startHeartbeat() {
+        let last = Date.now();
+        clearInterval(heartbeat);
+        heartbeat = setInterval(() => {
+          const now = Date.now();
+          // O dono é que ficou parado (app em segundo plano): ninguém tem culpa.
+          if (now - last > PING_MS * 2) for (const c of heardAt.keys()) heardAt.set(c, now);
+          last = now;
+          sendTo('*', { t: 'ping' });
+          for (const client of [...seatByClient.keys()]) if (now - (heardAt.get(client) ?? now) > SILENCE_MS) dropClient(client, false);
+        }, PING_MS);
+      }
+
       function hello(client: string, token: string, name: string) {
         const known = seatByClient.get(client) ?? seatByToken.get(token);
         const { lobby, state } = get();
-        // Lugar reservado a quem volta; depois, lugar livre; no meio do jogo, o de quem saiu.
-        const seat = lobby.find((s) => s.id === known) ?? lobby.find((s) => s.kind === 'aberto' || (state && s.away && Date.now() - (awaySince.get(s.id) ?? 0) > SEAT_HOLD_MS));
+        const wanted = publicName(name, 'Visitante');
+        // Lugar reservado a quem volta (pelo aparelho ou pelo nome); depois, lugar livre; no meio do jogo, o de quem saiu.
+        const mine = lobby.find((s) => s.id === known) ?? lobby.find((s) => state && s.away && s.name === wanted);
+        const seat = mine ?? lobby.find((s) => s.kind === 'aberto' || (state && s.away && Date.now() - (awaySince.get(s.id) ?? 0) > SEAT_HOLD_MS));
         if (!seat) return sendTo(client, { t: 'full' });
         for (const [t, id] of seatByToken) if (id === seat.id && t !== token) seatByToken.delete(t);
         for (const [c, id] of seatByClient) if (id === seat.id && c !== client) seatByClient.delete(c);
         seatByToken.set(token, seat.id);
         seatByClient.set(client, seat.id);
         if (state) {
+          if (!mine) renameSeat(seat.id, uniqueName(wanted, new Set(lobby.filter((s) => s.id !== seat.id).map((s) => s.name))));
+          const back = seat.away;
           setAway(seat.id, false);
-          get().notify(`${seat.name} voltou para a mesa.`);
+          if (back) get().notify(mine ? `${seat.name} voltou para a mesa.` : `${get().lobby.find((s) => s.id === seat.id)!.name} entrou no lugar de ${seat.name}.`);
         } else {
           const used = new Set(lobby.filter((s) => s.id !== seat.id && s.kind === 'human').map((s) => s.name));
-          patchSeat(seat.id, { kind: 'human', away: false, name: uniqueName(publicName(name, 'Visitante'), used) });
+          patchSeat(seat.id, { kind: 'human', away: false, name: uniqueName(wanted, used) });
         }
         broadcast();
       }
 
       function onRelay(msg: RelayToHost) {
+        if (msg.event === 'leave') heardAt.delete(msg.from);
         if (msg.event === 'leave') return dropClient(msg.from, false);
+        heardAt.set(msg.from, Date.now());
         if (msg.event !== 'msg' || !msg.data || typeof msg.data !== 'object') return;
         const data = msg.data;
         if (data.t === 'hello') return hello(msg.from, String(data.token), String(data.name ?? ''));
         if (data.t === 'bye') return dropClient(msg.from, true);
         const seat = seatByClient.get(msg.from);
-        if (data.t === 'action' && seat && data.action && typeof data.action === 'object') {
+        if (!seat) return sendTo(msg.from, { t: 'who' });
+        if (data.t === 'action' && data.action && typeof data.action === 'object') {
           const action = data.action;
           if (action.t === 'react') action.ms = Math.max(action.ms, performance.now() - get().reactOpensAt - MAX_LAG_MS);
           attempt(seat, action, (message) => sendTo(msg.from, { t: 'toast', message }));
         }
       }
 
+      let introduce = () => {};
+
       function onHostMessage(msg: HostMessage) {
         switch (msg.t) {
+          case 'ping':
+            return void link?.send({ t: 'pong' } satisfies GuestMessage);
+          case 'who':
+            return introduce();
           case 'lobby':
             return set({ me: msg.you, lobby: msg.seats, state: null, screen: 'lobby', link: 'ok', setup: { ...get().setup, game: msg.game } });
           case 'view': {
@@ -303,12 +350,14 @@ export const useGame = create<Store>()(
           case 'full':
             get().leave();
             set({ screen: 'join' });
-            return get().notify('A mesa já está completa.');
+            return get().notify('A mesa está completa. Se você caiu dela, entre com o mesmo nome.');
         }
       }
 
       function hangUp() {
         clearTimeout(regroup);
+        clearInterval(heartbeat);
+        heardAt.clear();
         awaySince.clear();
         link?.close();
         link = null;
@@ -396,7 +445,7 @@ export const useGame = create<Store>()(
           const { saved } = get();
           if (!saved) return;
           runner.clear();
-          set({ role: 'local', state: saved.state, styles: saved.styles, me: null, holder: null, reactOpensAt: performance.now(), screen: 'table' });
+          set({ role: 'local', state: saved.state, styles: saved.styles, me: null, holder: null, reactOpensAt: performance.now() + phoneDownMs(saved.state), screen: 'table' });
           runner.sync();
         },
 
@@ -407,7 +456,7 @@ export const useGame = create<Store>()(
           hangUp();
           // Dá um instante para o aviso sair antes de desligar o servidor.
           if (role === 'host') setTimeout(() => get().role !== 'host' && void closeTable(), 400);
-          set({ saved: null, role: 'local', state: null, me: null, holder: null, lobby: [], address: null, link: 'off', screen: 'hub' });
+          set({ saved: role === 'local' ? null : get().saved, role: 'local', state: null, me: null, holder: null, lobby: [], address: null, link: 'off', screen: 'hub' });
         },
 
         async hostTable() {
@@ -423,11 +472,14 @@ export const useGame = create<Store>()(
           link = openLink(url, {
             onOpen: () => {
               if (get().link === 'caiu') regroup = setTimeout(sweepMissing, REGROUP_MS);
+              startHeartbeat();
               set({ link: 'ok' });
             },
             onMessage: (m) => onRelay(m as RelayToHost),
             onDrop: () => {
               clearTimeout(regroup);
+              clearInterval(heartbeat);
+              heardAt.clear();
               seatByClient.clear();
               set({ link: 'caiu' });
             },
@@ -454,9 +506,10 @@ export const useGame = create<Store>()(
           hangUp();
           set({ role: 'guest', lastTable: where, link: 'conectando', state: null, lobby: [] });
           const token = deviceToken();
+          introduce = () => link?.send({ t: 'hello', token, name } satisfies GuestMessage);
           let entered = false;
           link = openLink(`ws://${target}/ws?role=guest`, {
-            onOpen: () => link?.send({ t: 'hello', token, name } satisfies GuestMessage),
+            onOpen: () => introduce(),
             onMessage: (m) => {
               entered = true;
               onHostMessage(m as HostMessage);
@@ -470,7 +523,7 @@ export const useGame = create<Store>()(
                 code === 4004 ? 'Não tem mesa aberta nesse endereço.' : code === 4005 ? 'A mesa já está completa.' : 'Não achei a mesa. Confira o número e se os dois estão no mesmo Wi-Fi.',
               );
             },
-          });
+          }, SILENCE_MS);
         },
       };
     },

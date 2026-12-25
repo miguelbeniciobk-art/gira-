@@ -300,8 +300,8 @@ function penalize(s: PifeState, playerId: string): PifeState {
     // Sem lixo na mesa, a mão vai para o fundo do monte: ninguém ganha uma carta dela de presente.
     discard: s.discard.length ? [...cheated.hand, ...s.discard] : [],
     stock: s.discard.length ? s.stock : [...cheated.hand, ...s.stock],
-    // A carta do topo voltou a ser antiga: ninguém pode cortar com ela.
-    lastDiscarder: wasTurn && s.drawn?.from === 'discard' ? null : s.lastDiscarder,
+    // Quem bateu em falso já tinha comprado: a vez de cortar passou.
+    lastDiscarder: wasTurn ? null : s.lastDiscarder,
     falseKnock: { playerId, hand: cheated.hand, seq: s.seq + 1 },
     drawn: wasTurn ? null : s.drawn,
     phase: 'draw',

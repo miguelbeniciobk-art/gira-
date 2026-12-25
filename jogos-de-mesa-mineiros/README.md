@@ -1,6 +1,8 @@
 # Jogos de Mesa Mineiros
 
-Pife Mineiro e Burro para 2 a 4 jogadores: contra bots, passando o celular, ou cada um no seu pelo Wi-Fi.
+Pife Mineiro e Burro para 2 a 4 jogadores: contra o próprio jogo (sem internet, nos níveis fácil, médio e difícil), passando o celular, ou cada um no seu pelo Wi-Fi. Joga em pé ou deitado.
+
+Cada pessoa entra com o seu nome, sem senha. O histórico e a classificação ficam guardados em cada aparelho.
 
 ## Rodar no celular
 
@@ -42,9 +44,12 @@ A chave usa o apelido `mesa`. Um APK assinado com outra chave não atualiza o in
 | `src/engine/pifeEngine.ts`, `burroEngine.ts` | Regras de cada jogo e a visão de cada jogador |
 | `src/engine/ai.ts` | Decisões e tempos dos bots, só com o que eles podem ver |
 | `src/engine/actions.ts` | Entrada única das jogadas, local ou da rede |
-| `src/store/` | Partida, placar da sessão, configuração, agenda dos bots |
+| `src/store/gameStore.ts`, `setup.ts`, `runner.ts` | Partida, configuração, agenda dos bots e da vitória automática |
+| `src/store/history.ts` | Histórico de partidas e classificação |
 | `src/net/` | Protocolo e conexão da mesa Wi-Fi |
-| `src/screens/`, `src/components/` | Telas e peças |
+| `src/screens/`, `src/components/` | Telas e peças: `Login`, `Hub`, `Setup`, `Lobby`, `Join`, `PifeTable`, `BurroTable`, `History` |
+| `src/lib/` | Som, vibração e giro da tela |
+| `tests/` | Regras, equilíbrio, níveis dos bots, histórico; `e2e/wifi.cjs` joga com 4 celulares |
 | `server/relay.mjs` | Servidor da mesa no computador |
 | `android/` | Aplicativo; `MesaServer.java` é o servidor da mesa no celular |
 

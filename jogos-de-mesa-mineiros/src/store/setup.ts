@@ -1,7 +1,7 @@
 import { DECK_PRESETS } from '../data/copagPresets';
 import type { BurroRules } from '../engine/burroEngine';
 import type { PifeRules } from '../engine/pifeEngine';
-import type { Seat, SeatKind } from '../engine/types';
+import type { BotLevel, Seat } from '../engine/types';
 
 export type GameId = 'pife' | 'burro';
 export type TableMode = 'bots' | 'passa' | 'wifi';
@@ -11,7 +11,7 @@ export interface Setup {
   mode: TableMode;
   players: number;
   names: string[];
-  bots: Exclude<SeatKind, 'human'>[];
+  bots: BotLevel[];
   decks: number;
   /** Um verso por baralho físico. */
   styles: string[];
@@ -26,7 +26,7 @@ export const DEFAULT_SETUP: Setup = {
   mode: 'bots',
   players: 4,
   names: ['Você', 'Tião', 'Dona Zefa', 'Juninho'],
-  bots: ['esperto', 'esperto', 'casual', 'casual'],
+  bots: ['esperto', 'esperto', 'esperto', 'esperto'],
   decks: 2,
   styles: [DECK_PRESETS[0].id, DECK_PRESETS[1].id, DECK_PRESETS[0].id, DECK_PRESETS[1].id],
   uniform: false,

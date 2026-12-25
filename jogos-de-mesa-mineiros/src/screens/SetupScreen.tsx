@@ -5,7 +5,7 @@ import { DECK_PRESETS, presetById } from '../data/copagPresets';
 import { HIGH_RANKS, planBurro } from '../engine/burroEngine';
 import { MAX_DECKS, rankLabel } from '../engine/deck';
 import { checkPifeSetup } from '../engine/pifeEngine';
-import type { Card } from '../engine/types';
+import { BOT_LEVELS, type BotLevel, type Card } from '../engine/types';
 import { useGame } from '../store/gameStore';
 import { activeStyles, publicName, type Setup } from '../store/setup';
 
@@ -16,19 +16,33 @@ const SAMPLE: Card[] = [
 ];
 const nums = (...n: number[]) => n.map((value) => ({ value, label: String(value) }));
 
+const LEVEL_HINT: Record<BotLevel, string> = {
+  casual: 'Distraído: deixa passar carta boa e demora a reagir.',
+  esperto: 'Conta as cartas que saíram e não perde batida.',
+  craque: 'Calcula a melhor espera, não dá carta boa e reage rápido.',
+};
+
 type Patch = (p: Partial<Setup>) => void;
 
 function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
   const profiles = useGame((s) => s.profiles);
+  const rivals = setup.bots.slice(1, setup.players);
+  const level = rivals.every((b) => b === rivals[0]) ? rivals[0] : '';
   const names = setup.mode === 'wifi' ? 1 : setup.players;
   return (
     <section>
       <h2>Quem joga</h2>
       <Segmented
         label="Tipo de mesa" value={setup.mode} onChange={(mode) => patch({ mode })}
-        options={[{ value: 'bots', label: 'Contra bots' }, { value: 'passa', label: 'Passa e joga' }, { value: 'wifi', label: 'Wi-Fi' }]}
+        options={[{ value: 'bots', label: 'Contra o jogo' }, { value: 'passa', label: 'Passa e joga' }, { value: 'wifi', label: 'Wi-Fi' }]}
       />
       <div className="field"><span>Jogadores</span><Segmented label="Jogadores" value={setup.players} options={nums(2, 3, 4)} onChange={(players) => patch({ players })} /></div>
+      {setup.mode === 'bots' && (
+        <div className="field"><span>Dificuldade</span>
+          <Segmented<BotLevel | ''> label="Dificuldade" value={level} options={BOT_LEVELS} onChange={(l) => l && patch({ bots: setup.bots.map(() => l) })} />
+          <p className="hint">{level ? LEVEL_HINT[level] : 'Cada adversário com o seu nível.'} Joga sem internet.</p>
+        </div>
+      )}
       <ul className="seats">
         {Array.from({ length: names }, (_, i) => (
           <li key={i}>
@@ -40,7 +54,7 @@ function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
             {setup.mode === 'bots' && i > 0 && (
               <Segmented
                 label={`Nível do bot ${setup.names[i]}`} value={setup.bots[i]}
-                options={[{ value: 'casual', label: 'Casual' }, { value: 'esperto', label: 'Esperto' }]}
+                options={BOT_LEVELS}
                 onChange={(k) => patch({ bots: setup.bots.map((b, j) => (j === i ? k : b)) })}
               />
             )}

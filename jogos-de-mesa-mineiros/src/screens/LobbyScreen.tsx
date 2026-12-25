@@ -1,17 +1,14 @@
-import qrcode from 'qrcode-generator';
 import { useMemo } from 'react';
+import { encode } from 'uqr';
 import { IconButton } from '../components/ui';
 import { DEFAULT_PORT } from '../net/lan';
 import { useGame } from '../store/gameStore';
 
 function Qr({ text }: { text: string }) {
   const { path, n } = useMemo(() => {
-    const qr = qrcode(0, 'M');
-    qr.addData(text);
-    qr.make();
-    const size = qr.getModuleCount();
+    const { data, size } = encode(text, { ecc: 'M', border: 0 });
     let d = '';
-    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+    data.forEach((row, r) => row.forEach((dark, c) => { if (dark) d += `M${c} ${r}h1v1h-1z`; }));
     return { path: d, n: size };
   }, [text]);
   return <svg className="qr" viewBox={`-3 -3 ${n + 6} ${n + 6}`} role="img" aria-label={`QR code para ${text}`} shapeRendering="crispEdges"><path d={path} /></svg>;

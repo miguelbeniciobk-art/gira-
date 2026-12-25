@@ -7,7 +7,7 @@ import { useDrag } from '../components/useDrag';
 import { cardLabel, rankLabel, suitSymbol } from '../engine/deck';
 import { analyzeHand, isWild } from '../engine/melds';
 import { arrangeHand, autoWin, canTryCut, currentPlayer, meldContext, pifeViewFor, topDiscard, type PifePlayer, type PifeState } from '../engine/pifeEngine';
-import type { Card } from '../engine/types';
+import { levelLabel, type Card } from '../engine/types';
 import { humansOf, isPassAndPlay, useGame, viewerOf } from '../store/gameStore';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -15,7 +15,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 function scoreText(s: PifeState, p: PifePlayer) {
   if (p.eliminated) return 'Eliminado';
   if (p.out) return 'Fora da rodada';
-  if (s.rules.mode === 'avulsa') return p.kind === 'human' ? 'Na mesa' : p.kind === 'esperto' ? 'Bot esperto' : 'Bot casual';
+  if (s.rules.mode === 'avulsa') return p.kind === 'human' ? 'Na mesa' : `Nível ${levelLabel(p.kind).toLowerCase()}`;
   return s.rules.mode === 'vidas' ? plural(p.score, 'vida', 'vidas') : plural(p.score, 'ponto', 'pontos');
 }
 

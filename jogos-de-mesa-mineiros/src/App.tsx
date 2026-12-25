@@ -16,6 +16,9 @@ export function App() {
   const game = useGame((s) => s.state?.game);
   const [askLeave, setAskLeave] = useState(false);
 
+  // A pergunta de sair não sobrevive à mesa que acabou.
+  useEffect(() => setAskLeave(false), [screen]);
+
   // Quem chegou pelo QR code cai direto na tela de entrar.
   useEffect(() => {
     void tableHere().then((host) => {

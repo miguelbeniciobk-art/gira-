@@ -217,12 +217,15 @@ export function selectPass(s: BurroState, playerId: string, cardId: string | nul
 export const allSelected = (s: BurroState) => s.players.every((p) => s.selections[p.id]);
 
 /** Todos passam ao mesmo tempo para a esquerda. */
-export function resolvePasses(s: BurroState): BurroState {
+export function resolvePasses(s: BurroState, rng: Rng = secureRng): BurroState {
   if (s.phase !== 'passing') throw new RuleError('Agora não é hora de passar carta.');
   if (!allSelected(s)) throw new RuleError('Ainda falta gente escolher.');
   const n = s.players.length;
   const passed = s.players.map((p) => p.hand.find((c) => c.id === s.selections[p.id])!);
-  const queue = [...s.stock, passed[n - 1]];
+  // Quem abre a roda (compra do monte) é sorteado a cada troca: nenhum lugar leva
+  // vantagem, e a roda não entra em ciclo como entraria com uma ordem fixa.
+  const opener = Math.floor(rng() * n);
+  const queue = [...s.stock, passed[(opener + n - 1) % n]];
   const fromStock = queue.shift()!;
   const next: BurroState = {
     ...s,
@@ -232,7 +235,7 @@ export function resolvePasses(s: BurroState): BurroState {
     stock: queue,
     players: s.players.map((p, i) => ({
       ...p,
-      hand: p.hand.map((c) => (c === passed[i] ? (i === 0 ? fromStock : passed[i - 1]) : c)),
+      hand: p.hand.map((c) => (c === passed[i] ? (i === opener ? fromStock : passed[(i + n - 1) % n]) : c)),
     })),
   };
   return s.rules.calm && quadraHolders(next).length ? endCalm(next) : next;
