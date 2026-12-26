@@ -1,7 +1,8 @@
-import { chooseDraw, choosePass, choosePlay, reactionDelay, signalDelay, wantsCut } from '../engine/ai';
+import { chooseDraw, choosePass, choosePlay, reactionDelay, signalDelay, wantsCut, wantsHit } from '../engine/ai';
 import type { GameState, PlayerAction } from '../engine/actions';
 import { allSelected, closeReaction, pendingReactions, quadraHolders, resolvePasses, selectPass, type BurroState } from '../engine/burroEngine';
 import { autoWin, canTryCut, currentPlayer, type PifeState } from '../engine/pifeEngine';
+import { closeNatural, GOAL, handTotal, naturals, vinteTurn, type VinteState } from '../engine/vinteEngine';
 import { secureRng } from '../engine/rng';
 
 export interface Table {
@@ -115,6 +116,17 @@ function burroJobs(s: BurroState, table: Table): Job[] {
   return jobs;
 }
 
+function vinteJobs(s: VinteState, table: Table): Job[] {
+  if (s.phase === 'roundEnd') return [];
+  const now = () => table.state() as VinteState;
+  if (naturals(s).length) return [{ key: `natural:${s.seq}`, delay: () => 1300, run: () => table.replace(closeNatural(now())) }];
+  const player = vinteTurn(s);
+  // Fechou 21 ou estourou: a vez passa sozinha, depois de dar tempo de ver a carta.
+  if (handTotal(player.hand).total >= GOAL) return [{ key: `fechou:${s.seq}`, delay: () => 1500, run: () => table.act(player.id, { t: 'stand' }) }];
+  if (player.kind === 'human') return [];
+  return [{ key: `pede:${s.seq}`, delay: () => spread(800, 1400), run: () => table.act(player.id, { t: wantsHit(now(), player.id) ? 'hit' : 'stand' }) }];
+}
+
 /** Agenda as jogadas dos bots. Cada tarefa tem uma chave: a mesma situação nunca é agendada duas vezes. */
 export function createRunner(table: Table) {
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -126,7 +138,7 @@ export function createRunner(table: Table) {
   };
   const sync = () => {
     const s = table.state();
-    const jobs = !s ? [] : s.game === 'pife' ? pifeJobs(s, table) : burroJobs(s, table);
+    const jobs = !s ? [] : s.game === 'pife' ? pifeJobs(s, table) : s.game === 'vinte' ? vinteJobs(s, table) : burroJobs(s, table);
     const wanted = new Set(jobs.map((j) => j.key));
     for (const [key, timer] of timers) {
       if (wanted.has(key)) continue;

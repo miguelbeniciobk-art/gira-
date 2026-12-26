@@ -16,10 +16,12 @@ it('classificação conta vitórias e derrotas por pessoa e ignora bots', () => 
     m('burro', 'Paulinho', 'Corel', 'Paulinho', 'Ana Paula'),
   ];
   expect(standings(list)).toEqual([
-    { name: 'Corel', pifeWins: 1, pifeLosses: 1, burroSafe: 1, burroLosses: 0 },
-    { name: 'Ana Paula', pifeWins: 0, pifeLosses: 1, burroSafe: 1, burroLosses: 0 },
-    { name: 'Paulinho', pifeWins: 0, pifeLosses: 2, burroSafe: 0, burroLosses: 1 },
+    { name: 'Corel', wins: 2, losses: 1 },
+    { name: 'Ana Paula', wins: 1, losses: 1 },
+    { name: 'Paulinho', wins: 0, losses: 3 },
   ]);
+  expect(standings(list, 'pife')[0]).toEqual({ name: 'Corel', wins: 1, losses: 1 });
+  expect(standings(list, 'burro').at(-1)).toEqual({ name: 'Paulinho', wins: 0, losses: 1 });
   expect(addMatch(list, m('burro', 'Corel', 'Corel', 'Paulinho'))[0].decided).toBe('Corel');
 });
 
@@ -40,7 +42,7 @@ it('sem mão fechada, ou com a regra desligada, nada acontece sozinho', () => {
 });
 
 it('a mesma pessoa não vira duas: caixa do nome e troca de jogador', () => {
-  expect(standings([m('pife', 'Paulinho', 'Corel', 'Paulinho'), m('pife', 'paulinho', 'Corel', 'paulinho')]).map((r) => [r.name, r.pifeWins])).toEqual([['Paulinho', 2], ['Corel', 0]]);
+  expect(standings([m('pife', 'Paulinho', 'Corel', 'Paulinho'), m('pife', 'paulinho', 'Corel', 'paulinho')]).map((r) => [r.name, r.wins])).toEqual([['Paulinho', 2], ['Corel', 0]]);
   expect(seatFirst(['Corel', 'paulinho', 'Ana Paula'], 'Paulinho')).toEqual(['Paulinho', 'Corel', 'Ana Paula']);
   expect(uniqueName('paulinho', new Set(['Paulinho']))).toBe('paulinho 2');
 });

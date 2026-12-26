@@ -1,4 +1,4 @@
-import { RANKS, SUITS } from './deck';
+import { byRank, RANKS, SUITS } from './deck';
 import type { Card, Rank, Suit } from './types';
 
 export type WildMode = 'sem' | 'coringa' | 'vira';
@@ -208,9 +208,52 @@ export function solveFull(hand: Card[], ctx: MeldContext): Meld[] | null {
   return analysis.arrange(analysis.full).melds;
 }
 
-/** Jogos prontos primeiro, depois pares, depois avulsas. */
+/**
+ * Modo inteligente: jogos prontos primeiro e, depois, as cartas que faltam em fila,
+ * cada uma ao lado daquelas com que está mais perto de virar jogo. Com 7♦ 7♥ 8♦ 8♥
+ * sai 7♦ 7♥ 8♥ 8♦: todo vizinho serve ao outro, pelo valor ou pelo naipe.
+ */
 export function autoGroup(hand: Card[], ctx: MeldContext): Card[] {
   const analysis = analyzeHand(hand, ctx);
   const { melds, pairs, loose } = analysis.arrange(analysis.full);
-  return [...melds.flatMap((m) => m.cards), ...pairs.flat(), ...loose];
+  const rest = [...pairs.flat(), ...loose].sort((a, b) => Number(isWild(a, ctx)) - Number(isWild(b, ctx)) || byRank(a, b));
+  const plain = rest.filter((c) => !isWild(c, ctx));
+  return [...melds.flatMap((m) => m.cards), ...closestPath(plain, defaultPairValue(ctx)), ...rest.slice(plain.length)];
+}
+
+/** A fila com a maior soma de afinidade entre vizinhos. Até 10 cartas, dá para achar a melhor exata. */
+function closestPath(cards: Card[], value: PairValue): Card[] {
+  const n = cards.length;
+  if (n < 3) return cards;
+  // Entre afinidades iguais, prefere o mesmo naipe (7♥ 8♥) e valores próximos.
+  const near = cards.map((a) => cards.map((b) => (a === b ? 0 : value(a, b) + (a.suit === b.suit ? 0.1 : 0) + (13 - Math.abs(a.rank - b.rank)) / 200)));
+  const size = 1 << n;
+  const best = new Float64Array(size * n).fill(-1);
+  const from = new Int8Array(size * n).fill(-1);
+  for (let i = 0; i < n; i++) best[(1 << i) * n + i] = 0;
+  for (let set = 1; set < size; set++) {
+    for (let end = 0; end < n; end++) {
+      const score = best[set * n + end];
+      if (score < 0) continue;
+      for (let next = 0; next < n; next++) {
+        if (set & (1 << next)) continue;
+        const to = (set | (1 << next)) * n + next;
+        if (score + near[end][next] <= best[to] + 1e-9) continue;
+        best[to] = score + near[end][next];
+        from[to] = end;
+      }
+    }
+  }
+  let set = size - 1;
+  let end = 0;
+  for (let i = 1; i < n; i++) if (best[set * n + i] > best[set * n + end] + 1e-9) end = i;
+  const path: Card[] = [];
+  while (end >= 0) {
+    path.push(cards[end]);
+    const prev = from[set * n + end];
+    set ^= 1 << end;
+    end = prev;
+  }
+  // Da menor para a maior, como se arruma na mão.
+  return path[0].rank > path[n - 1].rank ? path.reverse() : path;
 }

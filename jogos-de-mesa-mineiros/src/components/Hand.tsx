@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Card } from '../engine/types';
 import { CardFace } from './PlayingCard';
 import { useDrag } from './useDrag';
@@ -34,7 +35,7 @@ export function Hand({ cards, styles, selected, marks, onSelect, onReorder, onDr
     onReorder(ids);
   };
   return (
-    <div className={`hand n${cards.length > 5 ? 10 : 4}`} role="group" aria-label="Sua mão">
+    <div className={`hand n${cards.length > 4 ? 10 : 4}`} style={{ '--n': Math.max(2, cards.length) } as CSSProperties} role="group" aria-label="Sua mão">
       {cards.map((c) => (
         <HandCard
           key={c.id} card={c} styleId={styles[c.deck]} selected={selected === c.id} marks={marks?.(c) ?? ''}

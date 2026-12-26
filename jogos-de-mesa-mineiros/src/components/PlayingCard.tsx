@@ -1,5 +1,6 @@
 import { memo, useId } from 'react';
 import { presetById, type BackPattern } from '../data/copagPresets';
+import { CourtFigure } from './CourtFigure';
 import { cardLabel, isRed, rankLabel } from '../engine/deck';
 import type { Card } from '../engine/types';
 
@@ -48,16 +49,37 @@ export const CardBack = memo(function CardBack({ styleId, className = '' }: { st
   );
 });
 
+/** Lugar de cada naipe nas cartas de 2 a 10: colunas -1, 0 e 1; altura de 0 (topo) a 1 (base). */
+const PIPS: Record<number, readonly [number, number][]> = (() => {
+  const sides = (...ys: number[]) => ys.flatMap((y): [number, number][] => [[-1, y], [1, y]]);
+  const mid = (...ys: number[]) => ys.map((y): [number, number] => [0, y]);
+  const t = 1 / 3;
+  return {
+    2: mid(0, 1), 3: mid(0, 0.5, 1), 4: sides(0, 1), 5: [...sides(0, 1), ...mid(0.5)], 6: sides(0, 0.5, 1),
+    7: [...sides(0, 0.5, 1), ...mid(0.25)], 8: [...sides(0, 0.5, 1), ...mid(0.25, 0.75)],
+    9: [...sides(0, t, 2 * t, 1), ...mid(0.5)], 10: [...sides(0, t, 2 * t, 1), ...mid(t / 2, 1 - t / 2)],
+  };
+})();
+
 /** Tudo em SVG, sem unidades modernas de CSS: a carta sai igual também em WebView antigo. */
 export const CardFace = memo(function CardFace({ card, styleId, className = '' }: { card: Card; styleId: string | undefined; className?: string }) {
   const { size: { w, h }, face: f } = presetById(styleId);
-  const size = f.index * w;
-  const base = 0.06 * w + 0.72 * size;
-  const mid = card.rank === 10 ? 0.27 * w : 0.21 * w;
-  const mark = (x: number, y: number, side: number) =>
-    card.suit !== 'JOKER' && <path d={SUIT_PATH[card.suit]} transform={`translate(${x} ${y}) scale(${side / 100})`} fill="currentColor" />;
+  const size = f.index * w * (card.rank === 10 ? 0.7 : 0.78);
+  const mid = (card.rank === 10 ? 0.145 : 0.14) * w;
+  const base = 0.045 * w + 0.72 * size;
+  /** Naipe centrado em (x, y); da metade para baixo, de ponta-cabeça. */
+  const mark = (x: number, y: number, side: number, key?: string) =>
+    card.suit !== 'JOKER' && <path key={key} d={SUIT_PATH[card.suit]} transform={`translate(${x} ${y}) scale(${((y > h / 2 + 0.1 ? -1 : 1) * side) / 100}) translate(-50 -50)`} fill="currentColor" />;
+  const corner = (
+    <>
+      <text x={mid} y={base} textAnchor="middle" fill="currentColor" style={{ fontFamily: f.font, fontWeight: f.weight, fontSize: `${size}px`, letterSpacing: card.rank === 10 ? '-.09em' : '-.05em' }}>{rankLabel(card.rank)}</text>
+      {mark(mid, base + w * 0.135, w * 0.18)}
+    </>
+  );
+  // O Ás leva um naipe só, grande; o de copas é o maior de todos.
+  const ace = card.suit === 'H' ? 0.7 : 0.5;
   return (
-    <div className={`card face ${className}`} style={{ background: f.paper, color: isRed(card) ? f.red : f.black }} role="img" aria-label={cardLabel(card)}>
+    <div className={`card face ${f.finish} ${className}`} style={{ backgroundColor: f.paper, color: isRed(card) ? f.red : f.black }} role="img" aria-label={cardLabel(card)}>
       <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
         {card.suit === 'JOKER' ? (
           <>
@@ -70,12 +92,13 @@ export const CardFace = memo(function CardFace({ card, styleId, className = '' }
           </>
         ) : (
           <>
-            <text x={mid} y={base} textAnchor="middle" fill="currentColor" style={{ fontFamily: f.font, fontWeight: f.weight, fontSize: `${size}px`, letterSpacing: '-.04em' }}>{rankLabel(card.rank)}</text>
-            {mark(mid - w * 0.1, base + w * 0.06, w * 0.2)}
-            {mark(w * 0.45, h - w * 0.57, w * 0.48)}
+            {corner}
+            <g transform={`rotate(180 ${w / 2} ${h / 2})`}>{corner}</g>
+            {card.rank === 1 ? mark(w / 2, h / 2, w * ace)
+              : card.rank > 10 ? <CourtFigure rank={card.rank} red={isRed(card)} w={w} h={h} suit={SUIT_PATH[card.suit]} />
+              : PIPS[card.rank].map(([x, y], i) => mark(w * (0.5 + x * 0.135), h * (0.15 + y * 0.7), w * 0.185, String(i)))}
           </>
         )}
-        {f.finish === 'plastico' && <path d={`M${w * 0.55} 0h${w * 0.2}L${w * 0.35} ${h}h${-w * 0.2}Z`} fill="#a9c4ff" opacity=".2" />}
       </svg>
     </div>
   );

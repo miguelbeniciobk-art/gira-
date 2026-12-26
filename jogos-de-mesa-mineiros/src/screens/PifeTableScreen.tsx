@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Hand } from '../components/Hand';
 import { CardBack, CardFace } from '../components/PlayingCard';
-import { NextButton, Opponent, PhoneBar, TableHeader } from '../components/TableChrome';
+import { NextButton, Opponent, PhoneBar, TableHeader, thickness } from '../components/TableChrome';
 import { Sheet } from '../components/ui';
 import { useDrag } from '../components/useDrag';
 import { cardLabel, rankLabel, suitSymbol } from '../engine/deck';
@@ -9,6 +9,13 @@ import { analyzeHand, isWild } from '../engine/melds';
 import { arrangeHand, autoWin, canTryCut, currentPlayer, meldContext, pifeViewFor, topDiscard, type PifePlayer, type PifeState } from '../engine/pifeEngine';
 import { levelLabel, type Card } from '../engine/types';
 import { humansOf, isPassAndPlay, useGame, viewerOf } from '../store/gameStore';
+
+/** Carta jogada na mesa nunca cai reta: o giro vem da própria carta, para não mudar a cada quadro. */
+const tilt = (id: string) => {
+  let h = 7;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  return `rotate(${(h % 13) - 6}deg) translate(${(h % 5) - 2}%, ${(h % 7) - 3}%)`;
+};
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -60,7 +67,30 @@ export function PifeTableScreen({ onLeave }: { onLeave(): void }) {
     onTap: () => (s.phase === 'draw' ? act({ t: 'draw', from: 'discard' }) : selected && discardCard(selected.id)),
     onDrop: (t) => s.phase === 'draw' && (t === 'hand' || t.startsWith('card:')) && act({ t: 'draw', from: 'discard' }),
   });
-  const sort = (how: 'naipe' | 'valor' | 'jogos') => me && act({ t: 'order', ids: arrangeHand(s, me.hand, how) });
+  // Modo inteligente é de cada aparelho: só muda a ordem em que a mão aparece aqui.
+  const { smart, setSmart } = store;
+  const shown = useMemo(() => {
+    if (!smart || !hand) return hand ?? [];
+    const by = new Map(hand.map((c) => [c.id, c]));
+    return arrangeHand(s, hand, 'jogos').map((id) => by.get(id)!);
+  }, [hand, smart, s.wild, s.rules]);
+  const sort = (how: 'naipe' | 'valor') => {
+    if (!me) return;
+    setSmart(false);
+    act({ t: 'order', ids: arrangeHand(s, me.hand, how) });
+  };
+  const toggleSmart = () => {
+    // Ao desligar, a mão fica como está na tela.
+    if (smart) act({ t: 'order', ids: shown.map((c) => c.id) });
+    setSmart(!smart);
+  };
+  const reorder = (ids: string[]) => {
+    if (smart) {
+      setSmart(false);
+      store.notify('Modo inteligente desligado: agora você arruma a mão.');
+    }
+    act({ t: 'order', ids });
+  };
 
   const others = s.players.filter((p) => p.id !== viewer);
   const cutters = passPlay && !me ? humansOf(s).filter((p) => canTryCut(s, p.id)) : [];
@@ -92,14 +122,17 @@ export function PifeTableScreen({ onLeave }: { onLeave(): void }) {
       <section className="felt">
         <div className="piles">
           <div className="pile-slot">
-            <button className="pile" aria-label={`Monte, ${s.stock.length} cartas`} data-live={myTurn && s.phase === 'draw'} {...stockDrag}>
+            <button className="pile" data-thick={thickness(s.stock.length)} aria-label={`Monte, ${s.stock.length} cartas`} data-live={myTurn && s.phase === 'draw'} {...stockDrag}>
               {s.stock.length > 0 ? <CardBack styleId={styles[s.stock[s.stock.length - 1].deck]} /> : <span className="empty">Vazio</span>}
             </button>
             <span>Monte · {s.stock.length}</span>
           </div>
           <div className="pile-slot">
             <button className="pile" data-drop="discard" aria-label={top ? `Lixo: ${cardLabel(top)}` : 'Lixo vazio'} data-live={myTurn && (s.phase === 'draw' ? !!top : !!selected)} {...pileDrag}>
-              {top ? <CardFace key={top.id} card={top} styleId={styles[top.deck]} /> : <span className="empty">Lixo</span>}
+              {top ? <>
+                {s.discard.slice(-3, -1).map((c) => <span key={c.id} className="under" style={{ transform: tilt(c.id) }}><CardFace card={c} styleId={styles[c.deck]} /></span>)}
+                <span key={top.id} className="over" style={{ transform: tilt(top.id) }}><CardFace card={top} styleId={styles[top.deck]} /></span>
+              </> : <span className="empty">Lixo</span>}
             </button>
             <button className="text-btn" onClick={() => setShowPile(true)} disabled={!s.history.length}>Lixo · {s.discard.length}</button>
           </div>
@@ -119,13 +152,13 @@ export function PifeTableScreen({ onLeave }: { onLeave(): void }) {
             {!me.out && <div className="sorts">
               <button onClick={() => sort('naipe')} aria-label="Ordenar por naipe">Naipe</button>
               <button onClick={() => sort('valor')} aria-label="Ordenar por valor">Valor</button>
-              <button onClick={() => sort('jogos')} aria-label="Auto-agrupar jogos">Agrupar</button>
+              <button onClick={toggleSmart} aria-pressed={smart} aria-label="Modo inteligente: agrupar sozinho">Inteligente</button>
             </div>}
           </div>
           <Hand
-            cards={me.hand} styles={styles} selected={picked} marks={marks}
+            cards={shown} styles={styles} selected={picked} marks={marks}
             onSelect={(id) => setPicked(picked === id ? null : id)}
-            onReorder={(ids) => act({ t: 'order', ids })}
+            onReorder={reorder}
             onDropOn={(id, target) => target === 'discard' && (myTurn && s.phase === 'discard' ? discardCard(id) : store.notify(myTurn ? 'Compre uma carta antes.' : `Agora é a vez de ${turn.name}.`))}
           />
           <div className="actions">

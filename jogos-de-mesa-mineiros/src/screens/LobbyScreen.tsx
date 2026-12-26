@@ -3,6 +3,7 @@ import { encode } from 'uqr';
 import { IconButton } from '../components/ui';
 import { DEFAULT_PORT } from '../net/lan';
 import { useGame } from '../store/gameStore';
+import { GAME_NAME } from '../store/setup';
 
 function Qr({ text }: { text: string }) {
   const { path, n } = useMemo(() => {
@@ -20,7 +21,7 @@ export function LobbyScreen({ onLeave }: { onLeave(): void }) {
   const free = lobby.filter((s) => s.kind === 'aberto').length;
   return (
     <main className="lobby">
-      <header><IconButton icon="back" label="Sair" onClick={onLeave} /><h1>Mesa de {setup.game === 'pife' ? 'Pife' : 'Burro'}</h1></header>
+      <header><IconButton icon="back" label="Sair" onClick={onLeave} /><h1>Mesa de {GAME_NAME[setup.game]}</h1></header>
       {role === 'host' && (ip && address ? (
         <section className="invite">
           <Qr text={`http://${ip}:${address.port}`} />

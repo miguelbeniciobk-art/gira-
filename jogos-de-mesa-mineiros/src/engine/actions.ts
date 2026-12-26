@@ -1,9 +1,10 @@
 import * as burro from './burroEngine';
 import * as pife from './pifeEngine';
+import * as vinte from './vinteEngine';
 import { secureRng, type Rng } from './rng';
 import { RuleError } from './types';
 
-export type GameState = pife.PifeState | burro.BurroState;
+export type GameState = pife.PifeState | burro.BurroState | vinte.VinteState;
 
 /** Tudo o que um jogador pode pedir, no mesmo aparelho ou pelo Wi-Fi. */
 export type PlayerAction =
@@ -14,7 +15,12 @@ export type PlayerAction =
   | { t: 'order'; ids: string[] }
   | { t: 'pass'; cardId: string | null }
   | { t: 'signal' }
-  | { t: 'react'; ms: number };
+  | { t: 'react'; ms: number }
+  | { t: 'hit' }
+  | { t: 'stand' };
+
+/** Quem decidiu a partida: o vencedor ou, no Burro, quem completou a palavra. */
+export const matchOver = (s: GameState) => (s.game === 'burro' ? s.matchLoser : s.matchWinner);
 
 /** Ponto único de entrada: as regras valem igual para gente, bot e convidado da rede. */
 export function applyAction(s: GameState, playerId: string, a: PlayerAction, rng: Rng = secureRng): GameState {
@@ -34,6 +40,13 @@ export function applyAction(s: GameState, playerId: string, a: PlayerAction, rng
       case 'order':
         return pife.reorderHand(s, playerId, Array.isArray(a.ids) ? a.ids : []);
     }
+  } else if (s.game === 'vinte') {
+    switch (a.t) {
+      case 'hit':
+        return vinte.hit(s, playerId);
+      case 'stand':
+        return vinte.stand(s, playerId);
+    }
   } else {
     switch (a.t) {
       case 'pass':
@@ -50,7 +63,7 @@ export function applyAction(s: GameState, playerId: string, a: PlayerAction, rng
 }
 
 export const viewFor = (s: GameState, viewerId: string | null): GameState =>
-  s.game === 'pife' ? pife.pifeViewFor(s, viewerId) : burro.burroViewFor(s, viewerId);
+  s.game === 'pife' ? pife.pifeViewFor(s, viewerId) : s.game === 'vinte' ? vinte.vinteViewFor(s, viewerId) : burro.burroViewFor(s, viewerId);
 
 export const nextRound = (s: GameState, rng: Rng = secureRng): GameState =>
-  s.game === 'pife' ? pife.nextPifeRound(s, rng) : burro.nextBurroRound(s, rng);
+  s.game === 'pife' ? pife.nextPifeRound(s, rng) : s.game === 'vinte' ? vinte.nextVinteRound(s, rng) : burro.nextBurroRound(s, rng);

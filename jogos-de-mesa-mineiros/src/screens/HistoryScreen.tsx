@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
-import { IconButton, Sheet } from '../components/ui';
+import { IconButton, Segmented, Sheet } from '../components/ui';
 import { useGame } from '../store/gameStore';
 import { standings } from '../store/history';
+import { GAME_NAME, type GameId } from '../store/setup';
+
+const GAMES: GameId[] = ['pife', 'vinte', 'burro'];
 
 const when = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const join = (names: string[]) => new Intl.ListFormat('pt-BR').format(names);
@@ -9,7 +12,9 @@ const join = (names: string[]) => new Intl.ListFormat('pt-BR').format(names);
 export function HistoryScreen() {
   const { history, go, clearHistory } = useGame();
   const [ask, setAsk] = useState(false);
-  const rows = useMemo(() => standings(history), [history]);
+  const [game, setGame] = useState<GameId | 'todos'>('todos');
+  const rows = useMemo(() => standings(history, game === 'todos' ? undefined : game), [history, game]);
+  const shown = history.filter((m) => game === 'todos' || m.game === game);
   return (
     <main className="history">
       <header><IconButton icon="back" label="Voltar" onClick={() => go('hub')} /><h1>Histórico</h1></header>
@@ -17,17 +22,20 @@ export function HistoryScreen() {
         <>
           <section>
             <h2>Quem ganhou mais</h2>
-            <table>
-              <thead><tr><th>Jogador</th><th>Pife ganhou</th><th>Pife perdeu</th><th>Burro escapou</th><th>Foi o Burro</th></tr></thead>
-              <tbody>{rows.map((r) => <tr key={r.name}><td>{r.name}</td><td>{r.pifeWins}</td><td>{r.pifeLosses}</td><td>{r.burroSafe}</td><td>{r.burroLosses}</td></tr>)}</tbody>
-            </table>
+            <Segmented<GameId | 'todos'> label="Jogo" value={game} onChange={setGame} options={[{ value: 'todos', label: 'Todos' }, ...GAMES.map((g) => ({ value: g, label: GAME_NAME[g] }))]} />
+            {rows.length === 0 && <p className="wait">Nenhuma partida de {game === 'todos' ? 'ninguém' : GAME_NAME[game]} com gente ainda.</p>}
+            {rows.length > 0 && <table>
+              <thead><tr><th>Jogador</th><th>Ganhou</th><th>Perdeu</th></tr></thead>
+              <tbody>{rows.map((r) => <tr key={r.name}><td>{r.name}</td><td>{r.wins}</td><td>{r.losses}</td></tr>)}</tbody>
+            </table>}
+            {game !== 'pife' && game !== 'vinte' && <p className="hint">No Burro, ganha quem escapa e perde quem vira o Burro.</p>}
           </section>
           <section>
             <h2>Partidas</h2>
             <ol className="matches">
-              {history.map((m, i) => {
+              {shown.map((m, i) => {
                 const rest = m.players.filter((p) => p.name !== m.decided).map((p) => p.name);
-                return <li key={`${m.at}-${i}`}><b>{m.game === 'pife' ? `${m.decided} ganhou no Pife` : `${m.decided} foi o Burro`}</b><span>{when.format(m.at)} · {rest.length === 1 ? (m.game === 'pife' ? 'perdeu' : 'escapou') : m.game === 'pife' ? 'perderam' : 'escaparam'}: {join(rest)}</span></li>;
+                return <li key={`${m.at}-${i}`}><b>{m.game === 'burro' ? `${m.decided} foi o Burro` : `${m.decided} ganhou no ${GAME_NAME[m.game]}`}</b><span>{when.format(m.at)} · {rest.length === 1 ? (m.game === 'burro' ? 'escapou' : 'perdeu') : m.game === 'burro' ? 'escaparam' : 'perderam'}: {join(rest)}</span></li>;
               })}
             </ol>
             <button className="text-btn" onClick={() => setAsk(true)}>Apagar histórico</button>

@@ -1,4 +1,5 @@
 import type { GameState, PlayerAction } from '../engine/actions';
+import type { GameId } from '../store/setup';
 import type { SeatKind } from '../engine/types';
 
 export interface LobbySeat {
@@ -19,7 +20,7 @@ export type GuestMessage =
 
 /** Dono da mesa → convidado. A visão já vem sem as cartas dos outros. */
 export type HostMessage =
-  | { t: 'lobby'; you: string; seats: LobbySeat[]; game: 'pife' | 'burro' }
+  | { t: 'lobby'; you: string; seats: LobbySeat[]; game: GameId }
   | { t: 'view'; you: string; seats: LobbySeat[]; state: GameState; styles: string[] }
   | { t: 'toast'; message: string }
   | { t: 'ping' }

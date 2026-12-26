@@ -7,7 +7,7 @@ import { MAX_DECKS, rankLabel } from '../engine/deck';
 import { checkPifeSetup } from '../engine/pifeEngine';
 import { BOT_LEVELS, type BotLevel, type Card } from '../engine/types';
 import { useGame } from '../store/gameStore';
-import { activeStyles, publicName, usualDecks, type Setup } from '../store/setup';
+import { activeStyles, GAME_NAME, publicName, usualDecks, type Setup } from '../store/setup';
 
 const SAMPLE: Card[] = [
   { id: 'a', deck: 0, rank: 1, suit: 'S' },
@@ -17,9 +17,9 @@ const SAMPLE: Card[] = [
 const nums = (...n: number[]) => n.map((value) => ({ value, label: String(value) }));
 
 const LEVEL_HINT: Record<BotLevel, string> = {
-  casual: 'Distraído: deixa passar carta boa e demora a reagir.',
-  esperto: 'Conta as cartas que saíram e não perde batida.',
-  craque: 'Calcula a melhor espera, não dá carta boa e reage rápido.',
+  casual: 'Distraído: joga no palpite e demora a reagir.',
+  esperto: 'Joga certinho e não deixa passar vitória.',
+  craque: 'Faz as contas do que ainda pode sair e reage rápido.',
 };
 
 type Patch = (p: Partial<Setup>) => void;
@@ -73,7 +73,7 @@ function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
 function DeckCount({ setup, patch }: { setup: Setup; patch: Patch }) {
   const pife = checkPifeSetup(setup.players, setup.decks, setup.pife.wildMode);
   const burro = planBurro(setup.players, { ...setup.burro, decks: setup.decks });
-  const status = setup.game === 'pife' ? pife : { level: burro.ok ? 'ok' : 'erro', message: burro.message };
+  const status = setup.game === 'pife' ? pife : setup.game === 'vinte' ? { level: 'ok', message: `${setup.decks * 52} cartas, embaralhadas de novo a cada rodada.` } : { level: burro.ok ? 'ok' : 'erro', message: burro.message };
   return (
     <>
       <div className="field"><span>Baralhos</span><Segmented label="Quantidade de baralhos" value={setup.decks} options={nums(1, 2, 3, 4)} onChange={(decks) => patch({ decks })} /></div>
@@ -161,11 +161,21 @@ function BurroRulesForm({ setup, patch }: { setup: Setup; patch: Patch }) {
   );
 }
 
+function VinteRulesForm({ setup, patch }: { setup: Setup; patch: Patch }) {
+  return (
+    <section>
+      <h2>Regras da casa</h2>
+      <div className="field"><span>Rodadas para vencer</span><Segmented label="Rodadas para vencer" value={setup.vinte.target} options={nums(1, 3, 5, 10)} onChange={(target) => patch({ vinte: { target } })} /></div>
+      <p className="hint">Quem chega mais perto de 21, sem passar, leva a rodada. Sem banca e sem aposta.</p>
+    </section>
+  );
+}
+
 export function SetupScreen() {
   const { setup, patchSetup, go, startLocal, hostTable, notify } = useGame();
   const [busy, setBusy] = useState(false);
   const blocked =
-    setup.game === 'pife'
+    setup.game === 'vinte' ? false : setup.game === 'pife'
       ? checkPifeSetup(setup.players, setup.decks, setup.pife.wildMode).level === 'erro'
       : !planBurro(setup.players, { ...setup.burro, decks: setup.decks }).ok;
   const start = async () => {
@@ -176,10 +186,10 @@ export function SetupScreen() {
   };
   return (
     <main className="setup">
-      <header><IconButton icon="back" label="Voltar" onClick={() => go('hub')} /><h1>{setup.game === 'pife' ? 'Pife Mineiro' : 'Burro'}</h1></header>
+      <header><IconButton icon="back" label="Voltar" onClick={() => go('hub')} /><h1>{setup.game === 'pife' ? 'Pife Mineiro' : GAME_NAME[setup.game]}</h1></header>
       <Players setup={setup} patch={patchSetup} />
       <Decks setup={setup} patch={patchSetup} />
-      {setup.game === 'pife' ? <PifeRulesForm setup={setup} patch={patchSetup} /> : <BurroRulesForm setup={setup} patch={patchSetup} />}
+      {setup.game === 'pife' ? <PifeRulesForm setup={setup} patch={patchSetup} /> : setup.game === 'vinte' ? <VinteRulesForm setup={setup} patch={patchSetup} /> : <BurroRulesForm setup={setup} patch={patchSetup} />}
       <footer><button className="btn primary" disabled={blocked || busy} onClick={start}>{setup.mode === 'wifi' ? (busy ? 'Abrindo a mesa…' : 'Abrir mesa no Wi-Fi') : 'Distribuir as cartas'}</button></footer>
     </main>
   );

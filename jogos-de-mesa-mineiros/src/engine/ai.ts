@@ -2,6 +2,7 @@ import { analyzeHand, outsFor, solveFull } from './melds';
 import { biggestGroup, hasQuadra, type BurroSignal } from './burroEngine';
 import { canTryCut, findKnock, meldContext, pifeViewFor, topDiscard, type PifeState } from './pifeEngine';
 import { pick, secureRng, type Rng } from './rng';
+import { GOAL, handTotal, vinteViewFor, type VinteState } from './vinteEngine';
 import type { Card, SeatKind } from './types';
 
 const suitKey = (c: { rank: number; suit: string }) => `${c.suit}${c.rank}`;
@@ -150,3 +151,51 @@ const SIGNAL_FACTOR: Record<BurroSignal, number> = { centro: 1, 'em-pe': 1.25, d
 /** Tempo de reação do bot depois do sinal, em ms. */
 export const reactionDelay = (kind: SeatKind, how: BurroSignal, rng: Rng = secureRng) =>
   Math.round((kind === 'craque' ? between(330, 620, rng) : kind === 'esperto' ? between(520, 1000, rng) : between(900, 1700, rng)) * SIGNAL_FACTOR[how]);
+
+/** Total com que um adversário costuma terminar o 21 (parando em 17), e a chance de cada um. */
+const FINAL_ODDS: readonly [total: number, chance: number][] = [[17, 0.145], [18, 0.139], [19, 0.133], [20, 0.18], [21, 0.12]];
+
+/** O bot pede mais uma carta? Decide só com a própria mão e com o que está aberto na mesa. */
+export function wantsHit(state: VinteState, playerId: string, rng: Rng = secureRng): boolean {
+  const s = vinteViewFor(state, playerId);
+  const me = s.players.find((p) => p.id === playerId)!;
+  const { total, soft } = handTotal(me.hand);
+  if (total >= GOAL) return false;
+  // Fácil: vai no palpite, ora medroso, ora afobado.
+  if (me.kind === 'casual') return total < 11 + Math.floor(rng() * 9);
+  // Médio: a regra de bolso de quem joga sempre.
+  if (me.kind !== 'craque') return total < (soft ? 18 : 17);
+  // Difícil: faz as contas com as cartas que ainda não viu.
+  const left = Array<number>(11).fill(0);
+  for (let r = 1; r <= 13; r++) left[Math.min(r, 10)] += 4 * s.rules.decks;
+  for (const p of s.players) for (const c of p.hand) if (!c.hidden) left[Math.min(c.rank, 10)]--;
+  const rivals = s.players.filter((p) => p !== me && p.status !== 'estourou');
+  const chance = (t: number) =>
+    rivals.reduce((acc, p) => {
+      const bust = p.status === 'parou' ? 0 : 0.283;
+      const scale = (1 - bust) / 0.717;
+      return acc * (bust + FINAL_ODDS.reduce((sum, [x, c]) => sum + (x < t ? c : x === t ? c / 2 : 0), 0) * scale);
+    }, 1);
+  const worth = (low: number, ace: boolean, stop: boolean): number => {
+    if (low > GOAL) return 0;
+    const t = ace && low + 10 <= GOAL ? low + 10 : low;
+    const stay = chance(t);
+    if (stop || t === GOAL) return stay;
+    return Math.max(stay, draw(low, ace));
+  };
+  const draw = (low: number, ace: boolean): number => {
+    const all = left.reduce((a, b) => a + b, 0);
+    let sum = 0;
+    for (let v = 1; v <= 10; v++) {
+      if (left[v] <= 0) continue;
+      const share = left[v] / all;
+      left[v]--;
+      sum += share * worth(low + v, ace || v === 1, false);
+      left[v]++;
+    }
+    return sum;
+  };
+  const low = me.hand.reduce((sum, c) => sum + Math.min(c.rank, 10), 0);
+  const ace = me.hand.some((c) => c.rank === 1);
+  return draw(low, ace) > worth(low, ace, true);
+}

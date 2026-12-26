@@ -22,6 +22,9 @@ export function TableHeader({ title, note, game, onLeave }: { title: string; not
   );
 }
 
+/** Altura do monte na mesa, em camadas (1 a 4). */
+export const thickness = (cards: number) => Math.min(4, Math.ceil(cards / 20));
+
 export function Opponent({ name, cards, styles, active, out, detail, badge }: {
   name: string; cards: Card[]; styles: string[]; active: boolean; out?: boolean; detail: ReactNode; badge?: ReactNode;
 }) {

@@ -79,3 +79,22 @@ describe('mão completa', () => {
     expect(readMeld(out.slice(3, 6), ctx())).not.toBeNull();
   });
 });
+
+describe('modo inteligente', () => {
+  const near = (a: string, b: string, out: string[]) => Math.abs(out.indexOf(a) - out.indexOf(b)) === 1;
+  it('dois 7 e dois 8 ficam em cadeia: cada vizinho serve ao outro', () => {
+    const out = autoGroup(cards('8D 7H 2C 8H KS 7D'), ctx()).map((c) => c.id.slice(3));
+    expect(near('H-7', 'H-8', out)).toBe(true);
+    expect(near('D-7', 'D-8', out)).toBe(true);
+    const run = ['H-7', 'H-8', 'D-7', 'D-8'].map((c) => out.indexOf(c));
+    expect(Math.max(...run) - Math.min(...run)).toBe(3);
+  });
+  it('jogo pronto vem primeiro, e nenhuma carta some', () => {
+    const hand = cards('8D 5C 7H 6C 2S 7C 8H QD 9S KD');
+    const out = autoGroup(hand, ctx());
+    expect(out.slice(0, 3).map((c) => c.id)).toEqual(['b1-C-5', 'b1-C-6', 'b1-C-7']);
+    expect([...out].map((c) => c.id).sort()).toEqual(hand.map((c) => c.id).sort());
+    const ids = out.map((c) => c.id.slice(3));
+    expect(near('D-12', 'D-13', ids) && near('D-8', 'H-8', ids) && near('H-7', 'H-8', ids)).toBe(true);
+  });
+});

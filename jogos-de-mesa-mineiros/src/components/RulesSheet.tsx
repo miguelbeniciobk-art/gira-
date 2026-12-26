@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { GameId } from '../store/setup';
+import { GAME_NAME, type GameId } from '../store/setup';
 import { Sheet } from './ui';
 
 const RULES: Record<GameId, [string, ReactNode][]> = {
@@ -22,11 +22,20 @@ const RULES: Record<GameId, [string, ReactNode][]> = {
     ['Modo calmo', 'Sem gesto final. A quadra encerra a rodada, e a letra vai para quem tem menos cartas iguais.'],
     ['Fim', 'Quem completar a palavra primeiro é o Burro da mesa.'],
   ],
+  vinte: [
+    ['Objetivo', 'Chegar o mais perto de 21 sem passar. Não tem banca: é todo mundo contra todo mundo.'],
+    ['Valores', 'De 2 a 10, o número da carta. Valete, dama e rei valem 10. O Ás vale 11 e vira 1 quando 11 faria estourar.'],
+    ['Na sua vez', 'Peça quantas cartas quiser, uma por uma, e pare quando achar bom. Passou de 21, estourou.'],
+    ['21 de mão', 'Ás com 10, valete, dama ou rei nas duas primeiras cartas ganha a rodada na hora.'],
+    ['Automático', 'Ao fazer 21 ou estourar, a vez passa sozinha. Se só sobrar uma pessoa sem estourar, ela já ganhou.'],
+    ['Empate', 'Duas pessoas com a mesma melhor mão: ninguém marca, e vem outra rodada.'],
+    ['Quem começa', 'A vez de começar roda a cada rodada.'],
+  ],
 };
 
 export function RulesSheet({ game, onClose }: { game: GameId; onClose(): void }) {
   return (
-    <Sheet title={game === 'pife' ? 'Regras do Pife' : 'Regras do Burro'} onClose={onClose}>
+    <Sheet title={`Regras do ${GAME_NAME[game]}`} onClose={onClose}>
       <dl className="rules">{RULES[game].map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
     </Sheet>
   );
