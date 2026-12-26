@@ -121,7 +121,7 @@ const turnOf = async (all) => {
     for (const p of all) {
       try {
         if (await p.getByRole('button', { name: 'Comer do monte' }).count()) { await p.getByRole('button', { name: 'Comer do monte' }).click({ timeout: 400 }); ate++; continue; }
-        if (!(await p.locator('.mineiro .status[data-mine=true]').count())) continue;
+        if (!(await p.locator('.burro .status[data-mine=true]').count())) continue;
         await p.locator('.hand-card:not(.cannot)').first().click({ timeout: 400 });
         const play = p.getByRole('button', { name: 'Jogar', exact: true });
         if (await play.isEnabled({ timeout: 400 })) await play.click({ timeout: 400 });

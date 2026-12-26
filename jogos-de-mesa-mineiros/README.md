@@ -47,7 +47,7 @@ A chave usa o apelido `mesa`. Um APK assinado com outra chave não atualiza o in
 | `src/store/gameStore.ts`, `setup.ts`, `runner.ts` | Partida, configuração, agenda dos bots e da vitória automática |
 | `src/store/history.ts` | Histórico de partidas e classificação |
 | `src/net/` | Protocolo e conexão da mesa Wi-Fi |
-| `src/screens/`, `src/components/` | Telas e peças: `Login`, `Hub`, `Setup`, `Lobby`, `Join`, `PifeTable`, `BurroTable`, `VinteTable`, `EscopaTable`, `TrucoTable`, `History` |
+| `src/screens/`, `src/components/` | Telas e peças (`Round.tsx` é a mesa com lugares): `Login`, `Hub`, `Setup`, `Lobby`, `Join`, `PifeTable`, `BurroTable`, `VinteTable`, `EscopaTable`, `TrucoTable`, `History` |
 | `src/components/PlayingCard.tsx`, `CourtFigure.tsx` | A carta e as figuras de valete, dama e rei |
 | `src/assets/` | Texturas próprias de feltro, madeira e papel |
 | `src/lib/` | Som, vibração, giro da tela e recorte da câmera |

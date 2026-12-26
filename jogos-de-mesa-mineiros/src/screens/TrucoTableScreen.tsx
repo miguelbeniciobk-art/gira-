@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Hand } from '../components/Hand';
 import { Played } from '../components/Played';
 import { CardFace } from '../components/PlayingCard';
-import { NextButton, Opponent, PhoneBar, TableHeader } from '../components/TableChrome';
+import { placesFor, Seat, Spots } from '../components/Round';
+import { NextButton, PhoneBar, TableHeader } from '../components/TableChrome';
 import { Sheet } from '../components/ui';
 import { actorOf } from '../engine/actions';
 import { CALL, MANILHA_NAME, raiseTo, trickLeader, trucoPower, trucoTurn, trucoViewFor, type TrucoState } from '../engine/trucoEngine';
@@ -20,9 +21,8 @@ export function TrucoTableScreen({ onLeave }: { onLeave(): void }) {
   const me = s.players[at] ?? null;
   const pairs = s.players.length === 4;
   const hand = useMemo(() => (me?.hand ?? []).slice().sort((a, b) => trucoPower(b) - trucoPower(a)), [me?.hand]);
-  // A partir de quem está à esquerda: numa mesa de quatro, o parceiro fica no meio.
-  const others = me ? s.players.slice(at + 1).concat(s.players.slice(0, at)) : s.players;
   const actor = s.players.find((p) => p.id === actorOf(s))!;
+  const places = placesFor(s.players, viewer ?? actor.id);
   const asked = s.asked !== null;
   const myTurn = s.phase === 'turn' && trucoTurn(s).id === viewer;
   const answering = asked && s.asked === viewer;
@@ -38,48 +38,47 @@ export function TrucoTableScreen({ onLeave }: { onLeave(): void }) {
   const lead = trickLeader(s, shown);
   const partner = s.phase === 'ten' && me && pairs && s.scores[me.team] >= 10 ? s.players[(at + 2) % 4] : null;
   const mine = me?.team ?? 0;
-  const label = (team: number) => (me ? (team === me.team ? (pairs ? 'Nós' : 'Você') : pairs ? 'Eles' : others[0].name) : teamName(s, team));
+  const label = (team: number) => (me ? (team === me.team ? (pairs ? 'Nós' : 'Você') : pairs ? 'Eles' : s.players[1 - at].name) : teamName(s, team));
+
+  const card = s.phase === 'turn' && s.trick.length ? s.trick[s.trick.length - 1] : null;
+  const special = card && MANILHA_NAME[`${card.card.suit}${card.card.rank}`];
 
   let status: string;
   if (s.phase === 'trickEnd') status = lead!.team === null ? 'Cangou! Ninguém fez a vaza' : `${nameOf(lead!.playerId)} fez a vaza`;
   else if (s.phase === 'ten') status = answering ? 'Mão de dez: vai jogar valendo 4?' : `Mão de dez: ${actor.name} decide`;
   else if (s.raise) status = answering ? `${nameOf(s.raise.playerId)} pediu ${CALL[s.raise.to]}! Vale ${s.raise.to}` : `${CALL[s.raise.to]}! Esperando ${actor.name}`;
-  else status = myTurn ? 'Sua vez' : `Vez de ${actor.name}`;
+  else status = `${special ? `${special}! ` : ''}${myTurn ? 'Sua vez' : `Vez de ${actor.name}`}`;
 
   return (
-    <main className={`table mineiro truco${me ? '' : ' no-hand'}`}>
-      <TableHeader title="Truco Mineiro" game="truco" onLeave={onLeave} note={`Mão ${s.round} · valendo ${s.value}`} />
-      <div className="opponents">
-        {others.map((p) => (
-          <Opponent
-            key={p.id} name={p.name} cards={p.hand} styles={styles} active={p.id === actor.id && s.phase !== 'trickEnd' && s.phase !== 'roundEnd'}
-            detail={!pairs ? `${p.hand.length} cartas` : me ? (p.team === me.team ? 'Sua dupla' : 'Contra você') : `Dupla ${p.team + 1}`} badge={store.lobby.find((l) => l.id === p.id)?.away ? 'caiu' : null}
-          />
-        ))}
-      </div>
-
+    <main className={`table seated truco${me ? '' : ' no-hand'}`}>
+      <TableHeader title="Truco" game="truco" onLeave={onLeave} note={`Mão ${s.round} · valendo ${s.value}`} />
       <section className="felt" data-drop="mesa">
-        <div className="board" aria-label="Placar">
-          {[mine, 1 - mine].map((t) => (
-            <p key={t}><span>{label(t)}</span><b>{s.scores[t]}</b><i aria-label={`${s.wins.filter((w) => w === t).length} vazas`}>{[0, 1, 2].map((i) => (i < s.wins.length ? <em key={i} data-won={s.wins[i] === t} data-tie={s.wins[i] === null} /> : <em key={i} />))}</i></p>
-          ))}
-        </div>
-        {partner ? (
-          <ul className="trick" aria-label={`Cartas de ${partner.name}`}>{partner.hand.map((c) => <li key={c.id}><CardFace card={c} styleId={styles[c.deck]} /><span>{partner.name}</span></li>)}</ul>
-        ) : (
-          <ul className="trick" aria-label="Cartas da vaza" data-old={!s.trick.length}>
-            {shown.map((t) => (
-              <li key={t.card.id} data-best={lead!.team !== null && t.playerId === lead!.playerId}><CardFace card={t.card} styleId={styles[t.card.deck]} /><span>{MANILHA_NAME[`${t.card.suit}${t.card.rank}`] && s.trick.length === 1 ? MANILHA_NAME[`${t.card.suit}${t.card.rank}`] : nameOf(t.playerId)}</span></li>
+        <div className="arena">
+          <div className="rim" aria-hidden="true" />
+          <div className="board" aria-label="Placar">
+            {[mine, 1 - mine].map((t) => (
+              <p key={t}><span>{label(t)}</span><b>{s.scores[t]}</b><i aria-label={`${s.wins.filter((w) => w === t).length} vazas`}>{[0, 1, 2].map((i) => (i < s.wins.length ? <em key={i} data-won={s.wins[i] === t} data-tie={s.wins[i] === null} /> : <em key={i} />))}</i></p>
             ))}
-          </ul>
-        )}
+          </div>
+          <p className="stake" data-hot={s.value > 2}>vale<b>{s.value}</b></p>
+          {s.players.filter((p) => p !== me).map((p) => (
+            <Seat
+              key={p.id} id={p.id} pos={places[p.id]} name={p.name} cards={p.hand} styles={styles} active={p.id === actor.id && s.phase !== 'trickEnd' && s.phase !== 'roundEnd'}
+              side={me ? (p.team === me.team ? 'ours' : 'theirs') : p.team === mine ? 'ours' : 'theirs'}
+              detail={!pairs ? `${p.hand.length} cartas` : me ? (p.team === me.team ? 'Sua dupla' : 'Rival') : `Dupla ${p.team + 1}`} say={s.raise?.playerId === p.id ? `${CALL[s.raise.to]}!` : null}
+            />
+          ))}
+          {partner ? (
+            <div className="partner" aria-label={`Cartas de ${partner.name}`}>{partner.hand.map((c) => <CardFace key={c.id} card={c} styleId={styles[c.deck]} />)}<p>Cartas de {partner.name}</p></div>
+          ) : <Spots cards={shown} styles={styles} places={places} best={lead?.team == null ? null : lead.playerId} label="Cartas da vaza" />}
+          <Played tricks={s.tricks} styles={styles} nameOf={nameOf} unit="Vaza" />
+        </div>
         <p className="status" role="status" data-mine={myTurn || answering}>{status}</p>
-        <Played tricks={s.tricks} styles={styles} nameOf={nameOf} unit="Vaza" />
       </section>
 
       {me ? (
         <section className="mine">
-          <div className="mine-head"><strong>{me.name}</strong><Played compact tricks={s.tricks} styles={styles} nameOf={nameOf} unit="Vaza" /></div>
+          <div className="mine-head"><strong>{me.name}</strong></div>
           <Hand
             cards={hand} styles={styles} selected={chosen?.id ?? null} onSelect={(id) => (chosen?.id === id ? play(id) : setPicked(id))}
             onReorder={() => undefined} onDropOn={(id, target) => target === 'mesa' && play(id)}

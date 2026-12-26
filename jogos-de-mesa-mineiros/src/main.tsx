@@ -5,6 +5,7 @@ import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/bowlby-one/latin-400.css';
 import '@fontsource/rozha-one/latin-400.css';
 import './styles/app.css';
+import './styles/seated.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { isNative } from './net/lan';

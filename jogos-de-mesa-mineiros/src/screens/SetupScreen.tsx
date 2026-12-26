@@ -80,7 +80,7 @@ function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
 /** Quantos baralhos vão para a mesa: acompanha o número de jogadores, mas quem manda é a pessoa. */
 function DeckCount({ setup, patch }: { setup: Setup; patch: Patch }) {
   const pife = checkPifeSetup(setup.players, setup.decks, setup.pife.wildMode);
-  const status = setup.game === 'pife' ? pife : { level: 'ok', message: setup.game === 'truco' ? '1 baralho sem 8, 9 e 10: 40 cartas, embaralhadas de novo a cada mão.' : `${setup.decks * (setup.game === 'escopa' ? 40 : 52)} cartas, ${setup.game === 'escopa' ? 'sem 8, 9 e 10, ' : ''}embaralhadas de novo a cada rodada.` };
+  const status = setup.game === 'pife' ? pife : { level: 'ok', message: setup.game === 'truco' ? '1 baralho sem 8, 9 e 10: 40 cartas, embaralhadas de novo a cada mão.' : `${setup.decks * (setup.game === 'escopa' ? 40 : 52)} cartas, ${setup.game === 'escopa' ? 'do Ás ao 10, sem figuras, ' : ''}embaralhadas de novo a cada rodada.` };
   return (
     <>
       {setup.game !== 'truco' && <div className="field"><span>Baralhos</span><Segmented label="Quantidade de baralhos" value={setup.decks} options={setup.game === 'escopa' ? nums(1, 2) : nums(1, 2, 3, 4)} onChange={(decks) => patch({ decks })} /></div>}

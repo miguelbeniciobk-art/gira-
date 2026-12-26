@@ -234,35 +234,13 @@ h2 { font-weight: 700; font-size: 22px; line-height: 1.2; }
 .cutters { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
 
 /* Burro */
-/* Monte e cartas da volta lado a lado, com o recado embaixo. */
-.mineiro .felt { flex-flow: row wrap; align-content: center; gap: 8px 14px; }
-.mineiro .felt .status { width: 100%; }
-.mineiro .pile { width: min(15vw, 9.4vh); }
-.mineiro .empty { width: min(15vw, 9.4vh); min-height: calc(min(15vw, 9.4vh) * 1.4); font-size: 13px; }
-.mineiro .pile-slot > span { min-height: 24px; }
-.trick { display: flex; gap: 8px; min-height: calc(min(15vw, 9.4vh) * 1.55 + 24px); }
-.trick li { width: min(15vw, 9.4vh); text-align: center; font-size: 15px; line-height: 24px; color: var(--soft); }
-.trick li span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.trick li .card { animation: arrive .25s ease-out; }
-.trick [data-best='true'] { color: var(--sun); font-weight: 700; }
-.trick [data-best='true'] .card { box-shadow: 0 0 0 3px var(--sun); }
+
 .hand-card.cannot .card { filter: brightness(.62); }
-.mineiro .hand.many { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 5px; max-height: 40vh; overflow-y: auto; touch-action: pan-y; padding: 11px 3px 0; }
-.mineiro .hand.many .hand-card { touch-action: pan-y; }
 .leftover { display: flex; flex-wrap: wrap; gap: 5px; }
 .leftover .card { width: 44px; box-shadow: 0 0 0 1px #c6d3ca, 0 1px 3px #0003; }
 .tally div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #d5e0d8; font-size: 18px; }
 .tally dd { font: 400 22px/1 var(--sign); }
 
-/* Mão vazia não encolhe a mesa. */
-.truco .hand, .escopa .hand { min-height: calc(min(96px, 15vh, 22vw) * 1.54); }
-.played { width: 100%; max-width: 420px; min-height: 44px; display: grid; gap: 4px; justify-items: center; font-size: 15px; color: var(--soft); }
-.played span { text-decoration: underline; text-underline-offset: 3px; }
-.played div { display: flex; justify-content: center; max-width: 100%; overflow: hidden; }
-.played i { display: flex; margin: 0 4px; }
-.played .card { width: 26px; flex: none; box-shadow: 0 0 0 .5px #0006; }
-.played .card + .card { margin-left: -9px; }
-.played-btn { display: none; min-height: 44px; margin-left: auto; color: var(--soft); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .played-list { display: grid; gap: 14px; }
 .played-list ul { display: flex; gap: 10px; margin-top: 4px; }
 .played-list ul li { width: 58px; font-size: 14px; text-align: center; }
@@ -271,25 +249,6 @@ h2 { font-weight: 700; font-size: 22px; line-height: 1.2; }
 .segmented.wrap { flex-wrap: wrap; }
 .segmented.wrap button { flex: 1 0 30%; }
 
-/* Truco */
-.truco .actions .btn { padding-left: 8px; padding-right: 8px; min-width: 0; }
-.truco .trick { width: 100%; justify-content: center; }
-.board { width: 100%; display: flex; justify-content: center; gap: 28px; }
-.board p { display: grid; justify-items: center; min-width: 74px; max-width: 46%; }
-.board span { font-size: 16px; color: var(--soft); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.board b { font: 400 34px/1.05 var(--sign); }
-.board i { display: flex; gap: 5px; margin-top: 4px; }
-.board em { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #86ab9b; }
-.board [data-won='true'] { background: var(--sun); box-shadow: none; }
-.board [data-tie='true'] { background: #86ab9b; }
-
-/* Escopa */
-.open-table { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 8px; max-width: 460px; }
-.open-table > button, .open-table > .shown { display: block; width: min(16vw, 9.4vh); border-radius: 6px; transition: transform .12s; }
-.open-table > button:disabled { opacity: 1; }
-.open-table [aria-pressed='true'] { transform: translateY(-5px); }
-.open-table [aria-pressed='true'] .card, .open-table .shown .card { box-shadow: 0 0 0 3px var(--sun); }
-.open-table [data-new='true'] .card { animation: arrive .25s ease-out; }
 .score-table { width: 100%; border-collapse: collapse; font-size: 17px; }
 .score-table th, .score-table td { padding: 6px 4px; border-bottom: 1px solid #d5e0d8; text-align: right; font-variant-numeric: tabular-nums; }
 .score-table tr > :first-child { text-align: left; font-weight: 500; }
@@ -340,9 +299,6 @@ h2 { font-weight: 700; font-size: 22px; line-height: 1.2; }
   .game + .game { grid-column: auto; }
 }
 @media (max-height: 740px) {
-  .board p { grid-template-columns: auto auto; gap: 0 8px; align-items: center; }
-  .board b { font-size: 26px; }
-  .board i { grid-column: 1 / -1; }
   .opponent .fan { display: none; }
   .opponent { padding: 5px 6px; }
   .badge { top: -9px; }
@@ -397,27 +353,11 @@ h2 { font-weight: 700; font-size: 22px; line-height: 1.2; }
   .opponent { padding: 3px 6px; max-width: none; }
   .opponent .fan { display: none; }
   .showdown { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; }
-  .mineiro .felt { flex-wrap: nowrap; gap: 18px; }
-  .mineiro .felt .status { width: auto; }
-  .mineiro .pile, .mineiro .empty { width: min(17vh, 104px); }
-  .trick { min-height: 0; flex: none; }
-  .trick li { width: min(13.5vh, 90px); font-size: 14px; line-height: 20px; }
   .leftover .card { width: 34px; }
-  .played { display: none; }
-  .played-btn { display: block; }
-  .truco .board { width: auto; flex: none; flex-direction: column; gap: 4px; }
-  .truco .board p { grid-template-columns: 62px auto auto; align-items: center; justify-items: start; gap: 8px; min-width: 0; max-width: none; }
-  .truco .board b { font-size: 26px; }
-  .truco .board i { margin: 0; grid-column: auto; }
-  .truco .trick { width: auto; }
-  .open-table { flex: 1.6; gap: 6px; max-width: none; }
-  .open-table > button, .open-table > .shown { width: min(11.6vh, 78px); }
   .score-table { font-size: 16px; }
   .score-table th, .score-table td { padding: 2px 4px; }
   .tally { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
-  .mineiro .hand.many { gap: 0; padding: 10px var(--side-r) calc(var(--pad-b) - 2px) var(--side-l); max-height: none; overflow: visible; }
-  .mineiro .hand.many .hand-card { touch-action: none; }
-  .showdown li { padding-bottom: 6px; }
+      .showdown li { padding-bottom: 6px; }
   .showdown .meld .card { width: 38px; }
   .sheet-foot { display: flex; gap: 18px; }
   .sheet-foot .text-btn { flex: none; }
@@ -450,8 +390,6 @@ h2 { font-weight: 700; font-size: 22px; line-height: 1.2; }
   .table.no-hand .felt { grid-row: 2 / -1; }
 }
 @media (orientation: landscape) and (max-width: 700px) {
-  .mineiro .felt { gap: 10px; }
-  .mineiro .felt .status { font-size: 16px; }
   .mine-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px; align-content: center; }
   .mine-head > strong, .mine-head > span { line-height: 1.2; }
   .sorts { grid-column: 2; grid-row: 1 / 3; }

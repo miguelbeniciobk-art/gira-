@@ -78,7 +78,7 @@ function burroJobs(s: BurroState, table: Table): Job[] {
   if (s.phase === 'roundEnd') return [];
   const now = () => table.state() as BurroState;
   // Um tempo para todos verem quem levou a volta.
-  if (s.phase === 'trickEnd') return [{ key: `recolhe:${s.seq}`, delay: () => 2400, run: () => table.replace(collect(now())) }];
+  if (s.phase === 'trickEnd') return [{ key: `recolhe:${s.seq}`, delay: () => 3000, run: () => table.replace(collect(now())) }];
   const player = burroTurn(s);
   if (mustPass(s)) return [{ key: `passa:${s.seq}`, delay: () => 1300, run: () => table.act(player.id, { t: 'skip' }) }];
   if (player.kind === 'human') return [];
@@ -90,16 +90,16 @@ function escopaJobs(s: EscopaState, table: Table): Job[] {
   if (s.phase === 'roundEnd') return [];
   const now = () => table.state() as EscopaState;
   // As cartas pegas ficam na mesa um tempo, para todos verem.
-  if (s.phase === 'show') return [{ key: `pega:${s.seq}`, delay: () => (s.last?.sweep ? 2600 : 2000), run: () => table.replace(settleEscopa(now())) }];
+  if (s.phase === 'show') return [{ key: `pega:${s.seq}`, delay: () => (s.last?.sweep ? 4000 : 3200), run: () => table.replace(settleEscopa(now())) }];
   const player = escopaTurn(s);
   if (player.kind === 'human') return [];
-  return [{ key: `escopa:${s.seq}`, delay: () => spread(1000, 1600), run: () => { const p = chooseEscopa(now(), player.id); table.act(player.id, { t: 'play', cardId: p.cardId, take: p.take }); } }];
+  return [{ key: `escopa:${s.seq}`, delay: () => spread(1600, 2300), run: () => { const p = chooseEscopa(now(), player.id); table.act(player.id, { t: 'play', cardId: p.cardId, take: p.take }); } }];
 }
 
 function trucoJobs(s: TrucoState, table: Table): Job[] {
   if (s.phase === 'roundEnd') return [];
   const now = () => table.state() as TrucoState;
-  if (s.phase === 'trickEnd') return [{ key: `vaza:${s.seq}`, delay: () => 2200, run: () => table.replace(collectTruco(now())) }];
+  if (s.phase === 'trickEnd') return [{ key: `vaza:${s.seq}`, delay: () => 3000, run: () => table.replace(collectTruco(now())) }];
   const player = s.asked ? s.players.find((p) => p.id === s.asked)! : trucoTurn(s);
   if (player.kind === 'human') return [];
   if (s.asked) return [{ key: `responde:${s.seq}`, delay: () => spread(1500, 2400), run: () => table.act(player.id, { t: replyTruco(now(), player.id) }) }];

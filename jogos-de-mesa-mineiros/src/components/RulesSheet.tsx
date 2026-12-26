@@ -34,7 +34,7 @@ const RULES: Record<GameId, [string, ReactNode][]> = {
   ],
   escopa: [
     ['Objetivo', 'Pegar cartas da mesa somando 15 e chegar primeiro aos pontos combinados.'],
-    ['Valores', 'De Ás a 7, o número da carta (o Ás vale 1). Dama vale 8, valete 9 e rei 10. O baralho vai sem 8, 9 e 10.'],
+    ['Valores', 'Cada carta vale o seu número, e o Ás vale 1. O baralho vai do Ás ao 10, sem valete, dama e rei.'],
     ['Na sua vez', 'Escolha uma carta da mão. Se ela fizer 15 com uma ou mais da mesa, você pega todas. O jogo já marca a melhor opção; toque nas cartas da mesa para trocar.'],
     ['Não deu 15', 'Se a carta não pega nada, ela fica na mesa. Se pega, não pode ser largada.'],
     ['Escopa', 'Limpou a mesa inteira, vale 1 ponto na hora.'],

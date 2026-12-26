@@ -20,6 +20,8 @@ export interface EscopaMove {
   card: Card;
   taken: Card[];
   sweep: boolean;
+  /** A mesa como estava antes da jogada. */
+  board: Card[];
 }
 
 export interface EscopaTally {
@@ -46,6 +48,8 @@ export interface EscopaState {
   stock: Card[];
   table: Card[];
   last: EscopaMove | null;
+  /** A última vez que alguém pegou: continua à vista. */
+  lastTake: EscopaMove | null;
   /** Cartas pegas, escopas e placar de cada equipe. */
   piles: Card[][];
   sweeps: number[];
@@ -56,8 +60,8 @@ export interface EscopaState {
 }
 
 export const FIFTEEN = 15;
-const ESCOPA_RANKS: readonly Rank[] = [1, 2, 3, 4, 5, 6, 7, 11, 12, 13];
-/** De Ás a 7, o número; dama 8, valete 9 e rei 10. */
+const ESCOPA_RANKS: readonly Rank[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** O número da carta. Figuras só existem em partidas guardadas da 1.4.0: dama 8, valete 9 e rei 10. */
 export const escopaValue = (c: { rank: number }) => (c.rank === 12 ? 8 : c.rank === 11 ? 9 : c.rank === 13 ? 10 : c.rank);
 export const escopaSum = (cards: readonly Card[]) => cards.reduce((n, c) => n + escopaValue(c), 0);
 export const escopaDeck = (decks: number) => buildDecks({ decks, ranks: ESCOPA_RANKS });
@@ -88,7 +92,7 @@ function dealEscopa(s: EscopaState, rng: Rng): EscopaState {
   // Com 2 baralhos, 4 cartas na mesa deixariam sobra na última distribuição; com 8, fecha certo.
   const table = stock.splice(-4 * s.rules.decks);
   const none = s.scores.map(() => 0);
-  return dealHands({ ...s, phase: 'turn', turn: s.starter, stock, table, last: null, piles: none.map(() => []), sweeps: none, lastTaker: null, result: null, matchWinner: null });
+  return dealHands({ ...s, phase: 'turn', turn: s.starter, stock, table, last: null, lastTake: null, piles: none.map(() => []), sweeps: none, lastTaker: null, result: null, matchWinner: null });
 }
 
 export function createEscopa(seats: Seat[], rules: EscopaRules, rng: Rng = secureRng): EscopaState {
@@ -98,7 +102,7 @@ export function createEscopa(seats: Seat[], rules: EscopaRules, rng: Rng = secur
   const starter = randomInt(seats.length, rng);
   return dealEscopa(
     {
-      game: 'escopa', seq: 0, rules, phase: 'turn', turn: starter, starter, round: 1, stock: [], table: [], last: null, piles: [], sweeps: [],
+      game: 'escopa', seq: 0, rules, phase: 'turn', turn: starter, starter, round: 1, stock: [], table: [], last: null, lastTake: null, piles: [], sweeps: [],
       scores: Array<number>(teams).fill(0), lastTaker: null, result: null, matchWinner: null,
       players: seats.map((p, i) => ({ ...p, hand: [], team: i % teams })),
     },
@@ -152,13 +156,14 @@ export function playEscopa(s: EscopaState, playerId: string, cardId: string, tak
   const base = { ...s, seq: s.seq + 1, players };
   if (!taken.length) {
     if (captures(s.table, card).length) throw new RuleError('Essa carta pega da mesa: escolha o que levar.');
-    return advance({ ...base, table: [...s.table, card], last: { playerId, card, taken, sweep: false } });
+    return advance({ ...base, table: [...s.table, card], last: { playerId, card, taken, sweep: false, board: s.table } });
   }
   if (escopaSum([card, ...taken]) !== FIFTEEN) throw new RuleError('As cartas têm que somar 15.');
   const table = s.table.filter((c) => !taken.includes(c));
   const sweep = !table.length;
+  const move: EscopaMove = { playerId, card, taken, sweep, board: s.table };
   return {
-    ...base, phase: 'show', table, last: { playerId, card, taken, sweep }, lastTaker: player.team,
+    ...base, phase: 'show', table, last: move, lastTake: move, lastTaker: player.team,
     piles: s.piles.map((p, i) => (i === player.team ? [...p, card, ...taken] : p)),
     sweeps: s.sweeps.map((n, i) => (i === player.team && sweep ? n + 1 : n)),
   };

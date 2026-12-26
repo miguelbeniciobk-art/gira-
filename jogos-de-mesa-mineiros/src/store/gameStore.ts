@@ -128,6 +128,11 @@ function withoutOldBurro(old: Partial<Store>, setup: Setup): Partial<Store> {
   // Burro da 1.3.0 parado no meio: ainda não guardava as voltas jogadas.
   const game = old.saved?.state;
   if (game?.game === 'mineiro') game.tricks ??= [];
+  // Escopa da 1.4.0 parada no meio: não guardava a mesa de antes da jogada.
+  if (game?.game === 'escopa') {
+    game.lastTake ??= null;
+    if (game.last) game.last.board ??= [...game.table, ...game.last.taken];
+  }
   const session = Object.fromEntries(
     Object.entries((old.session ?? {}) as Record<string, SessionScore & { burro?: number }>).map(([name, { burro, ...score }]) => [name, burro ? { ...score, mineiro: (score.mineiro ?? 0) + burro } : score]),
   );

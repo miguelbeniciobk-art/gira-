@@ -13,9 +13,10 @@ const table = (hands: string[], open: string, over: Partial<EscopaState> = {}): 
   return { ...s, turn: 0, starter: 0, stock: [], table: cards(open), players: s.players.map((p, i) => ({ ...p, hand: cards(hands[i]) })), ...over };
 };
 
-it('valores e baralho: 40 cartas, dama 8, valete 9 e rei 10', () => {
-  expect(cards('AS 7H QS JS KS').map(escopaValue)).toEqual([1, 7, 8, 9, 10]);
+it('valores e baralho: 40 cartas, do Ás ao 10, cada uma vale o número', () => {
+  expect(cards('AS 7H 8S 9S 10S').map(escopaValue)).toEqual([1, 7, 8, 9, 10]);
   expect(escopaDeck(1)).toHaveLength(40);
+  expect(escopaDeck(1).every((c) => c.rank <= 10)).toBe(true);
   expect(escopaDeck(2)).toHaveLength(80);
 });
 
@@ -28,11 +29,11 @@ it.each([[2, 1], [3, 1], [4, 1], [2, 2], [3, 2], [4, 2]])('%i pessoas com %i bar
 
 describe('pegar', () => {
   it('acha todas as somas de 15', () => {
-    const found = captures(cards('5S 3S 8S 7D AS QH'.replace('8S', '2S')), card('7H')).map((c) => c.map((x) => x.id).sort().join());
-    expect(found.sort()).toEqual([ids('QH').join(), ids('5S 3S').sort().join(), ids('7D AS').sort().join(), ids('5S 2S AS').sort().join()].sort());
+    const found = captures(cards('5S 3S 2S 7D AS 8H'), card('7H')).map((c) => c.map((x) => x.id).sort().join());
+    expect(found.sort()).toEqual([ids('8H').join(), ids('5S 3S').sort().join(), ids('7D AS').sort().join(), ids('5S 2S AS').sort().join()].sort());
   });
   it('pega, mostra na mesa e passa a vez; não pode largar carta que pega nem somar errado', () => {
-    let s = table(['7H 2S', '4S 5S'], '5D 3S KH');
+    let s = table(['7H 2S', '4S 5S'], '5D 3S 10H');
     expect(() => playEscopa(s, 'p0', card('7H').id)).toThrow('pega');
     expect(() => playEscopa(s, 'p0', card('7H').id, ids('5D'))).toThrow('15');
     expect(() => playEscopa(s, 'p0', card('7H').id, ids('5S'))).toThrow('mesa');
@@ -42,13 +43,13 @@ describe('pegar', () => {
     s = settleEscopa(s);
     expect(escopaTurn(s).id).toBe('p1');
     s = playEscopa(s, 'p1', card('4S').id);
-    expect(s.table.map((c) => c.id)).toEqual(ids('KH 4S'));
+    expect(s.table.map((c) => c.id)).toEqual(ids('10H 4S'));
   });
   it('limpou a mesa: escopa', () => {
     expect(playEscopa(table(['7H 2S', '4S 5S'], '5D 3S'), 'p0', card('7H').id, ids('5D 3S'))).toMatchObject({ sweeps: [1, 0], last: { sweep: true } });
   });
   it('a sugestão prefere o sete de ouros', () => {
-    expect(bestCapture(cards('7D AS QH 5S 3S'), card('7H'))!.map((c) => c.id).sort()).toEqual(ids('7D AS').sort());
+    expect(bestCapture(cards('7D AS 8H 5S 3S'), card('7H'))!.map((c) => c.id).sort()).toEqual(ids('7D AS').sort());
   });
 });
 
@@ -59,7 +60,7 @@ describe('contagem', () => {
     expect(b.points).toBe(0);
   });
   it('acabou o baralho: o resto vai para quem pegou por último', () => {
-    let s = table(['7H', '4S'], '5D 3S KH');
+    let s = table(['7H', '4S'], '5D 3S 10H');
     s = settleEscopa(playEscopa(s, 'p0', card('7H').id, ids('5D 3S')));
     s = playEscopa(s, 'p1', card('4S').id);
     expect(s.phase).toBe('roundEnd');

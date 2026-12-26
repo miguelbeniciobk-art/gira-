@@ -1,0 +1,145 @@
+/* Mesa com lugares: Truco, Escopa e Burro. Quem joga fica embaixo e os outros, em volta. */
+.seated { --c: min(16.5vw, 9.4vh, 84px); background: radial-gradient(80% 60% at 50% 40%, #1c4738, #06180f); }
+.seated .felt { padding: 0; gap: 0; }
+.arena { flex: 1; min-height: 0; width: 100%; position: relative; }
+/* Borda de madeira, com o feltro dentro. */
+.rim {
+  position: absolute; left: 34px; right: 34px; top: 38px; bottom: 6px; border-radius: 88px;
+  background: radial-gradient(70% 60% at 50% 45%, #37a87755, #0000 75%), url('../assets/feltro.png') 0 0 / 160px, #0f5a3f;
+  box-shadow: inset 0 0 0 1px #0008, inset 0 6px 16px #0009, 0 0 0 3px #2a160a, 0 0 0 11px #6d4023, 0 0 0 12px #a06a3d, 0 0 0 14px #2a160a, 0 12px 22px 10px #0008;
+}
+
+.seat { position: absolute; z-index: 6; width: 84px; text-align: center; padding: 4px 4px 5px; border-radius: 14px; background: #04231af2; box-shadow: inset 0 0 0 1.5px #2a6b57, 0 3px 8px #0007; }
+.seat[data-active='true'] { box-shadow: inset 0 0 0 2.5px var(--sun), 0 0 16px #ffcb3d66; }
+.seat[data-out='true'] { opacity: .6; }
+.seat[data-pos='top'] { left: 50%; top: 2px; transform: translateX(-50%); width: 104px; }
+.seat[data-pos='left'] { left: 4px; top: 54%; transform: translateY(-50%); }
+.seat[data-pos='right'] { right: 4px; top: 54%; transform: translateY(-50%); }
+.seat[data-pos='bottom'] { left: 50%; bottom: 0; transform: translateX(-50%); width: 104px; }
+.seat-top { display: flex; justify-content: center; align-items: center; height: 30px; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #b4d3c5; color: var(--on-sun); font-weight: 800; font-size: 17px; line-height: 1; flex: none; }
+.seat[data-side='ours'] .avatar { background: var(--sun); }
+.seat[data-side='theirs'] .avatar { background: var(--hot); color: #fff; }
+.mini { display: flex; margin-left: 4px; }
+.mini .card { width: 17px; flex: none; }
+.mini .card + .card { margin-left: -10px; }
+.seat strong, .seat .detail { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seat strong { font-size: 16px; line-height: 1.15; }
+.seat .detail { font-size: 14px; line-height: 1.15; color: var(--soft); }
+.bubble { position: absolute; z-index: 9; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 5px 12px; border-radius: 12px; background: #fff; color: #b3200f; font: 400 18px/1.1 var(--sign); white-space: nowrap; box-shadow: 0 4px 10px #0008; animation: pop .25s ease-out; }
+.seat[data-pos='left'] .bubble { left: 0; transform: none; }
+.seat[data-pos='right'] .bubble { left: auto; right: 0; transform: none; }
+@keyframes pop { from { opacity: 0; } }
+
+/* A carta cai na frente de quem jogou. */
+/* O centro desce o bastante para a carta de cima não entrar debaixo do nome. */
+.spots { --dy: 1.14; position: absolute; left: 50%; top: max(56%, calc(80px + var(--c) * (.7 + var(--dy)))); width: 0; height: 0; }
+.spots li { position: absolute; width: var(--c); left: calc(var(--c) / -2); top: calc(var(--c) * -.7); }
+.spots .card { box-shadow: 0 2px 7px #000a; }
+.spots [data-best='true'] .card { box-shadow: 0 0 0 3px var(--sun), 0 2px 9px #000a; }
+.spots [data-pos='top'] { transform: translateY(calc(var(--c) * var(--dy) * -1)); }
+.spots [data-pos='bottom'] { transform: translateY(calc(var(--c) * var(--dy))); }
+.spots [data-pos='left'] { transform: translateX(-106%); }
+.spots [data-pos='right'] { transform: translateX(106%); }
+.spots li .card, .open-table [data-from] .card { animation: from-bottom .4s ease-out; }
+.spots [data-pos='top'] .card, .open-table [data-from='top'] .card { animation-name: from-top; }
+.spots [data-pos='left'] .card, .open-table [data-from='left'] .card { animation-name: from-left; }
+.spots [data-pos='right'] .card, .open-table [data-from='right'] .card { animation-name: from-right; }
+@keyframes from-top { from { transform: translateY(-90px) scale(.7); } }
+@keyframes from-bottom { from { transform: translateY(90px) scale(.7); } }
+@keyframes from-left { from { transform: translateX(-90px) scale(.7); } }
+@keyframes from-right { from { transform: translateX(90px) scale(.7); } }
+
+.seated .felt .status { flex: none; width: 100%; min-height: 40px; padding: 6px 10px; line-height: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.stock { position: absolute; z-index: 5; left: 46px; bottom: 12px; width: 62px; display: grid; justify-items: center; font-size: 14px; color: var(--ink); white-space: nowrap; }
+.stock .pile { width: calc(var(--c) * .68); }
+.stock .empty { min-height: 64px; height: auto; font-size: 13px; }
+.played { position: absolute; z-index: 5; right: 42px; bottom: 14px; width: 82px; min-height: 48px; display: grid; justify-items: center; align-content: end; gap: 3px; font-size: 14px; line-height: 1.2; color: var(--ink); }
+.played div { display: flex; }
+.played .card { width: 28px; flex: none; box-shadow: 0 0 0 .5px #0006, 0 1px 3px #0008; }
+.played .card + .card { margin-left: -14px; }
+.played span { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+button.played span { text-decoration: underline; text-underline-offset: 2px; }
+
+.seated .mine { padding-top: 6px; gap: 6px; }
+.seated .mine-head { min-height: 30px; }
+.burro .spots { top: max(51%, calc(80px + var(--c) * (.7 + var(--dy)))); }
+.seated .hand.n4 { min-height: calc(min(96px, 15vh, 22vw) * 1.54); }
+.seated.truco .hand, .seated.escopa .hand { grid-template-columns: repeat(3, minmax(0, min(104px, 15.5vh))); }
+.seated .hand.many { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 5px; max-height: 32vh; overflow-y: auto; touch-action: pan-y; padding: 11px 3px 0; }
+.seated .hand.many .hand-card { touch-action: pan-y; }
+
+/* Truco */
+.truco .actions .btn { padding-left: 8px; padding-right: 8px; min-width: 0; }
+.board { position: absolute; z-index: 5; left: 8px; top: 0; display: grid; gap: 2px; padding: 4px 8px; border-radius: 12px; background: #04231acc; }
+.board p { display: grid; grid-template-columns: 34px 30px auto; align-items: center; }
+.board span { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); }
+.board b { font: 400 21px/1.15 var(--sign); text-align: center; }
+.board i { display: flex; gap: 3px; }
+.board em { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #86ab9b; }
+.board [data-won='true'] { background: var(--sun); box-shadow: none; }
+.board [data-tie='true'] { background: #86ab9b; }
+.stake { position: absolute; z-index: 5; right: 14px; top: 0; width: 56px; height: 56px; border-radius: 50%; display: grid; align-content: center; text-align: center; font-size: 14px; line-height: 1; background: #04231acc; }
+.stake b { font: 400 24px/1 var(--sign); }
+.stake[data-hot='true'] { background: var(--hot); }
+.partner { position: absolute; z-index: 4; left: 0; right: 0; top: 40%; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.partner .card { width: calc(var(--c) * .9); }
+.partner p { width: 100%; text-align: center; font-size: 16px; }
+
+/* Escopa */
+.open-table { --t: min(12.6vw, 7.6vh, 66px); position: absolute; z-index: 4; left: 90px; right: 90px; top: 76px; bottom: 44px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 6px; }
+.open-table.lots { --t: min(10.2vw, 5.9vh, 56px); gap: 5px; }
+.open-table.crowd { --t: min(8.4vw, 4.8vh, 46px); gap: 4px; }
+.open-table > * { display: block; position: relative; width: var(--t); transition: transform .12s; }
+.open-table > .wait { width: 100%; }
+.open-table .card { box-shadow: 0 2px 5px #0009; }
+.open-table [aria-pressed='true'], .open-table .shown { z-index: 2; }
+.open-table [aria-pressed='true'] { transform: translateY(-4px); }
+.open-table [aria-pressed='true'] .card { box-shadow: 0 0 0 3px var(--sun), 0 2px 7px #000a; }
+.open-table .shown .card { box-shadow: 0 0 0 3px #fff, 0 0 14px #fffb; }
+.open-table small { position: absolute; left: -3px; right: -3px; bottom: -4px; border-radius: 6px; background: var(--ink); color: var(--on-sun); font-size: 13px; font-weight: 700; line-height: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-height: 740px) and (orientation: portrait) {
+  .seated { --c: min(15vw, 8vh); }
+  .burro .spots { --dy: .8; }
+  .burro .seat[data-pos='left'], .burro .seat[data-pos='right'] { top: 128px; }
+  .burro .stock { left: 40px; bottom: 6px; }
+  .burro .stock .pile { width: calc(var(--c) * .62); }
+  .burro .played { bottom: 8px; min-height: 0; }
+  .burro .played .card { width: 22px; }
+  .burro .hand.n10:not(.many) { grid-template-columns: repeat(5, minmax(0, min(58px, 8.4vh))); min-height: calc(min(58px, 8.4vh) * 3.1); }
+  .seat-top { height: 26px; }
+  .avatar { width: 24px; height: 24px; font-size: 15px; }
+  .seated .felt .status { min-height: 32px; padding: 2px 10px; }
+}
+
+/* Deitado: a mesa inteira de um lado, a mão do outro. */
+@media (orientation: landscape) {
+  .table.seated {
+    --c: min(15.5vh, 84px); gap: 0; padding-bottom: 0; padding-right: 0 !important;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'arena head' 'arena mine';
+  }
+  .seated .felt, .table.seated.no-hand .felt { grid-area: arena; flex-direction: column; margin-top: calc(-1 * var(--pad-t) + 6px); }
+  .seated .table-head { padding-right: var(--side-r); }
+  .seated .felt .status { min-height: 34px; padding: 2px 8px; flex: none; }
+  .seated .mine, .seated .phone-bar { grid-area: mine; border-radius: 0; margin-left: 10px; }
+  .seated .mine { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 4px var(--side-r) var(--pad-b) 12px; }
+  .seated .mine-head, .seated .hand, .seated .actions { grid-area: auto; }
+  .seated .actions { align-self: end; }
+  .seated .mine-head { display: flex; }
+  .seated .hand, .seated .hand.n10 { margin: 0; padding: 9px 0 0; background: none; box-shadow: none; display: grid; align-content: center; min-height: 0; gap: 6px; }
+  .seated .hand.n10 { grid-template-columns: repeat(5, minmax(0, min(17.5vh, 80px))); }
+  .seated .hand.n4 { grid-template-columns: repeat(4, minmax(0, min(24vh, 110px))); min-height: 0; }
+  .seated.truco .hand, .seated.escopa .hand { grid-template-columns: repeat(3, minmax(0, min(32vh, 130px))); }
+  .seated .hand.many { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); max-height: none; align-content: start; }
+  .seated .hand.n10 .hand-card { width: auto; }
+  .seated .hand.n10 .hand-card + .hand-card { margin-left: 0; }
+  .seat[data-pos='left'], .seat[data-pos='right'] { top: 52%; }
+  .rim { left: 40px; right: 40px; top: 32px; }
+  .open-table { --t: min(13.5vh, 62px); left: 98px; right: 98px; top: 74px; bottom: 30px; }
+  .open-table.lots { --t: min(10.8vh, 50px); }
+  .open-table.crowd { --t: min(9vh, 42px); }
+  .stock { left: 42px; bottom: 8px; }
+  .stock .pile { width: min(11vh, 60px); }
+  .played { right: 40px; bottom: 10px; }
+}
