@@ -11,7 +11,7 @@ const mao = (G, p, id) => { const c = R.nova(G, id); G.p[p].mao.push(c); return 
 const poe = (G, l, p, id, b) => { const c = R.nova(G, id, b); G.loc[l].lado[p].push(c); return c; };
 const joga = (G, p, ...x) => { const pl = [[], []]; pl[p] = x.map(([id, l]) => ({ uid: mao(G, p, id).uid, l })); R.revelar(G, pl); };
 const f = (G, l, p, c) => R.forca(G, l, p, c);
-const VAZIA = 'Cavaleiro Errante', FRACA = 'Ferreira da Vila'; // criaturas sem efeito ao revelar
+const VAZIA = 'Cavaleiro Errante', FRACA = 'Vendedor de Areia'; // criaturas sem efeito ao revelar
 
 test('história: 3 reinos com 7 classes, sem repetir nem esquecer nenhuma', () => {
   const H = new Function(R.le('historia.js') + ';return HISTORIA')(); A.equal(H.reinos.length, 3); for (const r of H.reinos) { A.equal(Object.keys(r.classes).length, 7, r.n); A.ok(R.TERRENO[r.lugar]); }
@@ -532,4 +532,8 @@ test('rede: os nomes chegam limpos e espelhados, e o placar conta uma vez só', 
   const S = salaDeTeste([{ t: 'deck', aleatorio: true, nome: 'Pai' }, { t: 'deck', aleatorio: true, nome: '<Léo>' }]); A.deepEqual([...ult(S, 0).G.nomes], ['Pai', 'Léo']); A.deepEqual([...ult(S, 1).G.nomes], ['Léo', 'Pai']); ateOFim(S);
   const a = R.limpaSalvo({}), b = R.limpaSalvo({}), Ga = ult(S, 0).G, Gb = ult(S, 1).G; for (let i = 0; i < 2; i++) { R.Rede.acertaRede(a, structuredClone(Ga)); R.Rede.acertaRede(b, structuredClone(Gb)); }
   A.equal(a.partidas.length, 1); const [x, y] = [a.rivais[0], b.rivais[0]]; A.deepEqual([x.n, y.n], ['Léo', 'Pai']); A.deepEqual([...x.t], [y.t[1], y.t[0], y.t[2]]);
+});
+
+test('feitiço que repete habilidade nunca vira carta na mesa', () => {
+  for (const id of ['Paradoxo', 'Laço Temporal']) { const G = mesa({ a: 'Cronomantes' }), c = R.nova(G, 'Gêmea de Amanhã'); G.loc[0].lado[0].push(c); R.revela(G, 0, R.nova(G, id), 0); const T = G.loc.flatMap(L => L.lado[0]); A.ok(T.every(x => !R.CARTA[x.id].magia)); A.equal(T.filter(x => x.id === c.id).length, 2); }
 });
