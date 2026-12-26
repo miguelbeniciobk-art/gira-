@@ -1,6 +1,7 @@
 import { memo, useId } from 'react';
 import { presetById, type BackPattern } from '../data/copagPresets';
 import { CourtFigure } from './CourtFigure';
+import { EnglishCourt, EnglishJoker } from './EnglishCourt';
 import { cardLabel, isRed, rankLabel } from '../engine/deck';
 import type { Card } from '../engine/types';
 
@@ -10,6 +11,17 @@ const SUIT_PATH = {
   D: 'M50 4c10 18 22 33 36 46-14 13-26 28-36 46C40 78 28 63 14 50 28 37 40 22 50 4z',
   C: 'M50 6c-13 0-22 9-22 21 0 6 2 11 6 15-3-1-6-2-9-2C13 40 5 49 5 60s9 21 21 21c8 0 15-4 19-11 0 12-4 21-10 27h30c-6-6-10-15-10-27 4 7 11 11 19 11 12 0 21-10 21-21s-8-20-20-20c-3 0-6 1-9 2 4-4 6-9 6-15 0-12-9-21-22-21z',
 } as const;
+
+/** Pontos do baralho inglês, em fração da carta. Os da metade de baixo ficam de cabeça para baixo. */
+const L = 0.34;
+const R = 0.66;
+const FOUR = [[L, 0.18], [R, 0.18], [L, 0.82], [R, 0.82]];
+const SIX = [...FOUR, [L, 0.5], [R, 0.5]];
+const EIGHT = [...FOUR, [L, 0.393], [R, 0.393], [L, 0.607], [R, 0.607]];
+const PIPS: number[][][] = [
+  [], [[0.5, 0.5]], [[0.5, 0.18], [0.5, 0.82]], [[0.5, 0.18], [0.5, 0.5], [0.5, 0.82]], FOUR, [...FOUR, [0.5, 0.5]],
+  SIX, [...SIX, [0.5, 0.34]], [...SIX, [0.5, 0.34], [0.5, 0.66]], [...EIGHT, [0.5, 0.5]], [...EIGHT, [0.5, 0.287], [0.5, 0.713]],
+];
 
 function PatternArt({ kind, ink }: { kind: BackPattern; ink: string }) {
   const line = { fill: 'none', stroke: ink, strokeWidth: 1.4 };
@@ -54,7 +66,7 @@ export const CardFace = memo(function CardFace({ card, styleId, className = '' }
   const { size: { w, h }, face: f } = presetById(styleId);
   const court = card.rank > 10;
   const size = f.index * w * (card.rank === 10 ? 0.8 : court ? 0.78 : 0.92);
-  const mid = (card.rank === 10 ? 0.2 : court ? 0.14 : 0.17) * w;
+  const mid = (f.english ? (card.rank === 10 ? 0.13 : 0.115) : card.rank === 10 ? 0.2 : court ? 0.14 : 0.17) * w;
   const base = 0.045 * w + 0.72 * size;
   /** Naipe centrado em (x, y). */
   const mark = (x: number, y: number, side: number) =>
@@ -62,7 +74,7 @@ export const CardFace = memo(function CardFace({ card, styleId, className = '' }
   const corner = (
     <>
       <text x={mid} y={base} textAnchor="middle" fill="currentColor" style={{ fontFamily: f.font, fontWeight: f.weight, fontSize: `${size}px`, letterSpacing: card.rank === 10 ? '-.09em' : '-.05em' }}>{rankLabel(card.rank)}</text>
-      {mark(mid, base + w * 0.135, w * 0.18)}
+      {mark(mid, base + w * (f.english ? 0.1 : 0.135), w * (f.english ? 0.13 : 0.18))}
     </>
   );
   /** Só o Ás de copas tem o naipe grande no centro; do Ás ao 10, um naipe no canto de baixo. */
@@ -70,7 +82,12 @@ export const CardFace = memo(function CardFace({ card, styleId, className = '' }
   return (
     <div className={`card face ${f.finish} ${className}`} style={{ backgroundColor: f.paper, color: isRed(card) ? f.red : f.black }} role="img" aria-label={cardLabel(card)}>
       <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-        {card.suit === 'JOKER' ? (
+        {card.suit === 'JOKER' && f.english ? (
+          <>
+            <g transform={`translate(${w * 0.14} ${h * 0.16}) scale(${(w * 0.72) / 100})`}><EnglishJoker /></g>
+            <text x={w / 2} y={h - 8} textAnchor="middle" fill="currentColor" style={{ fontFamily: f.font, fontWeight: 700, fontSize: `${w * 0.17}px` }}>Coringa</text>
+          </>
+        ) : card.suit === 'JOKER' ? (
           <>
             <g transform={`translate(${w * 0.12} ${h * 0.2}) scale(${(w * 0.76) / 100})`}>
               <path d="M18 70C14 40 6 32 8 22c10 2 18 10 24 22C36 26 42 12 50 6c8 6 14 20 18 38 6-12 14-20 24-22 2 10-6 18-10 48Z" fill={f.red} />
@@ -82,8 +99,12 @@ export const CardFace = memo(function CardFace({ card, styleId, className = '' }
         ) : (
           <>
             {corner}
-            {(court || bigAce) && <g transform={`rotate(180 ${w / 2} ${h / 2})`}>{corner}</g>}
-            {bigAce ? mark(w / 2, h / 2, w * 0.7)
+            {(court || bigAce || f.english) && <g transform={`rotate(180 ${w / 2} ${h / 2})`}>{corner}</g>}
+            {f.english ? (
+              court ? <EnglishCourt rank={card.rank} w={w} h={h} suit={SUIT_PATH[card.suit]} /> : PIPS[card.rank].map(([x, y]) => (
+                <g key={`${x} ${y}`} transform={y > 0.5 ? `rotate(180 ${x * w} ${y * h})` : undefined}>{mark(x * w, y * h, w * (card.rank === 1 ? 0.4 : 0.185))}</g>
+              ))
+            ) : bigAce ? mark(w / 2, h / 2, w * 0.7)
               : court ? <CourtFigure rank={card.rank} red={isRed(card)} w={w} h={h} suit={SUIT_PATH[card.suit]} />
               : mark(w * 0.69, h - w * 0.33, w * 0.46)}
           </>

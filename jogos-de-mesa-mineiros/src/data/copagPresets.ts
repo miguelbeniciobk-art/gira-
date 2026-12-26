@@ -20,6 +20,8 @@ export interface DeckPreset {
     /** Tamanho do índice em relação à largura da carta. */
     index: number;
     finish: 'papel' | 'plastico';
+    /** Baralho inglês antigo: um naipe por ponto, do Ás ao 10, e figuras de traço preto. */
+    english?: boolean;
   };
 }
 
@@ -59,6 +61,11 @@ export const DECK_PRESETS: readonly DeckPreset[] = [
     id: 'boteco', name: 'Edição Especial Boteco', note: 'Verso de ladrilho hidráulico', size: BRIDGE,
     back: { pattern: 'ladrilho', base: '#e6a417', ink: '#7a2415', edge: '#fff3d6' },
     face: { paper: '#fff6e0', black: '#2b1c14', red: '#b32d17', font: SIGN, weight: 400, index: 0.34, finish: 'papel' },
+  },
+  {
+    id: 'ingles', name: 'Inglês Tradicional', note: 'Todos os naipes na carta', size: POKER,
+    back: { pattern: 'listras', base: '#2b78ad', ink: '#f0cd63', edge: '#ffffff' },
+    face: { paper: '#ffffff', black: '#141414', red: '#b01208', font: "Georgia, 'Noto Serif', serif", weight: 700, index: 0.27, finish: 'papel', english: true },
   },
 ];
 
