@@ -4,14 +4,15 @@ const Rede = (() => {
   const QUEDA = 60000, MUDO = 15000, PULSO = 5000, MAX_PEDIDO = 8192, MAX_ESTADO = 600000;
   const objeto = x => !!x && typeof x === 'object' && !Array.isArray(x), sim = x => x === true;
   const sorteia = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(x => x.toString(16).padStart(2, '0')).join(''); };
-  const cega = () => ({ uid: 1, id: 'Broto', b: 1, m: 0, c: 0, esc: false }), carta = (x, minha) => ({ uid: x.uid, id: x.id, b: x.b, m: x.m, c: minha ? x.c : 0, esc: x.esc });
+  const sinais = x => ({ ...(x.marca && { marca: true }), ...(x.mudo && { mudo: true }), ...(x.ven && { ven: x.ven }) }); // marcas visíveis na carta
+  const cega = () => ({ uid: 1, id: 'Broto', b: 1, m: 0, c: 0, esc: false }), carta = (x, minha) => ({ uid: x.uid, id: x.id, b: x.b, m: x.m, c: minha ? x.c : 0, esc: x.esc, ...sinais(x) });
 
   /* ---------- o que o jogador p pode ver, sempre como se fosse o jogador 0 ---------- */
   // Escondido: mão, mana e reação do outro, ordem dos dois baralhos, semente, locais ainda ocultos e a previsão do turno 5 antes da hora.
   function visao(G, p) {
     const q = 1 - p, lados = a => [a[p], a[q]], J = i => { const j = G.p[i], eu = i === p; return { deck: j.deck.length, mao: eu ? j.mao.map(x => carta(x, true)) : j.mao.length, en: eu ? j.en : 0, extra: eu ? j.extra : 0, cem: j.cem.map(x => ({ id: x.id, b: x.b })), mortas: j.mortas }; };
     return {
-      id: G.id, fase: G.fase, turno: G.turno, cl: lados(G.cl), clima: G.clima, prev: [G.prev[0], G.turno < 3 ? G.prev[0] : G.prev[1]], dobrou: lados(G.dobrou), reagiu: [G.reagiu[p], false],
+      id: G.id, fase: G.fase, turno: G.turno, cl: lados(G.cl), clima: G.clima, mud: G.mud || 0, prev: [G.prev[0], G.turno < 3 ? G.prev[0] : G.prev[1]], dobrou: lados(G.dobrou), reagiu: [G.reagiu[p], false],
       revel: lados(G.revel).map(v => v.map(x => ({ l: x.l, uid: x.uid }))),
       loc: G.loc.map(L => ({ id: L.rev ? L.id : 'Ruínas Silenciosas', rev: L.rev, lado: lados(L.lado).map((v, i) => v.map(x => carta(x, !i))), tranca: lados(L.tranca), usou: lados(L.usou), mag: lados(L.mag || [0, 0]) })), p: [J(p), J(q)],
       fim: G.fim === null || G.fim === 2 ? G.fim : G.fim === p ? 0 : 1, fugiu: G.quemFugiu === undefined ? null : G.quemFugiu === p ? 0 : 1, nula: !!G.nula,
@@ -26,9 +27,9 @@ const Rede = (() => {
     try {
       const conta = (n, max) => inteiro(n, 0, max), mao = V.p[0].mao;
       if (!conta(V.p[1].mao, MAO_MAX) || !V.p.every(j => conta(j.deck, 60)) || !/^[0-9a-f]{12}$/.test(V.id) || !['acao', 'reacao', 'fim'].includes(V.fase) || ![null, 0, 1, 2].includes(V.fim) || (V.fase === 'fim') !== (V.fim !== null) || ![null, 0, 1].includes(V.fugiu) || typeof V.nula !== 'boolean') return null;
-      const c = x => ({ uid: x.uid, id: x.id, b: x.b, m: x.m, c: x.c, esc: x.esc }), r = v => v.map(x => ({ l: x.l, uid: x.uid }));
+      const c = x => ({ uid: x.uid, id: x.id, b: x.b, m: x.m, c: x.c, esc: x.esc, ...sinais(x) }), r = v => v.map(x => ({ l: x.l, uid: x.uid }));
       const G = {
-        v: 3, seed: 1, uid: 900000000, hist, fase: V.fase === 'fim' ? 'acao' : V.fase, turno: V.turno, cl: [...V.cl], clima: V.clima, prev: [...V.prev], dobrou: [...V.dobrou], reagiu: [...V.reagiu], revel: V.revel.map(r), jogadas: [[], []], aposta: 1, fim: null,
+        v: 3, seed: 1, uid: 900000000, hist, fase: V.fase === 'fim' ? 'acao' : V.fase, turno: V.turno, cl: [...V.cl], clima: V.clima, mud: V.mud, prev: [...V.prev], dobrou: [...V.dobrou], reagiu: [...V.reagiu], revel: V.revel.map(r), jogadas: [[], []], aposta: 1, fim: null,
         loc: V.loc.map(L => ({ id: L.id, rev: L.rev, lado: L.lado.map(v => v.map(c)), tranca: [...L.tranca], usou: [...L.usou], mag: [...(L.mag || [0, 0])] })),
         p: V.p.map((j, i) => ({ deck: Array(j.deck).fill('Broto'), mao: i ? Array.from({ length: j.mao }, cega) : mao.map(c), en: j.en, extra: j.extra, cem: j.cem.map(x => ({ id: x.id, b: x.b })), mortas: j.mortas })),
       };
@@ -39,13 +40,14 @@ const Rede = (() => {
   function leEstado(t) { // mensagens do anfitrião
     const m = json(t, MAX_ESTADO); if (!m) return null;
     if (m.t === 'p' || m.t === 'tchau') return { t: m.t };
-    if (m.t === 'sala') return { t: 'sala', pronto: [sim(m.pronto?.[0]), sim(m.pronto?.[1])], ligado: sim(m.ligado), erro: sim(m.erro) };
+    const nomes = [limpaNome(m.nomes?.[0]), limpaNome(m.nomes?.[1])];
+    if (m.t === 'sala') return { t: 'sala', nomes, pronto: [sim(m.pronto?.[0]), sim(m.pronto?.[1])], ligado: sim(m.ligado), erro: sim(m.erro) };
     if (m.t === 'op') return { t: 'op', ligado: sim(m.ligado) };
     if (m.t !== 'estado' || !inteiro(m.passo, 0, 999) || !['acao', 'reacao', 'espera', 'fim'].includes(m.pede) || !Array.isArray(m.q) || m.q.length > 60 || !Array.isArray(m.hist)) return null;
     let hist; try { hist = m.hist.map(h => ({ t: h.t, p: h.p, txt: h.txt })); if (!hist.every(h => typeof h.txt === 'string')) return null; } catch { return null; }
-    const G = montaVisao(m.G, hist); if (!G) return null; const q = [];
+    const G = montaVisao(m.G, hist); if (!G) return null; G.nomes = nomes; const q = [];
     for (const x of m.q) {
-      if (!objeto(x) || !objeto(x.i) || !inteiro(x.n, 0, hist.length)) return null; const i = x.i, V = montaVisao(x.G, hist.slice(0, x.n)); if (!V) return null;
+      if (!objeto(x) || !objeto(x.i) || !inteiro(x.n, 0, hist.length)) return null; const i = x.i, V = montaVisao(x.G, hist.slice(0, x.n)); if (!V) return null; V.nomes = nomes;
       if (sim(i.fim)) q.push({ i: { fim: true }, G: V }); else if (temNo(CARTA, i.id) && [0, 1].includes(i.p) && inteiro(i.l, 0, EXTRA - 1)) q.push({ i: { p: i.p, id: i.id, l: i.l, reacao: sim(i.reacao) }, G: V }); else return null;
     }
     return { t: 'estado', passo: m.passo, pede: m.pede, feito: sim(m.feito), opFeito: sim(m.opFeito), ligado: sim(m.ligado), rev: [sim(m.rev?.[0]), sim(m.rev?.[1])], novo: ['dobrou', 'opDobrou', 'semAlvo'].includes(m.novo) ? m.novo : '', G, q };
@@ -59,7 +61,7 @@ const Rede = (() => {
   function lePedido(t) { // mensagens do convidado
     const m = json(t, MAX_PEDIDO); if (!m) return null;
     if (['p', 'cheguei', 'dobra', 'foge', 'revanche', 'anula', 'tchau'].includes(m.t)) return { t: m.t, passo: inteiro(m.passo, 0, 999) ? m.passo : -1 };
-    if (m.t === 'deck') return { t: 'deck', d: leDeck(m) };
+    if (m.t === 'deck') return { t: 'deck', d: leDeck(m), nome: limpaNome(m.nome) };
     if (m.t === 'plano' && inteiro(m.passo, 0, 999) && Array.isArray(m.plano) && m.plano.length <= MAO_MAX) { const plano = m.plano.map(jogada); return plano.includes(null) ? null : { t: 'plano', passo: m.passo, plano }; }
     if (m.t === 'reacao' && inteiro(m.passo, 0, 999)) { const r = m.r === null ? null : jogada(m.r); return m.r !== null && !r ? null : { t: 'reacao', passo: m.passo, r }; }
     return null;
@@ -68,14 +70,14 @@ const Rede = (() => {
   /* ---------- anfitrião ---------- */
   // paraMim e paraOutro recebem texto. Jogador 0 = anfitrião, 1 = convidado.
   function Anfitriao({ paraMim, paraOutro }) {
-    let G = null, passo = 0, ligado = false, vaga = false, deck = [null, null], feito = [false, false], resp = [null, null], rev = [false, false];
+    let G = null, passo = 0, ligado = false, vaga = false, deck = [null, null], nome = ['', ''], feito = [false, false], resp = [null, null], rev = [false, false];
     const manda = (p, m) => { if (p === 0) paraMim(JSON.stringify(m)); else if (ligado) paraOutro(JSON.stringify(m)); };
     const pede = p => G.fim !== null ? 'fim' : G.fase === 'acao' ? 'acao' : feito[p] ? 'espera' : 'reacao';
     function estado(p, q = [], novo = '') {
-      manda(p, { t: 'estado', passo, pede: pede(p), feito: feito[p], opFeito: G.fase === 'acao' && feito[1 - p], ligado, rev: [rev[p], rev[1 - p]], novo, G: visao(G, p), hist: historia(G, p), q: q.map(x => ({ i: x.i.fim ? { fim: true } : { p: x.i.p === p ? 0 : 1, id: x.i.id, l: x.i.l, reacao: !!x.i.reacao }, n: x.n, G: visao(x.G, p) })) });
+      manda(p, { t: 'estado', nomes: [nome[p], nome[1 - p]], passo, pede: pede(p), feito: feito[p], opFeito: G.fase === 'acao' && feito[1 - p], ligado, rev: [rev[p], rev[1 - p]], novo, G: visao(G, p), hist: historia(G, p), q: q.map(x => ({ i: x.i.fim ? { fim: true } : { p: x.i.p === p ? 0 : 1, id: x.i.id, l: x.i.l, reacao: !!x.i.reacao }, n: x.n, G: visao(x.G, p) })) });
     }
     const todos = (q, novo = ['', '']) => { for (const p of [0, 1]) estado(p, q, novo[p]); };
-    const sala = (p, erro = false) => manda(p, { t: 'sala', pronto: [!!deck[p], !!deck[1 - p]], ligado, erro });
+    const sala = (p, erro = false) => manda(p, { t: 'sala', nomes: [nome[p], nome[1 - p]], pronto: [!!deck[p], !!deck[1 - p]], ligado, erro });
     const atualiza = p => G ? estado(p) : sala(p);
     function comeca() {
       if (!deck[0] || !deck[1] || !ligado) return; let [a, b] = deck, rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
@@ -101,7 +103,7 @@ const Rede = (() => {
       if (m.t === 'cheguei') { atualiza(p); return true; }
       if (m.t === 'deck') {
         if (viva) return true; if (!m.d) { if (!G) sala(p, true); return false; }
-        deck[p] = m.d; if (G) return recebe(p, '{"t":"revanche"}');
+        deck[p] = m.d; nome[p] = m.nome; if (G) return recebe(p, '{"t":"revanche"}');
         if (deck[0] && deck[1] && ligado) comeca(); else for (const x of [0, 1]) sala(x); return true;
       }
       if (m.t === 'revanche') { if (!G || viva) return true; rev[p] = true; if (rev[0] && rev[1] && ligado) comeca(); else todos([]); return true; }
@@ -117,7 +119,7 @@ const Rede = (() => {
       recebe,
       // O convidado saiu para sempre. Partida em andamento conta como fuga dele; quem entrar depois começa do zero, sem herdar deck nem resultado.
       saiuDeVez() { vaga = true; if (G && G.fim === null) acaba(() => { G.fim = 0; G.quemFugiu = 1; }); },
-      ligou() { ligado = true; if (vaga) { vaga = false; G = null; deck[1] = null; rev = [false, false]; resp = [null, null]; feito = [false, false]; }
+      ligou() { ligado = true; if (vaga) { vaga = false; G = null; deck[1] = null; nome[1] = ''; rev = [false, false]; resp = [null, null]; feito = [false, false]; }
         atualiza(1); if (G) manda(0, { t: 'op', ligado }); else if (deck[0] && deck[1]) comeca(); else sala(0); if (G && G.fim !== null && rev[0] && rev[1]) comeca(); },
       caiu() { ligado = false; if (!G) deck[1] = null; if (G) manda(0, { t: 'op', ligado }); else sala(0); },
       pulsa: () => manda(1, { t: 'p' }), tchau: () => manda(1, { t: 'tchau' }), partida: () => G, // partida: só para testes

@@ -35,7 +35,7 @@ Toda carta mostra custo (azul), força (laranja), nome, tipo, palavras-chave e t
 | Indestrutível | Não pode ser destruída, movida, tomada, devolvida nem perder força |
 
 ## 4. As 21 classes
-São 7 famílias de 3 classes. Cada classe tem vantagem sobre 10 e desvantagem contra 10. A vantagem vale +1 em cada local.
+São 7 famílias de 3 classes. Cada classe tem vantagem sobre 10 e desvantagem contra 10. A vantagem vale +1 nos dois primeiros locais.
 
 | Família | Classes | Vence |
 |---|---|---|
@@ -53,7 +53,7 @@ Dentro da família, a primeira vence a segunda, a segunda vence a terceira e a t
 
 ## 5. Clima e locais
 - **7 climas**, cada um com um efeito geral. A previsão dos turnos 3 e 5 aparece desde o começo.
-- **14 locais:** 7 campos de família e 7 neutros. São sorteados 3 por partida, sem repetir. O campo dá +1 a todas as cartas de quem joga com uma classe da família dele. Em outros decks, só às cartas da família. Um local só age depois de revelado.
+- **24 locais:** 7 campos de família e 17 neutros, cada um com uma regra diferente. São sorteados 3 por partida, sem repetir. O campo dá +1 a todas as cartas de quem joga com uma classe da família dele. Em outros decks, só às cartas da família. Um local só age depois de revelado.
 - **Símbolos:** toda carta tem um, igual em todos os decks: Guerreiro (ataque), Guardião (defesa) ou Magia. Feitiço, reação e clima são Magia. Todo deck pronto tem ao menos 3 de cada. A lista está em `jogo/simbolos.js`.
 - **Combos de reino (desligados por enquanto, `COMBOS_LIGADOS` em `jogo/simbolos.js`):** cartas do mesmo reino com os dois símbolos pedidos, no mesmo local e do mesmo lado, mesmo de classes diferentes. Feitiço ou reação usado no local deixa Magia ali até o fim. Aurora: Guerreiro e Guardião, seu lado +3. Abismo: Guerreiro e Magia, lado inimigo -2. Bravio: Guardião e Magia, +1 por criatura do reino ali, até +2.
 - **21 terrenos de classe:** a 21ª carta de cada deck. Troca um local pelo terreno. No deck da classe, qualquer carta tem +1 ali, mesmo de outra classe; em outro deck, só as da classe. Um efeito extra vale só para o lado que tiver uma dessas cartas no local. O deck misturado leva o terreno do líder. Lista em `docs/cartas.md`. O campo da família continua disponível no construtor.
@@ -126,7 +126,7 @@ Medidas por simulação IA contra IA: cada classe entre 44% e 56% de vitórias; 
 ## Novidades da versão 1.1
 - **Relógio:** 40 segundos em todos os turnos, no desempate e na janela de reação. Ao zerar, vale o que estiver na mesa. Contra o computador ele para enquanto a pessoa lê uma carta ou olha o campo, e pode ser desligado. Entre duas pessoas, vale sempre.
 - **Recolher:** as cartas do turno atual podem voltar para a mão ou mudar de local até a confirmação. As de turnos anteriores ficam travadas.
-- **Personagens em pé** sobre a carta na mesa e **visão do campo**: ao tocar em um local, os seus aparecem de costas e os inimigos de frente.
+- **Personagens em pé** sobre a carta na mesa e **visão do campo** (na mesa, trocados pelas próprias cartas na versão 2.6; o campo e o duelo mostram os personagens frente a frente).
 - **Cartas misturadas:** cada deck é sorteado com cartas de todas as classes. A classe líder dá o traço e a vantagem.
 - **Explicações:** cada carta mostra o que faz, como usar e quem é.
 - **Quatro locais:** abrem nos turnos 1 a 4. Vence quem ganhar mais locais. Com empate no fim do turno 6, abre o quinto local e há um turno 7 de desempate; se ainda empatar, decide a força total. Onde este documento falar em 3 locais, vale esta regra.
@@ -155,3 +155,11 @@ Todos os sons são criados pelo navegador na hora (`jogo/som.js`), sem arquivos 
 - **Efeitos novos:** ao ser destruída, a carta pode comprar, ferir ou criar criaturas; bônus no terreno da própria classe ou no campo da família; bônus por criatura criada; efeitos só do turno 5 em diante; efeitos para a carta sozinha no local.
 - **Equilíbrio:** as cartas do deck padrão não mudaram. Só a força das criaturas novas foi ajustada, com os segundos decks jogando contra os padrão no simulador.
 - **Capa:** a batalha dos três reinos pelo castelo abre o aplicativo e ocupa a tela inicial. O ícone é o castelo da mesma pintura.
+
+## Novidades da versão 2.6
+- **Uma mecânica por classe:** Marca (Elfos), sapo, troca e silêncio (Fadas), crescimento (Silvanos), clima e movimento (Tritões), puxar e devorar (Krakens), veneno (Nagas), cópias (Alienígenas), reação em cadeia (Autômatos), efeitos com atraso (Cronomantes), formação (Humanos), bônus dobrados (Anões), esmagar (Gigantes), Escudos (Anjos), sacrifício (Demônios), cemitério (Mortos-Vivos), tesouro e fogo (Dragões), clima variável (Elementais), desejos e mão cheia (Gênios), luta (Animalescos), evolução (Híbridos) e enxame (Insetoides). Os limites ficam em `MAX_CONTA` (4 por contagem) e em 3 doses de veneno.
+- **Terrenos e locais:** os 21 terrenos têm efeitos diferentes entre si, e entraram 10 locais neutros.
+- **Dificuldade:** Fácil, Normal (padrão), Difícil e Lenda, em `NIVEIS` (`regras.js`). O computador nunca vê a mão do jogador, e os dois lados compram o mesmo número de cartas. No modo história, as 3 primeiras batalhas e qualquer batalha com 2 derrotas seguidas baixam um nível.
+- **Dicas:** `dicas.js` testa pares da mão em uma cópia da partida, só com o que o jogador já sabe, e mostra a dupla que vale mais junta. A carta aberta lista até 3 cartas da classe que combinam com ela. Dá para desligar.
+- **Mesa com cartas:** a própria carta fica na mesa, com sinais de veneno, marca e silêncio.
+- **Histórico de partidas:** placar por adversário e as últimas 100 partidas, só no aparelho. No modo de dois jogadores, cada um escreve seu nome.

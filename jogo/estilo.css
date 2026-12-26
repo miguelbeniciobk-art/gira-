@@ -61,7 +61,7 @@ select{font:700 16px var(--s);min-height:44px;border-radius:8px;border:1px solid
 .aposta{background:#b8432b;color:#fff;text-align:center;padding:3px 14px;font-size:23px;min-height:46px;min-width:74px}.barra .aposta small{font-size:14px;color:inherit;font-weight:700}.aposta:disabled{opacity:1;background:#4e2c24;color:#e9cfc2}
 .barra .clima{justify-self:end;text-align:right;padding:4px 9px;font-size:15px;max-width:100%}
 .locais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-height:0}
-.local{display:grid;grid-template-rows:minmax(0,.82fr) auto minmax(0,1.18fr);border-radius:10px;padding:2px;background:#0c090866;position:relative}
+.local{display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);border-radius:10px;padding:2px;background:#0c090866;position:relative}
 .local.alvo{box-shadow:0 0 0 2px var(--ouro),inset 0 0 26px #e2b65c40;cursor:pointer}.local.tranc{background:#4c7f9b55}
 .lado{min-height:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:0;width:100%;height:100%;overflow:visible}
 .lado .carta .n{display:none}
@@ -259,3 +259,12 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 .chan{font-weight:700;color:var(--ouro)}
 /* cenário animado: por cima da pintura e por baixo das cartas */
 .vivo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.capa{position:relative;touch-action:manipulation}.ato .segr{display:grid;place-items:center;grid-template:none;background:#1b1420;color:#d9c48a;font:700 54px/1 var(--t)}
+
+/* mesa com as próprias cartas, sinais, dificuldade e histórico */
+.sinais{position:absolute;top:-3px;right:-3px;display:grid;gap:1px;z-index:6;pointer-events:none}.sinais i{min-width:19px;height:19px;border-radius:10px;font:800 13px/19px var(--s);text-align:center;color:#fff;box-shadow:0 0 0 1px #000a,0 1px 3px #000}.sinais .ven{background:#2f8f2b}.sinais .mar{background:#b3261e}.sinais .mud{background:#5a5563}
+.niv{border:0;margin:0;padding:0;grid-column:1/-1}.niv legend{padding:0;font-weight:800}.niv>div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}.modos .niv button,.niv button{min-height:48px;padding:6px 4px;text-align:center;display:block;font-size:17px}.niv button[aria-pressed=true]{background:var(--ouro);color:#1d120a}.nivt{margin:6px 0 2px;font-size:16px}
+.rival h2{font-size:24px}.rival h2 b{color:var(--ouro);font-size:1.3em}.bplac{height:10px;border-radius:5px;background:#8f2f22;overflow:hidden}.bplac i{display:block;height:100%;background:#4c9a4a}
+.ult{list-style:none;margin:0;padding:0}.ult li{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #fff2}.ult small{display:block;opacity:.8}.ult time{font-size:15px;opacity:.85}.ult .r0 b{color:#8fdc8a}.ult .r1 b{color:#ff9d8c}
+.pares{margin:4px 0;padding-left:20px}#nome{width:min(100%,220px)}
+.sobre{padding-top:var(--sob)}.sobre>*{margin-top:calc(2px - var(--sob))!important}.sobre.ini{padding:0 0 var(--sob)}.sobre.ini>*{margin:2px 2px calc(2px - var(--sob))!important}
+.mini .sinais,.sobre .sinais{top:auto;right:auto;left:-2px;bottom:-1px;grid-auto-flow:column}.sobre .peca.esc::after{top:auto;bottom:16px}.mini .sinais i{min-width:16px;height:16px;font-size:11px;line-height:16px}
