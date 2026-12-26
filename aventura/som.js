@@ -1,0 +1,44 @@
+'use strict';
+// Sons gravados (CC0) e música própria. Os arquivos ficam embutidos na página e são abertos no primeiro toque.
+const Som = (() => {
+  let X = null, sai, ef, mu, modo = 'tudo', querMus = null, faixa = null, amb = null, querAmb = null; const B = {}, abrindo = {}, ult = {}, L = {}; try { modo = localStorage.getItem('queda-som') || 'tudo'; } catch { }
+  document.querySelectorAll('script[id^="som-"]').forEach(s => { const k = s.id.slice(4), n = k.replace(/\d+$/, ''); (L[n] ??= []).push(k); });
+  const abre = k => B[k] ? Promise.resolve(B[k]) : abrindo[k] ??= (async () => { const s = atob(document.getElementById('som-' + k).textContent), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); const b = await X.decodeAudioData(u.buffer); return B[k] = /^(mus|amb)-/.test(k) ? emenda(b, k[0] === 'm' ? 2.5 : .5) : b; })().catch(() => { delete abrindo[k]; return null; });
+  // tira o silêncio das pontas e mistura o fim com o começo, para a repetição não ter buraco nem estalo
+  function emenda(b, seg) {
+    const R = b.sampleRate, d = b.getChannelData(0), n = d.length, lim = .006; let a = 0, z = n - 1; while (a < n && Math.abs(d[a]) < lim) a++; while (z > a && Math.abs(d[z]) < lim) z--; const c = Math.min(seg * R | 0, (z - a) / 4 | 0), t = z - a - c; if (t < R / 2) return b;
+    const o = X.createBuffer(b.numberOfChannels, t, R); for (let q = 0; q < b.numberOfChannels; q++) { const e = b.getChannelData(q), s = o.getChannelData(q); s.set(e.subarray(a, a + t)); for (let i = 0; i < c; i++) { const w = i / c * 1.5708; s[i] = e[a + i] * Math.sin(w) + e[a + t + i] * Math.cos(w); } } return o;
+  }
+  let vozes = [], fila = null, cama;
+  function acorda() {
+    if (X) { if (X.state !== 'running' && !document.hidden) X.resume().catch(() => { }); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    // folga maior no áudio evita chiado quando o celular está ocupado desenhando
+    try { X = new C({ latencyHint: 'balanced' }); } catch { X = new C; }
+    // efeitos passam por um limitador só deles; a música não treme mais a cada golpe
+    const lim = X.createDynamicsCompressor(); lim.threshold.value = -16; lim.knee.value = 12; lim.ratio.value = 8; lim.attack.value = .004; lim.release.value = .16; const pos = X.createGain(); pos.gain.value = .92; ef = X.createGain(); mu = X.createGain(); cama = X.createGain(); sai = X.createGain(); sai.gain.value = .9;
+    const teto = X.createWaveShaper(), L0 = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = (i - 1024) / 1024, m = Math.abs(x); L0[i] = Math.sign(x) * (m < .7 ? m : .7 + .25 * Math.tanh((m - .7) / .25)); } teto.curve = L0;
+    ef.connect(lim); lim.connect(pos); pos.connect(sai); mu.connect(sai); cama.connect(sai); sai.connect(teto); teto.connect(X.destination); volumes();
+    fila = (async () => { if (querMus) musica(querMus); if (querAmb) ambiente(querAmb); for (const k of Object.values(L).flat().filter(k => !/^(mus|amb)-/.test(k))) await abre(k); })();
+  }
+  const volumes = () => { if (!X) return; const t = X.currentTime; ef.gain.setTargetAtTime(modo === 'mudo' ? 0 : .8, t, .05); cama.gain.setTargetAtTime(modo === 'mudo' ? 0 : 1, t, .1); mu.gain.setTargetAtTime(modo === 'tudo' ? .62 : 0, t, .2); };
+  // volume de cada grupo, e quantos do mesmo grupo podem soar juntos
+  const NIVEL = { explode: .7, grave: .6, terra: .6, rugido: .75, trovao: .7, vento: .5, lamina: .6, carne: .75, metal: .5, fogo: .65, morto: .6, magia: .75, brilho: .6, grama: .8, pedra: .8, espinho: .5 }, JUNTOS = { vento: 2, carne: 3, explode: 2, grave: 1, rugido: 2, fogo: 2, magia: 2, brilho: 1, terra: 1, trovao: 2, morto: 2, espinho: 1, cristal: 2 }, MAX = 10;
+  function corta(k, t) { vozes.splice(vozes.indexOf(k), 1); try { k.g.gain.cancelScheduledValues(t); k.g.gain.setTargetAtTime(0, t, .015); k.o.stop(t + .09); } catch { } }
+  // toca uma das gravações do grupo, com altura um pouco diferente a cada vez, para não cansar
+  function s(n, { v = 1, p = 1, x = 0, var: z = .05, cada = 80, d = 0 } = {}) {
+    if (!X || modo === 'mudo' || X.state !== 'running' || !L[n]) return; const T = X.currentTime, t = T * 1000 + d * 1000; if (ult[n] !== undefined && t - ult[n] < cada) return; const l = L[n]; let i = Math.random() * l.length | 0; if (l.length > 1 && i === l.u) i = (i + 1) % l.length; const b = B[l[i]]; if (!b) return void abre(l[i]); l.u = i; ult[n] = t;
+    vozes = vozes.filter(k => k.fim > T); const vol = v * (NIVEL[n] || .7), iguais = vozes.filter(k => k.n === n); if (iguais.length >= (JUNTOS[n] || 3)) corta(iguais[0], T); if (vozes.length >= MAX) { const f = vozes.reduce((a, k) => k.vol < a.vol ? k : a); if (f.vol > vol) return; corta(f, T); }
+    const o = X.createBufferSource(), g = X.createGain(), r = Math.max(.6, Math.min(1.5, p)) * (1 + (Math.random() * 2 - 1) * z), t0 = T + d; o.buffer = b; o.playbackRate.value = r; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol * (.92 + Math.random() * .16), t0 + .004); o.connect(g); let u = g; if (X.createStereoPanner && Math.abs(x) > .05) { u = X.createStereoPanner(); u.pan.value = Math.max(-.6, Math.min(.6, x)); g.connect(u); } u.connect(ef); const k = { o, g, n, vol, fim: t0 + b.duration / r }; vozes.push(k); o.onended = () => { g.disconnect(); if (u !== g) u.disconnect(); }; o.start(t0);
+  }
+  const laco = async (k, v, dest) => { const b = await abre(k); if (!b) return null; const o = X.createBufferSource(), g = X.createGain(); o.buffer = b; o.loop = true; g.gain.setValueAtTime(0, X.currentTime); g.gain.setTargetAtTime(v, X.currentTime, .7); o.connect(g); g.connect(dest); o.start(); return { o, g, k }; }, para = (f, s = .5) => { if (!f) return; const t = X.currentTime; f.g.gain.cancelScheduledValues(t); f.g.gain.setTargetAtTime(0, t, s / 2); f.o.stop(t + s * 3); f.o.onended = () => f.g.disconnect(); };
+  // só o último pedido vale: trocar de tela depressa não deixa duas músicas tocando
+  let pedM = 0, pedA = 0;
+  async function musica(n, s = .8) { querMus = n; if (!X) return; const k = 'mus-' + n, id = ++pedM; if (n && faixa?.k === k) return; para(faixa, s); faixa = null; if (!n) return; const f = await laco(k, 1, mu); if (id !== pedM) para(f, .1); else faixa = f; }
+  async function ambiente(n) { querAmb = n; if (!X) return; const k = 'amb-' + n + '0', id = ++pedA; if (n && amb?.k === k) return; para(amb); amb = null; if (!n) return; const f = await laco(k, 1, cama); if (id !== pedA) para(f, .1); else amb = f; }
+  // cada classe bate com o seu som
+  const GOLPE = { Humanos: x => { s('vento', { x, p: 1.05 }); s('lamina', { x, v: .55 }); }, Anjos: x => { s('vento', { x, p: 1.2 }); s('lamina', { x, v: .45, p: 1.25 }); }, 'Dragões': x => { s('fogo', { x, p: 1.15, v: .9 }); s('vento', { x, p: .6, v: .6 }); }, Elfos: x => s('flecha', { x }), 'Mortos-Vivos': x => { s('vento', { x, p: .8, v: .7 }); s('morto', { x, v: .5, cada: 900 }); }, Animalescos: x => { s('vento', { x, p: 1.25, v: .7 }); s('cao', { x, p: .72, v: .7, cada: 700 }); }, 'Demônios': x => { s('vento', { x, p: .72 }); s('rugido', { x, p: 1.1, v: .35, cada: 1600 }); }, Gigantes: x => { s('vento', { x, p: .5 }); s('rugido', { x, p: .72, v: .6, cada: 1500 }); } };
+  const TOCA = { toque: () => s('botao'), tique: () => s('cristal', { cada: 60, p: 1.1, var: .12 }), leve: () => s('madeira'), impacto: () => { s('terra'); s('grave', { v: .6 }); }, revela: () => { s('tranca'); s('bau', { d: .1 }); }, sobe: () => s('cura'), lendaria: () => { s('sino', { p: .7, v: .8 }); s('brilho', { v: .8 }); }, inicio: () => { s('grave', { p: .8 }); s('sino', { p: .5 }); }, vitoria: () => { s('vence'); s('brilho', { d: .2 }); }, derrota: () => { s('perde'); s('grave', { p: .6, d: .4 }); } };
+  for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, acorda, { capture: true, passive: true }); // no celular, quem libera o som é o soltar do dedo
+  document.addEventListener('visibilitychange', () => { if (X) (document.hidden ? X.suspend() : X.resume()).catch(() => { }); });
+  return { s, musica, ambiente, toca: n => TOCA[n]?.(), golpe: (c, x) => (GOLPE[c] || GOLPE.Humanos)(x), impacto(c, forte, bloqueia, x) { if (bloqueia) return s('placa', { x, v: 1.1 }); if (c === 'Elfos') s('carne', { x, p: 1.3, v: .7 }); else s('carne', { x, p: forte ? .85 : 1.05, v: forte ? 1.2 : .9 }); if (c === 'Humanos' || c === 'Anjos') s('metal', { x, v: .4 }); if (forte) s('grave', { x, v: .35, p: 1.4, cada: 160 }); }, get modo() { return modo; }, troca() { modo = { tudo: 'efeitos', efeitos: 'mudo', mudo: 'tudo' }[modo]; try { localStorage.setItem('queda-som', modo); } catch { } volumes(); }, get diag() { return { estado: X?.state, abertos: Object.keys(B).length, total: Object.values(L).flat().length, faixa: faixa?.k, amb: amb?.k }; } };
+})();
