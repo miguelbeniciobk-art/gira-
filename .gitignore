@@ -15,3 +15,4 @@ coverage/
 !/jogo/baixar/as-21-linhagens.apk
 jogo/android/sdk/
 *.aab
+__pycache__/
