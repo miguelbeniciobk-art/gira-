@@ -4,6 +4,8 @@
 Uso: python arte.py PASTA [--recorta N]
   PASTA/todas/<Classe>-NN.png   pinturas das cartas        PASTA/corpo/<Classe>-NN.png  corpo inteiro, para o personagem em pé
   PASTA/costas/<Classe>-NN.png  a mesma criatura de costas, para o seu lado da mesa
+  PASTA/paisagens/{Campos,Terras}-NN.png  paisagens na horizontal: viram cenarios/fundoNN e terraNN, e o miolo vira a carta do local
+  --cru                         não passa pelo acabamento do trata.py: a pintura já vem pronta
   --recorta N                   antes, faz a profundidade e o recorte do que faltar, com N núcleos. Precisa de torch, transformers,
                                 openvino e dos modelos PASTA/d (profundidade) e PASTA/isnet.onnx (recorte). Guarda em PASTA/pronto/.
 Saídas: arte/mini-<classe>.webp (folha com todas as cartas pequenas), arte/mini-retratos.webp, arte/pac-<classe>.bin (imagens
@@ -74,13 +76,24 @@ def recorta(P, nucleos, voam, criaturas):
         c = (max(int(xs.min()) - 4, 0), max(int(ys.min()) - 4, 0), min(int(xs.max()) + 4, im.width), min(int(ys.max()) + 2, im.height)); o = im.convert("RGBA"); o.putalpha(A)
         V.crop(c).save(os.path.join(pronto, n[:-4] + suf + ".vol.png")); o.crop(c).save(s); print("recorte", n[:-4] + suf, c, "área", round(float((m > .5).mean()), 2), flush=True)
 
+CRU = "--cru" in sys.argv
+def paisagens(P):
+    pasta = os.path.join(P, "paisagens"); feitas = 0
+    for n in sorted(os.listdir(pasta)) if os.path.isdir(pasta) else []:
+        im = abre(os.path.join(pasta, n)) if n.endswith(".png") else None
+        if im is None: continue
+        g, i = n[:-4].rsplit("-", 1); feitas += 1; w = im.height * GRANDE[0] / GRANDE[1]; x = (im.width - w) / 2
+        open(os.path.join(JOGO, "cenarios", {"Campos": "fundo", "Terras": "terra"}[g] + i + ".webp"), "wb").write(webp(im.resize((1280, 688), Image.LANCZOS), 70))
+        if g == "Campos": im.crop((round(x), 0, round(x + w), im.height)).resize((704, 848), Image.LANCZOS).save(os.path.join(P, "todas", n))
+    if feitas: print(feitas, "paisagens")
+
 def monta(P, dados):
     os.makedirs(SAI, exist_ok=True); ruim = recusadas(); ind = {}; ret = Image.new("RGB", (7 * MINI[0], 3 * MINI[1])); temret = []; falta = 0; cont = [0, 0, 0]
     aceita = lambda n, f, tipo: os.path.exists(f) and hashlib.sha1(open(f, "rb").read()).hexdigest()[:8] not in ruim.get(tipo + "/" + n, ())
     for g, total in dados["grupos"]:
         s = slug(g); folha = Image.new("RGB", (COLS * MINI[0], -(-total // COLS) * MINI[1])); pac = bytearray(); tem = {}
         for i in range(total):
-            n = f"{g}-{i:02d}"; f = os.path.join(P, "todas", n + ".png"); f = f if os.path.exists(f) else os.path.join(P, "previa-cartas", n + ".png"); im = abre(f) if aceita(n, f, "todas") else None; im = im and trata(im, n); c = os.path.join(P, "corpo", n + ".png"); r = lambda t: os.path.join(P, "pronto", f"{n}.{t}.png"); partes = [b"", b"", b"", b""]; t = [0, 0]
+            n = f"{g}-{i:02d}"; f = os.path.join(P, "todas", n + ".png"); f = f if os.path.exists(f) else os.path.join(P, "previa-cartas", n + ".png"); im = abre(f) if aceita(n, f, "todas") else None; im = im and (im if CRU else trata(im, n)); c = os.path.join(P, "corpo", n + ".png"); r = lambda t: os.path.join(P, "pronto", f"{n}.{t}.png"); partes = [b"", b"", b"", b""]; t = [0, 0]
             if im is not None:
                 m = im.resize(MINI, Image.LANCZOS); folha.paste(m, (i % COLS * MINI[0], i // COLS * MINI[1])); partes[0] = webp(im.resize(GRANDE, Image.LANCZOS), Q_GRANDE); cont[0] += 1
                 d = abre(r("prof"), "L"); partes[1] = webp(d.resize(PROF, Image.LANCZOS), 45) if d else b""
@@ -107,4 +120,4 @@ if __name__ == "__main__":
     dados = json.loads(subprocess.check_output(["node", "-e", """const R=require(process.argv[1]),C=Object.keys(R.CLASSE),REI=R.REI,DR=[...Array(14).keys(),19].map(i=>[REI+'-'+String(i).padStart(2,'0'),i<14?R.CLASSE[REI].deck[i]:R.CLASSE[REI].ficha]),fs=require('fs');
       console.log(JSON.stringify({criaturas:[...C.flatMap(c=>[...Array(14).keys(),19,20,21,22,23].map(i=>c+'-'+String(i).padStart(2,'0'))),...C.map((c,i)=>'Fichas-'+String(i).padStart(2,'0')),...DR.map(x=>x[0])],classes:C,grupos:[...C.map(c=>[c,27]),['Fichas',C.length],[REI,20],['Climas',Object.keys(R.CLIMAS).length],['Campos',Object.keys(R.CAMPOS).length]],voam:[...C.flatMap(c=>[...R.CLASSE[c].deck.slice(0,14),...R.CLASSE[c].novas.slice(0,5)].map((x,i)=>[c+'-'+String(i<14?i:i+5).padStart(2,'0'),R.fisicoDe(x).voa])),...C.map((c,i)=>['Fichas-'+String(i).padStart(2,'0'),R.fisicoDe(R.CLASSE[c].ficha).voa]),...DR.map(([k,n])=>[k,R.fisicoDe(n).voa])].filter(x=>x[1]).map(x=>x[0])}))""", os.path.join(AQUI, "carrega.js")]))
     if "--recorta" in sys.argv: recorta(P, int(sys.argv[sys.argv.index("--recorta") + 1]), set(dados["voam"]), set(dados["criaturas"]))
-    monta(P, dados)
+    paisagens(P); monta(P, dados)
