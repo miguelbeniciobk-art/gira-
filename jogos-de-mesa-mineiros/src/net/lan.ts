@@ -10,6 +10,7 @@ export interface TableAddress {
 interface MesaWifiPlugin {
   start(): Promise<TableAddress>;
   stop(): Promise<void>;
+  hold(): Promise<void>;
   addresses(): Promise<{ ips: string[] }>;
   rotate(options: { landscape: boolean }): Promise<void>;
 }
@@ -41,6 +42,11 @@ export async function openTable(): Promise<{ address: TableAddress; url: string 
   if (!info) throw new Error('Neste navegador não dá para abrir mesa. Use o aplicativo Android ou o comando npm run celular.');
   const key = randomKey();
   return { address: { ips: info.ips, port: info.port, key }, url: `ws://${location.host}/ws?role=host&key=${key}` };
+}
+
+/** No aplicativo, o convidado segue na mesa mesmo saindo do jogo por um instante. */
+export async function holdSeat() {
+  if (isNative()) await MesaWifi.hold().catch(() => undefined);
 }
 
 export async function closeTable() {

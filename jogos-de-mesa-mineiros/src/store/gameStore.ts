@@ -8,7 +8,7 @@ import { createVinte, vinteTurn } from '../engine/vinteEngine';
 import { RuleError, type Seat } from '../engine/types';
 import { feedback, type Cue } from '../lib/feedback';
 import { addMatch, matchRecord, type MatchRecord } from './history';
-import { closeTable, isNative, openTable, resolveTable, type TableAddress } from '../net/lan';
+import { closeTable, holdSeat, isNative, openTable, resolveTable, type TableAddress } from '../net/lan';
 import { openLink, type Link } from '../net/link';
 import type { GuestMessage, HostMessage, LobbySeat, RelayToHost } from '../net/protocol';
 import { createRunner } from './runner';
@@ -373,6 +373,7 @@ export const useGame = create<Store>()(
         seatByClient.clear();
         seatByToken.clear();
         runner.clear();
+        if (get().role === 'guest') void closeTable();
       }
 
       return {
@@ -522,6 +523,7 @@ export const useGame = create<Store>()(
           link = openLink(`ws://${target}/ws?role=guest`, {
             onOpen: () => introduce(),
             onMessage: (m) => {
+              if (!entered) void holdSeat();
               entered = true;
               onHostMessage(m as HostMessage);
             },

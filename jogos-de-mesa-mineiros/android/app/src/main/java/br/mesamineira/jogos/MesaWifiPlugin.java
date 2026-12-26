@@ -41,6 +41,7 @@ public class MesaWifiPlugin extends Plugin {
                 continue;
             }
             server = candidate;
+            keepAwake(true);
             JSObject out = new JSObject();
             out.put("ips", new JSArray(ips));
             out.put("port", port);
@@ -54,6 +55,13 @@ public class MesaWifiPlugin extends Plugin {
     @PluginMethod
     public synchronized void stop(PluginCall call) {
         close();
+        call.resolve();
+    }
+
+    /** Convidado sentado numa mesa de outro celular. */
+    @PluginMethod
+    public void hold(PluginCall call) {
+        keepAwake(true);
         call.resolve();
     }
 
@@ -84,6 +92,15 @@ public class MesaWifiPlugin extends Plugin {
     private void close() {
         if (server != null) server.shutdown();
         server = null;
+        keepAwake(false);
+    }
+
+    private void keepAwake(boolean on) {
+        try {
+            MesaAbertaService.set(getContext(), on);
+        } catch (RuntimeException e) {
+            // O aparelho não deixou: a mesa funciona do mesmo jeito, só não resiste ao app fechado.
+        }
     }
 
     /** Endereços do Wi-Fi ou do roteador do próprio aparelho; dados móveis e VPN ficam de fora. */
