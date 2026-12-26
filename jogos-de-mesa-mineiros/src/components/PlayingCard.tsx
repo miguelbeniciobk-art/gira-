@@ -49,35 +49,24 @@ export const CardBack = memo(function CardBack({ styleId, className = '' }: { st
   );
 });
 
-/** Lugar de cada naipe nas cartas de 2 a 10: colunas -1, 0 e 1; altura de 0 (topo) a 1 (base). */
-const PIPS: Record<number, readonly [number, number][]> = (() => {
-  const sides = (...ys: number[]) => ys.flatMap((y): [number, number][] => [[-1, y], [1, y]]);
-  const mid = (...ys: number[]) => ys.map((y): [number, number] => [0, y]);
-  const t = 1 / 3;
-  return {
-    2: mid(0, 1), 3: mid(0, 0.5, 1), 4: sides(0, 1), 5: [...sides(0, 1), ...mid(0.5)], 6: sides(0, 0.5, 1),
-    7: [...sides(0, 0.5, 1), ...mid(0.25)], 8: [...sides(0, 0.5, 1), ...mid(0.25, 0.75)],
-    9: [...sides(0, t, 2 * t, 1), ...mid(0.5)], 10: [...sides(0, t, 2 * t, 1), ...mid(t / 2, 1 - t / 2)],
-  };
-})();
-
 /** Tudo em SVG, sem unidades modernas de CSS: a carta sai igual também em WebView antigo. */
 export const CardFace = memo(function CardFace({ card, styleId, className = '' }: { card: Card; styleId: string | undefined; className?: string }) {
   const { size: { w, h }, face: f } = presetById(styleId);
-  const size = f.index * w * (card.rank === 10 ? 0.7 : 0.78);
-  const mid = (card.rank === 10 ? 0.145 : 0.14) * w;
+  const court = card.rank > 10;
+  const size = f.index * w * (card.rank === 10 ? 0.8 : court ? 0.78 : 0.92);
+  const mid = (card.rank === 10 ? 0.2 : court ? 0.14 : 0.17) * w;
   const base = 0.045 * w + 0.72 * size;
-  /** Naipe centrado em (x, y); da metade para baixo, de ponta-cabeça. */
-  const mark = (x: number, y: number, side: number, key?: string) =>
-    card.suit !== 'JOKER' && <path key={key} d={SUIT_PATH[card.suit]} transform={`translate(${x} ${y}) scale(${((y > h / 2 + 0.1 ? -1 : 1) * side) / 100}) translate(-50 -50)`} fill="currentColor" />;
+  /** Naipe centrado em (x, y). */
+  const mark = (x: number, y: number, side: number) =>
+    card.suit !== 'JOKER' && <path d={SUIT_PATH[card.suit]} transform={`translate(${x} ${y}) scale(${side / 100}) translate(-50 -50)`} fill="currentColor" />;
   const corner = (
     <>
       <text x={mid} y={base} textAnchor="middle" fill="currentColor" style={{ fontFamily: f.font, fontWeight: f.weight, fontSize: `${size}px`, letterSpacing: card.rank === 10 ? '-.09em' : '-.05em' }}>{rankLabel(card.rank)}</text>
       {mark(mid, base + w * 0.135, w * 0.18)}
     </>
   );
-  // O Ás leva um naipe só, grande; o de copas é o maior de todos.
-  const ace = card.suit === 'H' ? 0.7 : 0.5;
+  /** Só o Ás de copas tem o naipe grande no centro; do Ás ao 10, um naipe no canto de baixo. */
+  const bigAce = card.rank === 1 && card.suit === 'H';
   return (
     <div className={`card face ${f.finish} ${className}`} style={{ backgroundColor: f.paper, color: isRed(card) ? f.red : f.black }} role="img" aria-label={cardLabel(card)}>
       <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
@@ -93,10 +82,10 @@ export const CardFace = memo(function CardFace({ card, styleId, className = '' }
         ) : (
           <>
             {corner}
-            <g transform={`rotate(180 ${w / 2} ${h / 2})`}>{corner}</g>
-            {card.rank === 1 ? mark(w / 2, h / 2, w * ace)
-              : card.rank > 10 ? <CourtFigure rank={card.rank} red={isRed(card)} w={w} h={h} suit={SUIT_PATH[card.suit]} />
-              : PIPS[card.rank].map(([x, y], i) => mark(w * (0.5 + x * 0.135), h * (0.15 + y * 0.7), w * 0.185, String(i)))}
+            {(court || bigAce) && <g transform={`rotate(180 ${w / 2} ${h / 2})`}>{corner}</g>}
+            {bigAce ? mark(w / 2, h / 2, w * 0.7)
+              : court ? <CourtFigure rank={card.rank} red={isRed(card)} w={w} h={h} suit={SUIT_PATH[card.suit]} />
+              : mark(w * 0.69, h - w * 0.33, w * 0.46)}
           </>
         )}
       </svg>
