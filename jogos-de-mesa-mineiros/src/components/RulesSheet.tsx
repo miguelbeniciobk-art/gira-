@@ -5,11 +5,13 @@ import { Sheet } from './ui';
 const RULES: Record<GameId, [string, ReactNode][]> = {
   pife: [
     ['Objetivo', 'Fechar as 9 cartas em jogos de três ou mais: trincas (mesmo valor) e sequências (mesmo naipe).'],
+    ['Marca 2×', 'Você tem duas cartas iguais na mão. Elas não servem juntas numa sequência nem numa trinca de naipes diferentes.'],
     ['Na sua vez', 'Compre do monte ou pegue a última carta do lixo e depois descarte uma. A carta que veio do lixo não pode voltar na mesma jogada, a não ser batendo.'],
     ['Vitória automática', 'Ligada, a mesa bate por você assim que a mão fecha. Desligada, você precisa perceber e tocar em Bater.'],
     ['Bater', 'Depois de comprar, escolha a carta que sobra e toque em Bater. Se as 10 encaixarem, bata sem descartar.'],
     ['Falsa batida', 'Bateu sem ter jogo: mostra a mão, perde 1 vida ou 1 ponto e fica fora da rodada.'],
     ['Cortar', 'Se a casa permitir, quem está fora da vez pode pegar o descarte para bater na hora. Se não fechar, é falsa batida.'],
+    ['Falsa batida', 'Bateu ou cortou e as cartas não fecharam: perde o jogo e só volta na próxima partida, em qualquer modo.'],
     ['Curinga', 'Cada jogo aceita um curinga. No vira, o curinga é a carta seguinte à virada, do mesmo naipe.'],
     ['Ás', 'Sempre vale antes do 2. Com a regra ligada, vale também depois do K. Nunca dá a volta (K-A-2).'],
   ],

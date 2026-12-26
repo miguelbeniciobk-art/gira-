@@ -554,7 +554,11 @@ export const useGame = create<Store>()(
       // Opções novas ganham o valor padrão em quem já tinha o jogo.
       merge: (stored, current) => {
         const old = (stored ?? {}) as Partial<Store>;
-        const setup = { ...DEFAULT_SETUP, ...old.setup, pife: { ...DEFAULT_SETUP.pife, ...old.setup?.pife }, vinte: { ...DEFAULT_SETUP.vinte, ...old.setup?.vinte }, escopa: { ...DEFAULT_SETUP.escopa, ...old.setup?.escopa }, truco: { ...DEFAULT_SETUP.truco, ...old.setup?.truco } };
+        // Até a 1.7.0, cada baralho podia ter um desenho; agora são todos iguais ao primeiro.
+        const { styles: before, uniform: _, ...kept } = (old.setup ?? {}) as Partial<Setup> & { styles?: string[]; uniform?: boolean };
+        if (before?.[0]) kept.style ??= before[0];
+        if (old.saved) old.saved.styles = old.saved.styles.fill(old.saved.styles[0]);
+        const setup = { ...DEFAULT_SETUP, ...kept, pife: { ...DEFAULT_SETUP.pife, ...old.setup?.pife }, vinte: { ...DEFAULT_SETUP.vinte, ...old.setup?.vinte }, escopa: { ...DEFAULT_SETUP.escopa, ...old.setup?.escopa }, truco: { ...DEFAULT_SETUP.truco, ...old.setup?.truco } };
         return { ...current, ...withoutOldBurro(old, setup), setup, screen: old.profile ? 'hub' : 'login' };
       },
     },

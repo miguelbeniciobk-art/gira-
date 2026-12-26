@@ -62,3 +62,9 @@ export const hiddenCard = (deck: number, key: string): Card => ({
   suit: 'JOKER',
   hidden: true,
 });
+
+/** Cartas iguais em valor e naipe na mesma mão (de baralhos diferentes). Coringa não conta. */
+export function repeated(hand: readonly Card[]): Set<string> {
+  const key = (c: Card) => `${c.suit}${c.rank}`;
+  return new Set(hand.filter((c) => c.suit !== 'JOKER' && hand.some((o) => o.id !== c.id && key(o) === key(c))).map((c) => c.id));
+}

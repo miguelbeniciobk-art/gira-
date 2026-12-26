@@ -6,7 +6,7 @@ import { MAX_DECKS } from '../engine/deck';
 import { checkPifeSetup } from '../engine/pifeEngine';
 import { BOT_LEVELS, type BotLevel, type Card } from '../engine/types';
 import { useGame } from '../store/gameStore';
-import { activeStyles, GAME_NAME, publicName, usualDecks, type Setup } from '../store/setup';
+import { GAME_NAME, publicName, usualDecks, type Setup } from '../store/setup';
 
 const SAMPLE: Card[] = [
   { id: 'a', deck: 0, rank: 1, suit: 'S' },
@@ -95,26 +95,17 @@ function DeckCount({ setup, patch }: { setup: Setup; patch: Patch }) {
 }
 
 function Decks({ setup, patch }: { setup: Setup; patch: Patch }) {
-  const [slot, setSlot] = useState(0);
-  const current = setup.uniform ? 0 : Math.min(slot, setup.decks - 1);
-  const preset = presetById(setup.styles[current]);
-  const choose = (id: string) => patch({ styles: setup.styles.map((s, i) => (setup.uniform || i === current ? id : s)) });
+  const preset = presetById(setup.style);
   return (
     <section>
-      <h2>Verso das cartas</h2>
-      {setup.decks > 1 && <Toggle label="Mesmo verso em todos" hint="Desligado, cada baralho tem o seu" checked={setup.uniform} onChange={(uniform) => patch({ uniform })} />}
+      <h2>Baralho da mesa</h2>
       <div className="deck-preview">
-        <div className="stack">
-          {activeStyles(setup).map((id, i) => (
-            <button key={i} aria-label={`Baralho ${i + 1}: ${presetById(id).name}`} aria-pressed={i === current && !setup.uniform} onClick={() => setSlot(i)}><CardBack styleId={id} /></button>
-          ))}
-        </div>
-        <div className="faces">{SAMPLE.map((s) => <CardFace key={s.id} card={s} styleId={preset.id} />)}</div>
-        <p><b>{preset.name}</b>{preset.note} · {preset.size.w} × {preset.size.h} mm</p>
+        <div className="faces"><CardBack styleId={preset.id} />{SAMPLE.map((s) => <CardFace key={s.id} card={s} styleId={preset.id} />)}</div>
+        <p><b>{preset.name}</b>{setup.decks > 1 ? `${setup.decks} baralhos iguais` : preset.note}</p>
       </div>
-      <div className="presets" role="radiogroup" aria-label={setup.uniform || setup.decks === 1 ? 'Verso' : `Verso do baralho ${current + 1}`}>
+      <div className="presets" role="radiogroup" aria-label="Baralho da mesa">
         {DECK_PRESETS.map((p) => (
-          <button key={p.id} role="radio" aria-checked={p.id === preset.id} onClick={() => choose(p.id)}><CardBack styleId={p.id} /><span>{p.name}</span></button>
+          <button key={p.id} role="radio" aria-checked={p.id === preset.id} onClick={() => patch({ style: p.id })}><CardBack styleId={p.id} /><span>{p.name}</span></button>
         ))}
       </div>
     </section>

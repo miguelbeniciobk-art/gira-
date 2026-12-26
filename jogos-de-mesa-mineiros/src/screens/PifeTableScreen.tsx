@@ -4,7 +4,7 @@ import { CardBack, CardFace } from '../components/PlayingCard';
 import { NextButton, Opponent, PhoneBar, TableHeader, thickness } from '../components/TableChrome';
 import { Sheet } from '../components/ui';
 import { useDrag } from '../components/useDrag';
-import { cardLabel, rankLabel, suitSymbol } from '../engine/deck';
+import { cardLabel, rankLabel, repeated, suitSymbol } from '../engine/deck';
 import { analyzeHand, isWild } from '../engine/melds';
 import { arrangeHand, autoWin, canTryCut, currentPlayer, meldContext, pifeViewFor, topDiscard, type PifePlayer, type PifeState } from '../engine/pifeEngine';
 import { levelLabel, type Card } from '../engine/types';
@@ -20,8 +20,7 @@ const tilt = (id: string) => {
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 function scoreText(s: PifeState, p: PifePlayer) {
-  if (p.eliminated) return 'Eliminado';
-  if (p.out) return 'Fora da rodada';
+  if (p.out) return 'Fora do jogo';
   if (s.rules.mode === 'avulsa') return p.kind === 'human' ? 'Na mesa' : `Nível ${levelLabel(p.kind).toLowerCase()}`;
   return s.rules.mode === 'vidas' ? plural(p.score, 'vida', 'vidas') : plural(p.score, 'ponto', 'pontos');
 }
@@ -98,14 +97,15 @@ export function PifeTableScreen({ onLeave }: { onLeave(): void }) {
   const nameOf = (id: string | null) => (id === viewer ? 'Você' : s.players.find((p) => p.id === id)?.name ?? '');
 
   let status: string;
-  if (me?.out) status = me.eliminated ? 'Você foi eliminado. Acompanhe a mesa.' : 'Falsa batida: você está fora desta rodada.';
+  if (me?.out) status = 'Você está fora. Volta na próxima partida.';
   else if (!myTurn) status = `Vez de ${turn.name}`;
   else if (s.phase === 'draw') status = top ? 'Sua vez: compre do monte ou pegue o lixo' : 'Sua vez: compre do monte';
   else if (autoWin(s, turn.id)) status = 'Fechou o jogo!';
   else status = selected ? `${cardLabel(selected)} escolhida` : 'Escolha a carta que vai sair';
 
   const drawnId = s.drawn?.cardId;
-  const marks = (c: Card) => [inMeld.has(c.id) ? 'in-meld' : '', isWild(c, ctx) ? 'wild' : '', c.id === drawnId ? 'fresh' : ''].join(' ');
+  const twins = repeated(shown);
+  const marks = (c: Card) => [inMeld.has(c.id) ? 'in-meld' : '', isWild(c, ctx) ? 'wild' : twins.has(c.id) ? 'twin' : '', c.id === drawnId ? 'fresh' : ''].join(' ');
 
   return (
     <main className={`table pife${me ? '' : ' no-hand'}`}>
@@ -185,13 +185,13 @@ export function PifeTableScreen({ onLeave }: { onLeave(): void }) {
 
       {confirm === 'bater' && (
         <Sheet title="Bater agora?" onClose={() => setConfirm(null)}>
-          <p>{selected ? <>Você descarta <b>{cardLabel(selected)}</b> e mostra as outras nove.</> : 'Nenhuma carta escolhida para sair: as dez têm que encaixar.'} Se não fechar, é falsa batida.</p>
+          <p>{selected ? <>Você descarta <b>{cardLabel(selected)}</b> e mostra as outras nove.</> : 'Nenhuma carta escolhida para sair: as dez têm que encaixar.'} <b>Se não fechar, você perde o jogo</b> e só volta na próxima partida.</p>
           <div className="row"><button className="btn quiet" onClick={() => setConfirm(null)}>Ainda não</button><button className="btn danger" onClick={() => { setConfirm(null); act({ t: 'knock', discardId: picked }); }}>Bater</button></div>
         </Sheet>
       )}
       {confirm === 'cortar' && top && cutter && canTryCut(s, cutter) && (
         <Sheet title={`Cortar com ${cardLabel(top)}?`} onClose={() => setConfirm(null)}>
-          <p>{passPlay ? `${nameOf(cutter)} pega` : 'Você pega'} a carta do lixo e bate na hora. Se não fechar, é falsa batida.</p>
+          <p>{passPlay ? `${nameOf(cutter)} pega` : 'Você pega'} a carta do lixo e bate na hora, fora da vez. <b>Se não fechar, perde o jogo</b> e só volta na próxima partida.</p>
           <div className="row"><button className="btn quiet" onClick={() => setConfirm(null)}>Deixar passar</button><button className="btn danger" onClick={() => { setConfirm(null); act({ t: 'cut' }, cutter); }}>Cortar</button></div>
         </Sheet>
       )}
@@ -215,7 +215,7 @@ function FalseHand({ s }: { s: PifeState }) {
   const styles = useGame((x) => x.styles);
   return (
     <>
-      <p>As cartas não fecham{s.rules.mode === 'vidas' ? ': perde 1 vida' : s.rules.mode === 'pontos' ? ': perde 1 ponto' : ''} e fica fora da rodada.</p>
+      <p>As cartas não fecham. Perdeu o jogo e só volta na próxima partida.</p>
       <div className="false-hand">{s.falseKnock!.hand.map((c) => <CardFace key={c.id} card={c} styleId={styles[c.deck]} />)}</div>
     </>
   );
@@ -227,13 +227,13 @@ function RoundEnd({ s, viewer, onLeave }: { s: PifeState; viewer: string | null;
   const w = s.players.find((p) => p.id === r.winnerId);
   const you = w?.id === viewer;
   const who = you ? 'Você' : w?.name;
-  const title = !w ? 'Rodada morta' : s.matchWinner && s.rules.mode !== 'avulsa' ? `${who} ganhou a partida!` : r.kind === 'corte' ? `${who} cortou e ganhou!` : r.kind === 'sobrou' ? `${who} levou a rodada` : `${who} ganhou!`;
+  const title = !w ? 'Rodada morta' : s.matchWinner && s.rules.mode !== 'avulsa' ? `${who} ganhou a partida!` : r.kind === 'corte' ? `${who} cortou e ganhou!` : `${who} ganhou!`;
   return (
     <Sheet title={title}>
       {!w && <p>O monte acabou vezes demais e ninguém bateu. Ninguém perde nada.</p>}
-      {r.kind === 'sobrou' && <><p>Só sobrou um jogador na rodada. Última falsa batida: {s.players.find((p) => p.id === s.falseKnock?.playerId)?.name}.</p>{s.falseKnock && <FalseHand s={s} />}</>}
+      {r.kind === 'sobrou' && <><p>Só sobrou um jogador. Última falsa batida: {s.players.find((p) => p.id === s.falseKnock?.playerId)?.name}.</p>{s.falseKnock && <FalseHand s={s} />}</>}
       <div className="melds">{r.melds.map((m, i) => <div key={i} className="meld">{m.cards.map((c) => <CardFace key={c.id} card={c} styleId={styles[c.deck]} />)}</div>)}</div>
-      {s.rules.mode !== 'avulsa' && <ul className="scores">{s.players.map((p) => <li key={p.id}><span>{p.name}</span><b>{p.eliminated ? 'eliminado' : s.rules.mode === 'vidas' ? plural(p.score, 'vida', 'vidas') : plural(p.score, 'ponto', 'pontos')}</b></li>)}</ul>}
+      {s.rules.mode !== 'avulsa' && <ul className="scores">{s.players.map((p) => <li key={p.id}><span>{p.name}</span><b>{p.eliminated ? 'fora do jogo' : s.rules.mode === 'vidas' ? plural(p.score, 'vida', 'vidas') : plural(p.score, 'ponto', 'pontos')}</b></li>)}</ul>}
       <NextButton over={!!s.matchWinner} onLeave={onLeave} />
     </Sheet>
   );

@@ -1,10 +1,10 @@
-import { usualDecks } from '../src/store/setup';
+import { activeStyles, DEFAULT_SETUP, usualDecks } from '../src/store/setup';
 import { checkPifeSetup } from '../src/engine/pifeEngine';
 import { describe, expect, it } from 'vitest';
-import { buildDecks, shuffle } from '../src/engine/deck';
+import { buildDecks, repeated, shuffle } from '../src/engine/deck';
 import { secureRng, seededRng } from '../src/engine/rng';
 import { createPife } from '../src/engine/pifeEngine';
-import { pifeRules, seats } from './helpers';
+import { cards, pifeRules, seats } from './helpers';
 
 describe('multi-baralho', () => {
   it.each([1, 2, 3, 4])('%i baralho(s): quantidade certa e IDs únicos', (decks) => {
@@ -62,4 +62,13 @@ describe('aleatoriedade', () => {
 it('baralhos de costume: 2, 3 e 4 pessoas saem com 1, 2 e 3, sem alerta em nenhum tipo de curinga', () => {
   expect([2, 3, 4].map((n) => usualDecks('pife', n))).toEqual([1, 2, 3]);
   for (const n of [2, 3, 4]) for (const wild of ['sem', 'coringa', 'vira'] as const) expect(checkPifeSetup(n, usualDecks('pife', n), wild).level).toBe('ok');
+});
+
+it('marca as cartas repetidas da mão, e só elas', () => {
+  expect([...repeated(cards('6D 6D2 6H 7D JK1 JK2'))].sort()).toEqual(['b1-D-6', 'b2-D-6']);
+  expect(repeated(cards('6D 6H 7D')).size).toBe(0);
+});
+
+it('com mais de um baralho, todos têm o mesmo desenho', () => {
+  expect(activeStyles({ ...DEFAULT_SETUP, decks: 3, style: 'ingles' })).toEqual(['ingles', 'ingles', 'ingles']);
 });

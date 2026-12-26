@@ -23,10 +23,8 @@ export interface Setup {
   botNames: string[];
   bots: BotLevel[];
   decks: number;
-  /** Um verso por baralho físico. */
-  styles: string[];
-  /** Mesmo verso em todos os baralhos. */
-  uniform: boolean;
+  /** O baralho da mesa: com mais de um, são todos iguais. */
+  style: string;
   pife: Omit<PifeRules, 'decks'>;
   vinte: Omit<VinteRules, 'decks'>;
   escopa: Omit<EscopaRules, 'decks'>;
@@ -42,8 +40,7 @@ export const DEFAULT_SETUP: Setup = {
   botNames: ['', 'Tião', 'Dona Zefa', 'Juninho'],
   bots: ['esperto', 'esperto', 'esperto', 'esperto'],
   decks: 3,
-  styles: [DECK_PRESETS[0].id, DECK_PRESETS[1].id, DECK_PRESETS[0].id, DECK_PRESETS[1].id],
-  uniform: false,
+  style: DECK_PRESETS[0].id,
   pife: { wildMode: 'sem', distinctSuits: true, aceHigh: true, cutOnDiscard: true, autoKnock: true, mode: 'avulsa', target: 3 },
   vinte: { target: 3 },
   escopa: { target: 15, pairs: true },
@@ -53,8 +50,7 @@ export const DEFAULT_SETUP: Setup = {
 /** Costume da casa no Pife: 2 pessoas, 1 baralho; 3 pessoas, 2; 4 pessoas, 3. Os outros jogos saem de um só. */
 export const usualDecks = (game: GameId, players: number) => (game === 'pife' ? players - 1 : 1);
 
-export const activeStyles = (s: Setup) =>
-  Array.from({ length: s.decks }, (_, i) => (s.uniform ? s.styles[0] : s.styles[i]));
+export const activeStyles = (s: Setup): string[] => Array(s.decks).fill(s.style);
 
 /** "Você" só faz sentido na tela da própria pessoa; numa mesa com mais gente, vira um nome. */
 export const publicName = (name: string | undefined, fallback: string) => {

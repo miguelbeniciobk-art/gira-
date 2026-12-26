@@ -38,7 +38,7 @@ A chave usa o apelido `mesa`. Um APK assinado com outra chave não atualiza o in
 
 | Caminho | Papel |
 | --- | --- |
-| `src/data/copagPresets.ts` | Estilos de baralho: verso, tipografia, medidas |
+| `src/data/copagPresets.ts` | Estilos de baralho: verso, tipografia e a medida única da carta |
 | `src/engine/rng.ts`, `deck.ts` | Sorteio criptográfico, multi-baralho, embaralhamento |
 | `src/engine/melds.ts` | Trincas, sequências, curinga, divisão da mão |
 | `src/engine/pifeEngine.ts`, `burroEngine.ts`, `vinteEngine.ts`, `escopaEngine.ts`, `trucoEngine.ts` | Regras de cada jogo e a visão de cada jogador |

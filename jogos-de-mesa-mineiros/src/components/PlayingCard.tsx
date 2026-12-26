@@ -1,5 +1,5 @@
 import { memo, useId } from 'react';
-import { presetById, type BackPattern } from '../data/copagPresets';
+import { CARD_SIZE, presetById, type BackPattern } from '../data/copagPresets';
 import { CourtFigure } from './CourtFigure';
 import { EnglishCourt, EnglishJoker } from './EnglishCourt';
 import { cardLabel, isRed, rankLabel } from '../engine/deck';
@@ -44,7 +44,7 @@ function PatternArt({ kind, ink }: { kind: BackPattern; ink: string }) {
 export const CardBack = memo(function CardBack({ styleId, className = '' }: { styleId: string | undefined; className?: string }) {
   const p = presetById(styleId);
   const id = useId();
-  const { w, h } = p.size;
+  const { w, h } = CARD_SIZE;
   return (
     <div className={`card back ${className}`} style={{ background: p.back.edge }} aria-hidden="true">
       <svg viewBox={`0 0 ${w} ${h}`}>
@@ -63,7 +63,8 @@ export const CardBack = memo(function CardBack({ styleId, className = '' }: { st
 
 /** Tudo em SVG, sem unidades modernas de CSS: a carta sai igual também em WebView antigo. */
 export const CardFace = memo(function CardFace({ card, styleId, className = '' }: { card: Card; styleId: string | undefined; className?: string }) {
-  const { size: { w, h }, face: f } = presetById(styleId);
+  const { w, h } = CARD_SIZE;
+  const f = presetById(styleId).face;
   const court = card.rank > 10;
   const size = f.index * w * (card.rank === 10 ? 0.8 : court ? 0.78 : 0.92);
   const mid = (f.english ? (card.rank === 10 ? 0.13 : 0.115) : card.rank === 10 ? 0.2 : court ? 0.14 : 0.17) * w;

@@ -90,12 +90,12 @@ describe('batida', () => {
 });
 
 describe('falsa batida', () => {
-  it('paga a multa, sai da rodada e a mesa continua', () => {
+  it('perde o jogo e a mesa continua', () => {
     const before = table([JUNK, JUNK, WIN], {}, { mode: 'vidas' });
     const s = knock(draw(before, 'p0', 'stock'), 'p0', card('2H').id);
     expect(s.phase).toBe('draw');
     expect(s.turn).toBe(1);
-    expect(s.players[0]).toMatchObject({ out: true, score: 2, hand: [] });
+    expect(s.players[0]).toMatchObject({ out: true, eliminated: true, score: 0, hand: [] });
     expect(s.falseKnock).toMatchObject({ playerId: 'p0' });
     expect(s.falseKnock!.hand).toHaveLength(10);
     expect(allIds(s)).toEqual(allIds(before)); // nenhuma carta some
@@ -105,13 +105,20 @@ describe('falsa batida', () => {
     expect(s.players[0].out).toBe(true);
     expect(s.matchWinner).toBeNull();
   });
-  it('custa uma vida só, mesmo quando a rodada acaba', () => {
-    const duo = knock(draw(table([JUNK, JUNK], {}, { mode: 'vidas' }), 'p0', 'stock'), 'p0', null);
-    expect(duo.players.map((p) => p.score)).toEqual([2, 3]);
-    let trio = knock(draw(table([JUNK, WIN, JUNK], {}, { mode: 'vidas' }), 'p0', 'stock'), 'p0', null);
-    trio = draw(trio, 'p1', 'stock');
-    trio = knock(trio, 'p1', trio.drawn!.cardId);
-    expect(trio.players.map((p) => p.score)).toEqual([2, 3, 2]);
+  it.each(['vidas', 'pontos'] as const)('em %s, fica fora das próximas rodadas e só volta na partida seguinte', (mode) => {
+    let s = knock(draw(table([JUNK, WIN, JUNK], {}, { mode, target: 2 }), 'p0', 'stock'), 'p0', null);
+    s = draw(s, 'p1', 'stock');
+    s = knock(s, 'p1', s.drawn!.cardId);
+    expect(s.matchWinner).toBeNull();
+    s = nextPifeRound(s);
+    expect(s.players.map((p) => p.hand.length)).toEqual([0, 9, 9]);
+    // Mais uma falsa: sobra um só, e a partida acaba.
+    const id = s.players[s.turn].id;
+    s = { ...s, players: s.players.map((p) => (p.id === id ? { ...p, hand: cards(JUNK) } : p)), stock: cards('2S3 3S3') };
+    s = knock(draw(s, id, 'stock'), id, null);
+    expect(s.result?.kind).toBe('sobrou');
+    expect(s.matchWinner).toBe(s.players.find((p) => !p.eliminated)!.id);
+    expect(nextPifeRound(s).players.every((p) => p.hand.length === 9 && !p.out)).toBe(true);
   });
   it('sem lixo, a mão vai para o fundo do monte', () => {
     const s = knock(draw(table([JUNK, JUNK, JUNK]), 'p0', 'stock'), 'p0', null);

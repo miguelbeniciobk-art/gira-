@@ -26,8 +26,9 @@ export interface PifeRules extends MeldRules {
 export interface PifePlayer extends Seat {
   hand: Card[];
   score: number;
-  /** Fora desta rodada (falsa batida ou eliminado). */
+  /** Não joga esta rodada. */
   out: boolean;
+  /** Fora até a próxima partida: bateu em falso ou ficou sem vidas. */
   eliminated: boolean;
 }
 
@@ -209,13 +210,12 @@ function endRound(s: PifeState, result: PifeResult): PifeState {
       if (players.some((p) => p.score >= target)) matchWinner = result.winnerId;
     } else {
       players = players.map((p) => {
-        // Quem bateu em falso já pagou a sua vida na hora.
         if (p.id === result.winnerId || p.out) return p;
         const score = p.score - 1;
         return { ...p, score, eliminated: score <= 0 };
       });
-      if (players.filter((p) => !p.eliminated).length === 1) matchWinner = result.winnerId;
     }
+    if (players.filter((p) => !p.eliminated).length === 1) matchWinner = result.winnerId;
   }
   return { ...s, seq: s.seq + 1, players, phase: 'roundEnd', result, matchWinner };
 }
@@ -284,14 +284,12 @@ export function discard(s: PifeState, playerId: string, cardId: string): PifeSta
   };
 }
 
-/** Falsa batida: mostra a mão, paga a multa e sai da rodada. A mão vai para baixo do lixo. */
+/** Falsa batida: mostra a mão e perde o jogo; só volta na próxima partida. A mão vai para baixo do lixo. */
 function penalize(s: PifeState, playerId: string): PifeState {
   const cheated = s.players.find((p) => p.id === playerId)!;
-  const players = s.players.map((p) => {
-    if (p.id !== playerId) return p;
-    const score = s.rules.mode === 'avulsa' ? p.score : p.score - 1;
-    return { ...p, hand: [], out: true, score, eliminated: s.rules.mode === 'vidas' && score <= 0 };
-  });
+  const players = s.players.map((p) =>
+    p.id === playerId ? { ...p, hand: [], out: true, eliminated: true, score: s.rules.mode === 'vidas' ? 0 : p.score } : p,
+  );
   const wasTurn = currentPlayer(s).id === playerId;
   const next: PifeState = {
     ...s,
