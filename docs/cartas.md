@@ -308,12 +308,12 @@ Peças que se encaixam. Família Estrela. Clima bom: Nevasca. Clima ruim: Tempes
 | Sentinela de Latão | Criatura, Guardião | 2 | 1 | Indestrutível. |
 | Mecânico-Chefe | Criatura, Magia | 2 | 2 | Quando você revela outra carta aqui, sua outra carta mais fraca em jogo recebe +1 de força. |
 | Lampião Ambulante | Criatura, Magia | 2 | 3 | Sem efeito, só força. |
-| Montador Duplo | Criatura, Guerreiro | 3 | 4 | Ao Revelar: Cria 1 Engrenagem de força 1 aqui. Quando você revela outra carta aqui, recebe +1 de força. |
+| Montador Duplo | Criatura, Guerreiro | 3 | 3 | Ao Revelar: Cria 1 Engrenagem de força 1 aqui. Quando você revela outra carta aqui, recebe +1 de força. |
 | Cão de Guarda a Vapor | Criatura, Guardião | 3 | 6 | Quando o oponente revela uma carta aqui, a carta inimiga mais forte aqui perde 1 de força. |
 | Antena Central | Criatura, Magia | 3 | 3 | Constante: Suas cartas nos outros locais têm +1 de força. |
 | Balista Automática | Criatura, Guerreiro | 4 | 5 | Quando você revela outra carta aqui, a carta inimiga mais fraca aqui perde 2 de força. |
 | Forno Móvel | Criatura, Magia | 4 | 5 | Constante: Suas outras cartas aqui têm +1 de força. |
-| Trem Blindado | Criatura, Guardião | 5 | 8 | Escudo. Ao Revelar: Traz para cá sua outra carta mais forte dos outros locais, e ela recebe +2 de força. |
+| Trem Blindado | Criatura, Guardião | 5 | 7 | Escudo. Ao Revelar: Traz para cá sua outra carta mais forte dos outros locais, e ela recebe +2 de força. |
 | Fábrica Viva | Criatura, Guerreiro | 5 | 6 | No fim de cada turno, cria 1 Engrenagem de força 1 aqui. |
 | Colosso MK-VII | Lendária, Guerreiro | 6 | 9 | Constante: Tem +3 de força se seu lado aqui estiver cheio. |
 | Sobrecarga | Reação, Magia | 2 | – | A última carta revelada aqui pelo oponente perde 3 de força. |
@@ -624,11 +624,11 @@ Guardar mana e devastar. Família Chama. Clima bom: Calor Abrasador. Clima ruim:
 |---|---|---|---|---|
 | Ovo Fumegante | Criatura, Guardião | 1 | 1 | No fim do próximo turno (ou já, no turno 6), recebe +4 de força. |
 | Kobold Tesoureiro | Criatura, Magia | 1 | 1 | Ao Revelar: Dá +1 de mana no próximo turno a quem jogou. |
-| Salamandra | Criatura, Guerreiro | 1 | 1 | Ao Revelar: Gasta a mana que sobrou, até 4, e recebe +1 de força para cada. |
+| Salamandra | Criatura, Guerreiro | 1 | 2 | Ao Revelar: Gasta a mana que sobrou, até 4, e recebe +1 de força para cada. |
 | Filhote de Brasa | Criatura, Guerreiro | 2 | 1 | Ao Revelar: A carta inimiga mais fraca aqui perde 2 de força. |
 | Guardiã do Ninho | Criatura, Guardião | 2 | 1 | Escudo. Enquanto está na sua mão, recebe +1 de força no início de cada turno. |
 | Cultista do Dragão | Criatura, Magia | 2 | 3 | Ao Revelar: A carta mais cara da sua mão custa 2 a menos. |
-| Draco Veloz | Criatura, Guerreiro | 3 | 3 | Ímpeto. Ao Revelar: A carta inimiga mais fraca aqui perde 2 de força. |
+| Draco Veloz | Criatura, Guerreiro | 3 | 4 | Ímpeto. Ao Revelar: A carta inimiga mais fraca aqui perde 2 de força. |
 | Serpe Flamejante | Criatura, Guerreiro | 3 | 4 | Ao Revelar: A carta inimiga mais forte aqui perde 2 de força, e as outras daqui perdem 1 de força. |
 | Wyrm da Montanha | Criatura, Guardião | 4 | 4 | Ao Revelar: Gasta a mana que sobrou, até 4, e recebe +2 de força para cada. |
 | Dragão de Cobre | Criatura, Magia | 4 | 4 | Ao Revelar: Dá +2 de mana no próximo turno a quem jogou. |
@@ -646,7 +646,7 @@ Guardar mana e devastar. Família Chama. Clima bom: Calor Abrasador. Clima ruim:
 | Dragonete de Bolso | Criatura, Guerreiro (extra) | 1 | 1 | Ímpeto. Constante: Tem +1 de força se este local for o terreno da sua classe ou o campo da sua família. |
 | Chocadeira de Lava | Criatura, Magia (extra) | 2 | 1 | No fim do próximo turno (ou já, no turno 6), cria 1 Ovo de Dragão de força 2 em cada um dos outros locais. |
 | Cavaleira de Dragões | Criatura, Guerreiro (extra) | 3 | 2 | Ao Revelar: Traz para cá sua outra carta mais forte dos outros locais, e ela recebe +2 de força. |
-| Dragão de Obsidiana | Criatura, Guardião (extra) | 4 | 3 | Escudo. Ao Revelar: Gasta a mana que sobrou, até 4, e recebe +1 de força para cada. |
+| Dragão de Obsidiana | Criatura, Guardião (extra) | 4 | 4 | Escudo. Ao Revelar: Gasta a mana que sobrou, até 4, e recebe +1 de força para cada. |
 | Hidra Vulcânica | Criatura, Guardião (extra) | 5 | 4 | Ao Revelar: Todas as cartas inimigas aqui perdem 1 de força. Ao ser destruída, a carta inimiga mais forte aqui perde 3 de força. |
 | Moeda de Ouro | Feitiço, Magia (extra) | 1 | – | Dá +1 de mana no próximo turno a quem jogou. Sua carta mais fraca em jogo recebe +1 de força. |
 | Batida de Asas | Reação, Magia (extra) | 2 | – | Move para outro local a última carta revelada aqui pelo oponente. |
@@ -751,9 +751,9 @@ Atacar onde está perdendo. Família Presa. Clima bom: Lua de Sangue. Clima ruim
 | Urso Guerreiro | Criatura, Guardião | 3 | 4 | Ao Revelar: Luta com a carta inimiga mais forte aqui: a mais fraca das duas é destruída. |
 | Tigre Emboscador | Criatura, Guerreiro | 3 | 5 | Ímpeto. Ao Revelar: A carta inimiga mais forte aqui perde 3 de força se o oponente também jogou aqui neste turno. |
 | Rinoceronte | Criatura, Guardião | 3 | 4 | Quando muda de local, recebe +2 de força. Ao Revelar: Vai para o local onde você está perdendo por mais. |
-| Gorila Ancião | Criatura, Magia | 4 | 6 | Constante: Suas outras cartas aqui têm +1 de força. |
+| Gorila Ancião | Criatura, Magia | 4 | 5 | Constante: Suas outras cartas aqui têm +1 de força. |
 | Leão de Batalha | Criatura, Guerreiro | 4 | 4 | Ao Revelar: Suas outras cartas aqui recebem +2 de força se você estiver perdendo aqui. |
-| Mamute | Criatura, Guardião | 5 | 8 | Escudo. Ao Revelar: Luta com a carta inimiga mais forte aqui: a mais fraca das duas é destruída. |
+| Mamute | Criatura, Guardião | 5 | 7 | Escudo. Ao Revelar: Luta com a carta inimiga mais forte aqui: a mais fraca das duas é destruída. |
 | Alcateia da Noite | Criatura, Guerreiro | 5 | 6 | Ao Revelar: Cria 1 Lobinho de força 2 em cada um dos outros locais se você estiver perdendo aqui. |
 | Fenra, Alfa das Alfas | Lendária, Magia | 6 | 6 | Ao Revelar: Suas outras cartas em jogo recebem +2 de força se você estiver perdendo aqui. |
 | Uivo da Alcateia | Feitiço, Magia | 2 | – | Suas cartas aqui recebem +1 de força. |
@@ -763,7 +763,7 @@ Atacar onde está perdendo. Família Presa. Clima bom: Lua de Sangue. Clima ruim
 | Instinto Primitivo | Feitiço, Magia | 4 | – | Traz para cá sua carta mais forte dos outros locais, e ela recebe +2 de força. Suas cartas aqui recebem +1 de força. |
 | Lua de Sangue | Clima, Magia | 1 | – | Muda o clima. Quando uma carta é destruída, a mais forte do dono dela recebe +2. |
 | Desfiladeiro da Alcateia | Campo | 2 | – | Transforma este local. No deck Animalescos, qualquer carta sua tem +1 aqui; em outro deck, só as da classe Animalescos. No fim do turno, se você e o oponente revelaram criaturas aqui, sua carta mais forte aqui recebe +2. O efeito só vale para quem tiver uma dessas cartas aqui. |
-| Lebre Veloz | Criatura, Guerreiro (extra) | 1 | 2 | Ímpeto. Constante: Tem +1 de força para cada carta inimiga aqui, até 4. |
+| Lebre Veloz | Criatura, Guerreiro (extra) | 1 | 1 | Ímpeto. Constante: Tem +1 de força para cada carta inimiga aqui, até 4. |
 | Hiena Risonha | Criatura, Guerreiro (extra) | 2 | 3 | Ao Revelar: Recebe +1 para cada carta inimiga enfraquecida em jogo, até 4. |
 | Coruja Vidente | Criatura, Magia (extra) | 3 | 2 | Ao Revelar: Compre 1 carta. Ao Revelar: Uma carta sorteada da mão inimiga custa 1 a mais. |
 | Lobisomem | Criatura, Guerreiro (extra) | 4 | 3 | Constante: Tem +4 de força a partir do turno 5. |
@@ -784,7 +784,7 @@ Adaptar-se a qualquer lugar. Família Presa. Clima bom: Lua de Sangue. Clima rui
 |---|---|---|---|---|
 | Sapo-Morcego | Criatura, Guerreiro | 1 | 3 | Sem efeito, só força. |
 | Gosma Adaptável | Criatura, Guardião | 1 | 2 | Quando o oponente revela uma carta aqui, recebe +1 de força. |
-| Rato de Laboratório | Criatura, Magia | 1 | 3 | Ao Revelar: Sua outra carta mais fraca aqui vira uma criatura sorteada que custa 1 a mais. |
+| Rato de Laboratório | Criatura, Magia | 1 | 2 | Ao Revelar: Sua outra carta mais fraca aqui vira uma criatura sorteada que custa 1 a mais. |
 | Quimera Jovem | Criatura, Guerreiro | 2 | 5 | Ao Revelar: Usa também o efeito “Ao Revelar” da carta inimiga mais forte aqui. |
 | Homem-Peixe | Criatura, Guardião | 2 | 4 | Ao Revelar: Sua outra carta mais fraca aqui sofre uma mutação sorteada: +3, Escudo com +1 ou uma cópia na sua mão. |
 | Harpia | Criatura, Guerreiro | 2 | 5 | Ímpeto. Ao Revelar: Move a carta inimiga mais forte daqui para outro local. |
@@ -793,7 +793,7 @@ Adaptar-se a qualquer lugar. Família Presa. Clima bom: Lua de Sangue. Clima rui
 | Camaleão Humano | Criatura, Magia | 3 | 4 | Ao Revelar: Fica com a força da carta inimiga mais forte aqui, se for maior. |
 | Centauro Capitão | Criatura, Magia | 4 | 3 | Constante: Tem +1 de força para cada local onde você tem cartas, até 4. |
 | Mantícora | Criatura, Guerreiro | 4 | 3 | Ao Revelar: Envenena a carta inimiga mais forte aqui 2 vezes. |
-| Esfinge | Criatura, Magia | 5 | 6 | Ao Revelar: Compre 2 cartas. |
+| Esfinge | Criatura, Magia | 5 | 5 | Ao Revelar: Compre 2 cartas. |
 | Hidra de Três Cabeças | Criatura, Guardião | 5 | 8 | Ao ser destruída, volta para sua mão com +4. |
 | Kaimera, a Mil Faces | Lendária, Magia | 6 | 6 | Ao Revelar: Usa também o efeito “Ao Revelar” da carta inimiga mais forte aqui. Ao Revelar: Fica com a força da carta inimiga mais forte aqui, se for maior. |
 | Mutação Forçada | Feitiço, Magia | 2 | – | Sua carta mais fraca aqui vira uma criatura sorteada que custa 1 a mais. Sua carta mais forte em jogo recebe +1 de força. |

@@ -218,12 +218,12 @@ Pombo-Correio de Lata|1|2|K Ímpeto;R salta
 Sentinela de Latão|2|1|C imune
 Mecânico-Chefe|2|2|A fraca 1
 Lampião Ambulante|2|3|
-Montador Duplo|3|4|R cria 1;A eu 1
+Montador Duplo|3|3|R cria 1;A eu 1
 Cão de Guarda a Vapor|3|6|I fere 1
 Antena Central|3|3|C viz 1
 Balista Automática|4|5|A queima 2
 Forno Móvel|4|5|C aqui 1
-Trem Blindado|5|8|K Escudo;R chama 2
+Trem Blindado|5|7|K Escudo;R chama 2
 Fábrica Viva|5|6|F cria 1
 Colosso MK-VII|6|9|C cheio 3
 Sobrecarga|2|r|R fereU 3
@@ -374,11 +374,11 @@ Colheita Sombria|3|-|R mata 5;R enterra 2|Corvo do Cemitério` },
 { n: 'Dragões', f: 5, fav: 'Calor Abrasador', hos: 'Chuva de Meteoros', estilo: 'Guardar mana e devastar', traco: 'Sopro', tt: 'Ao revelar uma carta de custo 4 ou mais, a carta inimiga mais fraca ali perde 2.', ficha: 'Ovo de Dragão', c: `
 Ovo Fumegante|1|1|P eu 4
 Kobold Tesoureiro|1|1|R energia 1
-Salamandra|1|1|R tesouro 1
+Salamandra|1|2|R tesouro 1
 Filhote de Brasa|2|1|R queima 2
 Guardiã do Ninho|2|1|K Escudo;M cresce 1
 Cultista do Dragão|2|3|R adianta 2
-Draco Veloz|3|3|K Ímpeto;R queima 2
+Draco Veloz|3|4|K Ímpeto;R queima 2
 Serpe Flamejante|3|4|R sopro 2
 Wyrm da Montanha|4|4|R tesouro 2
 Dragão de Cobre|4|4|R energia 2
@@ -441,9 +441,9 @@ Pantera Sombria|2|4|K Ímpeto;R salta
 Urso Guerreiro|3|4|R luta
 Tigre Emboscador|3|5|K Ímpeto;R fere 3 ini
 Rinoceronte|3|4|V eu 2;R salta
-Gorila Ancião|4|6|C aqui 1
+Gorila Ancião|4|5|C aqui 1
 Leão de Batalha|4|4|R aqui 2 perde
-Mamute|5|8|K Escudo;R luta
+Mamute|5|7|K Escudo;R luta
 Alcateia da Noite|5|6|R criaL 2 perde
 Fenra, Alfa das Alfas|6|6|R todos 2 perde
 Uivo da Alcateia|2|-|R aqui 1
@@ -454,7 +454,7 @@ Instinto Primitivo|4|-|R chama 2;R aqui 1|Rinoceronte` },
 { n: 'Híbridos', f: 6, fav: 'Lua de Sangue', hos: 'Nevasca', estilo: 'Adaptar-se a qualquer lugar', traco: 'Duplo Sangue', tt: 'Suas cartas são nativas de todo campo de família.', ficha: 'Mutante', c: `
 Sapo-Morcego|1|3|
 Gosma Adaptável|1|2|I eu 1
-Rato de Laboratório|1|3|R evolui
+Rato de Laboratório|1|2|R evolui
 Quimera Jovem|2|5|R absorve
 Homem-Peixe|2|4|R muta
 Harpia|2|5|K Ímpeto;R empurra
@@ -463,7 +463,7 @@ Minotauro|3|4|R luta
 Camaleão Humano|3|4|R espelho
 Centauro Capitão|4|3|C locais 1
 Mantícora|4|3|R ven 2
-Esfinge|5|6|R compra 2
+Esfinge|5|5|R compra 2
 Hidra de Três Cabeças|5|8|D volta 4
 Kaimera, a Mil Faces|6|6|R absorve;R espelho
 Mutação Forçada|2|-|R evolui;R forte 1

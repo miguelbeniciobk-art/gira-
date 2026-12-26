@@ -140,7 +140,7 @@ Levantai-vos|4|-|R revive;R todos 1|Boticária da Cripta||Duas palavras, e a ter
 Dragonete de Bolso|1|1|K Ímpeto;C casa 1||0.3/2/v|Dorme no bolso e acende o cachimbo do dono.
 Chocadeira de Lava|2|1|P criaL 2||1.8/260|Mantém os ovos aquecidos e os ladrões também.
 Cavaleira de Dragões|3|2|R chama 2||1.76/70|Não domou o dragão. Foi escolhida por ele.
-Dragão de Obsidiana|4|3|K Escudo;R tesouro 1||9/15000/v|Suas escamas cortam a espada que tenta cortá-las.
+Dragão de Obsidiana|4|4|K Escudo;R tesouro 1||9/15000/v|Suas escamas cortam a espada que tenta cortá-las.
 Hidra Vulcânica|5|4|R chuva 1;D fere 3||12/26000|Cada cabeça acha que a outra é o problema.
 Moeda de Ouro|1|-|R energia 1;R fraca 1|||Falta uma no tesouro, e o dragão já sabe.
 Batida de Asas|2|r|R moveU|||Um só bater de asas, e a colina fica vazia.
@@ -164,7 +164,7 @@ Bazar da Meia-Noite|2|-|R compra 1;R barato 1|||Vende de tudo, menos arrependime
 De Volta à Garrafa|3|r|R devolveU|||O desejo tinha prazo de validade.
 Tapete Mágico Real|3|-|R todos 1;R energia 1|Encantador de Tapetes||Cabem dez, se ninguém olhar para baixo.`,
 'Animalescos': `Lua Cheia|Atacar no mesmo local que o inimigo.
-Lebre Veloz|1|2|K Ímpeto;C inimigo 1||0.6/5|Já chegou, já olhou e já voltou para contar.
+Lebre Veloz|1|1|K Ímpeto;C inimigo 1||0.6/5|Já chegou, já olhou e já voltou para contar.
 Hiena Risonha|2|3|R eu 1 *ferida||0.9/60|Ri antes da piada, e ninguém gosta da piada.
 Coruja Vidente|3|2|R compra 1;R caro 1||0.8/4/v|Gira a cabeça e vê o turno que vem.
 Lobisomem|4|3|C tarde 4||2.4/260|De dia conserta sapatos. De noite, não.
