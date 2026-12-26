@@ -191,7 +191,7 @@ export function chooseCard(state: BurroState, playerId: string, rng: Rng = secur
     return (s.queue.length === 1 ? winners[0] : winners[winners.length - 1]).id;
   }
   const rivals = s.players.filter((p) => p !== me && p.hand.length);
-  const seen = [...me.hand, ...s.gone];
+  const seen = [...me.hand, ...s.tricks.flat().map((t) => t.card)];
   const worth = (c: Card) => {
     const same = me.hand.filter((x) => x.suit === c.suit).length;
     // Médio: puxa do naipe de que tem mais, para não ficar sem nenhum, com a carta mais forte.

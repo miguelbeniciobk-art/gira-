@@ -9,6 +9,8 @@ import { JoinScreen } from './screens/JoinScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
 import { PifeTableScreen } from './screens/PifeTableScreen';
 import { SetupScreen } from './screens/SetupScreen';
+import { EscopaTableScreen } from './screens/EscopaTableScreen';
+import { TrucoTableScreen } from './screens/TrucoTableScreen';
 import { VinteTableScreen } from './screens/VinteTableScreen';
 import { useGame } from './store/gameStore';
 
@@ -57,6 +59,8 @@ export function App() {
       {screen === 'table' && game === 'pife' && <PifeTableScreen onLeave={() => setAskLeave(true)} />}
       {screen === 'table' && game === 'mineiro' && <BurroTableScreen onLeave={() => setAskLeave(true)} />}
       {screen === 'table' && game === 'vinte' && <VinteTableScreen onLeave={() => setAskLeave(true)} />}
+      {screen === 'table' && game === 'escopa' && <EscopaTableScreen onLeave={() => setAskLeave(true)} />}
+      {screen === 'table' && game === 'truco' && <TrucoTableScreen onLeave={() => setAskLeave(true)} />}
       {askLeave && (screen === 'table' || screen === 'lobby') && (
         <div className="veil" role="dialog" aria-modal="true" aria-labelledby="sair-t">
           <div className="sheet">

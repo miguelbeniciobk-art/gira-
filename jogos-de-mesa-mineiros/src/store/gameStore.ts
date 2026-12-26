@@ -1,8 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { applyAction, matchOver, nextRound, viewFor, type GameState, type PlayerAction } from '../engine/actions';
+import { actorOf, applyAction, deciders, matchOver, nextRound, viewFor, type GameState, type PlayerAction } from '../engine/actions';
 import { burroTurn, createBurro } from '../engine/burroEngine';
 import { createPife, currentPlayer } from '../engine/pifeEngine';
+import { createEscopa } from '../engine/escopaEngine';
+import { createTruco } from '../engine/trucoEngine';
 import { createVinte, vinteTurn } from '../engine/vinteEngine';
 import { RuleError, type Seat } from '../engine/types';
 import { feedback, type Cue } from '../lib/feedback';
@@ -11,7 +13,7 @@ import { closeTable, holdSeat, isNative, openTable, resolveTable, type TableAddr
 import { openLink, type Link } from '../net/link';
 import type { GuestMessage, HostMessage, LobbySeat, RelayToHost } from '../net/protocol';
 import { createRunner } from './runner';
-import { activeStyles, buildSeats, DEFAULT_SETUP, publicName, seatFirst, usualDecks, uniqueName, type GameId, type Setup } from './setup';
+import { activeStyles, buildSeats, DEFAULT_SETUP, publicName, randomTrucoSeats, seatFirst, usualDecks, uniqueName, type GameId, type Setup } from './setup';
 
 export type Screen = 'login' | 'history' | 'hub' | 'setup' | 'lobby' | 'join' | 'table';
 export type Role = 'local' | 'host' | 'guest';
@@ -20,6 +22,8 @@ export interface SessionScore {
   pife?: number;
   vinte?: number;
   mineiro?: number;
+  escopa?: number;
+  truco?: number;
 }
 
 interface Store {
@@ -28,7 +32,7 @@ interface Store {
   muted: boolean;
   /** Modo inteligente: a mão se arruma sozinha, juntando o que está perto de virar jogo. */
   smart: boolean;
-  /** Placar da sessão, por nome: partidas de Pife vencidas e vezes que foi o Burro. */
+  /** Placar da sessão, por nome: partidas vencidas em cada jogo e, no Burro, as vezes que ficou burro. */
   session: Record<string, SessionScore>;
   /** Quem está usando este aparelho e quem já usou. */
   profile: string | null;
@@ -121,6 +125,9 @@ export const isPassAndPlay = (s: Pick<Store, 'role' | 'state'>) =>
 function withoutOldBurro(old: Partial<Store>, setup: Setup): Partial<Store> {
   const gone = (game: string | undefined) => game === 'burro';
   if (gone(setup.game)) setup.game = 'mineiro';
+  // Burro da 1.3.0 parado no meio: ainda não guardava as voltas jogadas.
+  const game = old.saved?.state;
+  if (game?.game === 'mineiro') game.tricks ??= [];
   const session = Object.fromEntries(
     Object.entries((old.session ?? {}) as Record<string, SessionScore & { burro?: number }>).map(([name, { burro, ...score }]) => [name, burro ? { ...score, mineiro: (score.mineiro ?? 0) + burro } : score]),
   );
@@ -172,16 +179,19 @@ export const useGame = create<Store>()(
         } else if (next.game === 'mineiro' && prev?.game === 'mineiro' && next.seq !== prev.seq) {
           const moved = next.phase === 'turn' && (next.turn !== prev.turn || prev.phase !== 'turn');
           cue(moved && burroTurn(next).id === viewerOf({ ...get(), state: next }) ? 'vez' : next.stock.length < prev.stock.length ? 'compra' : 'carta');
+        } else if ((next.game === 'escopa' || next.game === 'truco') && prev && next.seq !== prev.seq) {
+          const loud = next.game === 'truco' ? next.phase === 'reply' : next.phase === 'show' && next.last!.sweep;
+          const mine = (next.phase === 'turn' || next.phase === 'ten') && (actorOf(next) !== actorOf(prev) || prev.phase !== next.phase) && actorOf(next) === viewerOf({ ...get(), state: next });
+          cue(loud ? 'batida' : mine ? 'vez' : 'carta');
         }
       }
 
       function recordMatch(s: GameState) {
-        const id = matchOver(s);
-        if (!id) return;
-        const name = s.players.find((p) => p.id === id)!.name;
-        const old = get().session[name] ?? {};
-        set({ history: addMatch(get().history, matchRecord(s, get().lobby, Date.now())) });
-        set({ session: { ...get().session, [name]: { ...old, [s.game]: (old[s.game] ?? 0) + 1 } } });
+        const ids = deciders(s);
+        if (!ids.length) return;
+        const session = { ...get().session };
+        for (const { name } of s.players.filter((p) => ids.includes(p.id))) session[name] = { ...session[name], [s.game]: (session[name]?.[s.game] ?? 0) + 1 };
+        set({ history: addMatch(get().history, matchRecord(s, get().lobby, Date.now())), session });
       }
 
       function commit(next: GameState) {
@@ -189,7 +199,7 @@ export const useGame = create<Store>()(
         if (next === prev) return;
         let holder = get().holder;
         if (isPassAndPlay({ role: get().role, state: next }) && prev && next.phase !== 'roundEnd') {
-          const turnMoved = 'turn' in next && 'turn' in prev && (next.turn !== prev.turn || next.round !== prev.round);
+          const turnMoved = actorOf(next) !== actorOf(prev) || next.round !== prev.round;
           if (turnMoved || prev.phase === 'roundEnd') holder = null;
         }
         set({ state: next, holder, ...(get().role === 'local' ? { saved: { state: next, styles: get().styles } } : {}) });
@@ -217,6 +227,10 @@ export const useGame = create<Store>()(
             ? createPife(seats, { ...setup.pife, decks: setup.decks })
             : setup.game === 'vinte'
               ? createVinte(seats, { ...setup.vinte, decks: setup.decks })
+              : setup.game === 'escopa'
+              ? createEscopa(seats, { ...setup.escopa, decks: Math.min(2, setup.decks) })
+              : setup.game === 'truco'
+              ? createTruco(setup.truco.random ? randomTrucoSeats(seats, role === 'host' ? 'wifi' : setup.mode) : seats)
               : createBurro(seats, { decks: setup.decks });
         runner.clear();
         set({ role, state, styles: activeStyles(setup), holder: null, me: role === 'host' ? 'p0' : null, screen: 'table', saved: role === 'local' ? { state, styles: activeStyles(setup) } : get().saved });
@@ -417,7 +431,11 @@ export const useGame = create<Store>()(
         forgetProfile: (name) => set({ profiles: get().profiles.filter((p) => p !== name), profile: get().profile === name ? null : get().profile }),
         clearHistory: () => set({ history: [], session: {} }),
         notify: (text) => set({ toast: { text, id: Date.now() + Math.random() } }),
-        pickGame: (game) => set({ setup: { ...get().setup, game, decks: usualDecks(game, get().setup.players) }, screen: 'setup' }),
+        pickGame(game) {
+          const { setup } = get();
+          const players = game === 'truco' && (setup.players === 3 || setup.truco.random) ? 4 : setup.players;
+          set({ setup: { ...setup, game, players, decks: usualDecks(game, players) }, screen: 'setup' });
+        },
 
         startLocal() {
           try {
@@ -546,7 +564,7 @@ export const useGame = create<Store>()(
       // Opções novas ganham o valor padrão em quem já tinha o jogo.
       merge: (stored, current) => {
         const old = (stored ?? {}) as Partial<Store>;
-        const setup = { ...DEFAULT_SETUP, ...old.setup, pife: { ...DEFAULT_SETUP.pife, ...old.setup?.pife }, vinte: { ...DEFAULT_SETUP.vinte, ...old.setup?.vinte } };
+        const setup = { ...DEFAULT_SETUP, ...old.setup, pife: { ...DEFAULT_SETUP.pife, ...old.setup?.pife }, vinte: { ...DEFAULT_SETUP.vinte, ...old.setup?.vinte }, escopa: { ...DEFAULT_SETUP.escopa, ...old.setup?.escopa }, truco: { ...DEFAULT_SETUP.truco, ...old.setup?.truco } };
         return { ...current, ...withoutOldBurro(old, setup), setup, screen: old.profile ? 'hub' : 'login' };
       },
     },

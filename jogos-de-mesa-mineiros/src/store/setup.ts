@@ -1,11 +1,16 @@
 import { DECK_PRESETS } from '../data/copagPresets';
 import type { PifeRules } from '../engine/pifeEngine';
+import type { EscopaRules } from '../engine/escopaEngine';
 import type { VinteRules } from '../engine/vinteEngine';
+import { shuffle } from '../engine/deck';
+import { randomInt, secureRng, type Rng } from '../engine/rng';
 import type { BotLevel, Seat } from '../engine/types';
 
 /** `mineiro` é o Burro como se joga em Minas. O nome `burro` era de outro jogo, já retirado. */
-export type GameId = 'pife' | 'mineiro' | 'vinte';
-export const GAME_NAME: Record<GameId, string> = { pife: 'Pife', mineiro: 'Burro', vinte: '21' };
+export type GameId = 'pife' | 'mineiro' | 'vinte' | 'escopa' | 'truco';
+export const GAME_NAME: Record<GameId, string> = { pife: 'Pife', mineiro: 'Burro', vinte: '21', escopa: 'Escopa', truco: 'Truco' };
+/** Com o artigo: "ganhou no Pife", "ganhou na Escopa". */
+export const inGame = (game: GameId) => `${game === 'escopa' ? 'na' : 'no'} ${GAME_NAME[game]}`;
 export type TableMode = 'bots' | 'passa' | 'wifi';
 
 export interface Setup {
@@ -24,6 +29,9 @@ export interface Setup {
   uniform: boolean;
   pife: Omit<PifeRules, 'decks'>;
   vinte: Omit<VinteRules, 'decks'>;
+  escopa: Omit<EscopaRules, 'decks'>;
+  /** `random`: mesa aleatória, com as duplas (e, contra o jogo, o tamanho da mesa e os níveis) no sorteio. */
+  truco: { random: boolean };
 }
 
 export const DEFAULT_SETUP: Setup = {
@@ -38,6 +46,8 @@ export const DEFAULT_SETUP: Setup = {
   uniform: false,
   pife: { wildMode: 'sem', distinctSuits: true, aceHigh: true, cutOnDiscard: true, autoKnock: true, mode: 'avulsa', target: 3 },
   vinte: { target: 3 },
+  escopa: { target: 15, pairs: true },
+  truco: { random: false },
 };
 
 /** Costume da casa no Pife: 2 pessoas, 1 baralho; 3 pessoas, 2; 4 pessoas, 3. Os outros jogos saem de um só. */
@@ -72,4 +82,12 @@ export function uniqueName(name: string, used: Set<string>): string {
   for (let n = 2; taken.has(out.toLowerCase()); n++) out = `${base} ${n}`;
   used.add(out);
   return out;
+}
+
+/** Mesa aleatória do Truco: sorteia os lugares, que decidem as duplas. Só com bots, sorteia também se são 2 ou 4 e o nível de cada um. */
+export function randomTrucoSeats(seats: Seat[], mode: TableMode, rng: Rng = secureRng): Seat[] {
+  if (mode !== 'bots') return shuffle(seats, rng);
+  const levels: BotLevel[] = ['casual', 'esperto', 'craque'];
+  const rivals = shuffle(seats.slice(1), rng).map((p) => ({ ...p, kind: levels[randomInt(levels.length, rng)] }));
+  return shuffle([seats[0], ...rivals.slice(0, randomInt(2, rng) ? 3 : 1)], rng);
 }

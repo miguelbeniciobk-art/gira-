@@ -1,5 +1,9 @@
 import { chooseCard, chooseDraw, choosePlay, wantsCut, wantsHit } from '../engine/ai';
 import type { GameState, PlayerAction } from '../engine/actions';
+import { chooseEscopa } from '../engine/aiEscopa';
+import { chooseTruco, replyTruco, wantsRaise } from '../engine/aiTruco';
+import { escopaTurn, settleEscopa, type EscopaState } from '../engine/escopaEngine';
+import { collectTruco, trucoTurn, type TrucoState } from '../engine/trucoEngine';
 import { collect, burroTurn, mustEat, mustPass, type BurroState } from '../engine/burroEngine';
 import { autoWin, canTryCut, currentPlayer, type PifeState } from '../engine/pifeEngine';
 import { closeNatural, GOAL, handTotal, naturals, vinteTurn, type VinteState } from '../engine/vinteEngine';
@@ -74,12 +78,42 @@ function burroJobs(s: BurroState, table: Table): Job[] {
   if (s.phase === 'roundEnd') return [];
   const now = () => table.state() as BurroState;
   // Um tempo para todos verem quem levou a volta.
-  if (s.phase === 'trickEnd') return [{ key: `recolhe:${s.seq}`, delay: () => 1700, run: () => table.replace(collect(now())) }];
+  if (s.phase === 'trickEnd') return [{ key: `recolhe:${s.seq}`, delay: () => 2400, run: () => table.replace(collect(now())) }];
   const player = burroTurn(s);
   if (mustPass(s)) return [{ key: `passa:${s.seq}`, delay: () => 1300, run: () => table.act(player.id, { t: 'skip' }) }];
   if (player.kind === 'human') return [];
   if (mustEat(s)) return [{ key: `come:${s.seq}`, delay: () => spread(450, 650), run: () => table.act(player.id, { t: 'eat' }) }];
   return [{ key: `joga:${s.seq}`, delay: () => spread(800, 1300), run: () => table.act(player.id, { t: 'play', cardId: chooseCard(now(), player.id) }) }];
+}
+
+function escopaJobs(s: EscopaState, table: Table): Job[] {
+  if (s.phase === 'roundEnd') return [];
+  const now = () => table.state() as EscopaState;
+  // As cartas pegas ficam na mesa um tempo, para todos verem.
+  if (s.phase === 'show') return [{ key: `pega:${s.seq}`, delay: () => (s.last?.sweep ? 2600 : 2000), run: () => table.replace(settleEscopa(now())) }];
+  const player = escopaTurn(s);
+  if (player.kind === 'human') return [];
+  return [{ key: `escopa:${s.seq}`, delay: () => spread(1000, 1600), run: () => { const p = chooseEscopa(now(), player.id); table.act(player.id, { t: 'play', cardId: p.cardId, take: p.take }); } }];
+}
+
+function trucoJobs(s: TrucoState, table: Table): Job[] {
+  if (s.phase === 'roundEnd') return [];
+  const now = () => table.state() as TrucoState;
+  if (s.phase === 'trickEnd') return [{ key: `vaza:${s.seq}`, delay: () => 2200, run: () => table.replace(collectTruco(now())) }];
+  const player = s.asked ? s.players.find((p) => p.id === s.asked)! : trucoTurn(s);
+  if (player.kind === 'human') return [];
+  if (s.asked) return [{ key: `responde:${s.seq}`, delay: () => spread(1500, 2400), run: () => table.act(player.id, { t: replyTruco(now(), player.id) }) }];
+  return [{ key: `truco:${s.seq}`, delay: () => spread(900, 1500), run: () => table.act(player.id, wantsRaise(now(), player.id) ? { t: 'raise' } : { t: 'play', cardId: chooseTruco(now(), player.id) }) }];
+}
+
+function jobsFor(s: GameState, table: Table): Job[] {
+  switch (s.game) {
+    case 'pife': return pifeJobs(s, table);
+    case 'vinte': return vinteJobs(s, table);
+    case 'escopa': return escopaJobs(s, table);
+    case 'truco': return trucoJobs(s, table);
+    case 'mineiro': return burroJobs(s, table);
+  }
 }
 
 /** Agenda as jogadas dos bots. Cada tarefa tem uma chave: a mesma situação nunca é agendada duas vezes. */
@@ -93,7 +127,7 @@ export function createRunner(table: Table) {
   };
   const sync = () => {
     const s = table.state();
-    const jobs = !s ? [] : s.game === 'pife' ? pifeJobs(s, table) : s.game === 'vinte' ? vinteJobs(s, table) : burroJobs(s, table);
+    const jobs = s ? jobsFor(s, table) : [];
     const wanted = new Set(jobs.map((j) => j.key));
     for (const [key, timer] of timers) {
       if (wanted.has(key)) continue;

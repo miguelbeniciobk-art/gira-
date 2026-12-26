@@ -29,8 +29,8 @@ export interface BurroState {
   /** Quem ainda joga nesta volta, na ordem. */
   queue: string[];
   trick: { playerId: string; card: Card }[];
-  /** Cartas de voltas anteriores: saíram do jogo. */
-  gone: Card[];
+  /** Voltas anteriores da rodada: saíram do jogo, mas ficam à vista. */
+  tricks: { playerId: string; card: Card }[][];
   /** Naipes que se sabe, pelo que aconteceu na mesa, que a pessoa não tem. */
   voids: Record<string, Suit[]>;
   /** `loserId` nulo = as últimas cartas saíram juntas e ninguém ficou burro. */
@@ -67,13 +67,13 @@ function openTrick(s: BurroState, first: number): BurroState {
 function dealBurro(s: BurroState, first: number, rng: Rng): BurroState {
   const stock = shuffle(buildDecks({ decks: s.rules.decks }), rng);
   const players = s.players.map((p) => ({ ...p, hand: stock.splice(-HAND_SIZE) }));
-  return openTrick({ ...s, players, stock, gone: [], voids: {}, result: null }, first);
+  return openTrick({ ...s, players, stock, tricks: [], voids: {}, result: null }, first);
 }
 
 export function createBurro(seats: Seat[], rules: BurroRules, rng: Rng = secureRng): BurroState {
   if (seats.length < 2 || seats.length > 4) throw new RuleError('O Burro é para 2 a 4 jogadores.');
   const base: BurroState = {
-    game: 'mineiro', seq: 0, rules, phase: 'turn', turn: 0, round: 1, stock: [], queue: [], trick: [], gone: [], voids: {}, result: null,
+    game: 'mineiro', seq: 0, rules, phase: 'turn', turn: 0, round: 1, stock: [], queue: [], trick: [], tricks: [], voids: {}, result: null,
     players: seats.map((p) => ({ ...p, hand: [], score: 0 })),
   };
   return dealBurro(base, randomInt(seats.length, rng), rng);
@@ -135,7 +135,7 @@ export function passTurn(s: BurroState, playerId: string): BurroState {
 export function collect(s: BurroState): BurroState {
   if (s.phase !== 'trickEnd') throw new RuleError('A volta ainda não acabou.');
   const winner = s.players.findIndex((p) => p.id === trickBest(s)!.playerId);
-  const next = { ...s, seq: s.seq + 1, gone: [...s.gone, ...s.trick.map((t) => t.card)] };
+  const next = { ...s, seq: s.seq + 1, tricks: [...s.tricks, s.trick] };
   const holding = s.players.filter((p) => p.hand.length);
   if (holding.length > 1) return openTrick(next, winner);
   const loser = holding[0];

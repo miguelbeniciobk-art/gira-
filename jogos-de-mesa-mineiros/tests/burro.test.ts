@@ -113,7 +113,7 @@ function round(kinds: SeatKind[], decks: number, seed: number) {
       expect(pick).toBe(chooseCard(burroViewFor(s, id), id, seededRng(seed + steps)));
       s = playCard(s, id, pick);
     }
-    const all = [...s.stock, ...s.gone, ...s.trick.map((t) => t.card), ...s.players.flatMap((p) => p.hand)];
+    const all = [...s.stock, ...s.tricks.flat().map((t) => t.card), ...s.trick.map((t) => t.card), ...s.players.flatMap((p) => p.hand)];
     if (s.phase !== 'roundEnd' && new Set(all.map((c) => c.id)).size !== 52 * decks) throw new Error('carta sumiu ou repetiu');
   }
   return s;

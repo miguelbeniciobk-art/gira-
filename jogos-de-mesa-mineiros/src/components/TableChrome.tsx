@@ -56,12 +56,12 @@ export function PhoneBar({ name, onTake, children }: { name: string | null; onTa
   );
 }
 
-export function NextButton({ over, onLeave }: { over: boolean; onLeave(): void }) {
+export function NextButton({ over, onLeave, label = 'Próxima rodada' }: { over: boolean; onLeave(): void; label?: string }) {
   const role = useGame((s) => s.role);
   const next = useGame((s) => s.next);
   return (
     <div className="sheet-foot">
-      {role === 'guest' ? <p className="wait">Esperando o dono da mesa dar as cartas…</p> : <button className="btn primary" onClick={next}>{over ? 'Revanche' : 'Próxima rodada'}</button>}
+      {role === 'guest' ? <p className="wait">Esperando o dono da mesa dar as cartas…</p> : <button className="btn primary" onClick={next}>{over ? 'Revanche' : label}</button>}
       <button className="text-btn" onClick={onLeave}>Sair da mesa</button>
     </div>
   );

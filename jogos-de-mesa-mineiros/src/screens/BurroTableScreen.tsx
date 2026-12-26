@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Hand } from '../components/Hand';
+import { Played } from '../components/Played';
 import { CardBack, CardFace } from '../components/PlayingCard';
 import { NextButton, Opponent, PhoneBar, TableHeader, thickness } from '../components/TableChrome';
 import { Sheet } from '../components/ui';
@@ -23,7 +24,9 @@ export function BurroTableScreen({ onLeave }: { onLeave(): void }) {
   const me = s.players.find((p) => p.id === viewer) ?? null;
   const turn = burroTurn(s);
   const suit = leadSuit(s);
-  const best = trickBest(s);
+  // Entre uma volta e outra, as últimas cartas continuam na mesa até alguém puxar.
+  const shown = s.trick.length ? s.trick : (s.tricks[s.tricks.length - 1] ?? []);
+  const best = trickBest({ ...s, trick: shown });
   const hand = useMemo(() => arrange(me?.hand ?? []), [me?.hand]);
   const myTurn = s.phase === 'turn' && turn.id === viewer;
   const eating = myTurn && mustEat(s);
@@ -64,17 +67,18 @@ export function BurroTableScreen({ onLeave }: { onLeave(): void }) {
             <span>Monte · {s.stock.length}</span>
           </div>
         </div>
-        <ul className="trick" aria-label="Cartas da volta">
-          {s.trick.map((t) => (
+        <ul className="trick" aria-label="Cartas da volta" data-old={!s.trick.length}>
+          {shown.map((t) => (
             <li key={t.card.id} data-best={t === best}><CardFace card={t.card} styleId={styles[t.card.deck]} /><span>{nameOf(t.playerId)}</span></li>
           ))}
         </ul>
         <p className="status" role="status" data-mine={myTurn}>{status}</p>
+        <Played tricks={s.tricks} styles={styles} nameOf={nameOf} />
       </section>
 
       {me ? (
         <section className="mine">
-          <div className="mine-head"><strong>{me.name}</strong><span>{me.hand.length ? count(me.hand.length) : 'Salvo'}</span></div>
+          <div className="mine-head"><strong>{me.name}</strong><span>{me.hand.length ? count(me.hand.length) : 'Salvo'}</span><Played compact tricks={s.tricks} styles={styles} nameOf={nameOf} /></div>
           <Hand
             cards={hand} styles={styles} selected={chosen?.id ?? null}
             marks={(c) => (myTurn && !options.includes(c) ? 'cannot' : '')}

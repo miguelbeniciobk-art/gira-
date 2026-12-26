@@ -36,7 +36,16 @@ function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
         label="Tipo de mesa" value={setup.mode} onChange={(mode) => patch({ mode })}
         options={[{ value: 'bots', label: 'Contra o jogo' }, { value: 'passa', label: 'Passa e joga' }, { value: 'wifi', label: 'Wi-Fi' }]}
       />
-      <div className="field"><span>Jogadores</span><Segmented label="Jogadores" value={setup.players} options={nums(2, 3, 4)} onChange={(players) => patch({ players, decks: usualDecks(setup.game, players) })} /></div>
+      {setup.game === 'truco' ? (
+        <div className="field"><span>Mesa</span>
+          <Segmented
+            label="Mesa" value={setup.truco.random ? 'sorte' : String(setup.players)}
+            options={[{ value: '2', label: '2 pessoas' }, { value: '4', label: '4, em duplas' }, { value: 'sorte', label: 'Aleatória' }]}
+            onChange={(v) => patch({ players: v === '2' ? 2 : 4, truco: { random: v === 'sorte' } })}
+          />
+          <p className="hint">{setup.truco.random ? (setup.mode === 'bots' ? 'O jogo sorteia se são 2 ou 4, as duplas e o nível de cada adversário.' : 'Quatro na mesa, com as duplas no sorteio.') : setup.players === 4 ? 'As duplas são o 1º com o 3º e o 2º com o 4º da lista.' : 'Um contra o outro.'}</p>
+        </div>
+      ) : (<div className="field"><span>Jogadores</span><Segmented label="Jogadores" value={setup.players} options={nums(2, 3, 4)} onChange={(players) => patch({ players, decks: usualDecks(setup.game, players) })} /></div>)}
       <DeckCount setup={setup} patch={patch} />
       {setup.mode === 'bots' && (
         <div className="field"><span>Dificuldade</span>
@@ -71,10 +80,10 @@ function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
 /** Quantos baralhos vão para a mesa: acompanha o número de jogadores, mas quem manda é a pessoa. */
 function DeckCount({ setup, patch }: { setup: Setup; patch: Patch }) {
   const pife = checkPifeSetup(setup.players, setup.decks, setup.pife.wildMode);
-  const status = setup.game === 'pife' ? pife : { level: 'ok', message: `${setup.decks * 52} cartas, embaralhadas de novo a cada rodada.` };
+  const status = setup.game === 'pife' ? pife : { level: 'ok', message: setup.game === 'truco' ? '1 baralho sem 8, 9 e 10: 40 cartas, embaralhadas de novo a cada mão.' : `${setup.decks * (setup.game === 'escopa' ? 40 : 52)} cartas, ${setup.game === 'escopa' ? 'sem 8, 9 e 10, ' : ''}embaralhadas de novo a cada rodada.` };
   return (
     <>
-      <div className="field"><span>Baralhos</span><Segmented label="Quantidade de baralhos" value={setup.decks} options={nums(1, 2, 3, 4)} onChange={(decks) => patch({ decks })} /></div>
+      {setup.game !== 'truco' && <div className="field"><span>Baralhos</span><Segmented label="Quantidade de baralhos" value={setup.decks} options={setup.game === 'escopa' ? nums(1, 2) : nums(1, 2, 3, 4)} onChange={(decks) => patch({ decks })} /></div>}
       <div className={`check ${status.level}`} role="status">
         <p>{status.message}</p>
         {setup.game === 'pife' && pife.level !== 'ok' && (
@@ -139,6 +148,17 @@ function VinteRulesForm({ setup, patch }: { setup: Setup; patch: Patch }) {
   );
 }
 
+function EscopaRulesForm({ setup, patch }: { setup: Setup; patch: Patch }) {
+  const set = (p: Partial<Setup['escopa']>) => patch({ escopa: { ...setup.escopa, ...p } });
+  return (
+    <section>
+      <h2>Regras da casa</h2>
+      <div className="field"><span>Pontos para vencer</span><Segmented label="Pontos para vencer" value={setup.escopa.target} options={nums(11, 15, 21, 31)} onChange={(target) => set({ target })} /></div>
+      {setup.players === 4 && <Toggle label="Jogar em duplas" hint="O 1º com o 3º e o 2º com o 4º. Desligado, cada um por si" checked={setup.escopa.pairs} onChange={(pairs) => set({ pairs })} />}
+    </section>
+  );
+}
+
 export function SetupScreen() {
   const { setup, patchSetup, go, startLocal, hostTable, notify } = useGame();
   const [busy, setBusy] = useState(false);
@@ -151,10 +171,10 @@ export function SetupScreen() {
   };
   return (
     <main className="setup">
-      <header><IconButton icon="back" label="Voltar" onClick={() => go('hub')} /><h1>{setup.game === 'pife' ? 'Pife Mineiro' : GAME_NAME[setup.game]}</h1></header>
+      <header><IconButton icon="back" label="Voltar" onClick={() => go('hub')} /><h1>{setup.game === 'pife' ? 'Pife Mineiro' : setup.game === 'truco' ? 'Truco Mineiro' : GAME_NAME[setup.game]}</h1></header>
       <Players setup={setup} patch={patchSetup} />
       <Decks setup={setup} patch={patchSetup} />
-      {setup.game === 'pife' ? <PifeRulesForm setup={setup} patch={patchSetup} /> : setup.game === 'vinte' ? <VinteRulesForm setup={setup} patch={patchSetup} /> : null}
+      {setup.game === 'pife' ? <PifeRulesForm setup={setup} patch={patchSetup} /> : setup.game === 'vinte' ? <VinteRulesForm setup={setup} patch={patchSetup} /> : setup.game === 'escopa' ? <EscopaRulesForm setup={setup} patch={patchSetup} /> : null}
       <footer><button className="btn primary" disabled={blocked || busy} onClick={start}>{setup.mode === 'wifi' ? (busy ? 'Abrindo a mesa…' : 'Abrir mesa no Wi-Fi') : 'Distribuir as cartas'}</button></footer>
     </main>
   );

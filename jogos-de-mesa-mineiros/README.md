@@ -1,6 +1,6 @@
 # Jogos de Mesa Mineiros
 
-Pife Mineiro, Burro e 21 para 2 a 4 jogadores: contra o próprio jogo (sem internet, nos níveis fácil, médio e difícil), passando o celular, ou cada um no seu pelo Wi-Fi. Joga em pé ou deitado.
+Pife Mineiro, Truco Mineiro, Escopa, Burro e 21 para 2 a 4 jogadores: contra o próprio jogo (sem internet, nos níveis fácil, médio e difícil), passando o celular, ou cada um no seu pelo Wi-Fi. Joga em pé ou deitado.
 
 Cada pessoa entra com o seu nome, sem senha. O histórico e a classificação ficam guardados em cada aparelho.
 
@@ -41,17 +41,17 @@ A chave usa o apelido `mesa`. Um APK assinado com outra chave não atualiza o in
 | `src/data/copagPresets.ts` | Estilos de baralho: verso, tipografia, medidas |
 | `src/engine/rng.ts`, `deck.ts` | Sorteio criptográfico, multi-baralho, embaralhamento |
 | `src/engine/melds.ts` | Trincas, sequências, curinga, divisão da mão |
-| `src/engine/pifeEngine.ts`, `burroEngine.ts`, `vinteEngine.ts` | Regras de cada jogo e a visão de cada jogador |
-| `src/engine/ai.ts` | Decisões e tempos dos bots, só com o que eles podem ver |
+| `src/engine/pifeEngine.ts`, `burroEngine.ts`, `vinteEngine.ts`, `escopaEngine.ts`, `trucoEngine.ts` | Regras de cada jogo e a visão de cada jogador |
+| `src/engine/ai.ts`, `aiEscopa.ts`, `aiTruco.ts` | Decisões e tempos dos bots, só com o que eles podem ver |
 | `src/engine/actions.ts` | Entrada única das jogadas, local ou da rede |
 | `src/store/gameStore.ts`, `setup.ts`, `runner.ts` | Partida, configuração, agenda dos bots e da vitória automática |
 | `src/store/history.ts` | Histórico de partidas e classificação |
 | `src/net/` | Protocolo e conexão da mesa Wi-Fi |
-| `src/screens/`, `src/components/` | Telas e peças: `Login`, `Hub`, `Setup`, `Lobby`, `Join`, `PifeTable`, `BurroTable`, `VinteTable`, `History` |
+| `src/screens/`, `src/components/` | Telas e peças: `Login`, `Hub`, `Setup`, `Lobby`, `Join`, `PifeTable`, `BurroTable`, `VinteTable`, `EscopaTable`, `TrucoTable`, `History` |
 | `src/components/PlayingCard.tsx`, `CourtFigure.tsx` | A carta e as figuras de valete, dama e rei |
 | `src/assets/` | Texturas próprias de feltro, madeira e papel |
 | `src/lib/` | Som, vibração, giro da tela e recorte da câmera |
-| `tests/` | Regras, equilíbrio, níveis dos bots, histórico; `e2e/wifi.cjs` joga com 4 celulares |
+| `tests/` | Regras, equilíbrio, níveis dos bots, histórico; `e2e/wifi.cjs` e `e2e/wifi-duplas.cjs` jogam com 4 celulares |
 | `server/relay.mjs` | Servidor da mesa no computador |
 | `android/` | Aplicativo; `MesaServer.java` é o servidor da mesa no celular |
 

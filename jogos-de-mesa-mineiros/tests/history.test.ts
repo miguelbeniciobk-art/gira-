@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { applyAction } from '../src/engine/actions';
 import { autoWin, createPife, draw } from '../src/engine/pifeEngine';
 import { addMatch, standings, type MatchRecord } from '../src/store/history';
-import { buildSeats, DEFAULT_SETUP, seatFirst, uniqueName } from '../src/store/setup';
+import { buildSeats, DEFAULT_SETUP, randomTrucoSeats, seatFirst, uniqueName } from '../src/store/setup';
 import { cards, pifeRules, seats } from './helpers';
 
 const m = (game: 'pife' | 'mineiro', decided: string, ...names: string[]): MatchRecord => ({
@@ -50,4 +50,24 @@ it('a mesma pessoa não vira duas: caixa do nome e troca de jogador', () => {
 it('bot nunca usa o nome de um amigo', () => {
   const names = seatFirst(['Corel', 'Paulinho', 'Ana Paula', 'Bento'], 'Paulinho');
   expect(buildSeats({ ...DEFAULT_SETUP, mode: 'bots', players: 4, names }).map((s) => s.name)).toEqual(['Paulinho', 'Tião', 'Dona Zefa', 'Juninho']);
+});
+
+it('vitória em dupla conta para os dois', () => {
+  const duo: MatchRecord = { ...m('pife', 'Corel e Ana Paula', 'Corel', 'Paulinho', 'Ana Paula', 'Bot 1'), game: 'truco', winners: ['Corel', 'Ana Paula'] };
+  expect(standings([duo], 'truco').map((r) => [r.name, r.wins, r.losses])).toEqual([['Ana Paula', 1, 0], ['Corel', 1, 0], ['Paulinho', 0, 1]]);
+});
+
+it('mesa aleatória do Truco: 2 ou 4, sempre com a pessoa, e as duplas mudam', () => {
+  const four = buildSeats({ ...DEFAULT_SETUP, players: 4 });
+  const sizes = new Set<number>();
+  const partners = new Set<string>();
+  for (let i = 0; i < 80; i++) {
+    const t = randomTrucoSeats(four, 'bots');
+    sizes.add(t.length);
+    expect(t.filter((p) => p.kind === 'human').map((p) => p.id)).toEqual(['p0']);
+    if (t.length === 4) partners.add(t[(t.findIndex((p) => p.id === 'p0') + 2) % 4].id);
+  }
+  expect([...sizes].sort()).toEqual([2, 4]);
+  expect(partners.size).toBe(3);
+  expect(randomTrucoSeats(four, 'wifi')).toHaveLength(4);
 });

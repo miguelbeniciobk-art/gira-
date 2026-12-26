@@ -30,14 +30,16 @@ export function MuteButton() {
   return <IconButton icon={muted ? 'mute' : 'sound'} label={muted ? 'Ligar som e vibração' : 'Desligar som e vibração'} onClick={toggle} />;
 }
 
-export function Segmented<T extends string | number>({ label, value, options, onChange }: {
+export function Segmented<T extends string | number>({ label, value, options, onChange, wrap }: {
   label: string;
   value: T;
   options: readonly { value: T; label: string }[];
   onChange(v: T): void;
+  /** Muitas opções: três por linha. */
+  wrap?: boolean;
 }) {
   return (
-    <div className="segmented" role="radiogroup" aria-label={label}>
+    <div className={wrap ? 'segmented wrap' : 'segmented'} role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button key={o.value} role="radio" aria-checked={o.value === value} onClick={() => onChange(o.value)}>{o.label}</button>
       ))}

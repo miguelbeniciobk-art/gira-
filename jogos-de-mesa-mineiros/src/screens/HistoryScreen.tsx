@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { IconButton, Segmented, Sheet } from '../components/ui';
 import { useGame } from '../store/gameStore';
-import { namesLoser, standings } from '../store/history';
-import { GAME_NAME, type GameId } from '../store/setup';
+import { decidedBy, namesLoser, standings } from '../store/history';
+import { GAME_NAME, inGame, type GameId } from '../store/setup';
 
-const GAMES: GameId[] = ['pife', 'mineiro', 'vinte'];
+const GAMES: GameId[] = ['pife', 'mineiro', 'vinte', 'escopa', 'truco'];
 
 const when = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const join = (names: string[]) => new Intl.ListFormat('pt-BR').format(names);
@@ -22,7 +22,7 @@ export function HistoryScreen() {
         <>
           <section>
             <h2>Quem ganhou mais</h2>
-            <Segmented<GameId | 'todos'> label="Jogo" value={game} onChange={setGame} options={[{ value: 'todos', label: 'Todos' }, ...GAMES.map((g) => ({ value: g, label: GAME_NAME[g] }))]} />
+            <Segmented<GameId | 'todos'> wrap label="Jogo" value={game} onChange={setGame} options={[{ value: 'todos', label: 'Todos' }, ...GAMES.map((g) => ({ value: g, label: GAME_NAME[g] }))]} />
             {rows.length === 0 && <p className="wait">Nenhuma partida de {game === 'todos' ? 'ninguém' : GAME_NAME[game]} com gente ainda.</p>}
             {rows.length > 0 && <table>
               <thead><tr><th>Jogador</th><th>Ganhou</th><th>Perdeu</th></tr></thead>
@@ -34,8 +34,8 @@ export function HistoryScreen() {
             <h2>Partidas</h2>
             <ol className="matches">
               {shown.map((m, i) => {
-                const rest = m.players.filter((p) => p.name !== m.decided).map((p) => p.name);
-                return <li key={`${m.at}-${i}`}><b>{namesLoser(m.game) ? `${m.decided} foi o burro` : `${m.decided} ganhou no ${GAME_NAME[m.game]}`}</b><span>{when.format(m.at)} · {rest.length === 1 ? (namesLoser(m.game) ? 'escapou' : 'perdeu') : namesLoser(m.game) ? 'escaparam' : 'perderam'}: {join(rest)}</span></li>;
+                const rest = m.players.filter((p) => !decidedBy(m, p.name)).map((p) => p.name);
+                return <li key={`${m.at}-${i}`}><b>{namesLoser(m.game) ? `${m.decided} foi o burro` : `${m.decided} ${m.winners ? 'ganharam' : 'ganhou'} ${inGame(m.game)}`}</b><span>{when.format(m.at)} · {rest.length === 1 ? (namesLoser(m.game) ? 'escapou' : 'perdeu') : namesLoser(m.game) ? 'escaparam' : 'perderam'}: {join(rest)}</span></li>;
               })}
             </ol>
             <button className="text-btn" onClick={() => setAsk(true)}>Apagar histórico</button>
