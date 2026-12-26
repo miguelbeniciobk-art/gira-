@@ -163,3 +163,7 @@ Todos os sons são criados pelo navegador na hora (`jogo/som.js`), sem arquivos 
 - **Dicas:** `dicas.js` testa pares da mão em uma cópia da partida, só com o que o jogador já sabe, e mostra a dupla que vale mais junta. A carta aberta lista até 3 cartas da classe que combinam com ela. Dá para desligar.
 - **Mesa com cartas:** a própria carta fica na mesa, com sinais de veneno, marca e silêncio.
 - **Histórico de partidas:** placar por adversário e as últimas 100 partidas, só no aparelho. No modo de dois jogadores, cada um escreve seu nome.
+
+## Novidades da versão 2.7
+- **Pinturas novas em todas as cartas:** as 21 classes, o Rei Antigo, as criaturas extras e os climas foram refeitos em estilo de pintura a óleo, com uma descrição própria para cada carta. A carta aberta usa uma imagem maior.
+- **Campos de batalha novos:** 24 locais e 21 terrenos, na horizontal.
