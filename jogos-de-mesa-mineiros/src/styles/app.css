@@ -311,8 +311,7 @@ h2 { font-weight: 700; font-size: 22px; line-height: 1.2; }
   .actions { min-height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, ::after { transition: none !important; }
-  .hand-card.fresh .card { animation: none; }
+  *, ::before, ::after { transition: none !important; animation: none !important; }
 }
 
 /* Celular deitado: a mão numa fileira só, de ponta a ponta. */

@@ -1,13 +1,14 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { actorOf, applyAction, deciders, matchOver, nextRound, viewFor, type GameState, type PlayerAction } from '../engine/actions';
-import { burroTurn, createBurro } from '../engine/burroEngine';
-import { createPife, currentPlayer } from '../engine/pifeEngine';
+import { actorOf, applyAction, deciders, nextRound, viewFor, type GameState, type PlayerAction } from '../engine/actions';
+import { createBurro } from '../engine/burroEngine';
+import { createPife } from '../engine/pifeEngine';
 import { createEscopa } from '../engine/escopaEngine';
 import { createTruco } from '../engine/trucoEngine';
-import { createVinte, vinteTurn } from '../engine/vinteEngine';
+import { createVinte } from '../engine/vinteEngine';
 import { RuleError, type Seat } from '../engine/types';
 import { feedback, type Cue } from '../lib/feedback';
+import { cuesFor } from './cues';
 import { addMatch, matchRecord, type MatchRecord } from './history';
 import { closeTable, holdSeat, isNative, openTable, resolveTable, type TableAddress } from '../net/lan';
 import { openLink, type Link } from '../net/link';
@@ -146,7 +147,7 @@ function withoutOldBurro(old: Partial<Store>, setup: Setup): Partial<Store> {
 export const useGame = create<Store>()(
   persist(
     (set, get) => {
-      const cue = (c: Cue) => feedback(c, get().muted);
+      const cue = (c: Cue) => feedback([c], get().muted);
 
       const runner = createRunner({
         state: () => get().state,
@@ -171,24 +172,8 @@ export const useGame = create<Store>()(
 
       /** Efeitos comuns a uma mesa que andou, no dono e no convidado. */
       function onStateChange(prev: GameState | null, next: GameState) {
-        if (prev && next.phase === 'roundEnd' && prev.phase !== 'roundEnd') {
-          cue(matchOver(next) ? 'vitoria' : 'batida');
-          recordMatch(next);
-        } else if (next.game === 'pife' && prev?.game === 'pife' && next.seq !== prev.seq) {
-          if (next.falseKnock?.seq === next.seq) cue('erro');
-          else if (next.phase === 'draw' && currentPlayer(next).id === viewerOf({ ...get(), state: next })) cue('vez');
-          else cue(next.phase === 'draw' ? 'carta' : 'compra');
-        } else if (next.game === 'vinte' && prev?.game === 'vinte' && next.seq !== prev.seq) {
-          const moved = next.turn !== prev.turn || prev.phase === 'roundEnd';
-          cue(moved && vinteTurn(next).id === viewerOf({ ...get(), state: next }) ? 'vez' : 'carta');
-        } else if (next.game === 'mineiro' && prev?.game === 'mineiro' && next.seq !== prev.seq) {
-          const moved = next.phase === 'turn' && (next.turn !== prev.turn || prev.phase !== 'turn');
-          cue(moved && burroTurn(next).id === viewerOf({ ...get(), state: next }) ? 'vez' : next.stock.length < prev.stock.length ? 'compra' : 'carta');
-        } else if ((next.game === 'escopa' || next.game === 'truco') && prev && next.seq !== prev.seq) {
-          const loud = next.game === 'truco' ? next.phase === 'reply' : next.phase === 'show' && next.last!.sweep;
-          const mine = (next.phase === 'turn' || next.phase === 'ten') && (actorOf(next) !== actorOf(prev) || prev.phase !== next.phase) && actorOf(next) === viewerOf({ ...get(), state: next });
-          cue(loud ? 'batida' : mine ? 'vez' : 'carta');
-        }
+        feedback(cuesFor(prev, next, viewerOf({ ...get(), state: next })), get().muted);
+        if (prev && next.phase === 'roundEnd' && prev.phase !== 'roundEnd') recordMatch(next);
       }
 
       function recordMatch(s: GameState) {

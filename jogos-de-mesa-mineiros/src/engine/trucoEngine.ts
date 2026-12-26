@@ -48,7 +48,8 @@ const VALUES = [2, 4, 8, 10, 12];
 export const CALL: Record<number, string> = { 4: 'Truco', 8: 'Seis', 10: 'Nove', 12: 'Doze' };
 /** Da mais forte para a mais fraca: Zap, sete de copas, espadilha e sete de ouros. */
 const MANILHAS = ['C4', 'H7', 'S1', 'D7'];
-export const MANILHA_NAME: Record<string, string> = { C4: 'Zap', H7: 'Sete de copas', S1: 'Espadilha', D7: 'Sete de ouros' };
+const MANILHA_NAME: Record<string, string> = { C4: 'Zap', H7: 'Sete de copas', S1: 'Espadilha', D7: 'Sete de ouros' };
+export const manilhaName = (c: Card): string | undefined => MANILHA_NAME[`${c.suit}${c.rank}`];
 const COMMON: readonly number[] = [4, 5, 6, 7, 12, 11, 13, 1, 2, 3];
 
 /** Força na mesa: comuns de 0 (o 4) a 9 (o 3); manilhas de 10 a 13. */

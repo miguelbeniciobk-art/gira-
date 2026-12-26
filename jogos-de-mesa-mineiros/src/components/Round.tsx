@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Card } from '../engine/types';
 import { useGame } from '../store/gameStore';
+import { manilhaName } from '../engine/trucoEngine';
 import { CardBack, CardFace } from './PlayingCard';
 
 /** Lugar na mesa visto por quem está com o aparelho, que fica sempre embaixo. */
@@ -35,14 +36,14 @@ export function Seat({ id, pos, name, cards, styles, active, out, detail, side, 
   );
 }
 
-/** A mesa: cada carta jogada cai na frente de quem jogou. */
-export function Spots({ cards, styles, places, best, label }: {
-  cards: { playerId: string; card: Card }[]; styles: string[]; places: Record<string, Pos>; best: string | null; label: string;
+/** A mesa: cada carta jogada cai na frente de quem jogou; no Truco, manilha cai batida. */
+export function Spots({ cards, styles, places, best, label, slam }: {
+  cards: { playerId: string; card: Card }[]; styles: string[]; places: Record<string, Pos>; best: string | null; label: string; slam?: boolean;
 }) {
   return (
     <ul className="spots" aria-label={label}>
       {cards.map((t, i) => (
-        <li key={t.card.id} data-pos={places[t.playerId]} data-best={t.playerId === best} style={{ zIndex: i + 1 } as CSSProperties}><CardFace card={t.card} styleId={styles[t.card.deck]} /></li>
+        <li key={t.card.id} data-pos={places[t.playerId]} data-best={t.playerId === best} data-slam={slam && !!manilhaName(t.card)} style={{ zIndex: i + 1 } as CSSProperties}><CardFace card={t.card} styleId={styles[t.card.deck]} /></li>
       ))}
     </ul>
   );

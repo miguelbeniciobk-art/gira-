@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Hand } from '../components/Hand';
 import { CardFace } from '../components/PlayingCard';
 import { placesFor, Seat } from '../components/Round';
 import { NextButton, PhoneBar, TableHeader } from '../components/TableChrome';
 import { Sheet } from '../components/ui';
+import { useImpact } from '../components/useImpact';
 import { bestCapture } from '../engine/aiEscopa';
 import { escopaSum, escopaTurn, escopaValue, escopaViewFor, FIFTEEN, type EscopaState } from '../engine/escopaEngine';
 import { cardLabel } from '../engine/deck';
@@ -46,6 +47,9 @@ export function EscopaTableScreen({ onLeave }: { onLeave(): void }) {
   const size = board.length + (show ? 1 : 0);
   const took = s.phase === 'turn' ? s.lastTake : null;
 
+  const arena = useRef<HTMLDivElement>(null);
+  useImpact(arena, show?.sweep ? `${s.round}-${show.card.id}` : null, 'gold', 6);
+
   let status: string;
   if (s.phase === 'show' && last) status = last.sweep ? `Escopa! ${nameOf(last.playerId)} limpou a mesa` : `${nameOf(last.playerId)} pegou ${last.taken.map(cardLabel).join(' ')} com ${cardLabel(last.card)}`;
   else if (chosen) status = best ? `Soma ${sum}${sum === FIFTEEN ? '' : ': tem que dar 15'}` : 'Essa não pega nada';
@@ -56,8 +60,8 @@ export function EscopaTableScreen({ onLeave }: { onLeave(): void }) {
     <main className={`table seated escopa${me ? '' : ' no-hand'}`}>
       <TableHeader title="Escopa" game="escopa" onLeave={onLeave} note={`Rodada ${s.round} · monte ${s.stock.length}`} />
       <section className="felt" data-drop="mesa">
-        <div className="arena">
-          <div className="rim" aria-hidden="true" />
+        <div className="arena" ref={arena}>
+          <div className="rim" aria-hidden="true"><i className="glow" /></div>
           {s.players.filter((p) => p !== me).map((p) => (
             <Seat
               key={p.id} id={p.id} pos={places[p.id]} name={p.name} cards={p.hand} styles={styles} active={s.phase === 'turn' && turn.id === p.id} side={pairs && me ? (p.team === me.team ? 'ours' : 'theirs') : undefined}

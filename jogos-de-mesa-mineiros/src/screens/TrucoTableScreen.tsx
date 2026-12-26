@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Hand } from '../components/Hand';
 import { Played } from '../components/Played';
 import { CardFace } from '../components/PlayingCard';
 import { placesFor, Seat, Spots } from '../components/Round';
 import { NextButton, PhoneBar, TableHeader } from '../components/TableChrome';
 import { Sheet } from '../components/ui';
+import { useImpact } from '../components/useImpact';
 import { actorOf } from '../engine/actions';
-import { CALL, MANILHA_NAME, raiseTo, trickLeader, trucoPower, trucoTurn, trucoViewFor, type TrucoState } from '../engine/trucoEngine';
+import { CALL, manilhaName, raiseTo, trickLeader, trucoPower, trucoTurn, trucoViewFor, type TrucoState } from '../engine/trucoEngine';
 import { isPassAndPlay, useGame, viewerOf } from '../store/gameStore';
 import { teamName } from '../store/history';
 
@@ -40,8 +41,11 @@ export function TrucoTableScreen({ onLeave }: { onLeave(): void }) {
   const mine = me?.team ?? 0;
   const label = (team: number) => (me ? (team === me.team ? (pairs ? 'Nós' : 'Você') : pairs ? 'Eles' : s.players[1 - at].name) : teamName(s, team));
 
-  const card = s.phase === 'turn' && s.trick.length ? s.trick[s.trick.length - 1] : null;
-  const special = card && MANILHA_NAME[`${card.card.suit}${card.card.rank}`];
+  const newest = s.trick.length ? s.trick[s.trick.length - 1].card : null;
+  const special = newest && manilhaName(newest);
+  const arena = useRef<HTMLDivElement>(null);
+  useImpact(arena, s.raise ? `${s.round}-${s.raise.to}` : null, 'red', 7);
+  useImpact(arena, special ? `${s.round}-${newest.id}` : null, 'gold', newest?.suit === 'C' ? 8 : 4);
 
   let status: string;
   if (s.phase === 'trickEnd') status = lead!.team === null ? 'Cangou! Ninguém fez a vaza' : `${nameOf(lead!.playerId)} fez a vaza`;
@@ -53,8 +57,8 @@ export function TrucoTableScreen({ onLeave }: { onLeave(): void }) {
     <main className={`table seated truco${me ? '' : ' no-hand'}`}>
       <TableHeader title="Truco" game="truco" onLeave={onLeave} note={`Mão ${s.round} · valendo ${s.value}`} />
       <section className="felt" data-drop="mesa">
-        <div className="arena">
-          <div className="rim" aria-hidden="true" />
+        <div className="arena" ref={arena}>
+          <div className="rim" aria-hidden="true"><i className="glow" /></div>
           <div className="board" aria-label="Placar">
             {[mine, 1 - mine].map((t) => (
               <p key={t}><span>{label(t)}</span><b>{s.scores[t]}</b><i aria-label={`${s.wins.filter((w) => w === t).length} vazas`}>{[0, 1, 2].map((i) => (i < s.wins.length ? <em key={i} data-won={s.wins[i] === t} data-tie={s.wins[i] === null} /> : <em key={i} />))}</i></p>
@@ -70,7 +74,7 @@ export function TrucoTableScreen({ onLeave }: { onLeave(): void }) {
           ))}
           {partner ? (
             <div className="partner" aria-label={`Cartas de ${partner.name}`}>{partner.hand.map((c) => <CardFace key={c.id} card={c} styleId={styles[c.deck]} />)}<p>Cartas de {partner.name}</p></div>
-          ) : <Spots cards={shown} styles={styles} places={places} best={lead?.team == null ? null : lead.playerId} label="Cartas da vaza" />}
+          ) : <Spots slam cards={shown} styles={styles} places={places} best={lead?.team == null ? null : lead.playerId} label="Cartas da vaza" />}
           <Played tricks={s.tricks} styles={styles} nameOf={nameOf} unit="Vaza" />
         </div>
         <p className="status" role="status" data-mine={myTurn || answering}>{status}</p>

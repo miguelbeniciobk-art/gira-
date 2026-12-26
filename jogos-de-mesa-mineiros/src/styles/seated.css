@@ -9,6 +9,9 @@
   box-shadow: inset 0 0 0 1px #0008, inset 0 6px 16px #0009, 0 0 0 3px #2a160a, 0 0 0 11px #6d4023, 0 0 0 12px #a06a3d, 0 0 0 14px #2a160a, 0 12px 22px 10px #0008;
 }
 
+.glow { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; opacity: 0; box-shadow: inset 0 0 70px 14px #ffd968cc; }
+.glow[data-tone='red'] { box-shadow: inset 0 0 70px 14px #ff5a3ccc; }
+
 .seat { position: absolute; z-index: 6; width: 84px; text-align: center; padding: 4px 4px 5px; border-radius: 14px; background: #04231af2; box-shadow: inset 0 0 0 1.5px #2a6b57, 0 3px 8px #0007; }
 .seat[data-active='true'] { box-shadow: inset 0 0 0 2.5px var(--sun), 0 0 16px #ffcb3d66; }
 .seat[data-out='true'] { opacity: .6; }
@@ -45,6 +48,9 @@
 .spots [data-pos='top'] .card, .open-table [data-from='top'] .card { animation-name: from-top; }
 .spots [data-pos='left'] .card, .open-table [data-from='left'] .card { animation-name: from-left; }
 .spots [data-pos='right'] .card, .open-table [data-from='right'] .card { animation-name: from-right; }
+/* Manilha: cai de cima, batida. */
+.spots li[data-slam='true'][data-pos] .card { animation: slam .3s cubic-bezier(.5, 0, .9, .5); }
+@keyframes slam { from { transform: scale(2.1) rotate(-8deg); opacity: 0; } 70% { opacity: 1; } }
 @keyframes from-top { from { transform: translateY(-90px) scale(.7); } }
 @keyframes from-bottom { from { transform: translateY(90px) scale(.7); } }
 @keyframes from-left { from { transform: translateX(-90px) scale(.7); } }
@@ -136,6 +142,7 @@ button.played span { text-decoration: underline; text-underline-offset: 2px; }
   .seated .hand.n10 .hand-card + .hand-card { margin-left: 0; }
   .seat[data-pos='left'], .seat[data-pos='right'] { top: 52%; }
   .rim { left: 40px; right: 40px; top: 32px; }
+  .escopa .seat[data-pos='top'] .bubble { top: 30px; left: calc(100% + 6px); transform: none; }
   .open-table { --t: min(13.5vh, 62px); left: 98px; right: 98px; top: 74px; bottom: 30px; }
   .open-table.lots { --t: min(10.8vh, 50px); }
   .open-table.crowd { --t: min(9vh, 42px); }
