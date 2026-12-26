@@ -4,6 +4,7 @@ import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -17,6 +18,12 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         // Carta na mão não combina com tela apagando, e a mesa Wi-Fi depende do app aberto.
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Deitado, quem abre espaço para o teclado somos nós; em pé, o Android já faz isso.
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (view, insets) -> {
+            boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+            view.setPadding(0, 0, 0, landscape ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0);
+            return insets;
+        });
         fitScreen(getResources().getConfiguration());
     }
 
@@ -45,6 +52,7 @@ public class MainActivity extends BridgeActivity {
                 getWindow().setAttributes(params);
             }
         }
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), !landscape);
         WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         if (landscape) bars.hide(WindowInsetsCompat.Type.systemBars());

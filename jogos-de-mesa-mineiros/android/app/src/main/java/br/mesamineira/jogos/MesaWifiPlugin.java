@@ -1,6 +1,10 @@
 package br.mesamineira.jogos;
 
 import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -70,6 +74,22 @@ public class MesaWifiPlugin extends Plugin {
         JSObject out = new JSObject();
         out.put("ips", new JSArray(lanAddresses()));
         call.resolve(out);
+    }
+
+    /** Quanto a câmera ocupa de cada lado, na medida que a página usa. */
+    @PluginMethod
+    public void cutout(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(getActivity().getWindow().getDecorView());
+            Insets cut = insets == null ? Insets.NONE : insets.getInsets(WindowInsetsCompat.Type.displayCutout());
+            float density = getContext().getResources().getDisplayMetrics().density;
+            // Em pé, o Android já reserva a faixa da câmera.
+            boolean landscape = getContext().getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+            JSObject out = new JSObject();
+            out.put("left", landscape ? Math.round(cut.left / density) : 0);
+            out.put("right", landscape ? Math.round(cut.right / density) : 0);
+            call.resolve(out);
+        });
     }
 
     /** Vira a tela mesmo com a rotação automática do aparelho desligada. */

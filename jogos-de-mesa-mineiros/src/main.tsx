@@ -8,7 +8,9 @@ import './styles/app.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { isNative } from './net/lan';
+import { followCutout } from './lib/cutout';
 
+followCutout();
 createRoot(document.getElementById('root')!).render(<ErrorBoundary><App /></ErrorBoundary>);
 
 if (import.meta.env.PROD && !isNative() && 'serviceWorker' in navigator) {

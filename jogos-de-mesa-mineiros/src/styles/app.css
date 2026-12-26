@@ -12,6 +12,9 @@
   --ui: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --sign: 'Bowlby One', 'Arial Black', sans-serif;
   --pad-t: max(8px, env(safe-area-inset-top, 0px));
+  /* --cut-*: largura da câmera, informada pelo aplicativo Android (lib/cutout.ts). */
+  --side-l: max(16px, env(safe-area-inset-left, 0px), var(--cut-l, 0px));
+  --side-r: max(16px, env(safe-area-inset-right, 0px), var(--cut-r, 0px));
   --pad-b: max(12px, env(safe-area-inset-bottom, 0px));
 }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
@@ -322,7 +325,7 @@ h2 { font-weight: 700; font-size: 22px; line-height: 1.2; }
 
 /* Celular deitado: a mão numa fileira só, de ponta a ponta. */
 @media (orientation: landscape) {
-  main { max-width: none; padding-left: max(16px, env(safe-area-inset-left, 0px)) !important; padding-right: max(16px, env(safe-area-inset-right, 0px)) !important; }
+  main { max-width: none; padding-left: var(--side-l) !important; padding-right: var(--side-r) !important; }
   .setup > *, .join > *, .login > *, .history > *, .lobby > * { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }
   .setup footer, .lobby footer { width: auto; max-width: none; margin: 0 -16px calc(-1 * var(--pad-b)); justify-items: center; }
   .setup footer .btn, .lobby footer .btn { width: 100%; max-width: 640px; }
@@ -375,8 +378,8 @@ h2 { font-weight: 700; font-size: 22px; line-height: 1.2; }
   .mine-head { grid-area: who; }
   .actions { grid-area: act; align-self: center; }
   .hand {
-    grid-area: hand; background: linear-gradient(#ffffff1f, #fff0 3px), linear-gradient(#0000 40%, #0006), url('../assets/madeira.webp') 0 0 / 320px 160px; box-shadow: 0 -3px 0 #1c0f08, 0 -9px 14px #0006; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(var(--pad-b) - 2px) max(16px, env(safe-area-inset-left, 0px));
-    margin: 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    grid-area: hand; background: linear-gradient(#ffffff1f, #fff0 3px), linear-gradient(#0000 40%, #0006), url('../assets/madeira.webp') 0 0 / 320px 160px; box-shadow: 0 -3px 0 #1c0f08, 0 -9px 14px #0006; padding: 10px var(--side-r) calc(var(--pad-b) - 2px) var(--side-l);
+    margin: 0 calc(-1 * var(--side-r)) 0 calc(-1 * var(--side-l));
   }
   /* As cartas se sobrepõem só o necessário para caberem maiores na fileira. */
   .hand.n10 { --w: min(26vh, 150px, calc(100% / 8.38)); display: flex; gap: 0; min-height: calc(min(26vh, 150px, 11.3vw) * 1.55 + 10px + var(--pad-b)); }

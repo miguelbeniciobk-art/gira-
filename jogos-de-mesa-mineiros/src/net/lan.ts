@@ -12,6 +12,7 @@ interface MesaWifiPlugin {
   stop(): Promise<void>;
   hold(): Promise<void>;
   addresses(): Promise<{ ips: string[] }>;
+  cutout(): Promise<{ left: number; right: number }>;
   rotate(options: { landscape: boolean }): Promise<void>;
 }
 export const MesaWifi = registerPlugin<MesaWifiPlugin>('MesaWifi');
