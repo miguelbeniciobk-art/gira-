@@ -1,0 +1,22 @@
+{
+  "name": "paula-presentes-graficos",
+  "productName": "Paula Presentes Gráficos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gráficos de ponto cruz",
+  "author": "Paula Presentes",
+  "main": "main.js",
+  "scripts": {
+    "preparar": "node -e \"require('fs').cpSync('../web','web',{recursive:true})\"",
+    "start": "npm run preparar && electron .",
+    "build": "npm run preparar && electron-builder --win portable --x64"
+  },
+  "devDependencies": { "electron": "45.7.0", "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "br.com.paulapresentes.graficos",
+    "files": ["main.js", "icone.png", "web/**"],
+    "electronLanguages": ["pt-BR"],
+    "win": { "icon": "icone.png" },
+    "portable": { "artifactName": "PaulaPresentesGraficos.exe" }
+  }
+}

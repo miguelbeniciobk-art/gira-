@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Paula Presentes Gráficos</title>
+<meta name="claude:search" content="Criador de gráficos de ponto cruz em português. A pessoa coloca uma imagem ou escreve um texto, e a página transforma em pontos inteiros com poucas cores de linha DMC, sem meio ponto. Tem centenas de fontes, instalação de fontes baixadas, lápis e borracha, lista de linhas e exportação em JPEG, PDF e vídeo. Visual vermelho e branco com tecido Aida. Cross stitch pattern maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icone.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;800&family=Cookie&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head><body>
+<header>
+  <img id="logo" src="icone.png" alt="" width="44" height="44">
+  <h1>Paula Presentes <span>Gráficos</span></h1>
+  <button id="desfazer" title="Desfazer (Ctrl+Z)">Desfazer</button>
+  <button id="refazer" title="Refazer (Ctrl+Y)">Refazer</button>
+  <button id="abrirBaixar" class="forte">Baixar</button>
+</header>
+<main>
+  <section id="palco" aria-label="Gráfico">
+    <div id="barra">
+      <div class="seg" id="ferramentas" role="group" aria-label="Ferramenta">
+        <button data-f="ver">Ver</button><button data-f="texto">Mover texto</button><button data-f="lapis">Lápis</button><button data-f="borracha">Borracha</button><button data-f="balde">Balde</button>
+      </div>
+      <button id="corLapis" class="corbtn" title="Cor do lápis e do balde"></button>
+      <div class="seg" id="modos" role="group" aria-label="Aparência">
+        <button data-m="cruz">Bordado</button><button data-m="grafico">Gráfico</button><button data-m="pb">Preto e branco</button>
+      </div>
+      <div class="seg"><button id="menos" aria-label="Diminuir zoom">−</button><button id="caber">Caber</button><button id="mais" aria-label="Aumentar zoom">+</button></div>
+    </div>
+    <div id="rolagem"><canvas id="tela"></canvas><p id="nada" hidden>Coloque uma imagem ou escreva um texto para começar.</p></div>
+    <p id="medidas"></p>
+  </section>
+  <aside id="painel">
+    <section>
+      <h2>Imagem</h2>
+      <div id="solta">
+        <canvas id="mini" width="96" height="96" hidden></canvas>
+        <div><label class="forte botao" for="arqImagem">Colocar imagem</label>
+        <p id="infoImagem">Foto ou desenho. Você também pode arrastar ou colar aqui.</p></div>
+        <input type="file" id="arqImagem" accept="image/*">
+      </div>
+      <div id="opImagem">
+        <div class="seg largo" id="niveis" role="group" aria-label="Nível de detalhe">
+          <button data-n="0">Bem simples</button><button data-n="1">Simples</button><button data-n="2">Detalhado</button>
+        </div>
+        <label class="faixa">Largura do desenho<output></output><input type="range" id="larg" min="15" max="200" data-u=" pontos"></label>
+        <label class="faixa">Máximo de cores<output></output><input type="range" id="cores" min="2" max="30"></label>
+        <label class="check"><input type="checkbox" id="fundo"> Tirar o fundo</label>
+        <details><summary>Ajuste fino</summary>
+          <label class="faixa">Juntar tons parecidos<output></output><input type="range" id="juntar" min="0" max="16" step=".5"></label>
+          <label class="faixa">Alisar sombras<output></output><input type="range" id="alisar" min="0" max="10"></label>
+          <label class="faixa">Tirar pontos soltos menores que<output></output><input type="range" id="min" min="1" max="15" data-u=" pontos"></label>
+          <label class="faixa">Força para tirar o fundo<output></output><input type="range" id="tolFundo" min="2" max="30"></label>
+        </details>
+        <button id="tirarImagem">Tirar a imagem</button>
+      </div>
+    </section>
+    <section>
+      <h2>Texto</h2>
+      <textarea id="texto" rows="2" placeholder="Escreva um nome ou uma frase" aria-label="Texto"></textarea>
+      <button id="abrirFontes"><span>Fonte</span><b id="fonteAtual"></b></button>
+      <p id="avisoFonte" role="status" hidden></p>
+      <label class="faixa">Altura das letras<output></output><input type="range" id="alt" min="5" max="80" data-u=" pontos"></label>
+      <label class="faixa">Espessura<output></output><input type="range" id="esp" min="-4" max="12"></label>
+      <p id="infoTexto" class="nota"></p>
+      <label class="faixa" id="lEspaco">Espaço entre letras<output></output><input type="range" id="espaco" min="-3" max="10" data-u=" pontos"></label>
+      <div class="linha"><button id="corTexto" class="corbtn"></button>
+        <div class="seg" id="posicao" role="group" aria-label="Posição do texto"><button data-p="baixo">Embaixo</button><button data-p="cima">Em cima</button></div></div>
+    </section>
+    <section>
+      <h2>Tecido e linhas</h2>
+      <label class="campo">Tecido <select id="tecido"><option value="11">Aida 11 (4,3 pontos/cm)</option><option value="14">Aida 14 (5,5 pontos/cm)</option><option value="16">Aida 16 (6,3 pontos/cm)</option><option value="18">Aida 18 (7 pontos/cm)</option></select></label>
+      <p class="nota">Toque em uma cor para trocar a linha no desenho todo.</p>
+      <div id="legenda"></div>
+      <p class="nota">Cores e meadas são aproximadas. Confira o tom na cartela antes de comprar.</p>
+    </section>
+  </aside>
+</main>
+
+<dialog id="dFontes"><div class="topo"><h2>Escolher fonte</h2><button data-fecha>Fechar</button></div>
+  <div class="linha"><input type="search" id="buscaFonte" placeholder="Procurar pelo nome" aria-label="Procurar fonte"><label class="forte botao" for="arqFonte">Instalar fonte baixada</label><input type="file" id="arqFonte" multiple accept=".ttf,.otf,.woff,.woff2,.zip,font/*,application/zip,application/octet-stream"></div>
+  <div class="seg rola" id="cats"></div>
+  <p class="nota" id="notaFonte">Aceita TTF, OTF, WOFF e o ZIP do jeito que veio do site. Se for vender o bordado, confira se a fonte permite uso comercial.</p>
+  <div id="listaFontes"></div>
+</dialog>
+<dialog id="dCor"><div class="topo"><h2 id="tCor">Escolher linha</h2><button data-fecha>Fechar</button></div>
+  <input type="search" id="buscaCor" placeholder="Número DMC ou nome da cor" aria-label="Procurar cor">
+  <div id="listaCor"></div>
+</dialog>
+<dialog id="dBaixar"><div class="topo"><h2>Baixar</h2><button data-fecha>Fechar</button></div>
+  <label class="campo">Nome do arquivo <input id="nomeArq" value="meu-grafico" maxlength="60"></label>
+  <div id="opcoes">
+    <button data-b="grafico"><b>Gráfico em JPEG</b>Com símbolos e lista de linhas</button>
+    <button data-b="bordado"><b>Bordado em JPEG</b>Como vai ficar pronto</button>
+    <button data-b="pdf"><b>PDF para imprimir</b>Folhas A4 com quadradinhos grandes</button>
+    <button data-b="video"><b>Vídeo das etapas</b>O bordado aparecendo cor por cor (opcional)</button>
+  </div>
+  <div id="andamento" role="status"></div>
+  <div id="pronto" hidden><video id="filme" controls playsinline loop muted></video><button id="salvarVideo" class="forte">Salvar vídeo</button></div>
+</dialog>
+<script src="dados.js"></script><script src="motor.js"></script><script src="exportar.js"></script><script src="app.js"></script>
+</body></html>
