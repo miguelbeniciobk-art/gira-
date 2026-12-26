@@ -6,6 +6,8 @@ Uso: python arte.py PASTA [--recorta N]
   PASTA/costas/<Classe>-NN.png  a mesma criatura de costas, para o seu lado da mesa
   PASTA/paisagens/{Campos,Terras}-NN.png  paisagens na horizontal: viram cenarios/fundoNN e terraNN, e o miolo vira a carta do local
   --cru                         não passa pelo acabamento do trata.py: a pintura já vem pronta
+  --fundura N                   faz só a profundidade do que faltar, com N núcleos
+  --sombra                      figura pequena, só para a silhueta do verso (as lutas usam os corpos 3D)
   --recorta N                   antes, faz a profundidade e o recorte do que faltar, com N núcleos. Precisa de torch, transformers,
                                 openvino e dos modelos PASTA/d (profundidade) e PASTA/isnet.onnx (recorte). Guarda em PASTA/pronto/.
 Saídas: arte/mini-<classe>.webp (folha com todas as cartas pequenas), arte/mini-retratos.webp, arte/pac-<classe>.bin (imagens
@@ -16,7 +18,8 @@ from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from trata import trata
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); JOGO = os.path.dirname(AQUI); SAI = os.path.join(JOGO, "arte")
-GRANDE, Q_GRANDE, MINI, Q_MINI, COLS, FIG, Q_FIG, PROF, COSTAS = (448, 536), 62, (192, 230), 62, 5, 400, 62, (112, 134), 320
+GRANDE, Q_GRANDE, MINI, Q_MINI, COLS, FIG, Q_FIG, PROF, COSTAS = (704, 843), 66, (256, 306), 66, 5, 150, 30, (112, 134), 320
+SOMBRA = "--sombra" in sys.argv  # a figura recortada serve só de silhueta no verso da carta: pequena, sem volume e sem costas
 
 def slug(s): return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if c.isalnum() and ord(c) < 128)
 def webp(im, q, **k):
@@ -30,11 +33,11 @@ def abre(f, modo="RGB"):
     try: im = Image.open(f); im.load(); return im.convert(modo)
     except Exception: return None  # ainda não existe ou está sendo gravada
 
-def recorta(P, nucleos, voam, criaturas):
-    import numpy as np, openvino as ov, torch
+def recorta(P, nucleos, voam, criaturas, so_fundo=False):
+    import numpy as np, torch
     from transformers import DepthAnythingForDepthEstimation as D
     torch.set_num_threads(nucleos); prof = D.from_pretrained(os.path.join(P, "d")).eval()
-    corta = ov.compile_model(os.path.join(P, "isnet.onnx"), "CPU", {"INFERENCE_NUM_THREADS": nucleos})
+    if not so_fundo: import openvino as ov; corta = ov.compile_model(os.path.join(P, "isnet.onnx"), "CPU", {"INFERENCE_NUM_THREADS": nucleos})
     M, S = (torch.tensor(v).view(3, 1, 1) for v in ([.485, .456, .406], [.229, .224, .225])); pronto = os.path.join(P, "pronto"); os.makedirs(pronto, exist_ok=True)
     def fundura(im, t):
         x = torch.tensor(np.array(im.resize(t))).permute(2, 0, 1) / 255.
@@ -47,6 +50,7 @@ def recorta(P, nucleos, voam, criaturas):
         if im is None: continue
         d = fundura(im, (420, 504)); lo, hi = np.percentile(d, [1, 99]); d = np.clip((d - lo) / (hi - lo + 1e-6), 0, 1)
         Image.fromarray((d * 255).astype("uint8")).resize((224, 268)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(2.5)).save(s)
+    if so_fundo: return
     # Corpo inteiro primeiro. Criatura que ainda não tem o seu usa, por enquanto, a figura recortada da própria pintura (.prov).
     corpos = [n for n in sorted(os.listdir(os.path.join(P, "corpo"))) if n.endswith(".png")]; soltas = [n for n in sorted(os.listdir(os.path.join(P, "todas"))) if n[:-4] in criaturas and n not in corpos]
     for pasta, suf, n in [("corpo", "", n) for n in corpos] + [("todas", ".prov", n) for n in soltas] + [("costas", ".cos", n) for n in (sorted(os.listdir(os.path.join(P, "costas"))) if os.path.isdir(os.path.join(P, "costas")) else [])]:
@@ -103,8 +107,8 @@ def monta(P, dados):
             if fig is None and im is not None and os.path.exists(r("prov.fig")): fig, suf = abre(r("prov.fig"), "RGBA"), "prov."
             if fig is not None:
                 e = min(1, FIG / max(fig.size)); t = [max(1, round(fig.width * e)), max(1, round(fig.height * e))]; partes[2] = webp(fig.resize(t, Image.LANCZOS), Q_FIG, alpha_quality=70); cont[1] += 1
-                v = abre(r(suf + "vol"), "L"); partes[3] = webp(v.resize((max(1, t[0] // 4), max(1, t[1] // 4)), Image.LANCZOS), 50) if v else b""
-            f = os.path.join(P, "costas", n + ".png"); cos = abre(r("cos.fig"), "RGBA") if aceita(n, f, "costas") and os.path.exists(r("cos.fig")) else None
+                v = abre(r(suf + "vol"), "L"); partes[3] = webp(v.resize((max(1, t[0] // 4), max(1, t[1] // 4)), Image.LANCZOS), 50) if v and not SOMBRA else b""
+            f = os.path.join(P, "costas", n + ".png"); cos = abre(r("cos.fig"), "RGBA") if not SOMBRA and aceita(n, f, "costas") and os.path.exists(r("cos.fig")) else None
             if cos is not None: e = min(1, COSTAS / max(cos.size)); partes.append(webp(cos.resize((max(1, round(cos.width * e)), max(1, round(cos.height * e))), Image.LANCZOS), Q_FIG, alpha_quality=70)); cont[2] += 1
             if not any(partes): continue
             tem[i] = [len(pac), *map(len, partes[:4]), *t, *map(len, partes[4:])]
@@ -120,4 +124,6 @@ if __name__ == "__main__":
     dados = json.loads(subprocess.check_output(["node", "-e", """const R=require(process.argv[1]),C=Object.keys(R.CLASSE),REI=R.REI,DR=[...Array(14).keys(),19].map(i=>[REI+'-'+String(i).padStart(2,'0'),i<14?R.CLASSE[REI].deck[i]:R.CLASSE[REI].ficha]),fs=require('fs');
       console.log(JSON.stringify({criaturas:[...C.flatMap(c=>[...Array(14).keys(),19,20,21,22,23].map(i=>c+'-'+String(i).padStart(2,'0'))),...C.map((c,i)=>'Fichas-'+String(i).padStart(2,'0')),...DR.map(x=>x[0])],classes:C,grupos:[...C.map(c=>[c,27]),['Fichas',C.length],[REI,20],['Climas',Object.keys(R.CLIMAS).length],['Campos',Object.keys(R.CAMPOS).length]],voam:[...C.flatMap(c=>[...R.CLASSE[c].deck.slice(0,14),...R.CLASSE[c].novas.slice(0,5)].map((x,i)=>[c+'-'+String(i<14?i:i+5).padStart(2,'0'),R.fisicoDe(x).voa])),...C.map((c,i)=>['Fichas-'+String(i).padStart(2,'0'),R.fisicoDe(R.CLASSE[c].ficha).voa]),...DR.map(([k,n])=>[k,R.fisicoDe(n).voa])].filter(x=>x[1]).map(x=>x[0])}))""", os.path.join(AQUI, "carrega.js")]))
     if "--recorta" in sys.argv: recorta(P, int(sys.argv[sys.argv.index("--recorta") + 1]), set(dados["voam"]), set(dados["criaturas"]))
-    paisagens(P); monta(P, dados)
+    paisagens(P)
+    if "--fundura" in sys.argv: recorta(P, int(sys.argv[sys.argv.index("--fundura") + 1]), set(), set(), True)
+    monta(P, dados)
