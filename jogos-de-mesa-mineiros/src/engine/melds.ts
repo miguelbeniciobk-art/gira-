@@ -225,8 +225,8 @@ export function autoGroup(hand: Card[], ctx: MeldContext): Card[] {
 function closestPath(cards: Card[], value: PairValue): Card[] {
   const n = cards.length;
   if (n < 3) return cards;
-  // Entre afinidades iguais, prefere o mesmo naipe (7♥ 8♥) e valores próximos.
-  const near = cards.map((a) => cards.map((b) => (a === b ? 0 : value(a, b) + (a.suit === b.suit ? 0.1 : 0) + (13 - Math.abs(a.rank - b.rank)) / 200)));
+  // Entre afinidades iguais, mantém os iguais juntos (7♦ 7♥ 8♥ 8♦, e não 8♥ 7♥ 7♦ 8♦) e prefere valores próximos.
+  const near = cards.map((a) => cards.map((b) => (a === b ? 0 : value(a, b) + (a.rank === b.rank ? 0.1 : 0) + (13 - Math.abs(a.rank - b.rank)) / 200)));
   const size = 1 << n;
   const best = new Float64Array(size * n).fill(-1);
   const from = new Int8Array(size * n).fill(-1);

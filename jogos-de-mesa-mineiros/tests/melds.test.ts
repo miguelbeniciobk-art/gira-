@@ -82,12 +82,11 @@ describe('mão completa', () => {
 
 describe('modo inteligente', () => {
   const near = (a: string, b: string, out: string[]) => Math.abs(out.indexOf(a) - out.indexOf(b)) === 1;
-  it('dois 7 e dois 8 ficam em cadeia: cada vizinho serve ao outro', () => {
-    const out = autoGroup(cards('8D 7H 2C 8H KS 7D'), ctx()).map((c) => c.id.slice(3));
-    expect(near('H-7', 'H-8', out)).toBe(true);
-    expect(near('D-7', 'D-8', out)).toBe(true);
-    const run = ['H-7', 'H-8', 'D-7', 'D-8'].map((c) => out.indexOf(c));
-    expect(Math.max(...run) - Math.min(...run)).toBe(3);
+  it.each([true, false])('dois 7 e dois 8 saem 7 7 8 8, com o 7 e o 8 do meio no mesmo naipe (naipes diferentes: %s)', (distinctSuits) => {
+    for (const hand of ['7D 7H 8D 8H', '8H 8D 7H 7D', '8D 7H 2C 8H KS 7D', '7D 7H 8D 8H 2S QC KC 4S JS']) {
+      const out = autoGroup(cards(hand), ctx({ distinctSuits })).map((c) => c.id.slice(3)).join(' ');
+      expect(out).toMatch(/H-7 D-7 D-8 H-8|D-7 H-7 H-8 D-8|H-8 D-8 D-7 H-7|D-8 H-8 H-7 D-7/);
+    }
   });
   it('jogo pronto vem primeiro, e nenhuma carta some', () => {
     const hand = cards('8D 5C 7H 6C 2S 7C 8H QD 9S KD');
