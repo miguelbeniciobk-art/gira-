@@ -6,7 +6,7 @@ export interface MatchRecord {
   at: number;
   game: GameId;
   players: { name: string; bot: boolean }[];
-  /** Pife e 21: quem venceu. Burro: quem completou a palavra. */
+  /** Pife e 21: quem venceu. Burro: quem perdeu. */
   decided: string;
 }
 
@@ -17,6 +17,9 @@ export interface Standing {
 }
 
 const LIMIT = 500;
+
+/** O Burro aponta quem perdeu, e não quem ganhou. */
+export const namesLoser = (game: GameId) => game === 'mineiro';
 
 export function matchRecord(s: GameState, lobby: LobbySeat[], at: number): MatchRecord {
   const id = matchOver(s);
@@ -41,7 +44,7 @@ export function standings(list: MatchRecord[], game?: GameId): Standing[] {
     for (const p of m.players) {
       if (p.bot) continue;
       const row = by.get(p.name.toLowerCase()) ?? { name: p.name, wins: 0, losses: 0 };
-      row[(p.name === m.decided) === (m.game !== 'burro') ? 'wins' : 'losses']++;
+      row[(p.name === m.decided) === !namesLoser(m.game) ? 'wins' : 'losses']++;
       by.set(p.name.toLowerCase(), row);
     }
   }

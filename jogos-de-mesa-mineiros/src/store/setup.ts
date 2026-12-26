@@ -1,11 +1,11 @@
 import { DECK_PRESETS } from '../data/copagPresets';
-import type { BurroRules } from '../engine/burroEngine';
 import type { PifeRules } from '../engine/pifeEngine';
 import type { VinteRules } from '../engine/vinteEngine';
 import type { BotLevel, Seat } from '../engine/types';
 
-export type GameId = 'pife' | 'burro' | 'vinte';
-export const GAME_NAME: Record<GameId, string> = { pife: 'Pife', burro: 'Burro', vinte: '21' };
+/** `mineiro` é o Burro como se joga em Minas. O nome `burro` era de outro jogo, já retirado. */
+export type GameId = 'pife' | 'mineiro' | 'vinte';
+export const GAME_NAME: Record<GameId, string> = { pife: 'Pife', mineiro: 'Burro', vinte: '21' };
 export type TableMode = 'bots' | 'passa' | 'wifi';
 
 export interface Setup {
@@ -23,7 +23,6 @@ export interface Setup {
   /** Mesmo verso em todos os baralhos. */
   uniform: boolean;
   pife: Omit<PifeRules, 'decks'>;
-  burro: Omit<BurroRules, 'decks'>;
   vinte: Omit<VinteRules, 'decks'>;
 }
 
@@ -38,13 +37,10 @@ export const DEFAULT_SETUP: Setup = {
   styles: [DECK_PRESETS[0].id, DECK_PRESETS[1].id, DECK_PRESETS[0].id, DECK_PRESETS[1].id],
   uniform: false,
   pife: { wildMode: 'sem', distinctSuits: true, aceHigh: true, cutOnDiscard: true, autoKnock: true, mode: 'avulsa', target: 3 },
-  burro: {
-    deckMode: 'sorteio', ranks: [1, 13, 12, 11], signal: 'centro', windowMs: 3000, toleranceMs: 80, word: 'BURRO', calm: false,
-  },
   vinte: { target: 3 },
 };
 
-/** Costume da casa no Pife: 2 pessoas, 1 baralho; 3 pessoas, 2; 4 pessoas, 3. O Burro e o 21 usam poucas cartas e saem de um só. */
+/** Costume da casa no Pife: 2 pessoas, 1 baralho; 3 pessoas, 2; 4 pessoas, 3. Os outros jogos saem de um só. */
 export const usualDecks = (game: GameId, players: number) => (game === 'pife' ? players - 1 : 1);
 
 export const activeStyles = (s: Setup) =>

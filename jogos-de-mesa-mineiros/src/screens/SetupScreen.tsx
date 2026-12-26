@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { CardBack, CardFace } from '../components/PlayingCard';
 import { IconButton, Segmented, Toggle } from '../components/ui';
 import { DECK_PRESETS, presetById } from '../data/copagPresets';
-import { HIGH_RANKS, planBurro } from '../engine/burroEngine';
-import { MAX_DECKS, rankLabel } from '../engine/deck';
+import { MAX_DECKS } from '../engine/deck';
 import { checkPifeSetup } from '../engine/pifeEngine';
 import { BOT_LEVELS, type BotLevel, type Card } from '../engine/types';
 import { useGame } from '../store/gameStore';
@@ -72,8 +71,7 @@ function Players({ setup, patch }: { setup: Setup; patch: Patch }) {
 /** Quantos baralhos vão para a mesa: acompanha o número de jogadores, mas quem manda é a pessoa. */
 function DeckCount({ setup, patch }: { setup: Setup; patch: Patch }) {
   const pife = checkPifeSetup(setup.players, setup.decks, setup.pife.wildMode);
-  const burro = planBurro(setup.players, { ...setup.burro, decks: setup.decks });
-  const status = setup.game === 'pife' ? pife : setup.game === 'vinte' ? { level: 'ok', message: `${setup.decks * 52} cartas, embaralhadas de novo a cada rodada.` } : { level: burro.ok ? 'ok' : 'erro', message: burro.message };
+  const status = setup.game === 'pife' ? pife : { level: 'ok', message: `${setup.decks * 52} cartas, embaralhadas de novo a cada rodada.` };
   return (
     <>
       <div className="field"><span>Baralhos</span><Segmented label="Quantidade de baralhos" value={setup.decks} options={nums(1, 2, 3, 4)} onChange={(decks) => patch({ decks })} /></div>
@@ -131,36 +129,6 @@ function PifeRulesForm({ setup, patch }: { setup: Setup; patch: Patch }) {
   );
 }
 
-function BurroRulesForm({ setup, patch }: { setup: Setup; patch: Patch }) {
-  const r = setup.burro;
-  const set = (p: Partial<Setup['burro']>) => patch({ burro: { ...r, ...p } });
-  return (
-    <section>
-      <h2>Regras da casa</h2>
-      <div className="field"><span>Valores na mesa</span>
-        <Segmented label="Valores" value={r.deckMode} onChange={(deckMode) => set({ deckMode })} options={[{ value: 'sorteio', label: 'Sorteio' }, { value: 'auto', label: 'A K Q J' }, { value: 'escolha', label: 'Escolher' }, { value: 'estendido', label: 'Estendido' }]} />
-      </div>
-      {r.deckMode === 'escolha' && (
-        <div className="ranks" role="group" aria-label="Valores escolhidos">
-          {HIGH_RANKS.map((k) => (
-            <button key={k} aria-pressed={r.ranks.includes(k)} onClick={() => set({ ranks: r.ranks.includes(k) ? r.ranks.filter((x) => x !== k) : [...r.ranks, k] })}>{rankLabel(k)}</button>
-          ))}
-        </div>
-      )}
-      <div className="field"><span>Palavra</span><Segmented label="Palavra" value={r.word} onChange={(word) => set({ word })} options={[{ value: 'BURRO', label: 'BURRO' }, { value: 'BURRINHO', label: 'BURRINHO' }]} /></div>
-      <Toggle label="Modo calmo" hint="Sem gesto final: a quadra encerra a rodada" checked={r.calm} onChange={(calm) => set({ calm })} />
-      {!r.calm && (
-        <>
-          <div className="field"><span>Sinal</span><Segmented label="Sinal" value={r.signal} onChange={(signal) => set({ signal })} options={[{ value: 'centro', label: 'Bater na mesa' }, { value: 'discreto', label: 'Discreto' }, { value: 'em-pe', label: 'Em pé' }]} /></div>
-          <p className="hint">{r.signal === 'centro' ? 'Toque no centro da mesa.' : r.signal === 'discreto' ? 'Sem barulho nem aviso: repare nos outros e segure o centro.' : 'Arraste o centro para cima para levantar antes de o tempo acabar.'}</p>
-          <div className="field"><span>Tempo para reagir</span><Segmented label="Tempo" value={r.windowMs} onChange={(windowMs) => set({ windowMs })} options={[{ value: 2000, label: '2 s' }, { value: 3000, label: '3 s' }, { value: 5000, label: '5 s' }]} /></div>
-          <div className="field"><span>Tolerância no empate</span><Segmented label="Tolerância" value={r.toleranceMs} onChange={(toleranceMs) => set({ toleranceMs })} options={[{ value: 0, label: 'Zero' }, { value: 80, label: 'Normal' }, { value: 200, label: 'Folgada' }]} /></div>
-        </>
-      )}
-    </section>
-  );
-}
-
 function VinteRulesForm({ setup, patch }: { setup: Setup; patch: Patch }) {
   return (
     <section>
@@ -174,10 +142,7 @@ function VinteRulesForm({ setup, patch }: { setup: Setup; patch: Patch }) {
 export function SetupScreen() {
   const { setup, patchSetup, go, startLocal, hostTable, notify } = useGame();
   const [busy, setBusy] = useState(false);
-  const blocked =
-    setup.game === 'vinte' ? false : setup.game === 'pife'
-      ? checkPifeSetup(setup.players, setup.decks, setup.pife.wildMode).level === 'erro'
-      : !planBurro(setup.players, { ...setup.burro, decks: setup.decks }).ok;
+  const blocked = setup.game === 'pife' && checkPifeSetup(setup.players, setup.decks, setup.pife.wildMode).level === 'erro';
   const start = async () => {
     if (setup.mode !== 'wifi') return startLocal();
     setBusy(true);
@@ -189,7 +154,7 @@ export function SetupScreen() {
       <header><IconButton icon="back" label="Voltar" onClick={() => go('hub')} /><h1>{setup.game === 'pife' ? 'Pife Mineiro' : GAME_NAME[setup.game]}</h1></header>
       <Players setup={setup} patch={patchSetup} />
       <Decks setup={setup} patch={patchSetup} />
-      {setup.game === 'pife' ? <PifeRulesForm setup={setup} patch={patchSetup} /> : setup.game === 'vinte' ? <VinteRulesForm setup={setup} patch={patchSetup} /> : <BurroRulesForm setup={setup} patch={patchSetup} />}
+      {setup.game === 'pife' ? <PifeRulesForm setup={setup} patch={patchSetup} /> : setup.game === 'vinte' ? <VinteRulesForm setup={setup} patch={patchSetup} /> : null}
       <footer><button className="btn primary" disabled={blocked || busy} onClick={start}>{setup.mode === 'wifi' ? (busy ? 'Abrindo a mesa…' : 'Abrir mesa no Wi-Fi') : 'Distribuir as cartas'}</button></footer>
     </main>
   );

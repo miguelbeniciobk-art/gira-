@@ -28,7 +28,7 @@ export function HubScreen() {
       <nav>
         {saved && <button className="btn danger" onClick={resume}>Continuar a partida de {GAME_NAME[saved.state.game]}</button>}
         <button className="game" onClick={() => pickGame('pife')}><b>Pife Mineiro</b><span>Trincas e sequências, 9 cartas</span></button>
-        <button className="game" onClick={() => pickGame('burro')}><b>Burro</b><span>Junte a quadra e não seja o último</span></button>
+        <button className="game" onClick={() => pickGame('mineiro')}><b>Burro</b><span>Siga o naipe e acabe com a mão</span></button>
         <button className="game" onClick={() => pickGame('vinte')}><b>21</b><span>Chegue perto sem estourar</span></button>
         <button className="btn quiet" onClick={() => go('join')}><Icon name="wifi" /> Entrar numa mesa por Wi-Fi</button>
         <button className="btn quiet" onClick={() => go('history')}>Histórico{history.length ? ` · ${history.length} ${history.length === 1 ? 'partida' : 'partidas'}` : ''}</button>
@@ -38,7 +38,7 @@ export function HubScreen() {
           <h2>Placar da sessão</h2>
           <table>
             <thead><tr><th>Jogador</th><th>Pifes ganhos</th><th>21 ganhos</th><th>Vezes burro</th></tr></thead>
-            <tbody>{scores.map(([name, s]) => <tr key={name}><td>{name}</td><td>{s.pife ?? 0}</td><td>{s.vinte ?? 0}</td><td>{s.burro ?? 0}</td></tr>)}</tbody>
+            <tbody>{scores.map(([name, s]) => <tr key={name}><td>{name}</td><td>{s.pife ?? 0}</td><td>{s.vinte ?? 0}</td><td>{s.mineiro ?? 0}</td></tr>)}</tbody>
           </table>
           <button className="text-btn" onClick={resetSession}>Zerar placar</button>
         </section>

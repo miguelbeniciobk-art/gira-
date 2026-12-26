@@ -4,8 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { buildDecks, shuffle } from '../src/engine/deck';
 import { secureRng, seededRng } from '../src/engine/rng';
 import { createPife } from '../src/engine/pifeEngine';
-import { createBurro } from '../src/engine/burroEngine';
-import { burroRules, pifeRules, seats } from './helpers';
+import { pifeRules, seats } from './helpers';
 
 describe('multi-baralho', () => {
   it.each([1, 2, 3, 4])('%i baralho(s): quantidade certa e IDs únicos', (decks) => {
@@ -53,11 +52,6 @@ describe('aleatoriedade', () => {
     }
     expect(seen.size).toBe(300);
     expect(starters.size).toBe(4);
-  });
-
-  it('no modo sorteio, os valores do Burro mudam de uma mesa para outra', () => {
-    const seen = new Set(Array.from({ length: 40 }, () => createBurro(seats(4), burroRules({ deckMode: 'sorteio' })).ranks.slice().sort().join()));
-    expect(seen.size).toBeGreaterThan(20);
   });
 
   it('a semente existe só para reproduzir testes', () => {

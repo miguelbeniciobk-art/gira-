@@ -13,14 +13,14 @@ export type PlayerAction =
   | { t: 'knock'; discardId: string | null }
   | { t: 'cut' }
   | { t: 'order'; ids: string[] }
-  | { t: 'pass'; cardId: string | null }
-  | { t: 'signal' }
-  | { t: 'react'; ms: number }
   | { t: 'hit' }
-  | { t: 'stand' };
+  | { t: 'stand' }
+  | { t: 'play'; cardId: string }
+  | { t: 'eat' }
+  | { t: 'skip' };
 
-/** Quem decidiu a partida: o vencedor ou, no Burro, quem completou a palavra. */
-export const matchOver = (s: GameState) => (s.game === 'burro' ? s.matchLoser : s.matchWinner);
+/** Quem decidiu a partida: o vencedor ou, no Burro, quem ficou com cartas. */
+export const matchOver = (s: GameState) => (s.game === 'mineiro' ? (s.result?.loserId ?? null) : s.matchWinner);
 
 /** Ponto único de entrada: as regras valem igual para gente, bot e convidado da rede. */
 export function applyAction(s: GameState, playerId: string, a: PlayerAction, rng: Rng = secureRng): GameState {
@@ -49,14 +49,12 @@ export function applyAction(s: GameState, playerId: string, a: PlayerAction, rng
     }
   } else {
     switch (a.t) {
-      case 'pass':
-        return burro.selectPass(s, playerId, a.cardId);
-      case 'signal':
-        // Duas quadras quase juntas: o segundo sinal, ainda a caminho pela rede, vale como reação imediata.
-        if (s.phase === 'reaction' && burro.quadraHolders(s).some((p) => p.id === playerId)) return burro.react(s, playerId, 0);
-        return burro.signal(s, playerId);
-      case 'react':
-        return burro.react(s, playerId, a.ms);
+      case 'play':
+        return burro.playCard(s, playerId, a.cardId);
+      case 'eat':
+        return burro.eat(s, playerId);
+      case 'skip':
+        return burro.passTurn(s, playerId);
     }
   }
   throw new RuleError('Jogada desconhecida.');

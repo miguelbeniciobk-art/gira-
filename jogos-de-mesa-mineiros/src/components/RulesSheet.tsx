@@ -13,14 +13,14 @@ const RULES: Record<GameId, [string, ReactNode][]> = {
     ['Curinga', 'Cada jogo aceita um curinga. No vira, o curinga é a carta seguinte à virada, do mesmo naipe.'],
     ['Ás', 'Sempre vale antes do 2. Com a regra ligada, vale também depois do K. Nunca dá a volta (K-A-2).'],
   ],
-  burro: [
-    ['Objetivo', 'Juntar quatro cartas do mesmo valor. São tantos valores quantos jogadores; a dois e no modo calmo entra um valor a mais, girando no monte.'],
-    ['A roda', 'Todos escolhem uma carta e passam juntos para a esquerda. Com deck estendido, parte das cartas gira pelo monte.'],
-    ['O sinal', 'Fechou a quadra? Dê o sinal. Os outros têm que reagir: o último leva uma letra. A dois, escapa quem der o sinal primeiro.'],
-    ['Sinal falso', 'Dar o sinal sem ter quadra custa uma letra.'],
-    ['Empate', 'Reações quase juntas contam como empate: entre pessoa e bot, perde o bot; senão, perde quem está mais longe de quem deu o sinal.'],
-    ['Modo calmo', 'Sem gesto final. A quadra encerra a rodada, e a letra vai para quem tem menos cartas iguais.'],
-    ['Fim', 'Quem completar a palavra primeiro é o Burro da mesa.'],
+  mineiro: [
+    ['Objetivo', 'Acabar com as cartas da mão. Quem sobrar com cartas é o burro, e conta quantas sobraram.'],
+    ['As cartas', 'Quatro para cada um; o resto fica no monte. Da mais fraca para a mais forte: 2, 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K e Ás.'],
+    ['Seguir o naipe', 'Quem começa é sorteado e joga a carta que quiser. Os outros têm que jogar do mesmo naipe.'],
+    ['Comer', 'Não tem o naipe? Coma do monte, uma por uma, até achar. As que não servem ficam na sua mão.'],
+    ['Monte vazio', 'Quando o monte acaba, quem não tem o naipe passa a vez.'],
+    ['Quem leva', 'A carta mais forte leva a volta, e quem a jogou começa a próxima. As cartas jogadas saem do jogo.'],
+    ['Fim', 'Quem fica sem cartas está salvo. A rodada acaba quando só uma pessoa tem cartas: ela é o burro. Se as últimas saírem na mesma volta, ninguém fica burro.'],
   ],
   vinte: [
     ['Objetivo', 'Chegar o mais perto de 21 sem passar. Não tem banca: é todo mundo contra todo mundo.'],

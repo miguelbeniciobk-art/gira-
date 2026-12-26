@@ -1,7 +1,7 @@
 import { analyzeHand, outsFor, solveFull } from './melds';
-import { biggestGroup, hasQuadra, type BurroSignal } from './burroEngine';
 import { canTryCut, findKnock, meldContext, pifeViewFor, topDiscard, type PifeState } from './pifeEngine';
 import { pick, secureRng, type Rng } from './rng';
+import { leadSuit, burroViewFor, playable, strength, trickBest, type BurroState } from './burroEngine';
 import { GOAL, handTotal, vinteViewFor, type VinteState } from './vinteEngine';
 import type { Card, SeatKind } from './types';
 
@@ -127,31 +127,6 @@ export function wantsCut(state: PifeState, playerId: string, rng: Rng = secureRn
 
 export const isReady = (state: PifeState, hand: Card[]) => solveFull(hand, meldContext(state)) !== null;
 
-/** Passa uma carta do menor grupo; o empate é no sorteio, para a roda não travar. */
-export function choosePass(hand: Card[], kind: SeatKind, rng: Rng = secureRng): string {
-  const count = (c: Card) => hand.filter((x) => x.rank === c.rank).length;
-  if (hasQuadra(hand)) return pick(hand, rng).id;
-  const smallest = Math.min(...hand.map(count));
-  let options = hand.filter((c) => count(c) === smallest);
-  if (kind === 'casual' && rng() < 0.35) {
-    const loose = hand.filter((c) => count(c) < biggestGroup(hand));
-    if (loose.length) options = loose;
-  }
-  return pick(options, rng).id;
-}
-
-const between = (min: number, max: number, rng: Rng) => Math.round(min + (max - min) * rng());
-
-/** Quanto o bot demora para perceber a própria quadra e dar o sinal. */
-export const signalDelay = (kind: SeatKind, rng: Rng = secureRng) =>
-  kind === 'craque' ? between(450, 950, rng) : kind === 'esperto' ? between(800, 1600, rng) : between(1500, 3000, rng);
-
-const SIGNAL_FACTOR: Record<BurroSignal, number> = { centro: 1, 'em-pe': 1.25, discreto: 1.9 };
-
-/** Tempo de reação do bot depois do sinal, em ms. */
-export const reactionDelay = (kind: SeatKind, how: BurroSignal, rng: Rng = secureRng) =>
-  Math.round((kind === 'craque' ? between(330, 620, rng) : kind === 'esperto' ? between(520, 1000, rng) : between(900, 1700, rng)) * SIGNAL_FACTOR[how]);
-
 /** Total com que um adversário costuma terminar o 21 (parando em 17), e a chance de cada um. */
 const FINAL_ODDS: readonly [total: number, chance: number][] = [[17, 0.145], [18, 0.139], [19, 0.133], [20, 0.18], [21, 0.12]];
 
@@ -198,4 +173,38 @@ export function wantsHit(state: VinteState, playerId: string, rng: Rng = secureR
   const low = me.hand.reduce((sum, c) => sum + Math.min(c.rank, 10), 0);
   const ace = me.hand.some((c) => c.rank === 1);
   return draw(low, ace) > worth(low, ace, true);
+}
+
+/** Que carta jogar no Burro. Só chama quando há carta que serve. */
+export function chooseCard(state: BurroState, playerId: string, rng: Rng = secureRng): string {
+  const s = burroViewFor(state, playerId);
+  const me = s.players.find((p) => p.id === playerId)!;
+  const options = playable(s, me.hand);
+  // Fácil: qualquer uma que sirva.
+  if (me.kind === 'casual') return options[Math.floor(rng() * options.length)].id;
+  const ranked = [...options].sort((a, b) => strength(a) - strength(b));
+  if (leadSuit(s)) {
+    // Quem puxa nunca come: vale brigar pela volta. Se não dá para ganhar, sai a mais fraca.
+    const best = strength(trickBest(s)!.card);
+    const winners = ranked.filter((c) => strength(c) > best);
+    if (!winners.length) return ranked[0].id;
+    return (s.queue.length === 1 ? winners[0] : winners[winners.length - 1]).id;
+  }
+  const rivals = s.players.filter((p) => p !== me && p.hand.length);
+  const seen = [...me.hand, ...s.gone];
+  const worth = (c: Card) => {
+    const same = me.hand.filter((x) => x.suit === c.suit).length;
+    // Médio: puxa do naipe de que tem mais, para não ficar sem nenhum, com a carta mais forte.
+    let score = same * 2 + strength(c) / 14;
+    if (me.kind !== 'craque') return score;
+    // Difícil: lembra quem não tem o naipe e quantas cartas mais fortes ainda estão por aí.
+    const stronger = (14 - strength(c)) * s.rules.decks - seen.filter((x) => x.suit === c.suit && strength(x) > strength(c)).length;
+    const hidden = s.stock.length + rivals.reduce((n, p) => n + p.hand.length, 0);
+    const held = rivals.reduce((n, p) => n + p.hand.length, 0) / Math.max(1, hidden);
+    score += 3 * Math.pow(1 - held, stronger);
+    score += 2 * rivals.filter((p) => s.voids[p.id]?.includes(c.suit as never)).length;
+    const left = 13 * s.rules.decks - seen.filter((x) => x.suit === c.suit).length;
+    return score + (left <= 2 ? 1.5 : 0);
+  };
+  return ranked.reduce((a, b) => (worth(b) > worth(a) ? b : a)).id;
 }

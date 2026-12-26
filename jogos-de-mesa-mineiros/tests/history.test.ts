@@ -5,7 +5,7 @@ import { addMatch, standings, type MatchRecord } from '../src/store/history';
 import { buildSeats, DEFAULT_SETUP, seatFirst, uniqueName } from '../src/store/setup';
 import { cards, pifeRules, seats } from './helpers';
 
-const m = (game: 'pife' | 'burro', decided: string, ...names: string[]): MatchRecord => ({
+const m = (game: 'pife' | 'mineiro', decided: string, ...names: string[]): MatchRecord => ({
   at: 0, game, decided, players: names.map((n) => ({ name: n, bot: n.startsWith('Bot') })),
 });
 
@@ -13,7 +13,7 @@ it('classificação conta vitórias e derrotas por pessoa e ignora bots', () => 
   const list = [
     m('pife', 'Corel', 'Corel', 'Paulinho', 'Ana Paula'),
     m('pife', 'Bot 1', 'Corel', 'Paulinho', 'Bot 1'),
-    m('burro', 'Paulinho', 'Corel', 'Paulinho', 'Ana Paula'),
+    m('mineiro', 'Paulinho', 'Corel', 'Paulinho', 'Ana Paula'),
   ];
   expect(standings(list)).toEqual([
     { name: 'Corel', wins: 2, losses: 1 },
@@ -21,8 +21,8 @@ it('classificação conta vitórias e derrotas por pessoa e ignora bots', () => 
     { name: 'Paulinho', wins: 0, losses: 3 },
   ]);
   expect(standings(list, 'pife')[0]).toEqual({ name: 'Corel', wins: 1, losses: 1 });
-  expect(standings(list, 'burro').at(-1)).toEqual({ name: 'Paulinho', wins: 0, losses: 1 });
-  expect(addMatch(list, m('burro', 'Corel', 'Corel', 'Paulinho'))[0].decided).toBe('Corel');
+  expect(standings(list, 'mineiro').at(-1)).toEqual({ name: 'Paulinho', wins: 0, losses: 1 });
+  expect(addMatch(list, m('mineiro', 'Corel', 'Corel', 'Paulinho'))[0].decided).toBe('Corel');
 });
 
 const table = (autoKnock: boolean, hand: string) => {

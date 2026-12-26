@@ -50,7 +50,7 @@ A chave usa o apelido `mesa`. Um APK assinado com outra chave não atualiza o in
 | `src/screens/`, `src/components/` | Telas e peças: `Login`, `Hub`, `Setup`, `Lobby`, `Join`, `PifeTable`, `BurroTable`, `VinteTable`, `History` |
 | `src/components/PlayingCard.tsx`, `CourtFigure.tsx` | A carta e as figuras de valete, dama e rei |
 | `src/assets/` | Texturas próprias de feltro, madeira e papel |
-| `src/lib/` | Som, vibração e giro da tela |
+| `src/lib/` | Som, vibração, giro da tela e recorte da câmera |
 | `tests/` | Regras, equilíbrio, níveis dos bots, histórico; `e2e/wifi.cjs` joga com 4 celulares |
 | `server/relay.mjs` | Servidor da mesa no computador |
 | `android/` | Aplicativo; `MesaServer.java` é o servidor da mesa no celular |

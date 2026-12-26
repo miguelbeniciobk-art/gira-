@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseDraw, choosePlay, reactionDelay, wantsCut } from '../src/engine/ai';
+import { chooseDraw, choosePlay, wantsCut } from '../src/engine/ai';
 import { createPife, cut, discard, draw, knock, pifeViewFor } from '../src/engine/pifeEngine';
 import { seededRng } from '../src/engine/rng';
 import type { SeatKind } from '../src/engine/types';
@@ -32,11 +32,6 @@ describe('níveis de dificuldade', () => {
     console.log(`${a} x ${b}: ${(rate * 100).toFixed(1)}%`);
     expect(rate).toBeGreaterThan(min);
   }, 60000);
-  it('no Burro, quanto mais difícil, mais rápida a reação', () => {
-    const mean = (k: SeatKind) => Array.from({ length: 400 }, () => reactionDelay(k, 'centro')).reduce((x, y) => x + y) / 400;
-    expect(mean('craque')).toBeLessThan(mean('esperto'));
-    expect(mean('esperto')).toBeLessThan(mean('casual'));
-  });
   it('nenhum nível espia: a decisão é a mesma com as cartas alheias escondidas', () => {
     for (const kind of ['casual', 'esperto', 'craque'] as const) {
       for (let seed = 0; seed < 8; seed++) {

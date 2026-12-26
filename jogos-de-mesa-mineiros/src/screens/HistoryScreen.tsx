@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { IconButton, Segmented, Sheet } from '../components/ui';
 import { useGame } from '../store/gameStore';
-import { standings } from '../store/history';
+import { namesLoser, standings } from '../store/history';
 import { GAME_NAME, type GameId } from '../store/setup';
 
-const GAMES: GameId[] = ['pife', 'vinte', 'burro'];
+const GAMES: GameId[] = ['pife', 'mineiro', 'vinte'];
 
 const when = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const join = (names: string[]) => new Intl.ListFormat('pt-BR').format(names);
@@ -28,14 +28,14 @@ export function HistoryScreen() {
               <thead><tr><th>Jogador</th><th>Ganhou</th><th>Perdeu</th></tr></thead>
               <tbody>{rows.map((r) => <tr key={r.name}><td>{r.name}</td><td>{r.wins}</td><td>{r.losses}</td></tr>)}</tbody>
             </table>}
-            {game !== 'pife' && game !== 'vinte' && <p className="hint">No Burro, ganha quem escapa e perde quem vira o Burro.</p>}
+            {(game === 'todos' || namesLoser(game)) && <p className="hint">No Burro, ganha quem escapa e perde quem sobra com cartas.</p>}
           </section>
           <section>
             <h2>Partidas</h2>
             <ol className="matches">
               {shown.map((m, i) => {
                 const rest = m.players.filter((p) => p.name !== m.decided).map((p) => p.name);
-                return <li key={`${m.at}-${i}`}><b>{m.game === 'burro' ? `${m.decided} foi o Burro` : `${m.decided} ganhou no ${GAME_NAME[m.game]}`}</b><span>{when.format(m.at)} · {rest.length === 1 ? (m.game === 'burro' ? 'escapou' : 'perdeu') : m.game === 'burro' ? 'escaparam' : 'perderam'}: {join(rest)}</span></li>;
+                return <li key={`${m.at}-${i}`}><b>{namesLoser(m.game) ? `${m.decided} foi o burro` : `${m.decided} ganhou no ${GAME_NAME[m.game]}`}</b><span>{when.format(m.at)} · {rest.length === 1 ? (namesLoser(m.game) ? 'escapou' : 'perdeu') : namesLoser(m.game) ? 'escaparam' : 'perderam'}: {join(rest)}</span></li>;
               })}
             </ol>
             <button className="text-btn" onClick={() => setAsk(true)}>Apagar histórico</button>

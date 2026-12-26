@@ -1,186 +1,145 @@
 import { describe, expect, it } from 'vitest';
-import { choosePass } from '../src/engine/ai';
-import {
-  allSelected, buildBurroDeck, burroViewFor, closeReaction, createBurro, hasQuadra, lastToReact, nextBurroRound, planBurro,
-  quadraHolders, react, resolvePasses, selectPass, signal, type BurroRules, type BurroState,
-} from '../src/engine/burroEngine';
+import { applyAction, matchOver, viewFor } from '../src/engine/actions';
+import { chooseCard } from '../src/engine/ai';
+import { burroTurn, burroViewFor, collect, createBurro, eat, mustEat, mustPass, nextBurroRound, passTurn, playCard, strength, trickBest, type BurroState } from '../src/engine/burroEngine';
 import { seededRng } from '../src/engine/rng';
-import type { Seat } from '../src/engine/types';
-import { burroRules, cards, seats } from './helpers';
+import type { SeatKind } from '../src/engine/types';
+import { card, cards, seats } from './helpers';
 
-const Q = 'AS AH AC AD';
-const MIX = ['KS KH QS QH', 'KC KD JS JH', 'QC QD JC JD'];
-function table(kinds: Seat['kind'][], rules: Partial<BurroRules> = {}): BurroState {
-  const list = seats(kinds.length).map((s, i) => ({ ...s, kind: kinds[i] }));
-  const s = createBurro(list, burroRules(rules), seededRng(3));
-  return { ...s, stock: [], players: s.players.map((p, i) => ({ ...p, hand: cards(i ? MIX[i - 1] : Q) })) };
-}
-const H4: Seat['kind'][] = ['human', 'human', 'human', 'human'];
+/** Mesa montada: `p0` puxa; a última carta do monte é a primeira a sair. */
+const table = (hands: string[], stock = ''): BurroState => {
+  const s = createBurro(seats(hands.length), { decks: 1 }, seededRng(1));
+  return { ...s, turn: 0, queue: s.players.map((p) => p.id), stock: stock ? cards(stock) : [], players: s.players.map((p, i) => ({ ...p, hand: cards(hands[i]) })) };
+};
+const play = (s: BurroState, id: string, code: string) => playCard(s, id, card(code).id);
 
-describe('dimensionamento das quadras', () => {
-  it.each([3, 4])('%i jogadores: N valores × 4 cartas', (n) => {
-    const plan = planBurro(n, burroRules());
-    expect(plan).toMatchObject({ ok: true, dealt: n * 4, total: n * 4, rotating: 0 });
-    const s = createBurro(seats(n), burroRules());
-    expect(s.players.every((p) => p.hand.length === 4 && !hasQuadra(p.hand))).toBe(true);
-    for (const r of s.ranks) expect(s.players.flatMap((p) => p.hand).filter((c) => c.rank === r)).toHaveLength(4);
-  });
-  it.each([[2, false], [3, true], [4, true]])('%i jogadores, calmo=%s: um valor a mais gira no monte', (n, calm) => {
-    expect(planBurro(n, burroRules({ calm }))).toMatchObject({ dealt: n * 4, total: n * 4 + 4, rotating: 4, ranksNeeded: n + 1 });
-    expect(createBurro(seats(n), burroRules({ calm })).stock).toHaveLength(4);
-  });
-  it('automático usa A, K, Q, J', () => expect(createBurro(seats(4), burroRules()).ranks).toEqual([1, 13, 12, 11]));
-  it('vários baralhos: quadra com quatro naipes, e o verso não entrega o valor', () => {
-    const decksOfAce = new Set<string>();
-    for (let i = 0; i < 60; i++) {
-      const deck = buildBurroDeck([1, 13, 12, 11], 4, false);
-      expect(new Set(deck.map((c) => `${c.rank}${c.suit}`)).size).toBe(16);
-      decksOfAce.add(deck.filter((c) => c.rank === 1).map((c) => c.deck).join());
-    }
-    expect(decksOfAce.size).toBeGreaterThan(30);
-  });
-  it.each([1, 4])('estendido com %i baralho(s) deixa o resto girando', (decks) => {
-    const plan = planBurro(4, burroRules({ decks, deckMode: 'estendido' }));
-    expect(plan).toMatchObject({ dealt: 16, total: 24 * decks, rotating: 24 * decks - 16 });
-    expect(createBurro(seats(4), burroRules({ decks, deckMode: 'estendido' })).stock).toHaveLength(plan.rotating);
-  });
-  it('escolha manual exige um valor por jogador', () => {
-    expect(planBurro(4, burroRules({ deckMode: 'escolha', ranks: [1, 13, 13] })).ok).toBe(false);
-    expect(() => createBurro(seats(4), burroRules({ deckMode: 'escolha', ranks: [1] }))).toThrow(/Escolha/);
-  });
+it('força: o 2 é a mais fraca e o Ás a mais forte', () => {
+  const order = cards('2S 3S 4S 5S 6S 7S 8S 9S 10S JS QS KS AS').map(strength);
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+  expect(new Set(order).size).toBe(13);
 });
 
-describe('passagem simultânea', () => {
-  it('cada carta vai para o vizinho da esquerda', () => {
-    let s = table(H4);
-    expect(() => resolvePasses(s)).toThrow(/Ainda falta/);
-    const sent = s.players.map((p) => p.hand[0].id);
-    s.players.forEach((p, i) => (s = selectPass(s, p.id, sent[i])));
-    expect(allSelected(s)).toBe(true);
-    s = resolvePasses(s);
-    s.players.forEach((p, i) => expect(p.hand.map((c) => c.id)).toContain(sent[(i + 3) % 4]));
-    expect(s.selections).toEqual({});
-  });
-  it('no estendido a carta do último entra no fim da fila', () => {
-    let s = createBurro(seats(3), burroRules({ deckMode: 'estendido' }));
-    const front = s.stock[0].id;
-    const last = s.players[2].hand[0].id;
-    s.players.forEach((p) => (s = selectPass(s, p.id, p.hand[0].id)));
-    s = resolvePasses(s, () => 0);
-    expect(s.players[0].hand[0].id).toBe(front);
-    expect(s.stock[s.stock.length - 1].id).toBe(last);
-  });
-  it('não passa carta que não tem', () => expect(() => selectPass(table(H4), 'p0', 'x')).toThrow());
-});
-
-describe('sinal e reação', () => {
-  it('último a reagir leva a letra', () => {
-    let s = signal(table(H4), 'p0');
-    s = react(react(react(s, 'p2', 900), 'p1', 400), 'p3', 650);
-    s = closeReaction(s);
-    expect(s.result).toMatchObject({ loserId: 'p2', tieBreak: null });
-    expect(s.players.map((p) => p.letters)).toEqual([0, 0, 1, 0]);
-    expect(s.result!.order.map((o) => o.playerId)).toEqual(['p0', 'p1', 'p3', 'p2']);
-  });
-  it('sinal sem quadra custa uma letra', () => {
-    expect(signal(table(H4), 'p1').result).toMatchObject({ reason: 'sinal-falso', loserId: 'p1' });
-  });
-  it('só a primeira reação conta', () => {
-    const s = react(signal(table(H4), 'p0'), 'p1', 500);
-    expect(react(s, 'p1', 10).reactions.p1).toBe(500);
-  });
-  it('não reagir ou queimar a largada perde de qualquer tempo', () => {
-    let s = react(react(signal(table(H4), 'p0'), 'p1', 2900), 'p3', 2950);
-    expect(lastToReact(s).loserId).toBe('p2');
-    s = react(s, 'p2', -20);
-    expect(lastToReact(s).loserId).toBe('p2');
-    s = react(react(react(signal(table(H4), 'p0'), 'p1', 3500), 'p2', 500), 'p3', 600);
-    expect(lastToReact(s).loserId).toBe('p1'); // estourou o tempo
-  });
-});
-
-it('quem queima a largada perde de quem só não reagiu', () => {
-  for (const id of ['p1', 'p2', 'p3']) expect(lastToReact(react(signal(table(H4), 'p0'), id, -50))).toEqual({ loserId: id, tieBreak: null });
-});
-
-describe('desempate de reação', () => {
-  it('dentro da tolerância, perde quem está mais longe do sinal', () => {
-    const s = react(react(react(signal(table(H4), 'p0'), 'p1', 700), 'p2', 660), 'p3', 300);
-    expect(lastToReact(s)).toEqual({ loserId: 'p2', tieBreak: 'assento' });
-  });
-  it('fora da tolerância vale o cronômetro', () => {
-    const s = react(react(react(signal(table(H4), 'p0'), 'p1', 700), 'p2', 600), 'p3', 300);
-    expect(lastToReact(s)).toEqual({ loserId: 'p1', tieBreak: null });
-  });
-  it('empate entre pessoa e bot favorece a pessoa', () => {
-    const s = react(react(react(signal(table(['human', 'casual', 'human', 'casual']), 'p0'), 'p1', 640), 'p2', 700), 'p3', 300);
-    expect(lastToReact(s)).toEqual({ loserId: 'p1', tieBreak: 'tolerancia' });
-  });
-  it('dois sem reagir: decide o assento', () => {
-    expect(lastToReact(react(signal(table(H4), 'p0'), 'p1', 500))).toEqual({ loserId: 'p3', tieBreak: 'assento' });
-  });
-});
-
-describe('modo calmo', () => {
-  const roda = (hands: string[], sent: string[]) => {
-    let s = table(H4, { calm: true });
-    s = { ...s, players: s.players.map((p, i) => ({ ...p, hand: cards(hands[i]) })) };
-    sent.forEach((c, i) => (s = selectPass(s, `p${i}`, cards(c)[0].id)));
-    return resolvePasses(s);
-  };
-  it.each([2, 3, 4])('com %i jogadores a partida sempre acaba', (n) => {
-    const rng = seededRng(n);
-    let s = createBurro(seats(n, 'esperto'), burroRules({ calm: true }), rng);
-    let rounds = 0;
-    let empty = 0;
-    while (!s.matchLoser && rounds < 300) {
-      if (s.phase === 'roundEnd') { rounds++; if (!s.result!.loserId) empty++; s = nextBurroRound(s, rng); continue; }
-      for (const p of s.players) s = selectPass(s, p.id, choosePass(p.hand, p.kind, rng));
-      s = resolvePasses(s);
-    }
-    expect(s.matchLoser).not.toBeNull();
-    expect(empty).toBeLessThanOrEqual(rounds / 3);
-  });
-  it('a quadra encerra sozinha e perde quem estava mais longe dela', () => {
-    // p1 termina com um par; p2 e p3, com três iguais.
-    const s = roda(['AS AH AC KS', 'QS QH JS KH', 'QC KC KD QD', 'JH JC JD AD'], ['KS', 'KH', 'QC', 'AD']);
-    expect(s.result).toMatchObject({ reason: 'calmo', quadraIds: ['p0'], loserId: 'p1', tieBreak: null });
-  });
-  it('empate nas cartas: decide o assento; quem fez quadra junto está salvo', () => {
-    // p0 e p3 fecham juntos; p1 e p2 ficam com três iguais.
-    const s = roda(['AS AH AC KS', 'QS QH QC KH', 'JS KC KD QD', 'JH JC JD AD'], ['KS', 'KH', 'JS', 'AD']);
-    expect(s.result).toMatchObject({ quadraIds: ['p0', 'p3'], loserId: 'p2', tieBreak: 'assento' });
-  });
-  it('não tem sinal', () => expect(() => signal(table(H4, { calm: true }), 'p0')).toThrow(/calmo/));
-});
-
-it('completa a palavra e a revanche zera', () => {
-  let s = table(H4, { word: 'BURRO' });
-  s = { ...s, players: s.players.map((p, i) => ({ ...p, letters: i === 1 ? 4 : 0 })) };
-  s = signal(s, 'p1');
-  expect(s.matchLoser).toBe('p1');
-  expect(nextBurroRound(s).players.every((p) => p.letters === 0)).toBe(true);
-});
-
-it('a visão não entrega mão nem escolha alheia', () => {
-  const s = selectPass(table(H4), 'p1', 'b1-S-13');
-  const seen = JSON.stringify(burroViewFor(s, 'p0'));
-  for (const c of s.players[1].hand) expect(seen).not.toContain(`"${c.id}"`);
-});
-
-it.each([2, 3, 4])('%i bots sempre chegam à quadra', (n) => {
-  for (const deckMode of ['auto', 'estendido'] as const) {
-    let longest = 0;
-    for (let seed = 1; seed <= 150; seed++) {
-      const rng = seededRng(seed);
-      let s = createBurro(seats(n).map((p, i) => ({ ...p, kind: i % 2 ? 'casual' : 'esperto' })), burroRules({ deckMode }), rng);
-      while (!quadraHolders(s).length) {
-        for (const p of s.players) s = selectPass(s, p.id, choosePass(p.hand, p.kind, rng));
-        s = resolvePasses(s, rng);
-        if (s.passes > 500) throw new Error('travou');
-      }
-      longest = Math.max(longest, s.passes);
-    }
-    expect(longest).toBeLessThan(200);
+it('quatro cartas para cada um e o resto no monte; quem começa é sorteado', () => {
+  const starters = new Set<number>();
+  for (let i = 0; i < 60; i++) {
+    const s = createBurro(seats(4), { decks: 1 });
+    expect(s.players.map((p) => p.hand.length)).toEqual([4, 4, 4, 4]);
+    expect(s.stock).toHaveLength(36);
+    starters.add(s.turn);
   }
+  expect(starters.size).toBe(4);
 });
+
+describe('a volta', () => {
+  it('rei de copas ganha do 7 e do 5; quem não tem copas come até achar e joga; o rei puxa de novo', () => {
+    let s = table(['KH 2S', '7H 3S', '5H 4S', '9C 9D'], 'AC 6H 2D 8C');
+    s = play(play(play(s, 'p0', 'KH'), 'p1', '7H'), 'p2', '5H');
+    expect(mustEat(s)).toBe(true);
+    expect(() => play(s, 'p3', '9C')).toThrow('mesmo naipe');
+    s = eat(eat(eat(s, 'p3'), 'p3'), 'p3');
+    expect(mustEat(s)).toBe(false);
+    expect(() => eat(s, 'p3')).toThrow();
+    s = play(s, 'p3', '6H');
+    expect(s.phase).toBe('trickEnd');
+    expect(trickBest(s)!.playerId).toBe('p0');
+    s = collect(s);
+    expect(burroTurn(s).id).toBe('p0');
+    // Acumulou: 9♣ 9♦ mais o 8♣ e o 2♦ que vieram antes do 6♥.
+    expect(s.players[3].hand.map((c) => c.id).sort()).toEqual(cards('9C 9D 8C 2D').map((c) => c.id).sort());
+    expect(s.voids.p3).toContain('H');
+  });
+  it('quem tem o naipe é obrigado a seguir, e não pode comer', () => {
+    const s = play(table(['KH 2S', '7H 3S'], '4C'), 'p0', 'KH');
+    expect(() => play(s, 'p1', '3S')).toThrow();
+    expect(() => eat(s, 'p1')).toThrow();
+    expect(() => play(s, 'p0', '2S')).toThrow('vez');
+  });
+  it('Ás ganha do rei', () => {
+    const s = play(play(table(['KH 2S', 'AH 3S']), 'p0', 'KH'), 'p1', 'AH');
+    expect(burroTurn(collect(s)).id).toBe('p1');
+  });
+  it('monte vazio: passa a vez sem jogar', () => {
+    let s = play(table(['KH 2S', '7C 3S', '5H 4S']), 'p0', 'KH');
+    expect(mustPass(s)).toBe(true);
+    s = passTurn(s, 'p1');
+    expect(burroTurn(s).id).toBe('p2');
+    expect(s.players[1].hand).toHaveLength(2);
+    expect(() => passTurn(play(table(['KH 2S', '7C 3S'], '4C'), 'p0', 'KH'), 'p1')).toThrow('monte');
+  });
+});
+
+describe('o fim', () => {
+  it('sobrou um com cartas: é o burro, marcado pelo número de cartas', () => {
+    let s = play(play(table(['KH', '7H 3S 4S 9D']), 'p0', 'KH'), 'p1', '7H');
+    s = collect(s);
+    expect(s).toMatchObject({ phase: 'roundEnd', result: { loserId: 'p1', left: 3 } });
+    expect(s.players.map((p) => p.score)).toEqual([0, 3]);
+    expect(matchOver(s)).toBe('p1');
+    const next = nextBurroRound(s, seededRng(4));
+    expect(next).toMatchObject({ round: 2, phase: 'turn', result: null });
+    expect(next.players.map((p) => p.score)).toEqual([0, 3]);
+  });
+  it('quem ganhou a volta com a última carta se salva, e o próximo com cartas puxa', () => {
+    let s = play(play(play(table(['KH', '7H 3S', '5H 4S']), 'p0', 'KH'), 'p1', '7H'), 'p2', '5H');
+    s = collect(s);
+    expect(s).toMatchObject({ phase: 'turn', queue: ['p1', 'p2'] });
+  });
+  it('as últimas saíram juntas: ninguém é burro', () => {
+    const s = collect(play(play(table(['KH', '7H']), 'p0', 'KH'), 'p1', '7H'));
+    expect(s.result).toEqual({ loserId: null, left: 0 });
+    expect(matchOver(s)).toBeNull();
+  });
+});
+
+it('a visão esconde a mão alheia e o monte', () => {
+  const s = createBurro(seats(3), { decks: 2 }, seededRng(2));
+  const seen = JSON.stringify(viewFor(s, 'p1'));
+  for (const c of [...s.players[0].hand, ...s.players[2].hand, ...s.stock]) expect(seen).not.toContain(`"${c.id}"`);
+  for (const c of s.players[1].hand) expect(seen).toContain(`"${c.id}"`);
+});
+
+function round(kinds: SeatKind[], decks: number, seed: number) {
+  const rng = seededRng(seed);
+  let s = createBurro(seats(kinds.length).map((p, i) => ({ ...p, kind: kinds[i] })), { decks }, rng);
+  let steps = 0;
+  while (s.phase !== 'roundEnd') {
+    if (++steps > 5000) throw new Error('rodada sem fim');
+    if (s.phase === 'trickEnd') { s = collect(s); continue; }
+    const id = burroTurn(s).id;
+    if (mustEat(s)) s = applyAction(s, id, { t: 'eat' }) as BurroState;
+    else if (mustPass(s)) s = applyAction(s, id, { t: 'skip' }) as BurroState;
+    else {
+      const pick = chooseCard(s, id, seededRng(seed + steps));
+      expect(pick).toBe(chooseCard(burroViewFor(s, id), id, seededRng(seed + steps)));
+      s = playCard(s, id, pick);
+    }
+    const all = [...s.stock, ...s.gone, ...s.trick.map((t) => t.card), ...s.players.flatMap((p) => p.hand)];
+    if (s.phase !== 'roundEnd' && new Set(all.map((c) => c.id)).size !== 52 * decks) throw new Error('carta sumiu ou repetiu');
+  }
+  return s;
+}
+
+it('toda rodada termina, sem perder carta, com 2 a 4 pessoas e 1 a 4 baralhos', () => {
+  for (const n of [2, 3, 4]) for (const decks of [1, 2, 3, 4]) for (let i = 0; i < 12; i++) expect(round(Array(n).fill(i % 2 ? 'casual' : 'craque'), decks, i * 77 + n).phase).toBe('roundEnd');
+}, 60000);
+
+it('nenhum lugar leva vantagem', () => {
+  const lost = [0, 0, 0, 0];
+  for (let i = 0; i < 2400; i++) {
+    const r = round(['esperto', 'esperto', 'esperto', 'esperto'], 1, i * 13 + 5).result!;
+    if (r.loserId) lost[Number(r.loserId[1])]++;
+  }
+  expect(Math.max(...lost) / Math.min(...lost)).toBeLessThan(1.35);
+}, 60000);
+
+it.each([['esperto', 'casual', 0.53], ['craque', 'casual', 0.55], ['craque', 'esperto', 0.5]] as const)('no Burro, %s se salva mais que %s', (a, b, min) => {
+  let saved = 0;
+  let decided = 0;
+  for (let i = 0; i < 2500; i++) {
+    const r = round([a, b], 1, i * 31 + 9).result!;
+    if (!r.loserId) continue;
+    decided++;
+    if (r.loserId === 'p1') saved++;
+  }
+  expect(saved / decided, `${a} x ${b}`).toBeGreaterThan(min);
+}, 60000);

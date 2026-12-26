@@ -1,7 +1,6 @@
 import type { Card, Rank, Seat, Suit } from '../src/engine/types';
 import type { MeldContext, MeldRules, WildCard } from '../src/engine/melds';
 import type { PifeRules } from '../src/engine/pifeEngine';
-import type { BurroRules } from '../src/engine/burroEngine';
 
 const RANK: Record<string, Rank> = { A: 1, J: 11, Q: 12, K: 13 };
 /** "7H" = 7 de copas do baralho 1; "7H2" = a cópia do baralho 2; "JK" = coringa. */
@@ -27,8 +26,4 @@ export const seats = (n: number, kind: Seat['kind'] = 'human'): Seat[] =>
 
 export const pifeRules = (r: Partial<PifeRules> = {}): PifeRules => ({
   decks: 2, wildMode: 'sem', distinctSuits: true, aceHigh: true, cutOnDiscard: true, autoKnock: false, mode: 'avulsa', target: 3, ...r,
-});
-
-export const burroRules = (r: Partial<BurroRules> = {}): BurroRules => ({
-  decks: 1, deckMode: 'auto', ranks: [], signal: 'centro', windowMs: 3000, toleranceMs: 80, word: 'BURRO', calm: false, ...r,
 });

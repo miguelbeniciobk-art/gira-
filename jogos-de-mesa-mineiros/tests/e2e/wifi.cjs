@@ -114,31 +114,30 @@ const turnOf = async (all) => {
 
   // --- Burro
   await openTable(host, guests, /^Burro/);
-  let signalled = false;
-  for (let i = 0; i < 400 && !(await host.locator('.sheet').count()); i++) {
-    await Promise.all(all.map(async (p) => {
+  assert.deepEqual((await Promise.all(all.map(labels))).map((h) => h.length), [4, 4, 4, 4]);
+  let ate = 0;
+  const until = Date.now() + 150000;
+  while (Date.now() < until && !(await host.locator('.sheet').count())) {
+    for (const p of all) {
       try {
-        if (await p.locator('.center-btn[data-ready=true], .center-btn[data-alarm=true]').count()) {
-          signalled = true;
-          await p.waitForTimeout(150 * all.indexOf(p));
-          return await p.locator('.center-btn').tap({ timeout: 400 });
-        }
-        const pass = p.getByRole('button', { name: /^Passar para/ });
-        if (signalled || !(await pass.count())) return;
-        const r = (await labels(p)).map((x) => x.slice(0, -1));
-        const counts = r.map((x) => r.filter((y) => y === x).length);
-        const min = Math.min(...counts);
-        const options = counts.flatMap((c, k) => (c === min ? [k] : []));
-        await p.locator('.hand-card').nth(options[Math.floor(Math.random() * options.length)]).click({ timeout: 400 });
-        await pass.click({ timeout: 400 });
-      } catch { /* a roda girou no meio do toque */ }
-    }));
-    await host.waitForTimeout(120);
+        if (await p.getByRole('button', { name: 'Comer do monte' }).count()) { await p.getByRole('button', { name: 'Comer do monte' }).click({ timeout: 400 }); ate++; continue; }
+        if (!(await p.locator('.mineiro .status[data-mine=true]').count())) continue;
+        await p.locator('.hand-card:not(.cannot)').first().click({ timeout: 400 });
+        const play = p.getByRole('button', { name: 'Jogar', exact: true });
+        if (await play.isEnabled({ timeout: 400 })) await play.click({ timeout: 400 });
+      } catch { /* a vez passou no meio do toque */ }
+    }
+    await host.waitForTimeout(40);
   }
-  for (const p of all) await p.locator('.sheet .scores').waitFor();
-  const results = await Promise.all(all.map((p) => p.locator('.scores [data-loser=true] span').first().textContent()));
-  assert.equal(new Set(results).size, 1);
-  console.log(`burro: quadra, sinal e reação nos 4 celulares; ${results[0]} levou a letra em todas as telas`);
+  for (const g of guests) {
+    for (const m of g.vistos.map((f) => JSON.parse(f)).filter((m) => m.t === 'view' && m.state.game === 'mineiro' && m.state.phase !== 'roundEnd')) {
+      assert.ok(m.state.stock.every((c) => c.hidden) && m.state.players.every((p) => p.id === m.you || p.hand.every((c) => c.hidden)), 'carta vazou no Burro');
+    }
+  }
+  for (const p of all) await p.locator('.sheet .tally').waitFor();
+  const tallies = await Promise.all(all.map((p) => p.locator('.tally').textContent()));
+  assert.equal(new Set(tallies).size, 1);
+  console.log(`burro: rodada inteira nos 4 celulares, ${ate} cartas comidas, mesmo placar em todas as telas (${tallies[0]})`);
   if (shots) await guests[0].screenshot({ path: `${shots}/wifi-burro.png` });
 
   // O dono sai: a mesa fecha para todos.

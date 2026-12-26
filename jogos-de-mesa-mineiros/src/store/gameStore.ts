@@ -1,9 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { applyAction, matchOver, nextRound, viewFor, type GameState, type PlayerAction } from '../engine/actions';
-import { createBurro } from '../engine/burroEngine';
+import { burroTurn, createBurro } from '../engine/burroEngine';
 import { createPife, currentPlayer } from '../engine/pifeEngine';
-import { secureRng } from '../engine/rng';
 import { createVinte, vinteTurn } from '../engine/vinteEngine';
 import { RuleError, type Seat } from '../engine/types';
 import { feedback, type Cue } from '../lib/feedback';
@@ -19,8 +18,8 @@ export type Role = 'local' | 'host' | 'guest';
 
 export interface SessionScore {
   pife?: number;
-  burro?: number;
   vinte?: number;
+  mineiro?: number;
 }
 
 interface Store {
@@ -47,8 +46,6 @@ interface Store {
   me: string | null;
   /** No passa-e-joga, quem está com o celular na mão. */
   holder: string | null;
-  /** Instante em que a reação do Burro começa a valer neste aparelho. */
-  reactOpensAt: number;
   lobby: LobbySeat[];
   address: TableAddress | null;
   link: 'off' | 'conectando' | 'ok' | 'caiu';
@@ -77,9 +74,6 @@ interface Store {
   joinTable(where: string, name: string): Promise<void>;
 }
 
-const REACTION_GRACE_NET = 700;
-/** Atraso de rede aceito no tempo que o convidado declara. */
-const MAX_LAG_MS = 1000;
 /** Quanto tempo o lugar de quem caiu fica guardado antes de aceitar outra pessoa. */
 const SEAT_HOLD_MS = 60_000;
 const PING_MS = 4000;
@@ -123,8 +117,19 @@ export function viewerOf(s: Pick<Store, 'role' | 'me' | 'holder' | 'state'>): st
 export const isPassAndPlay = (s: Pick<Store, 'role' | 'state'>) =>
   s.role === 'local' && !!s.state && humansOf(s.state).length > 1;
 
-/** No passa-e-joga, o tempo de pôr o celular no meio da mesa antes do "Já!". */
-const phoneDownMs = (s: GameState) => (humansOf(s).length > 1 ? 2500 + secureRng() * 2500 : 0);
+/** O Burro de bater na mesa saiu do aplicativo: o placar dele segue valendo no Burro, e a partida parada some. */
+function withoutOldBurro(old: Partial<Store>, setup: Setup): Partial<Store> {
+  const gone = (game: string | undefined) => game === 'burro';
+  if (gone(setup.game)) setup.game = 'mineiro';
+  const session = Object.fromEntries(
+    Object.entries((old.session ?? {}) as Record<string, SessionScore & { burro?: number }>).map(([name, { burro, ...score }]) => [name, burro ? { ...score, mineiro: (score.mineiro ?? 0) + burro } : score]),
+  );
+  return {
+    ...old, session,
+    history: (old.history ?? []).map((m) => (gone(m.game) ? { ...m, game: 'mineiro' } : m)),
+    saved: gone(old.saved?.state.game) ? null : (old.saved ?? null),
+  };
+}
 
 export const useGame = create<Store>()(
   persist(
@@ -135,8 +140,6 @@ export const useGame = create<Store>()(
         state: () => get().state,
         act: (id, action) => attempt(id, action),
         replace: (next) => commit(next),
-        opensIn: () => Math.max(0, get().reactOpensAt - performance.now()),
-        graceMs: () => (get().role === 'host' ? REACTION_GRACE_NET : 0),
       });
 
       const sendTo = (to: string, data: HostMessage) => link?.send({ to, data });
@@ -156,11 +159,6 @@ export const useGame = create<Store>()(
 
       /** Efeitos comuns a uma mesa que andou, no dono e no convidado. */
       function onStateChange(prev: GameState | null, next: GameState) {
-        if (next.game === 'burro' && next.phase === 'reaction' && (prev?.game !== 'burro' || prev.phase !== 'reaction')) {
-          const wait = get().role === 'local' ? phoneDownMs(next) : 0;
-          set({ reactOpensAt: performance.now() + wait });
-          if (next.rules.signal !== 'discreto') cue('sinal');
-        }
         if (prev && next.phase === 'roundEnd' && prev.phase !== 'roundEnd') {
           cue(matchOver(next) ? 'vitoria' : 'batida');
           recordMatch(next);
@@ -168,10 +166,12 @@ export const useGame = create<Store>()(
           if (next.falseKnock?.seq === next.seq) cue('erro');
           else if (next.phase === 'draw' && currentPlayer(next).id === viewerOf({ ...get(), state: next })) cue('vez');
           else cue(next.phase === 'draw' ? 'carta' : 'compra');
-        } else if (next.game === 'burro' && prev?.game === 'burro' && next.passes !== prev.passes) cue('carta');
-        else if (next.game === 'vinte' && prev?.game === 'vinte' && next.seq !== prev.seq) {
+        } else if (next.game === 'vinte' && prev?.game === 'vinte' && next.seq !== prev.seq) {
           const moved = next.turn !== prev.turn || prev.phase === 'roundEnd';
           cue(moved && vinteTurn(next).id === viewerOf({ ...get(), state: next }) ? 'vez' : 'carta');
+        } else if (next.game === 'mineiro' && prev?.game === 'mineiro' && next.seq !== prev.seq) {
+          const moved = next.phase === 'turn' && (next.turn !== prev.turn || prev.phase !== 'turn');
+          cue(moved && burroTurn(next).id === viewerOf({ ...get(), state: next }) ? 'vez' : next.stock.length < prev.stock.length ? 'compra' : 'carta');
         }
       }
 
@@ -190,8 +190,7 @@ export const useGame = create<Store>()(
         let holder = get().holder;
         if (isPassAndPlay({ role: get().role, state: next }) && prev && next.phase !== 'roundEnd') {
           const turnMoved = 'turn' in next && 'turn' in prev && (next.turn !== prev.turn || next.round !== prev.round);
-          const passed = next.game === 'burro' && prev.game === 'burro' && (next.passes !== prev.passes || next.phase !== prev.phase || (holder !== null && next.selections[holder] !== undefined));
-          if (turnMoved || passed || prev.phase === 'roundEnd') holder = null;
+          if (turnMoved || prev.phase === 'roundEnd') holder = null;
         }
         set({ state: next, holder, ...(get().role === 'local' ? { saved: { state: next, styles: get().styles } } : {}) });
         onStateChange(prev, next);
@@ -218,7 +217,7 @@ export const useGame = create<Store>()(
             ? createPife(seats, { ...setup.pife, decks: setup.decks })
             : setup.game === 'vinte'
               ? createVinte(seats, { ...setup.vinte, decks: setup.decks })
-              : createBurro(seats, { ...setup.burro, decks: setup.decks });
+              : createBurro(seats, { decks: setup.decks });
         runner.clear();
         set({ role, state, styles: activeStyles(setup), holder: null, me: role === 'host' ? 'p0' : null, screen: 'table', saved: role === 'local' ? { state, styles: activeStyles(setup) } : get().saved });
         broadcast();
@@ -330,7 +329,6 @@ export const useGame = create<Store>()(
         if (!seat) return sendTo(msg.from, { t: 'who' });
         if (data.t === 'action' && data.action && typeof data.action === 'object') {
           const action = data.action;
-          if (action.t === 'react') action.ms = Math.max(action.ms, performance.now() - get().reactOpensAt - MAX_LAG_MS);
           attempt(seat, action, (message) => sendTo(msg.from, { t: 'toast', message }));
         }
       }
@@ -392,7 +390,6 @@ export const useGame = create<Store>()(
         styles: [],
         me: null,
         holder: null,
-        reactOpensAt: 0,
         lobby: [],
         address: null,
         link: 'off',
@@ -457,7 +454,7 @@ export const useGame = create<Store>()(
           const { saved } = get();
           if (!saved) return;
           runner.clear();
-          set({ role: 'local', state: saved.state, styles: saved.styles, me: null, holder: null, reactOpensAt: performance.now() + phoneDownMs(saved.state), screen: 'table' });
+          set({ role: 'local', state: saved.state, styles: saved.styles, me: null, holder: null, screen: 'table' });
           runner.sync();
         },
 
@@ -549,8 +546,8 @@ export const useGame = create<Store>()(
       // Opções novas ganham o valor padrão em quem já tinha o jogo.
       merge: (stored, current) => {
         const old = (stored ?? {}) as Partial<Store>;
-        const setup = { ...DEFAULT_SETUP, ...old.setup, pife: { ...DEFAULT_SETUP.pife, ...old.setup?.pife }, burro: { ...DEFAULT_SETUP.burro, ...old.setup?.burro }, vinte: { ...DEFAULT_SETUP.vinte, ...old.setup?.vinte } };
-        return { ...current, ...old, setup, screen: old.profile ? 'hub' : 'login' };
+        const setup = { ...DEFAULT_SETUP, ...old.setup, pife: { ...DEFAULT_SETUP.pife, ...old.setup?.pife }, vinte: { ...DEFAULT_SETUP.vinte, ...old.setup?.vinte } };
+        return { ...current, ...withoutOldBurro(old, setup), setup, screen: old.profile ? 'hub' : 'login' };
       },
     },
   ),

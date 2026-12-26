@@ -55,7 +55,7 @@ export function App() {
       {screen === 'join' && <JoinScreen />}
       {screen === 'lobby' && <LobbyScreen onLeave={() => setAskLeave(true)} />}
       {screen === 'table' && game === 'pife' && <PifeTableScreen onLeave={() => setAskLeave(true)} />}
-      {screen === 'table' && game === 'burro' && <BurroTableScreen onLeave={() => setAskLeave(true)} />}
+      {screen === 'table' && game === 'mineiro' && <BurroTableScreen onLeave={() => setAskLeave(true)} />}
       {screen === 'table' && game === 'vinte' && <VinteTableScreen onLeave={() => setAskLeave(true)} />}
       {askLeave && (screen === 'table' || screen === 'lobby') && (
         <div className="veil" role="dialog" aria-modal="true" aria-labelledby="sair-t">
