@@ -269,3 +269,5 @@ dialog{border:1px solid var(--fio);border-radius:12px;background:var(--fundo2);c
 .sobre{padding-top:var(--sob)}.sobre>*{margin-top:calc(2px - var(--sob))!important}.sobre.ini{padding:0 0 var(--sob)}.sobre.ini>*{margin:2px 2px calc(2px - var(--sob))!important}
 .mini .sinais,.sobre .sinais{top:auto;right:auto;left:-2px;bottom:-1px;grid-auto-flow:column}.sobre .peca.esc::after{top:auto;bottom:16px}.mini .sinais i{min-width:16px;height:16px;font-size:11px;line-height:16px}
 @media(min-width:1040px){.fim{font-size:15px;padding-left:22px!important;padding-right:6px!important;white-space:normal;line-height:1.1}.lugar p,.lugar small{line-height:1.12}}
+/* vantagem de classe do oponente: selo sobre o retrato, para não disputar espaço com o nome */
+.quem{position:relative}.quem .tq{min-width:0}.vtg{position:absolute;right:12px;bottom:1px;min-width:26px;padding:1px 4px;border-radius:9px;background:var(--ouro);color:#241505;font:800 14px/17px var(--s);text-align:center;box-sizing:border-box}.vtg .so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
