@@ -506,6 +506,10 @@ test('filme do final: as tomadas cobrem a cena inteira e mostram os líderes cit
   A.ok(lideres > 60, String(lideres));
 });
 
+test('filme do final: os planos seguem as frases e mostram as cartas do próprio deck', () => {
+  for (const cl of Object.keys(R.CLASSE)) { const vistas = new Set(), D = [...R.CLASSE[cl].deck, ...R.CLASSE[cl].novas]; for (let i = 0; i < 4; i++) { const { T, P, dur } = R.Filme.roteiro(cl, i); A.equal(P[0].ini, 0); A.equal(P.at(-1).fim, 1);
+    P.forEach((x, k) => { if (k) A.ok(Math.abs(x.ini - P[k - 1].fim) < 1e-9); A.ok((x.fim - x.ini) * dur > .8, cl + i); const f = T[x.frase]; A.ok(x.ini >= f.ini - 1e-9 && x.fim <= f.fim + 1e-9); if (x.im[0] === '=') { A.ok(D.includes(x.im.slice(1)), x.im); A.ok(x.nome && x.sub, x.im); vistas.add(x.im); } }); A.equal(P.filter(x => x.fecho).length, i === 3 ? 1 : 0); } A.ok(vistas.size >= 12, cl + ' ' + vistas.size); }
+});
 test('vantagem de classe: +1 só nos dois primeiros locais', () => {
   const G = mesa({ a: 'Humanos', b: R.CLASSE ? Object.keys(R.CLASSE).find(k => R.vence('Humanos', k)) : '' }); A.deepEqual(G.loc.map((_, l) => R.total(G, l, 0)).slice(0, 3), [1, 1, 0]);
 });

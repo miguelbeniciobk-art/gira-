@@ -56,6 +56,7 @@ function criaSons(X, FX, MU) {
   const EF = {
     toque: t => { nota(t, .05, [900, 620], { v: .07, at: .002 }); }, vira: t => chia(t, .13, [1500, 3800], { v: .14, at: .03 }),
     poe: t => { chia(t, .12, [2200, 900], { v: .2, at: .01 }); baque(t + .06, .3, 130); }, volta: t => chia(t, .2, [3200, 1100], { v: .16, at: .06 }),
+    corte: t => { chia(t, .22, [700, 3600, 900], { v: .1, at: .06 }); baque(t + .05, .3, 74); }, titulo: t => { baque(t, .7, 52); chia(t, 1.3, [900, 3200, 300], { v: .14, at: .02 }); [147, 220, 294].forEach(f => sino(t + .05, f, .09, 2.2)); },
     revela: t => { chia(t, .26, [900, 4200], { v: .16, at: .14 }); sino(t + .13, 587, .09, .8); }, lendaria: t => { chia(t, .5, [400, 4500], { v: .16, at: .35 }); [294, 440, 587, 880].forEach((f, i) => sino(t + .25 + i * .06, f, .12, 1.8)); baque(t + .25, .4, 75); },
     feitico: t => { nota(t, .5, [330, 990], { v: .1, at: .2 }); [784, 988, 1175].forEach((f, i) => sino(t + .15 + i * .06, f, .06, .7)); },
     sobe: t => { nota(t, .16, [523, 784], { onda: 'triangle', v: .12 }); }, desce: t => { nota(t, .22, [330, 196], { onda: 'triangle', v: .15 }); }, morre: t => { chia(t, .6, [1600, 150], { v: .3, filtro: 'lowpass' }); nota(t, .6, [220, 60], { v: .22 }); },
