@@ -164,6 +164,12 @@ Todos os sons são criados pelo navegador na hora (`jogo/som.js`), sem arquivos 
 - **Mesa com cartas:** a própria carta fica na mesa, com sinais de veneno, marca e silêncio.
 - **Histórico de partidas:** placar por adversário e as últimas 100 partidas, só no aparelho. No modo de dois jogadores, cada um escreve seu nome.
 
+## Novidades da versão 2.8
+- **Equilíbrio por deck:** 61 cartas mudaram de força, quase todas em 1 ponto (Nave-Mãe -2, Centopeia Gigante +2, Gênio da Tempestade +2). Em 35.639 partidas simuladas, os 42 decks ficaram entre 46% e 53% de vitórias.
+- **Finais em estilo de filme de abertura:** cortes de 1,2 s com as cartas do próprio deck, nome com traço dourado, clarão, batida e título. Cada classe tem uma história própria narrada (`DESFILES`), de 23 a 28 s. O dos Humanos tem cerca de 1 minuto e conta o final do livro (`LIVRO`). As quatro cenas antigas continuam no botão "História completa".
+- **Pinturas novas dos finais:** guerras, muralhas, tronos e nove cenas do final principal. Cinco cartas também foram consertadas (duas Nagas, dois Tritões e Tiro Perfeito).
+- **Partida:** a vantagem de classe do oponente virou um selo no retrato; o nome e as cartas na mão não são mais cortados.
+
 ## Novidades da versão 2.7
 - **Pinturas novas em todas as cartas:** as 21 classes, o Rei Antigo, as criaturas extras e os climas foram refeitos em estilo de pintura a óleo, com uma descrição própria para cada carta. A carta aberta usa uma imagem maior.
 - **Campos de batalha novos:** 24 locais e 21 terrenos, na horizontal.

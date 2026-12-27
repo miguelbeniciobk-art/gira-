@@ -120,12 +120,12 @@ Espinheiro|2|1|K Escudo;I queima 1
 Cogumelo Gigante|2|1|P cria 2
 Dríade Paciente|3|2|P forte 3
 Trepadeira Faminta|3|2|C inimigo 1;F cresce 1 so
-Urso de Casca|3|3|F cresce 1 so
+Urso de Casca|3|2|F cresce 1 so
 Ent do Pântano|4|3|P eu 4
 Mãe das Vinhas|4|3|F tropa 1
 Sequoia Desperta|5|4|F cresce 2
 Jardim Ambulante|5|4|R cria 3
-Carvalho-Avô|6|6|C imune;F cresce 1
+Carvalho-Avô|6|5|C imune;F cresce 1
 Adubo Vivo|1|r|R forte 1;R fraca 1
 Prisão de Cipós|2|r|R fereU 2;R tranca
 Primavera Súbita|3|-|R todos 1
@@ -136,13 +136,13 @@ Mensageiro das Ondas|1|1|K Ímpeto;V eu 2
 Coletora de Pérolas|1|1|W compra 1
 Cavalo-Marinho|1|1|W eu 1
 Guardiã do Recife|2|3|C imune
-Lanceiro da Maré|2|1|R empurra
+Lanceiro da Maré|2|2|R empurra
 Cantora de Conchas|2|2|R eu 3 clima
 Domador de Arraias|3|4|R surfa 2
 Sacerdotisa da Espuma|3|2|W aqui 1
-Mergulhador de Elite|3|5|R salta;V eu 3
+Mergulhador de Elite|3|4|R salta;V eu 3
 Capitão do Coral|4|4|R chama 1
-Tubarão de Guerra|4|5|K Ímpeto;R fere 2 ini
+Tubarão de Guerra|4|6|K Ímpeto;R fere 2 ini
 Profeta da Chuva|5|4|R favoravel
 Guarda Real do Abismo|5|8|K Escudo;C so 2
 Nerissa, Voz do Oceano|6|6|R empurra;W todos 1
@@ -158,7 +158,7 @@ Ovo das Profundezas|1|1|M cresce 1
 Tentáculo Errante|2|6|R puxa 1
 Água-Viva Gigante|2|4|I queima 1
 Peixe-Lanterna|2|4|R energia 1
-Caranguejo Titã|3|5|K Escudo
+Caranguejo Titã|3|6|K Escudo
 Moreia Ancestral|3|5|R devora 3
 Devorador de Navios|4|5|R devoraA
 Lula das Fendas|4|8|
@@ -182,7 +182,7 @@ Sacerdote da Muda|3|2|R limpa;R fraca 1
 Naja de Guerra|3|2|K Ímpeto;R ven 2
 Lutador de Quatro Braços|3|2|R luta
 Medusa Exilada|4|3|R cala;R tranca
-Basilisco|4|3|R mata 4
+Basilisco|4|4|R mata 4
 Rainha das Areias|5|4|R venT 1
 Constritora Imperial|5|6|K Escudo;F queima 1
 Vashtra, Mãe das Presas|6|5|R venT 1;R agonia 1
@@ -203,7 +203,7 @@ Metamorfo|3|4|R espelho
 Guarda da Nave|3|4|K Escudo;R caro 1
 Hipnotizador Cinzento|4|4|R rouba 3
 Ceifador de Mundos|4|5|R descarta
-Nave-Mãe|5|5|R criaL 2
+Nave-Mãe|5|3|R criaL 2
 Titã Biomecânico|5|6|R gemeo 5
 O Observador|6|5|R rouba 6
 Raio de Abdução|3|r|R devolveU
@@ -213,14 +213,14 @@ Invasão Silenciosa|4|-|R rouba 7|Batedor de Zeta
 Colheita Planetária|3|-|R mao 2;R fere 2|Cientista de Órion` },
 { n: 'Autômatos', f: 2, fav: 'Nevasca', hos: 'Tempestade', estilo: 'Peças que se encaixam', traco: 'Montagem', tt: 'Uma carta revelada onde você já tem outra recebe +1.', ficha: 'Engrenagem', c: `
 Parafuso Vivo|1|1|C por aliado 1
-Aranha de Engrenagens|1|3|A eu 1
+Aranha de Engrenagens|1|2|A eu 1
 Pombo-Correio de Lata|1|2|K Ímpeto;R salta
 Sentinela de Latão|2|1|C imune
 Mecânico-Chefe|2|2|A fraca 1
 Lampião Ambulante|2|3|
-Montador Duplo|3|3|R cria 1;A eu 1
+Montador Duplo|3|2|R cria 1;A eu 1
 Cão de Guarda a Vapor|3|6|I fere 1
-Antena Central|3|3|C viz 1
+Antena Central|3|2|C viz 1
 Balista Automática|4|5|A queima 2
 Forno Móvel|4|5|C aqui 1
 Trem Blindado|5|7|K Escudo;R chama 2
@@ -237,15 +237,15 @@ Grão de Areia|1|3|M cresce 1
 Mensageira do Ontem|1|1|K Ímpeto;P compra 1
 Relojoeiro Cego|2|3|R energia 1
 Duelista do Amanhã|2|3|P eu 3
-Gato de Sete Eras|2|3|D volta 2
+Gato de Sete Eras|2|4|D volta 2
 Colecionador de Minutos|3|4|P compra 2
 Viajante Perdida|3|5|R barato 2
 Guarda do Pêndulo|3|4|K Escudo;P escudos
-Astrônoma do Fim|4|9|C tarde 3
+Astrônoma do Fim|4|8|C tarde 3
 Eco do Futuro|4|5|R repete
 Paradoxo Vivo|5|4|F cresce 2
 Juiz das Eras|5|6|R adianta 3
-Aeon, Guardião das Horas|6|9|R revive
+Aeon, Guardião das Horas|6|8|R revive
 Rebobinar|3|r|R devolveU
 Instante Congelado|2|r|R fereU 2;R tranca
 Envelhecer|2|-|R fere 3
@@ -263,7 +263,7 @@ Cavaleiro Errante|3|3|K Ímpeto
 Médica de Campo|3|3|R limpa;R fraca 1
 General Veterano|4|6|R aqui 2 form
 Milícia Popular|4|3|R cria 2
-Paladina da Alvorada|5|6|C imune
+Paladina da Alvorada|5|7|C imune
 Batalhão de Ferro|5|4|R criaL 2
 Rainha Helena, a Unificadora|6|5|R todos 1;C form 2
 Grito de Guerra|2|r|R escudo;R aqui 1
@@ -300,7 +300,7 @@ Ogro Desajeitado|2|4|R esmaga 1
 Tamboreira das Alturas|2|3|R maoF 3
 Troll da Ponte|3|5|K Escudo;C so 2
 Guardião do Passo|3|5|I eu 1
-Pastor de Montanhas|4|4|R adianta 2
+Pastor de Montanhas|4|5|R adianta 2
 Ciclope Caçador|4|4|R longe 3
 Ogro do Desfiladeiro|5|5|R luta
 Gêmeos Trovão|5|4|R gemeo 5
@@ -315,15 +315,15 @@ Pisão|4|-|R abate|Troll da Ponte` },
 Querubim|1|1|R escT
 Mensageira Alada|1|1|K Ímpeto;E eu 2
 Guardião da Vela|1|1|C imune
-Sentinela Alada|2|2|K Escudo;E fraca 2
+Sentinela Alada|2|1|K Escudo;E fraca 2
 Cantora do Coro|2|2|C aqui 1
 Portador da Lança|2|2|K Escudo;E fere 2
 Curandeira Celeste|3|6|R limpa;R fraca 2
 Anjo da Guarda|3|2|F escT
-Vingador Dourado|3|3|R eu 3 perde
+Vingador Dourado|3|4|R eu 3 perde
 Arauto da Aurora|4|5|R favoravel
 Trono de Asas|4|4|C escA 1
-Arcanjo da Balança|5|8|R fere 1 *esc
+Arcanjo da Balança|5|9|R fere 1 *esc
 Hoste Celestial|5|4|R criaL 2
 Serafiel, Lâmina da Aurora|6|5|C imune;R consagra 2
 Luz Restauradora|1|r|R limpa;R escudo
@@ -332,7 +332,7 @@ Bênção Geral|3|-|R consagra 2
 Julgamento Final|4|-|R abate|Sentinela Alada
 Coro da Alvorada|4|-|R todos 2|Cantora do Coro` },
 { n: 'Demônios', f: 4, fav: 'Lua de Sangue', hos: 'Sol Pleno', estilo: 'Sacrificar para ganhar poder', traco: 'Pacto', tt: 'A primeira carta sua destruída em cada turno faz você comprar 1 carta.', ficha: 'Diabinho', c: `
-Diabrete Cobrador|1|3|R divida 1
+Diabrete Cobrador|1|4|R divida 1
 Alma Penhorada|1|3|D dor 2
 Imp Gêmeo|1|2|R cria 1
 Carrasco das Brasas|2|3|R sac 3
@@ -340,10 +340,10 @@ Tentadora|2|5|R empurra
 Cão do Inferno|2|5|K Ímpeto;X eu 1
 Colecionador de Dívidas|3|7|R caro 2
 Cultista Fiel|3|5|D forte 4
-Devorador de Almas|3|3|C por morta 1
+Devorador de Almas|3|4|C por morta 1
 Cavaleiro do Flagelo|4|4|R devoraA
-Duquesa da Ruína|4|6|R descarte;R chuva 1
-Barão das Chamas|5|7|K Escudo;X queima 2
+Duquesa da Ruína|4|7|R descarte;R chuva 1
+Barão das Chamas|5|8|K Escudo;X queima 2
 Besta do Abismo|5|12|R divida 2
 Azhkar, Senhor dos Contratos|6|8|C por morta 2
 Contrato de Sangue|1|-|R sac 0;R compra 2
@@ -355,16 +355,16 @@ Pacto Selado|4|-|R abate|Tentadora` },
 Esqueleto Insone|1|4|
 Coveiro|1|2|R enterra 2
 Mão Rastejante|1|2|D volta 2
-Zumbi Faminto|2|6|R sac 3
+Zumbi Faminto|2|5|R sac 3
 Corvo do Cemitério|2|3|K Ímpeto;R eu 1 *cem
 Noiva Pálida|2|4|D queima 3
 Múmia Guardiã|3|6|K Escudo;D fere 2
 Fantasma Inquieto|3|4|D volta 3
-Ladra de Túmulos|3|4|R desenterra
-Cavaleiro da Cripta|4|8|R suga 2
+Ladra de Túmulos|3|5|R desenterra
+Cavaleiro da Cripta|4|7|R suga 2
 Abominação Costurada|4|4|R eu 2 *cem
 Lorde Vampiro|5|6|R suga 4
-Procissão Fúnebre|5|6|X cria 1
+Procissão Fúnebre|5|7|X cria 1
 Morgath, o Rei sem Túmulo|6|9|R revive;C por morta 1
 Reanimar|3|-|R revive
 Toque Gélido|1|r|R fereU 2
@@ -383,7 +383,7 @@ Serpe Flamejante|3|4|R sopro 2
 Wyrm da Montanha|4|4|R tesouro 2
 Dragão de Cobre|4|4|R energia 2
 Dragoa Matriarca|5|5|R criaL 1;R sopro 1
-Dragão Ancião|5|6|
+Dragão Ancião|5|5|
 Devorador do Sol|6|9|C grandes 1
 Vermithrax, o Céu em Chamas|6|5|R sopro 4
 Sopro de Fogo|2|r|R espinho 2
@@ -403,8 +403,8 @@ Onda Consciente|3|2|R empurra;R climaR
 Coração de Magma|3|2|W fere 1
 Ciclone|4|3|R climaR;R chuva 1
 Guardião de Cristal|4|3|C mudou 2
-Avatar da Tormenta|5|5|R sint 4
-Montanha Viva|5|5|K Escudo;W escT
+Avatar da Tormenta|5|4|R sint 4
+Montanha Viva|5|4|K Escudo;W escT
 Primórdio, os Quatro em Um|6|5|R sint 4;C mudou 1
 Explosão Elemental|2|r|R fereU 3
 Fundir Essências|2|-|R sac 0;R forte 5
@@ -415,7 +415,7 @@ Dança dos Quatro|4|-|R todos 2 clima|Dançarina das Chamas` },
 Lamparina Velha|1|2|R compra 1
 Vendedor de Areia|1|3|
 Fumacinha|1|1|B eu 1
-Tapete Voador|2|5|K Ímpeto;R surfa 1
+Tapete Voador|2|4|K Ímpeto;R surfa 1
 Espírito da Lâmpada|2|2|R desejo 1
 Odalisca de Vento|2|4|B queima 1
 Mercador de Desejos|3|4|R desejo 1;R barato 1
@@ -435,15 +435,15 @@ Palácio Instantâneo|4|-|R cria 3;R aqui 1|Mercador de Desejos` },
 Raposa Astuta|1|2|R eu 2 ini
 Javali Furioso|1|4|
 Corvo Vigia|1|3|R compra 1 perde
-Caçador da Matilha|2|5|K Ímpeto;R eu 2 ini
+Caçador da Matilha|2|4|K Ímpeto;R eu 2 ini
 Loba Prateada|2|3|C por aliado 1
 Pantera Sombria|2|4|K Ímpeto;R salta
-Urso Guerreiro|3|4|R luta
+Urso Guerreiro|3|3|R luta
 Tigre Emboscador|3|5|K Ímpeto;R fere 3 ini
 Rinoceronte|3|4|V eu 2;R salta
 Gorila Ancião|4|5|C aqui 1
 Leão de Batalha|4|4|R aqui 2 perde
-Mamute|5|7|K Escudo;R luta
+Mamute|5|6|K Escudo;R luta
 Alcateia da Noite|5|6|R criaL 2 perde
 Fenra, Alfa das Alfas|6|6|R todos 2 perde
 Uivo da Alcateia|2|-|R aqui 1
@@ -454,16 +454,16 @@ Instinto Primitivo|4|-|R chama 2;R aqui 1|Rinoceronte` },
 { n: 'Híbridos', f: 6, fav: 'Lua de Sangue', hos: 'Nevasca', estilo: 'Adaptar-se a qualquer lugar', traco: 'Duplo Sangue', tt: 'Suas cartas são nativas de todo campo de família.', ficha: 'Mutante', c: `
 Sapo-Morcego|1|3|
 Gosma Adaptável|1|2|I eu 1
-Rato de Laboratório|1|2|R evolui
+Rato de Laboratório|1|1|R evolui
 Quimera Jovem|2|5|R absorve
 Homem-Peixe|2|4|R muta
 Harpia|2|5|K Ímpeto;R empurra
 Grifo Errante|3|7|K Escudo;K Ímpeto
 Minotauro|3|4|R luta
 Camaleão Humano|3|4|R espelho
-Centauro Capitão|4|3|C locais 1
+Centauro Capitão|4|4|C locais 1
 Mantícora|4|3|R ven 2
-Esfinge|5|5|R compra 2
+Esfinge|5|4|R compra 2
 Hidra de Três Cabeças|5|8|D volta 4
 Kaimera, a Mil Faces|6|6|R absorve;R espelho
 Mutação Forçada|2|-|R evolui;R forte 1
@@ -481,7 +481,7 @@ Aranha Tecelã|2|1|R tranca
 Louva-Deus Ceifador|3|2|R devoraA
 Zangão|3|2|R criaL 1
 Escaravelho Dourado|3|2|K Escudo;X eu 2
-Centopeia Gigante|4|3|R funde 2
+Centopeia Gigante|4|5|R funde 2
 Mariposa Lunar|4|3|C tropa 1
 Nuvem de Gafanhotos|5|4|R enche
 Escorpião Imperador|5|4|R ven 2

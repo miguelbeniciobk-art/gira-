@@ -2,16 +2,16 @@
 // Primeira linha: nome do segundo deck da classe | como ele joga. Demais: nome|custo|força|efeitos|criatura que melhor combina com o feitiço|altura/peso/v|história.
 const NOVAS = {
 'Elfos': `Mata Fechada|Dominar os terrenos da floresta e trancar locais.
-Lince da Névoa|1|2|C casa 2||0.8/28|Some entre as árvores e só aparece quando a caça já terminou.
+Lince da Névoa|1|3|C casa 2||0.8/28|Some entre as árvores e só aparece quando a caça já terminou.
 Falcoeira de Prata|2|3|K Ímpeto;C marca 1||1.73/57|O falcão dela vê o exército inimigo dois dias antes da floresta.
-Druida da Raiz Funda|3|5|C inimigo 1||1.82/70|Enterra os pés no chão e fala com todas as árvores ao mesmo tempo.
+Druida da Raiz Funda|3|4|C inimigo 1||1.82/70|Enterra os pés no chão e fala com todas as árvores ao mesmo tempo.
 Guardiã dos Portais|4|8|R tranca||1.85/68|Sela as trilhas da floresta. Quem insiste anda em círculos até desistir.
 Unicórnio Ancestral|5|7|K Escudo;R limpa||2.4/700|Só aparece quando a floresta corre perigo de verdade.
 Véu de Folhas|2|-|R escudos|||Milhares de folhas giram no ar e param qualquer lâmina.
 Contra-Flecha|3|r|R fereU 4|||Ela espera o inimigo aparecer. Só precisa de um instante.
 Caça ao Luar|3|-|R marca;R cacaM 2|Falcoeira de Prata||O falcão marca o alvo, e a lua mostra o caminho.`,
 'Fadas': `Roda das Trapaças|Bagunçar a mão e a mesa do oponente.
-Traquinas do Sótão|1|1|D caro 2||0.25/0.8/v|Quando alguém a pega, descobre que segurava só uma carta.
+Traquinas do Sótão|1|2|D caro 2||0.25/0.8/v|Quando alguém a pega, descobre que segurava só uma carta.
 Ladra de Sombras|2|2|R taxa 1||0.5/1/v|Rouba a sombra das pessoas, e elas ficam lentas o dia inteiro.
 Mariposa de Cristal|3|2|K Escudo;G queima 1||0.9/3/v|Suas asas refletem mentiras e quebram feitiços.
 Sapo Encantado|3|2|R espelho||0.6/9|Já foi príncipe, ladrão e bispo. Prefere ser sapo.
@@ -21,10 +21,10 @@ Riso no Escuro|2|r|R moveU|||Você segue a risada e, quando percebe, está em ou
 Festa Sem Fim|3|-|R tranca;R aqui 2|Sapo Encantado||Quem entra na dança só sai quando a fada deixar.`,
 'Silvanos': `Bosque que Anda|Criar brotos e fortalecer todos eles.
 Esquilo de Bolota|1|1|R cria 1||0.3/0.6|Esquece onde enterrou as sementes. Por isso a floresta cresce.
-Raizeiro|2|4|D cria 2||1.1/70|Corte um, e dois nascem no mesmo buraco.
+Raizeiro|2|5|D cria 2||1.1/70|Corte um, e dois nascem no mesmo buraco.
 Cervo de Galhos|3|6|K Ímpeto;C casa 2||2.2/260|Seus chifres florescem no caminho certo.
 Pastora de Brotos|4|3|C tropa 1;R cria 2||2/110|Conhece cada muda pelo nome e canta para todas crescerem.
-Árvore dos Mil Olhos|5|5|R fere 2;F cresce 1||18/42000|Nada acontece na floresta sem que ela veja.
+Árvore dos Mil Olhos|5|6|R fere 2;F cresce 1||18/42000|Nada acontece na floresta sem que ela veja.
 Chuva Verde|2|-|R fraca 1;R tropa 1|||Cai uma vez por estação, e tudo que toca cresce.
 Muro de Espinhos|2|r|R espinho 1;R escudo|||Ninguém plantou. Ele nasceu quando o inimigo chegou.
 O Bosque Desperta|3|-|R criaL 2|Pastora de Brotos||Todas as árvores abrem os olhos ao mesmo tempo.`,
@@ -32,8 +32,8 @@ O Bosque Desperta|3|-|R criaL 2|Pastora de Brotos||Todas as árvores abrem os ol
 Peixe-Voador|1|1|K Ímpeto;C clima 1||0.4/2/v|Salta da onda direto para a batalha.
 Sentinela da Corrente|2|1|C mudou 1||1.95/100|Fica parado no fundo e sente o tempo mudar antes de todos.
 Feiticeira das Marés|3|2|R fere 1;R fraca 1||1.75/64|Tira a força de um lado e entrega ao outro, como a maré.
-Orca de Guerra|4|4|R salta;C casa 1||7/4800|Vestiu armadura uma vez e nunca mais aceitou tirar.
-Leviatã de Coral|5|4|C clima 3||20/38000|Um recife inteiro cresceu nas suas costas enquanto ele dormia.
+Orca de Guerra|4|3|R salta;C casa 1||7/4800|Vestiu armadura uma vez e nunca mais aceitou tirar.
+Leviatã de Coral|5|5|C clima 3||20/38000|Um recife inteiro cresceu nas suas costas enquanto ele dormia.
 Vento Sul|1|-|R favoravel;R fraca 1|||Os marinheiros rezam por ele. Os inimigos, contra.
 Redemoinho|2|r|R moveU;R tranca|||O mar abre a boca e engole o caminho de volta.
 Canção da Tempestade|3|-|R chuva 1;R todos 1|Feiticeira das Marés||Ela canta uma nota, e o céu responde.`,
@@ -41,14 +41,14 @@ Canção da Tempestade|3|-|R chuva 1;R todos 1|Feiticeira das Marés||Ela canta 
 Ouriço-Bomba|1|1|D fere 3||0.5/6|Não toque. É sério.
 Isca Viva|2|3|D compra 2||0.7/8|Nada devagar de propósito.
 Arraia Sombria|3|6|K Ímpeto;C so 2||6/1500|Passa por cima do navio, e a lua se apaga.
-Náutilo Colossal|4|4|K Escudo;F cresce 1||9/8000|Sua concha guarda o eco de mares que já secaram.
-Besta do Naufrágio|5|5|R sac 4||24/60000|Veste os navios que afundou.
+Náutilo Colossal|4|3|K Escudo;F cresce 1||9/8000|Sua concha guarda o eco de mares que já secaram.
+Besta do Naufrágio|5|4|R sac 4||24/60000|Veste os navios que afundou.
 Maré Negra|2|-|R sac 0;R energia 3|||O mar cobra antes de entregar.
 Puxão das Profundezas|3|r|R mataU 4|||Um segundo na superfície, e depois só bolhas.
 Frota Perdida|4|-|R criaL 3|Besta do Naufrágio||Os navios afundados voltam, e não estão vazios.`,
 'Nagas': `Abraço Lento|Enfraquecer o lado inimigo sem parar.
 Serpente de Jade|1|1|D ven 2||0.6/4|Estátua até alguém encostar.
-Vigia do Poço|2|6|R tranca||2/140|Ninguém bebe dessa água sem pagar.
+Vigia do Poço|2|5|R tranca||2/140|Ninguém bebe dessa água sem pagar.
 Alquimista de Venenos|3|2|R aqui 1 *ven||1.9/130|Prova cada frasco antes de vender. Já não sente gosto de nada.
 Cobra de Duas Cabeças|4|3|R fere 2;R queima 1||3/320|Uma cabeça morde, a outra pede desculpas e morde também.
 Imperador Escamado|5|4|C inis 1;C ven 1||4.5/900|Governou mil anos antes da Coroa e acha que ela lhe pertence.
@@ -57,7 +57,7 @@ Bote da Serpente|2|r|R mataU 3|||Mais rápido que o medo.
 Olhar de Pedra|4|-|R cala;R venT 1|Medusa Exilada||Quem encara aprende a ficar quieto para sempre.`,
 'Alienígenas': `Colônia Avançada|Montar uma frota de clones.
 Pulga Orbital|1|4|K Ímpeto||0.2/0.3/v|Cabe em um dedal e salta entre duas luas.
-Incubadora|2|3|R cria 2||1.5/200|Aqueça por três minutos e afaste-se.
+Incubadora|2|2|R cria 2||1.5/200|Aqueça por três minutos e afaste-se.
 Colono Mental|3|2|C por fichas 1||1.6/40|Um pensa. Os outros já fizeram.
 Devorador de Luz|4|3|R suga 3||3.5/600/v|Onde ele passa, as estrelas ficam mais fracas.
 Arauto do Vazio|5|8|R clona;C casa 2||3/300/v|Anuncia a chegada de algo que ainda não tem nome.
@@ -75,7 +75,7 @@ Alarme|2|r|R cria 1;R escudo|||O sino toca, e as portas da fábrica se abrem.
 Montagem Final|4|-|R aqui 2|Soldador Incansável||A última peça se encaixa. O chão começa a tremer.`,
 'Cronomantes': `Fim dos Tempos|Esperar os últimos turnos e virar o jogo.
 Pardal do Meio-Dia|1|2|D compra 1||0.15/0.05/v|Canta sempre à mesma hora, mesmo quando a hora não existe.
-Guardião do Calendário|2|1|R eu 3 tarde||1.7/68|Sabe em que dia tudo termina, e se prepara.
+Guardião do Calendário|2|2|R eu 3 tarde||1.7/68|Sabe em que dia tudo termina, e se prepara.
 Gêmea de Amanhã|3|2|R gemeo 2||1.7/60|Veio de um dia à frente para avisar a si mesma.
 Relógio de Guerra|4|3|R tranca;F cresce 1||4/5000|Cada batida dele é um golpe.
 Dragão do Tempo|5|4|R longe 4 tarde||16/20000/v|Nasceu ontem e já é mais velho que o mundo.
@@ -84,7 +84,7 @@ Volta no Tempo|3|r|R devolveU;R barato 1|||Você jura que já viu esse ataque. E
 Último Segundo|4|-|R todos 2 tarde|Relógio de Guerra||Entre o tique e o taque, ainda cabe uma vitória.`,
 'Humanos': `Exército do Povo|Muitos soldados pequenos lutando juntos.
 Tambor da Tropa|1|1|R aqui 1 form||1.6/58|Enquanto o tambor toca, ninguém recua.
-Padeira da Guerra|2|4|R energia 1 form||1.63/68|Alimenta duzentos soldados com um forno só.
+Padeira da Guerra|2|3|R energia 1 form||1.63/68|Alimenta duzentos soldados com um forno só.
 Lanceiros da Ponte|3|2|C por fichas 1||1.75/80|Seguraram a ponte por três dias. Ainda estão lá.
 Capelã do Exército|4|4|K Escudo;R limpa||1.7/66|Reza de olhos abertos e com o escudo erguido.
 Aríete do Povo|5|7|R mata 5||5/3500|Construído em uma noite com portas de cem casas.
@@ -110,10 +110,10 @@ Pedra Rúnica|2|-|R forte 2;R energia 1|||Pesada demais para homens e leve demai
 Muro de Neve|2|r|R fereU 1;R tranca|||Em um instante havia uma estrada.
 Avalanche|4|-|R esmaga 2;R chuva 1|Xamã da Nevasca||Começa com um sussurro.`,
 'Anjos': `Vigília Eterna|Escudos em tudo e cartas que não caem.
-Pomba da Paz|1|1|D escudos||0.3/0.4/v|Leva a trégua no bico e uma lâmina escondida na asa.
+Pomba da Paz|1|2|D escudos||0.3/0.4/v|Leva a trégua no bico e uma lâmina escondida na asa.
 Escudeira Celeste|2|4|R escudo||1.8/66/v|Carrega o escudo dos outros antes do seu.
 Anjo do Silêncio|3|5|R cala;R caro 1||2/85/v|Quando ele chega, até a guerra fala baixo.
-Carruagem Solar|4|7|K Ímpeto;R chama 1||3/1200/v|Puxa o amanhecer quando ele se atrasa.
+Carruagem Solar|4|8|K Ímpeto;R chama 1||3/1200/v|Puxa o amanhecer quando ele se atrasa.
 Sentinela dos Portões|5|7|K Escudo;C esq 3||3.2/260/v|Guarda os portões do céu e nunca pediu descanso.
 Hino da Manhã|2|-|R aqui 1;R limpa|||Uma voz começa, e o céu inteiro continua.
 Asa Protetora|2|r|R escudos|||Penas mais duras que o aço.
@@ -139,8 +139,8 @@ Levantai-vos|4|-|R revive;R todos 1|Boticária da Cripta||Duas palavras, e a ter
 'Dragões': `Ninho em Chamas|Encher o ninho de ovos e proteger todos.
 Dragonete de Bolso|1|1|K Ímpeto;C casa 1||0.3/2/v|Dorme no bolso e acende o cachimbo do dono.
 Chocadeira de Lava|2|1|P criaL 2||1.8/260|Mantém os ovos aquecidos e os ladrões também.
-Cavaleira de Dragões|3|2|R chama 2||1.76/70|Não domou o dragão. Foi escolhida por ele.
-Dragão de Obsidiana|4|4|K Escudo;R tesouro 1||9/15000/v|Suas escamas cortam a espada que tenta cortá-las.
+Cavaleira de Dragões|3|3|R chama 2||1.76/70|Não domou o dragão. Foi escolhida por ele.
+Dragão de Obsidiana|4|5|K Escudo;R tesouro 1||9/15000/v|Suas escamas cortam a espada que tenta cortá-las.
 Hidra Vulcânica|5|4|R chuva 1;D fere 3||12/26000|Cada cabeça acha que a outra é o problema.
 Moeda de Ouro|1|-|R energia 1;R fraca 1|||Falta uma no tesouro, e o dragão já sabe.
 Batida de Asas|2|r|R moveU|||Um só bater de asas, e a colina fica vazia.
@@ -148,9 +148,9 @@ Ninhada Furiosa|3|-|R cria 3|Chocadeira de Lava||Os ovos racham todos na mesma n
 'Elementais': `Olho da Tormenta|Mudar o clima e ganhar com ele.
 Floco Cortante|1|1|R fere 1 *mudou||0.1/0.01/v|Pequeno, lindo e afiado.
 Lobo de Areia|2|2|C casa 2||1.2/90|Some com o vento e volta com a duna.
-Fênix de Cinzas|3|3|D volta 3||2/12/v|Terminou em cinzas mil vezes. Nenhuma foi a última.
-Tartaruga-Ilha|4|3|K Escudo;C clima 1||30/500000|Há uma aldeia nas costas dela, e ninguém percebeu.
-Senhor dos Raios|5|5|R fere 3 clima||6/400/v|Chega sempre alguns segundos antes do trovão.
+Fênix de Cinzas|3|4|D volta 3||2/12/v|Terminou em cinzas mil vezes. Nenhuma foi a última.
+Tartaruga-Ilha|4|4|K Escudo;C clima 1||30/500000|Há uma aldeia nas costas dela, e ninguém percebeu.
+Senhor dos Raios|5|4|R fere 3 clima||6/400/v|Chega sempre alguns segundos antes do trovão.
 Céu Aberto|1|-|R favoravel|||As nuvens obedecem, mesmo de má vontade.
 Parede de Fogo|2|r|R espinho 2|||Quem passa correndo passa em brasas.
 Fúria do Clima|4|-|R praga 1;R todos 1|Senhor dos Raios||Sol, neve, raio e vento, todos no mesmo minuto.`,
@@ -158,8 +158,8 @@ Fúria do Clima|4|-|R praga 1;R todos 1|Senhor dos Raios||Sol, neve, raio e vent
 Besouro de Lápis-Lazúli|1|1|D compra 1||0.1/0.05/v|Joia de dia, mensageiro de noite.
 Guarda do Palácio|2|2|K Escudo;B eu 1||2/120|Jurou proteger a porta. Esqueceram de dizer qual.
 Encantador de Tapetes|3|2|R barato 1;R compra 1||1.75/72|Assobia, e a sala inteira levanta voo.
-Esfinge de Vidro|4|3|R eu 3 cheia||3/2500|Quem erra a resposta vê o próprio reflexo para sempre.
-Gênio da Tempestade|5|5|R fere 2;R tranca||8/700/v|Passou mil anos em uma garrafa. Acumulou opiniões.
+Esfinge de Vidro|4|4|R eu 3 cheia||3/2500|Quem erra a resposta vê o próprio reflexo para sempre.
+Gênio da Tempestade|5|7|R fere 2;R tranca||8/700/v|Passou mil anos em uma garrafa. Acumulou opiniões.
 Bazar da Meia-Noite|2|-|R compra 1;R barato 1|||Vende de tudo, menos arrependimento.
 De Volta à Garrafa|3|r|R devolveU|||O desejo tinha prazo de validade.
 Tapete Mágico Real|3|-|R todos 1;R energia 1|Encantador de Tapetes||Cabem dez, se ninguém olhar para baixo.`,
@@ -176,7 +176,7 @@ Uivo da Lua Cheia|3|-|R todos 1;R forte 2|Lobisomem||Todos respondem. Até quem 
 Coelho-Escorpião|1|4|D ven 1||0.4/3|Fofo até a página dois.
 Lagarto-Pavão|2|4|R cala||1.2/45|Abre a cauda, e o inimigo esquece por que veio.
 Ursoruja|3|4|R eu 2 so||2.6/500|Ninguém sabe quem teve essa ideia. Todos fogem dela.
-Pégaso Sombrio|4|7|K Ímpeto;R fere 2||2.3/480/v|Fugiu do estábulo e do livro de regras.
+Pégaso Sombrio|4|6|K Ímpeto;R fere 2||2.3/480/v|Fugiu do estábulo e do livro de regras.
 Quimera Alfa|5|6|K Escudo;R clona||3.4/1100|A primeira a dar certo. A última a obedecer.
 Soro Verde|1|-|R muta|||Efeitos colaterais: escamas, asas e bom humor.
 Camuflagem|2|r|R escudos|||Onde estava o bando, agora há só folhas.
