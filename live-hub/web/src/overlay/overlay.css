@@ -1,0 +1,27 @@
+html, body { margin: 0; background: transparent; overflow: hidden; }
+/* Tamanhos em vmin: funciona em 1920x1080 e na vertical, 1080x1920. */
+.overlay { position: fixed; inset: 0; color: #fff; font: 700 2.6vmin/1.25 system-ui, 'Segoe UI', sans-serif; }
+.overlay p, .overlay h2, .overlay ol { margin: 0; padding: 0; }
+
+.alert { position: absolute; top: 12%; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: 80vw; display: grid; justify-items: center; gap: 1.5vmin; text-align: center; animation: alert linear both; }
+/* Na vertical o alerta fica abaixo da lista de apoiadores. */
+@media (orientation: portrait) { .alert { top: 26%; } }
+.alert img { width: 18vmin; height: 18vmin; object-fit: contain; border-radius: 2vmin; }
+.alert p { font-size: 5vmin; overflow-wrap: anywhere; paint-order: stroke fill; -webkit-text-stroke: .9vmin #17191c; }
+@keyframes alert {
+  0% { opacity: 0; transform: translateY(-4vmin) scale(.9); }
+  6%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-2vmin); }
+}
+
+.supporters { position: absolute; top: 4vmin; right: 4vmin; width: 34vmin; padding: 1.6vmin 2vmin; background: rgb(23 25 28 / .82); border-radius: 1vmin; }
+.supporters h2 { font-size: 2.2vmin; color: #f2b705; margin-bottom: .6vmin; }
+.supporters li { display: flex; justify-content: space-between; gap: 1.5vmin; font-size: 2.3vmin; }
+.supporters ol { list-style: none; }
+.supporters span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+
+.goal { position: absolute; bottom: 5vmin; left: 0; right: 0; margin: 0 auto; box-sizing: border-box; width: min(74vmin, 90vw); padding: 1.6vmin 2vmin; background: rgb(23 25 28 / .82); border-radius: 1vmin; }
+.goal p { display: flex; justify-content: space-between; gap: 2vmin; margin-bottom: 1vmin; }
+.goal b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.track { height: 1.8vmin; background: rgb(255 255 255 / .2); border-radius: 1vmin; overflow: hidden; }
+.track div { height: 100%; background: #f2b705; transition: width .6s ease-out; }
