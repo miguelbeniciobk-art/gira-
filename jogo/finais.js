@@ -24,7 +24,7 @@ const GUERRAS = {
   Alienígenas: ['O Observador pousou na Aurora e pediu para falar com o responsável. Seis povos responderam ao mesmo tempo. Registrou: liderança indefinida. Registrou depois: artilharia eficiente. Por fim: resistência encerrada.', 'O Abismo não constava em mapa nenhum da frota. Três naves sumiram na fossa de Ghorruum, e uma voltou sozinha, vazia e molhada. O Observador deixou de anotar e passou a lutar.', 'Os seis povos do Bravio tinham recebido o visitante com fogueira e comida. Nas anotações, isso aparecia como “dado irrelevante”. Depois da última batalha, ele voltou à página e riscou a palavra.'],
 };
 const FINAIS = {
-  Humanos: 'Helena se senta no trono com a espada sobre os joelhos e manda abrir os portões. No primeiro dia, ninguém sabe o que fazer com a paz. No segundo, os Humanos já estão construindo uma estrada até ela.',
+  Humanos: 'Helena se senta no trono uma vez só, com a espada sobre os joelhos, e manda abrir os portões. A Coroa vira um sino, que toca para lembrar quem partiu. O trono vira uma mesa, com vinte e uma cadeiras. No primeiro dia, ninguém sabe o que fazer com a paz. No segundo, os Humanos já estão construindo uma estrada até ela.',
   Anjos: 'Serafiel hesita diante do trono vazio que um dia deixou sem guarda. Depois se senta, de armadura, com a mão na espada e os olhos abertos. Desta vez ninguém dorme.',
   Anões: 'Borin derrete os três pedaços e forja a Coroa de novo, um pouco menor. Com o ouro que sobra, reforça o trono, que rangia. Senta-se, risca a dívida do braço e pede cerveja. A conta, enfim, está paga.',
   Elfos: 'Ilyra se senta no trono e quebra a última flecha no joelho. Onde os pedaços caem, nasce uma árvore. Em um século haverá floresta outra vez.',
@@ -53,6 +53,35 @@ function cenasFinais(cl) {
   const meu = reinoDe(cl), [a, b] = HISTORIA.reinos.filter(r => r !== meu), k = semAcento(cl);
   return [[`A guerra contra o ${a.n}`, `guerra1-${k}`], [`A marcha sobre o ${b.n}`, `guerra2-${k}`], ['A última muralha', `portao-${semAcento(meu.n.split(' ').at(-1))}`], ['No trono', `trono-${k}`]].map(([t, im], i) => ({ t, im: `fim-${im}`, txt: i < 2 ? GUERRAS[cl][i] : i < 3 ? `${GUERRAS[cl][2]} ${REI_CAI}` : FINAIS[cl] }));
 }
+// A história de cada povo até o trono: por que entrou na guerra e como lutou. A voz conta enquanto o desfile do final passa.
+const DESFILES = {
+  Humanos: 'Viviam pouco e brigavam por tudo, até Helena casar os exércitos em vez dos príncipes. Ferreiras, padeiras e camponeses marcharam juntos, do fogo do Abismo à neve do Bravio. Perderam muitos amigos no caminho. Nenhum nome foi esquecido.',
+  Anjos: 'Os Anjos guardavam o trono antigo, e falharam na única noite que importava. Serafiel arrancou o próprio nome do livro do céu e desceu. Cada batalha foi um pedido de desculpas.',
+  Anões: 'Os Anões forjaram a Coroa e nunca receberam. Borin gravou a conta no braço e foi cobrar, reino por reino, com o martelo na mão.',
+  Elfos: 'Os Elfos perderam uma floresta para cada tratado. Ilyra guardou uma única flecha e cruzou dois reinos sem gastá-la. Nem o último rei a fez soltar a corda.',
+  Tritões: 'Quando a Coroa se partiu, o mar engoliu cidades inteiras. Nerissa cantou até a água parar. Depois levou a maré aos três reinos, para buscar o que o mar tinha perdido.',
+  Cronomantes: 'Aeon viu esta guerra terminar de mil maneiras, e não gostou de nenhuma. Voltou à véspera mais uma vez e mudou uma coisa só. Agora ele não marchava sozinho.',
+  Autômatos: 'Com a Coroa partida, as máquinas receberam três ordens ao mesmo tempo. O Colosso MK-VII marchou por dois reinos procurando quem soubesse a certa. Ninguém sabia.',
+  Demônios: 'Os Demônios nunca invadiram nada: foram convidados, sempre por escrito. Faltava uma assinatura, a de quem usasse a Coroa. Azhkar atravessou o mundo com uma pena e um exército.',
+  'Mortos-Vivos': 'Foram enterrados sem nome, em guerras que não eram deles. Morgath acordou, contou as covas e chamou todos. Marcharam outra vez, agora por vontade própria.',
+  Dragões: 'O céu era dos Dragões antes de haver muralhas. Dormiram sobre o ouro e acordaram com castelos no quintal. Vermithrax abriu as asas, e três reinos ficaram na sombra.',
+  Nagas: 'Acusaram as Nagas de envenenar o rei, e elas foram expulsas do palácio. Vashtra esperou sem pressa. Voltou pela porta da frente, e o rei ainda estava lá para vê-la entrar.',
+  Krakens: 'No fundo do mar, onde nenhuma luz chega, caiu um pedaço da Coroa. Ghorruum só queria silêncio, mas a guerra fazia barulho demais. Então ele subiu.',
+  Gênios: 'Os Gênios realizaram o desejo de todos os reis e continuaram presos. Zahir achou a brecha: a Coroa guarda um desejo sem dono. Virou fumaça e tempestade para chegar até ela.',
+  Insetoides: 'Um milhão de corpos, uma só mente. Xil’Tha cavou embaixo de dois reinos sem entender por que todos gritavam. Para a Colmeia não era guerra. Era crescer.',
+  Silvanos: 'Carvalho-Avô se lembra de cada machado. Quando a magia chegou às raízes, a floresta se levantou e andou. Por onde ela passou, os campos de batalha viraram bosque.',
+  Fadas: 'Dizem que a Coroa caiu por causa de uma brincadeira. Titânea sempre jurou que era mentira. Para provar, enganou dois reinos, muitos exércitos e um rei.',
+  Animalescos: 'Por três dinastias, foram caçados por esporte. Fenra juntou as alcateias com uma lei só: ninguém fica para trás. Os caçadores ouviram o uivo, e correram.',
+  Gigantes: 'Para os Gigantes, as montanhas são avós, e cada pedreira é uma ferida. Ymra desceu com a neve. Não encontrou muro que chegasse ao joelho.',
+  Elementais: 'Fogo, água, terra e vento eram inimigos, até o clima enlouquecer. Primórdio nasceu dessa trégua. Quatro tempestades em um corpo só atravessaram o mundo.',
+  Híbridos: 'Nasceram em laboratórios e foram jogados fora como erros. Kaimera tem um pouco de cada povo, e precisou lutar contra todos. Em cada inimigo, reconheceu um parente.',
+  Alienígenas: 'O Observador viu o clarão da Coroa de muito longe e veio só anotar. Encheu caderno atrás de caderno. Na última página entendeu que não queria ir embora, e entrou na guerra.',
+};
+// O final principal é o do livro: a última batalha e o que fizeram com a Coroa. Uma pintura por frase.
+const LIVRO = {
+  t: 'A última batalha', txt: 'Na planície branca, o último rei levantou os mortos de todas as guerras. Os vinte e um povos, juntos, responderam cantando o nome de cada um. O Colosso recusou a última ordem. A última flecha de Ilyra partiu a Coroa no céu. E os mortos, enfim, puderam se despedir.',
+  batalha: ['fim-livro1', 'fim-livro2', 'fim-livro3', 'fim-livro4', 'fim-livro5'], paz: ['fim-trono-humanos', 'fim-livro6', 'fim-livro7', 'fim-livro8', 'fim-livro9'],
+};
 // O que se conta no começo de cada parte da jornada ('' nas outras batalhas).
 function introDe(cl, i) {
   const meu = reinoDe(cl), [a, b] = HISTORIA.reinos.filter(r => r !== meu);
@@ -60,6 +89,6 @@ function introDe(cl, i) {
 }
 // Tudo o que a voz narra: { nome do arquivo em vozes/: texto }. ferramentas/vozes.py grava a partir daqui.
 function narracoes() {
-  const T = { 'fala-reiantigo': FALAS[REI] }; for (const cl of Object.keys(CLASSE)) { const k = semAcento(cl); cenasFinais(cl).forEach((c, i) => { T[`final-${k}-${i}`] = i < 3 ? `${c.t}. ${c.txt}` : c.txt; }); T[`fala-${k}`] = FALAS[cl]; for (const i of [0, 4, 8]) T[`intro-${semAcento(reinoDe(cl).n.split(' ').at(-1))}-${i}`] = introDe(cl, i); }
+  const T = { 'fala-reiantigo': FALAS[REI], 'final-humanos-b': LIVRO.txt }; for (const cl of Object.keys(CLASSE)) { const k = semAcento(cl); cenasFinais(cl).forEach((c, i) => { T[`final-${k}-${i}`] = i < 3 ? `${c.t}. ${c.txt}` : c.txt; }); T[`final-${k}-m`] = DESFILES[cl]; T[`fala-${k}`] = FALAS[cl]; for (const i of [0, 4, 8]) T[`intro-${semAcento(reinoDe(cl).n.split(' ').at(-1))}-${i}`] = introDe(cl, i); }
   return T;
 }

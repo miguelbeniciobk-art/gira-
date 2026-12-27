@@ -511,7 +511,10 @@ test('filme do final: os planos seguem as frases e mostram as cartas do próprio
     P.forEach((x, k) => { if (k) A.ok(Math.abs(x.ini - P[k - 1].fim) < 1e-9); A.ok((x.fim - x.ini) * dur > .8, cl + i); const f = T[x.frase]; A.ok(x.ini >= f.ini - 1e-9 && x.fim <= f.fim + 1e-9); if (x.im[0] === '=') { A.ok(D.includes(x.im.slice(1)), x.im); A.ok(x.nome && x.sub, x.im); vistas.add(x.im); } }); A.equal(P.filter(x => x.fecho).length, i === 3 ? 1 : 0); } A.ok(vistas.size >= 12, cl + ' ' + vistas.size); }
 });
 test('filme do final: o desfile é curto, e o dos Humanos é maior', () => {
-  for (const cl of Object.keys(R.CLASSE)) { const { P, dur } = R.Filme.roteiro(cl, 'm'), h = cl === 'Humanos'; A.ok(h ? dur > 18 : dur > 10 && dur < 14, cl + dur); A.equal(new Set(P.map(x => x.im)).size, P.length, cl); A.equal(P.at(-1).fim, 1); P.forEach(x => A.ok(x.nome && x.sub)); A.equal(R.Filme.ordem(cl).join(), h ? 'm,2,3' : 'm,3'); }
+  for (const cl of Object.keys(R.CLASSE)) { const { P, dur } = R.Filme.roteiro(cl, 'm'), h = cl === 'Humanos'; A.ok(h ? dur > 18 : dur > 10 && dur < 14, cl + dur); A.equal(new Set(P.map(x => x.im)).size, P.length, cl); A.equal(P.at(-1).fim, 1); P.forEach(x => A.ok(x.nome && x.sub)); A.equal(R.Filme.ordem(cl).join(), h ? 'm,b,3' : 'm,3'); }
+});
+test('filme do final: o dos Humanos conta o final do livro, uma pintura por frase', () => {
+  for (const i of ['b', 3]) { const { T, P } = R.Filme.roteiro('Humanos', i); A.equal(T.length, 5); T.forEach(x => A.ok(fs.existsSync(`${__dirname}/../cenarios/${x.im}.webp`), x.im)); A.equal(P.at(-1).fim, 1); A.equal(P.filter(x => x.fecho).length, i === 3 ? 1 : 0); }
 });
 test('vantagem de classe: +1 só nos dois primeiros locais', () => {
   const G = mesa({ a: 'Humanos', b: R.CLASSE ? Object.keys(R.CLASSE).find(k => R.vence('Humanos', k)) : '' }); A.deepEqual(G.loc.map((_, l) => R.total(G, l, 0)).slice(0, 3), [1, 1, 0]);
