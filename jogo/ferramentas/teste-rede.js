@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'), { spawn, execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os'), net = require('net'), R = require('./carrega.js');
 const HTML = path.join(R.dir, 'as-21-linhagens.html'), CLS = fs.mkdtempSync(path.join(os.tmpdir(), 'rede-')), CH = 'linhagens-v3', nada = ms => new Promise(r => setTimeout(r, ms));
 const J = path.join(R.dir, 'android/java/br/linhagens/rede'); execFileSync('javac', ['-source', '8', '-target', '8', '-Xlint:-options', '-encoding', 'UTF-8', '-d', CLS, ...fs.readdirSync(J).map(f => path.join(J, f)), path.join(R.dir, 'android/teste/Console.java'), path.join(R.dir, 'android/teste/Contas.java'), path.join(R.dir, 'android/java/br/linhagens/Angulos.java')], { stdio: ['ignore', 'ignore', 'pipe'] });
-const falhas = [], certos = [], t = (n, c) => { (c ? certos : falhas).push(n); }, procs = []; let porta = 48100 + process.pid % 400 * 8, nav;
+const falhas = [], certos = [], t = (n, c) => { (c ? certos : falhas).push(n); }, procs = []; let porta = 48100 + process.pid % 400 * 8, nav, PAGINA;
 function java(aoEvento) {
   const p = spawn('java', ['-Xmx200m', '-Dfile.encoding=UTF-8', '-cp', CLS, 'Console', HTML, 'Celular de Teste'], { stdio: ['pipe', 'pipe', 'ignore'] }); procs.push(p); let b = '';
   p.stdout.setEncoding('utf8').on('data', d => { b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const l = b.slice(0, i); b = b.slice(i + 1); if (l) aoEvento(l); } }); return { p, manda: (...a) => p.stdin.write(a.join('\t') + '\n') };
@@ -14,7 +14,7 @@ async function app(nome, { bt = 0 } = {}) { // página com a ponte
   j = java(l => { ev.push(l); p.evaluate(s => deNativo(s), l).catch(() => { }); });
   await p.exposeFunction('_nat', (f, a) => { if (f === 'criaSala') { j.manda('cria', P); if (bt) j.manda('fluxo', bt); } else if (f === 'entraBt') j.manda('entraFluxo', bt, a[1], a[2]); else if (f === 'btLista') setTimeout(() => p.evaluate(() => { deNativo('{"t":"btAchei","mac":"AA:BB","par":true,"nome":"<img src=x onerror=alert(1)>"}'); deNativo('{"t":"procurou"}'); }), 50); else if (f !== 'giro' && f !== 'sai') j.manda(f, ...a); });
   await p.addInitScript(b => { window.Nativo = { info: () => JSON.stringify({ bt: b, giro: true }) }; for (const f of ['criaSala', 'fechaSala', 'manda', 'derruba', 'libera', 'procura', 'entra', 'entraBt', 'btLista', 'btSala', 'saiDaSala', 'giro', 'sai']) window.Nativo[f] = (...a) => { _nat(f, a); }; }, !!bt);
-  await p.route('https://linhagens.local/**', r => r.fulfill({ body: fs.readFileSync(HTML), contentType: 'text/html; charset=utf-8' })); await p.goto('https://linhagens.local/'); return { p, ev, j, P, c };
+  await p.goto(PAGINA); return { p, ev, j, P, c };
 }
 const ler = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), CH);
 async function cria(a) { await a.p.click('[data-a=dois]'); await a.p.click('[data-a=criaSala]'); await a.p.waitForSelector('.codigo'); return (await a.p.textContent('.codigo')).trim(); }
@@ -95,6 +95,9 @@ const casos = {
   },
 };
 (async () => {
+  // servidor local: a página passou do tamanho que o Playwright consegue entregar por route()
+  const corpo = fs.readFileSync(HTML), srv = require('http').createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(corpo); });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); srv.unref(); PAGINA = `http://localhost:${srv.address().port}/`;
   nav = await chromium.launch(); const quais = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(casos);
   await Promise.all(quais.map(n => casos[n]().catch(e => falhas.push(`${n}: ${e.message.split('\n').slice(0, 3).join(' ')}`))));
   console.log(`${certos.length} certos: ${certos.join('; ')}`); if (falhas.length) console.log(`${falhas.length} FALHAS:\n- ${falhas.join('\n- ')}`); procs.forEach(p => p.kill()); fs.rmSync(CLS, { recursive: true }); await nav.close(); process.exit(falhas.length ? 1 : 0);
