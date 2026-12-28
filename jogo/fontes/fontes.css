@@ -1,0 +1,50 @@
+/* Cormorant e Alegreya Sans, licença SIL OFL 1.1 (LICENCA-OFL.txt). Só o recorte latino. */
+@font-face{font-family:'Alegreya Sans';font-weight:500;font-display:swap;src:url(AlegreyaSans-500.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-weight:700;font-display:swap;src:url(AlegreyaSans-700.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-weight:800;font-display:swap;src:url(AlegreyaSans-800.woff2) format('woff2')}
+@font-face{font-family:'Cormorant';font-weight:700;font-display:swap;src:url(Cormorant-700.woff2) format('woff2')}
+/* uma por classe, na ordem de dados.js: Elfos almendra, Fadas elsie-swash-caps, Silvanos macondo, Tritões berkshire-swash, Krakens pirata-one, Nagas metamorphous, Alienígenas audiowide, Autômatos chakra-petch, Cronomantes federant, Humanos cinzel, Anões germania-one, Gigantes alfa-slab-one, Anjos cinzel-decorative, Demônios new-rocker, Mortos-Vivos creepster, Dragões medievalsharp, Elementais skranji, Gênios aladin, Animalescos trade-winds, Híbridos metal-mania, Insetoides piedra. SIL OFL 1.1 */
+@font-face{font-family:'cl0';font-display:swap;src:url(cl-00.woff2) format('woff2')}
+@font-face{font-family:'cl1';font-display:swap;src:url(cl-01.woff2) format('woff2')}
+@font-face{font-family:'cl2';font-display:swap;src:url(cl-02.woff2) format('woff2')}
+@font-face{font-family:'cl3';font-display:swap;src:url(cl-03.woff2) format('woff2')}
+@font-face{font-family:'cl4';font-display:swap;src:url(cl-04.woff2) format('woff2')}
+@font-face{font-family:'cl5';font-display:swap;src:url(cl-05.woff2) format('woff2')}
+@font-face{font-family:'cl6';font-display:swap;src:url(cl-06.woff2) format('woff2')}
+@font-face{font-family:'cl7';font-display:swap;src:url(cl-07.woff2) format('woff2')}
+@font-face{font-family:'cl8';font-display:swap;src:url(cl-08.woff2) format('woff2')}
+@font-face{font-family:'cl9';font-display:swap;src:url(cl-09.woff2) format('woff2')}
+@font-face{font-family:'cl10';font-display:swap;src:url(cl-10.woff2) format('woff2')}
+@font-face{font-family:'cl11';font-display:swap;src:url(cl-11.woff2) format('woff2')}
+@font-face{font-family:'cl12';font-display:swap;src:url(cl-12.woff2) format('woff2')}
+@font-face{font-family:'cl13';font-display:swap;src:url(cl-13.woff2) format('woff2')}
+@font-face{font-family:'cl14';font-display:swap;src:url(cl-14.woff2) format('woff2')}
+@font-face{font-family:'cl15';font-display:swap;src:url(cl-15.woff2) format('woff2')}
+@font-face{font-family:'cl16';font-display:swap;src:url(cl-16.woff2) format('woff2')}
+@font-face{font-family:'cl17';font-display:swap;src:url(cl-17.woff2) format('woff2')}
+@font-face{font-family:'cl18';font-display:swap;src:url(cl-18.woff2) format('woff2')}
+@font-face{font-family:'cl19';font-display:swap;src:url(cl-19.woff2) format('woff2')}
+@font-face{font-family:'cl20';font-display:swap;src:url(cl-20.woff2) format('woff2')}
+.fc0{--fn:'cl0';--k:0.92;--kg:0.92}
+.fc1{--fn:'cl1';--k:0.91;--kg:0.91}
+.fc2{--fn:'cl2';--k:0.97;--kg:0.96}
+.fc3{--fn:'cl3';--k:0.94;--kg:0.94}
+.fc4{--fn:'cl4';--k:1.18;--kg:1.18}
+.fc5{--fn:'cl5';--k:0.73;--kg:0.73}
+.fc6{--fn:'cl6';--k:0.72;--kg:0.72}
+.fc7{--fn:'cl7';--k:0.84;--kg:0.84}
+.fc8{--fn:'cl8';--k:0.89;--kg:0.88}
+.fc9{--fn:'cl9';--k:0.72;--kg:0.72}
+.fc10{--fn:'cl10';--k:1.05;--kg:1.05}
+.fc11{--fn:'cl11';--k:0.75;--kg:0.75}
+.fc12{--fn:'cl12';--k:0.66;--kg:0.65}
+.fc13{--fn:'cl13';--k:0.95;--kg:0.94}
+.fc14{--fn:'cl14';--k:1.05;--kg:1.05}
+.fc15{--fn:'cl15';--k:0.89;--kg:0.89}
+.fc16{--fn:'cl16';--k:0.80;--kg:0.80}
+.fc17{--fn:'cl17';--k:1.21;--kg:1.20}
+.fc18{--fn:'cl18';--k:0.81;--kg:0.81}
+.fc19{--fn:'cl19';--k:1.08;--kg:1.08}
+.fc20{--fn:'cl20';--k:1.02;--kg:1.02}
+/* Rei Antigo usa a letra dos Mortos-Vivos */
+.fc21{--fn:'cl14';--k:1.05;--kg:1.05}
