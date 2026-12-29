@@ -1,6 +1,6 @@
 {
   "name": "arquivos-de-vidro",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Jogo de cartas noir de detetive e dedução social: solo offline, Wi-Fi LAN e APK Android.",
   "scripts": {
