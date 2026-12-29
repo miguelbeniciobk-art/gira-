@@ -48,3 +48,15 @@ Registro de ambiguidades do Prompt Mestre V4 e das escolhas feitas.
 - Cada gravação mantém a anterior como cópia; se o save principal falhar na verificação, a cópia é usada.
 - O autosave é um aviso do motor à interface, pois o motor não acessa armazenamento.
 - **Determinismo entre aparelhos:** `Math.exp/log/cos` podem variar no último dígito entre navegadores diferentes. A garantia vale para o mesmo motor JavaScript.
+
+## Fase 7 — Interface e Android
+- **Pasta própria.** O repositório já tinha um aplicativo Next.js. O jogo vive em `estadio-prancheta/`; na raiz, só o `exclude` do `tsconfig.json` mudou, para que um projeto não compile o outro.
+- **Barra inferior com cinco itens** (as demais telas ficam em "Mais") no celular; menu lateral a partir de 1024 px.
+- **1× = 20 passos do motor por segundo**, cerca de 9 minutos por partida; 4× leva pouco mais de 2. O Canvas interpola entre dois estados reais do motor e não inventa movimento.
+- **A partida pausa** com folhas abertas, ao trocar de tela e quando o app vai para segundo plano.
+- **Instruções coletivas mudadas durante o jogo valem só para aquela partida.** Instruções individuais e funções são definidas antes do jogo.
+- **Potencial aparece como faixa**, que estreita com o olheiro-chefe e a análise de dados. O relatório do adversário também depende disso.
+- **Placares jogo a jogo** são guardados só para o país do usuário; os demais países guardam a classificação.
+- **Novo jogo usa o save automático**, com aviso quando já existe um.
+- **WebView 111 ou mais novo.** Versões antigas veem um pedido de atualização.
+- **Assinatura.** A chave do APK fica fora do repositório. Sem a mesma chave, uma nova versão não instala por cima da anterior.

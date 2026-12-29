@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+@theme {
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-placa: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+  --color-noite: #0d1412;
+  --color-painel: #15201c;
+  --color-alto: #1d2b26;
+  --color-linha: #30423b;
+  --color-giz: #eff4f0;
+  --color-nevoa: #a9bab2;
+  --color-cal: #f3cf55;
+  --color-relva: #57c98a;
+  --color-perigo: #ff9184;
+  --color-ceu: #86c5f5;
+  /* Marcas de gráfico: passos validados para fundo escuro e daltonismo. */
+  --color-serie-a: #c98500;
+  --color-serie-b: #3987e5;
+  --color-saida: #d95926;
+}
+@layer base {
+  /* O Android entrega as margens por variável; no navegador vale o env(). */
+  :root { --topo: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); --pe: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); }
+  html { background: var(--color-noite); color: var(--color-giz); -webkit-text-size-adjust: 100%; color-scheme: dark; }
+  body { font-family: var(--font-sans); font-size: 15px; line-height: 1.4; min-height: 100dvh; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { font-family: var(--font-placa); font-weight: 600; line-height: 1.1; }
+  button, select, input { font: inherit; color: inherit; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-cal); outline-offset: 2px; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  dialog { color: inherit; }
+  dialog::backdrop { background: rgb(4 8 7 / 0.72); }
+}
+@layer components {
+  .painel { background: var(--color-painel); border-radius: 10px; padding: 14px; min-width: 0; }
+  .btn { min-height: 44px; min-width: 44px; padding: 8px 16px; border-radius: 8px; background: var(--color-alto); border: 1px solid var(--color-linha); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; line-height: 1.15; }
+  .btn:hover:not(:disabled) { border-color: var(--color-nevoa); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.55; }
+  .btn-cal { background: var(--color-cal); border-color: var(--color-cal); color: #1a1606; }
+  .btn-perigo { border-color: var(--color-perigo); color: var(--color-perigo); background: transparent; }
+  .btn-nu { background: transparent; border-color: transparent; }
+  .campo { min-height: 44px; width: 100%; min-width: 0; padding: 8px 12px; border-radius: 8px; background: var(--color-noite); border: 1px solid #5b7067; }
+  .linha-toque { min-height: 48px; width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--color-linha); }
+  .linha-toque:last-child { border-bottom: 0; }
+  button.linha-toque:hover { background: var(--color-alto); }
+  .num { font-family: var(--font-placa); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .tabela th { font-weight: 500; color: var(--color-nevoa); font-size: 13px; padding: 6px 5px; text-align: right; white-space: nowrap; }
+  .tabela td { padding: 8px 5px; text-align: right; border-top: 1px solid var(--color-linha); white-space: nowrap; }
+  .tabela .esq { text-align: left; }
+}
+.rolagem { overflow-x: auto; scrollbar-width: thin; }
+@media (prefers-reduced-motion: no-preference) {
+  .surgir { animation: surgir 0.18s ease-out; }
+  @keyframes surgir { from { opacity: 0; transform: translateY(8px); } }
+}

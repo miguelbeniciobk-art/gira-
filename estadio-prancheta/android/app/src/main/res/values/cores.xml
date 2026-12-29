@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fundo">#0D1412</color>
+    <color name="colorPrimary">#15201C</color>
+    <color name="colorPrimaryDark">#0D1412</color>
+    <color name="colorAccent">#F3CF55</color>
+</resources>

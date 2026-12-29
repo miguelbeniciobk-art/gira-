@@ -21,3 +21,10 @@
 
 ## Fase 6 — Persistência
 - IndexedDB com autosave e 5 slots, cópia de segurança, exportação/importação, migração e validação.
+
+## Fase 7 — Interface e Android
+- Menu (novo jogo, continuar, carregar, configurações) e 14 telas: Painel, Elenco, Prancheta, Partida, Estádio, Instalações, Comissão, Finanças, Mercado, Bastidores, Ligas, Mensagens, Relatórios e Salvamentos.
+- Fichas de atleta e de clube, inclusive de estrangeiros; tela de propostas após demissão.
+- Prancheta com arraste, troca por sobreposição, setas do teclado, funções e instruções individuais.
+- Partida em Canvas 2D com velocidades 1×/2×/4×, gritos, trocas, tática ao vivo e decisão de lesão.
+- APK Android (Capacitor 8), botão Voltar, exportação pela folha de compartilhamento e save automático ao sair do app.

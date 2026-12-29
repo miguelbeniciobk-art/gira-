@@ -1,0 +1,29 @@
+import { useState } from 'react';
+import type { Categoria } from '../../engine/core/tipos';
+import { dinheiro } from '../../engine/core/util';
+import { folhaMensal, limiteCredito, limiteFolhaMensal, statusFinanceiro } from '../../engine/economy/financas';
+import { despachar, useEstado } from '../hooks/loja';
+import { Abas, Acao, Barra, Dado, Numero, Painel, ROTULO_STATUS, Vazio } from '../components/base';
+import { Barras, GraficoLinha } from '../components/graficos';
+
+export const ROTULO_CAT: Record<Categoria, string> = { bilheteria: 'Bilheteria', patrocinio: 'Patrocínio', tv: 'Direitos de transmissão', premiacao: 'Premiações', venda: 'Venda de jogadores', comercial: 'Receitas comerciais', emprestimoBancario: 'Empréstimo bancário', aporte: 'Aporte dos donos', salarios: 'Salários', comissao: 'Comissão técnica', manutencao: 'Manutenção', transferencia: 'Transferências', parcela: 'Parcelas', juros: 'Juros', obras: 'Obras', medico: 'Departamento médico', rescisao: 'Rescisões', amortizacao: 'Amortização', multa: 'Multas' };
+export function TelaFinancas() {
+  const e = useEstado(), id = e.usuario.clube, f = e.clubes[id]!.fin, [aba, setAba] = useState<'resumo' | 'extrato' | 'parcelas' | 'balancos'>('resumo'), [v, setV] = useState(100000);
+  const folha = folhaMensal(e, id), teto = limiteFolhaMensal(f), cat = Object.entries(f.categorias).map(([k, valor]) => ({ rotulo: ROTULO_CAT[k as Categoria], valor: valor ?? 0 })).filter((x) => x.valor).sort((a, b) => b.valor - a.valor);
+  const par = e.parcelas.filter((p) => p.devedor === id || p.credor === id).sort((a, b) => a.t - b.t || a.r - b.r), trava = e.fase === 'partida' ? 'Termine a partida antes' : null, cred = limiteCredito(f);
+  return (
+    <div className="space-y-3">
+      <Painel><dl className="grid grid-cols-2 gap-3 sm:grid-cols-4"><Dado rotulo="Situação">{ROTULO_STATUS[statusFinanceiro(f)]}</Dado><Dado rotulo="Saldo">{dinheiro(f.saldo)}</Dado><Dado rotulo="Orçamento p/ contratar">{dinheiro(f.orcamento)}</Dado><Dado rotulo="Dívida">{dinheiro(f.divida)}</Dado></dl></Painel>
+      <Abas rotulo="Finanças" valor={aba} mudar={setAba} opcoes={[['resumo', 'Resumo'], ['extrato', 'Extrato'], ['parcelas', `Parcelas (${par.length})`], ['balancos', 'Balanços']]} />
+      {aba === 'resumo' && <div className="grid items-start gap-3 lg:grid-cols-2">
+        <Painel titulo="Fluxo de caixa"><GraficoLinha rotulo="Saldo" dados={f.fluxo.map((y, i) => { const n = (e.fase === 'entressafra' ? 38 : e.rodada - 1) - (f.fluxo.length - 1 - i); return { x: n >= 1 ? `rodada ${n}` : `rodada ${((n - 1 + 380) % 38) + 1} (ano anterior)`, y }; })} /></Painel>
+        <Painel titulo="Nesta temporada">{cat.length ? <Barras itens={cat} /> : <Vazio>Os lançamentos aparecem depois da primeira rodada.</Vazio>}</Painel>
+        <Painel titulo="Fiscalização"><div className="mb-1 flex justify-between"><span>Folha: {dinheiro(folha)}/mês</span><span className="text-nevoa">Teto: {dinheiro(teto)}</span></div><Barra valor={folha} max={Math.max(teto, folha)} rotulo="Folha em relação ao teto" cor={folha > teto ? 'var(--color-perigo)' : 'var(--color-relva)'} /><p className="mt-3">{f.bloqueado ? 'Contratações bloqueadas até passar em uma vistoria.' : `Infrações seguidas: ${f.infracoes}/3.`}</p><p className="text-sm text-nevoa">{f.ultimaFiscalizacao ? `Rodada ${f.ultimaFiscalizacao.r} de ${f.ultimaFiscalizacao.t}: ${f.ultimaFiscalizacao.motivo}.` : 'A primeira vistoria acontece na rodada 4 e se repete a cada quatro rodadas.'}</p></Painel>
+        <Painel titulo="Banco"><Numero rotulo="Valor (R$)" valor={v} mudar={setV} passo={100000} dica={`Crédito disponível: ${dinheiro(cred)}. Juros de 14% ao ano.`} /><div className="mt-3 grid grid-cols-2 gap-2"><Acao motivo={trava ?? (v <= 0 ? 'Informe um valor' : v > cred ? 'Acima do limite' : null)} onClick={() => despachar({ tipo: 'pedirEmprestimoBancario', valor: v })}>Pedir empréstimo</Acao><Acao motivo={trava ?? (f.divida <= 0 ? 'Não há dívida' : v <= 0 ? 'Informe um valor' : Math.min(v, f.divida) > f.saldo ? 'Saldo insuficiente' : null)} onClick={() => despachar({ tipo: 'amortizarDivida', valor: v })}>Pagar dívida</Acao></div></Painel>
+      </div>}
+      {aba === 'extrato' && <Painel>{f.livro.length ? <ul>{f.livro.slice(-120).reverse().map((l, i) => <li key={i} className="linha-toque"><span className="num w-9 shrink-0 text-nevoa">R{Math.min(38, l.r)}</span><span className="min-w-0 grow"><span className="block">{l.desc}</span><span className="text-sm text-nevoa">{ROTULO_CAT[l.cat]}</span></span><span className={`num shrink-0 text-lg ${l.valor < 0 ? 'text-perigo' : 'text-relva'}`}>{l.valor > 0 ? '+' : ''}{dinheiro(l.valor)}</span></li>)}</ul> : <Vazio>Nenhum lançamento ainda.</Vazio>}</Painel>}
+      {aba === 'parcelas' && <Painel>{par.length ? <ul>{par.map((p) => <li key={p.id} className="linha-toque"><span className="min-w-0 grow"><span className="block">{p.desc}</span><span className="text-sm text-nevoa">{p.devedor === id ? 'A pagar' : 'A receber'} · rodada {p.r} de {p.t}</span></span><span className={`num text-lg ${p.devedor === id ? 'text-perigo' : 'text-relva'}`}>{p.devedor === id ? '-' : '+'}{dinheiro(p.valor)}</span></li>)}</ul> : <Vazio>Não há parcelas a pagar nem a receber.</Vazio>}</Painel>}
+      {aba === 'balancos' && <Painel>{f.balancos.length ? <div className="rolagem"><table className="tabela"><thead><tr><th className="esq">Ano</th><th>Receitas</th><th>Despesas</th><th>Resultado</th><th>Saldo final</th></tr></thead><tbody>{f.balancos.slice().reverse().map((b) => <tr key={b.t}><td className="esq">{b.t}</td><td>{dinheiro(b.receitas)}</td><td>{dinheiro(b.despesas)}</td><td className={b.receitas + b.despesas < 0 ? 'text-perigo' : 'text-relva'}>{dinheiro(b.receitas + b.despesas)}</td><td>{dinheiro(b.saldoFinal)}</td></tr>)}</tbody></table></div> : <Vazio>O primeiro balanço anual sai na virada da temporada.</Vazio>}</Painel>}
+    </div>
+  );
+}

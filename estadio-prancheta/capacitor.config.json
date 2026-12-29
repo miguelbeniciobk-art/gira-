@@ -1,0 +1,18 @@
+{
+  "appId": "br.estadioprancheta.app",
+  "appName": "Estádio & Prancheta",
+  "webDir": "dist",
+  "backgroundColor": "#0d1412",
+  "android": {
+    "allowMixedContent": false,
+    "minWebViewVersion": 111
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  },
+  "server": {
+    "errorPath": "atualize.html"
+  }
+}
