@@ -1,5 +1,6 @@
 import { hash, criarRng, type Rng } from '../core/rng';
 import { POSICOES, type EstTemporada, type Jogador, type Personalidade, type Posicao } from '../core/tipos';
+import { nivelPorForca } from '../clubs/comissao';
 import { limitar } from '../core/util';
 import { gerarNomePessoa } from '../world/nomes';
 import { PAISES } from '../world/paises';
@@ -66,7 +67,7 @@ export function gerarElencoInicial(seed: number, temporada: number, clube: numbe
 export function gerarNewgen(rng: Rng, id: string, clube: number, pais: number, forca: number, nivel: number, temporada: number, usados: Set<string>, pos?: Posicao): Jogador {
   const idade = rng.int(15, 18);
   const dev = PAISES[pais]!.desenvolvimento;
-  const pot = limitar(forca + rng.gauss(-2.5 + (nivel - 9) * 0.3 + (dev - 1) * 10, 6.5), 35, 95);
+  const pot = limitar(forca + rng.gauss(-6 + (nivel - nivelPorForca(forca)) * 0.35 + (dev - 1) * 8, 6), 35, 95);
   const ovr = pot + curvaIdade(idade) * rng.range(0.9, 1.3) - 2;
   return gerarJogador(rng, { id, pos: pos ?? rng.pick(rng.chance(0.12) ? ['GOL'] as const : POSICOES.slice(1)), ovr, idade, pot, nac: rng.chance(0.94) ? pais : sortearNacionalidade(rng, pais), clube, pais, temporada, usados, base: true });
 }

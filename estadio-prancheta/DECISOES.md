@@ -13,3 +13,38 @@ Registro de ambiguidades do Prompt Mestre V4 e das escolhas feitas.
 - **Atributo extra `goleiro`.** A lista pedida não tinha atributo próprio de goleiro; sem ele, zagueiros ágeis seriam bons goleiros.
 - **Estrangeiros sob demanda.** Id `e{clube}-{vaga}-{n}`: o atleta é função pura de (seed, clube, vaga, temporada). Entre temporadas só idade e curva de rendimento mudam. A força usada é a da criação do mundo (`forcaBase`), pois usar a força atual recriaria atletas com outros atributos.
 - **Nomes de atletas** são únicos entre os persistentes criados no mundo; estrangeiros não materializados podem ter homônimos (o id é a identidade).
+
+## Fase 2 — Competições
+- **Calendário calculado, não salvo.** Tabela de Berger sobre uma ordem sorteada por (seed, temporada, liga); não depende da ordem interna da liga.
+- **LOD 3 não materializa atletas.** Lesões viram um número de "desfalques em aberto" que reduz levemente a força; cartões entram na campanha.
+- **Simulação simultânea.** Todos os jogos nacionais são calculados com o estado anterior à rodada; só depois os efeitos são aplicados. A ordem das ligas não altera resultados.
+
+## Fase 3 — Partida
+- **Passo de 0,5 s, física simplificada** (posições, velocidade, energia, linhas de passe), com fluxo aleatório próprio por passo. Salvar no meio e retomar dá a mesma continuação.
+- **Os times não trocam de lado** no segundo tempo, para facilitar a leitura no celular.
+- **Trocas feitas no mesmo instante contam como uma parada**; no intervalo não contam.
+- **"Simular até o fim"** resolve lesões e trocas do usuário automaticamente.
+- **Calibração** (médias somadas dos dois times): ~2,6 gols, 20–34 finalizações, 16–32 faltas, 2–6 amarelos. São faixas de teste, não dados de uma liga específica.
+
+## Fase 4 — Administração
+- **`lancar(e, valor, categoria, origem)`** é o único ponto que altera saldo; `origem` leva o clube e a descrição.
+- **Estrangeiros têm finanças abstratas**: compram e vendem, mas seus lançamentos não são contabilizados.
+- **Teto da folha: 70% da receita estrutural.** Infrações: folha acima do teto, saldo abaixo de −5% da receita ou dívida acima de 60%.
+- **Insolvência**: na virada, os proprietários cobrem 85% de um rombo grave e a confiança cai 15 pontos. Sem isso, clubes ficavam presos em crise por décadas.
+- **Salário é mensal**, pago como 12/38 por rodada. Obras são pagas à vista.
+
+## Fase 5 — Gestão
+- **Atletas livres** podem assinar fora das janelas; compras, vendas e empréstimos não.
+- **Contraproposta não conta como recusa**; só recusas somam para o limite de três.
+- **Cláusula de revenda** é percentual do valor total, repassado no mesmo parcelamento, e se encerra na venda seguinte.
+- **Promessas** vencem dentro da temporada em que foram feitas.
+- **Parcelas** vencem a cada 19 rodadas e atravessam temporadas.
+- **Mínimo de aptos.** Se lesões, suspensões e vetos deixarem menos de 13 aptos, a base sobe automaticamente.
+- **Âncora de nível.** A safra anual compensa desvios do nível histórico do país; sem ela o overall médio subia sem parar.
+- **Demissão não encerra o jogo**: o treinador recebe ofertas de outros clubes do mesmo país.
+
+## Fase 6 — Saves
+- Schema 2. A versão 1 foi o formato interno das fases 4–5; a migração 1→2 cria noticiário e artilharia histórica.
+- Cada gravação mantém a anterior como cópia; se o save principal falhar na verificação, a cópia é usada.
+- O autosave é um aviso do motor à interface, pois o motor não acessa armazenamento.
+- **Determinismo entre aparelhos:** `Math.exp/log/cos` podem variar no último dígito entre navegadores diferentes. A garantia vale para o mesmo motor JavaScript.

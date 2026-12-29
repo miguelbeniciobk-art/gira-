@@ -46,7 +46,7 @@ export function criarClube(seed: number, temporada: number, id: IdentidadeClube,
   const t = gerarNomePessoa(rng, pais.cultura);
   const f = rng.pick(LISTA_FORMACOES) as Formacao;
   return {
-    id: id.id, treinador: { nome: `${t.nome} ${t.sobrenome}`, nivel: Math.round(limitar(nivelPorForca(forca) + rng.gauss(0, 2), 1, 20)), desde: temporada },
+    id: id.id, treinador: { nome: `${t.nome} ${t.sobrenome}`, nivel: Math.round(limitar(nivelPorForca(forca) + rng.gauss(0, 2), 1, 20)), desde: temporada * 38 },
     tatica: { ...taticaPadrao(f), bloco: rng.pick(['alta', 'medio', 'medio', 'baixo'] as const), estilo: rng.pick(['equilibrado', 'posse', 'contra', 'direto'] as const), foco: rng.pick(['misto', 'laterais', 'centro'] as const), linha: rng.pick(['normal', 'normal', 'alta', 'baixa'] as const) },
     fin: { saldo, divida: id.perfil === 'agressivo' || id.perfil === 'reconstrutor' ? redondo(receita * rng.range(0.05, 0.25)) : 0, orcamento: redondo(saldo * 0.55), saldoInicial: saldo, categorias: {}, livro: [], fluxo: [saldo], balancos: [], receitaBase: receita, infracoes: 0, bloqueado: false, ultimaFiscalizacao: null },
     estadio: gerarEstadio(rng, id.estadioNome, forca, receita), instalacoes: gerarInstalacoes(rng, forca), comissao: gerarComissao(rng, forca, id.pais), obra: null,
