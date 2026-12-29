@@ -1,0 +1,14 @@
+{
+  "appId": "com.arquivosdevidro.jogo",
+  "appName": "Arquivos de Vidro",
+  "webDir": "www",
+  "backgroundColor": "#070a0f",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#070a0f"
+  }
+}
