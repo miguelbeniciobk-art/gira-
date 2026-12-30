@@ -45,16 +45,17 @@ npm run build:apk      # release/blockforge-studio.html e release/blockforge-stu
 
 O APK precisa de JDK 17+ e do Android SDK 35 (`ANDROID_HOME` definido) para compilar, e de Android 8.0+ com WebView atualizado para rodar. A pasta `apps/android` também abre no Android Studio. O APK é assinado com a chave de depuração da máquina que compilou: instala direto, mas não serve para a Play Store, e uma versão compilada em outra máquina exige desinstalar a anterior.
 
-Nelas não há Phone Remote, IA com Claude (a aba usa o interpretador local) nem a pasta `assets/packs/`. Os seis formatos de exportação funcionam.
+Nelas não há Phone Remote nem a pasta `assets/packs/`. Os seis formatos de exportação funcionam.
 
 ## O que há no estúdio
 
 | Área | Recursos |
 |---|---|
-| Mobs | 43 mobs, altura exata de 8 a 120, poses próprias (golem ajoelhado com papoula, enderman com bloco de grama…), oco ou maciço |
-| Casas | Ravenwick, cabana, castelo, torre de vigia, mansão com piscina e casa em L, em escala de 1× a 4× |
+| Tela inicial | 526 modelos com miniatura, busca, categorias e estilos; o botão **Voltar** (ou o voltar do navegador e do Android) retorna para ela |
+| Personagens | 43 mobs, cada um com 10 movimentos ou mais (ajoelhado, sentado, andando, correndo, atacando, comemorando, acenando, dançando, pulando), ajuste de cada parte do corpo à mão e altura de 8 a 120 |
+| Construções | 477 plantas do MineColonies em 21 estilos (castelos, casas, vilas, torres, templos, navios) e 6 próprias, em escala de 1× a 4× |
+| Busca que gera | Frases como “golem comemorando 60 blocos” ou “casa de tijolo 13x17 com 2 andares” viram modelo, sem internet |
 | Formas | Esfera, cilindro, cone e outras, até 192 blocos por lado |
-| IA | Texto para construção. Sem credencial, um interpretador local entende mobs, casas, formas, medidas e estilos |
 | Abrir | BuildDocument `.json`, `.obj` (+ `.mtl`), `.bbmodel`, geometria Bedrock e imagens (viram relevo) |
 | Guia | Slider de camada, Auto-Play, fantasma transparente ou wireframe, mapa 2D e controle pelo celular |
 | Paleta | 8 estilos além do original; clique em um bloco para trocar só ele ou todos os iguais |
@@ -72,14 +73,6 @@ Copie para `<mundo>/datapacks/<pack>/data/<namespace>/function/` (`functions/` a
 
 O botão **Celular** abre um servidor na rede local (porta 5199) e mostra QR Code e código de 6 dígitos. O celular só pode mudar de camada. Libere a porta no firewall se ele não conectar. O tráfego é HTTP sem criptografia: use em uma rede confiável.
 
-### IA (opcional)
-
-```bash
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-```
-
-A chave também pode ficar em `apps/web/.env` (veja `.env.example`). Ela é usada só pelo servidor local e nunca chega ao navegador. As chamadas são cobradas na sua conta da API; o restante do estúdio funciona sem ela.
-
 ## Estrutura
 
 ```
@@ -88,6 +81,7 @@ apps/android/           app Android que embute o HTML único
 packages/voxel-core/    BuildDocument, mobs, construções, paletas, importadores, /fill
 services/exporter-py/   conversores Python (nbtlib)
 assets/packs/           resource packs locais
+tools/                  importadores de plantas, texturas, skins e miniaturas
 examples/               documentos prontos para testar
 ```
 
@@ -107,9 +101,9 @@ cd services/exporter-py && pip install pytest && python -m pytest
 
 - Construções vão até 192 blocos por eixo. Mobs compridos altos (dragão, phantom) podem passar disso na largura.
 - Mobs com altura baixa perdem detalhes do rosto; a partir de 24 ficam mais fiéis.
-- No Bedrock, blocos com nome ou estado diferente do Java são convertidos por tabela; um bloco digitado à mão fora dela segue com o ID original.
-- IA com Claude e controle pelo celular dependem do servidor de `npm run dev`. Sem Python, o estúdio gera `.schem`, `.litematic` e `.mcstructure` no próprio navegador, com o mesmo conteúdo.
+- No Bedrock, blocos com nome ou estado diferente do Java são convertidos por tabela; um bloco digitado à mão fora dela segue com o ID original. Camas e estandartes perdem a cor, e vasos perdem a planta.
+- O controle pelo celular depende do servidor de `npm run dev`. Sem Python, o estúdio gera `.schem`, `.litematic` e `.mcstructure` no próprio navegador, com o mesmo conteúdo.
 
 ## Créditos
 
-Inspirado em SchemForge, Build It, craftmatic, schematic-renderer e Blockbench. Nenhum código, modelo ou textura desses projetos foi copiado: texturas e modelos daqui são originais. Projeto sem vínculo com Mojang ou Microsoft.
+Construções do [MineColonies](https://github.com/ldtteam/minecolonies) (GPL-3.0); texturas e skins de [Pixel Perfection CE](https://github.com/Athemis/PixelPerfectionCE) e [Mineclonia](https://codeberg.org/mineclonia/mineclonia) (CC BY-SA 4.0). Detalhes, autores e mudanças em [CREDITS.md](CREDITS.md). Projeto sem vínculo com Mojang ou Microsoft.

@@ -64,7 +64,7 @@ export function interpretPrompt(text: string): PromptResult {
   }
   if (mob) {
     const info = MOBS.find((m) => m.id === mob.id)!;
-    const want: PoseId = /ajoelh|flor|papoula/.test(t) ? 'kneel_flower' : /segurando|carregando|bloco de grama/.test(t) ? 'hold_block' : /sentad/.test(t) ? 'sit' : /andando|caminhando|correndo/.test(t) ? 'walk' : /atac|furios|brav[oa]|lutando/.test(t) ? 'attack' : 'stand';
+    const want: PoseId = /flor|papoula/.test(t) || (mob.id === 'iron_golem' && /ajoelh/.test(t)) ? 'kneel_flower' : /ajoelh/.test(t) ? 'kneel' : /segurando|carregando|bloco de grama/.test(t) ? 'hold_block' : /sentad/.test(t) ? 'sit' : /corr(e|endo)/.test(t) ? 'run' : /andando|caminhando/.test(t) ? 'walk' : /comemor|festej|celebra/.test(t) ? 'celebrate' : /acen(a|o)/.test(t) ? 'wave' : /danc/.test(t) ? 'dance' : /pul(a|o)|salt/.test(t) ? 'jump' : /atac|furios|brav[oa]|lutando/.test(t) ? 'attack' : 'stand';
     const pose = info.poses.includes(want) ? want : 'stand', height = clamp(nums[0] ?? 32 * big, MOB_MIN_HEIGHT, MOB_MAX_HEIGHT);
     return { spec: { kind: 'mob', mob: mob.id, height, pose }, style, explanation: `${info.name} com ${height} blocos de altura.` };
   }

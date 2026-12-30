@@ -1,5 +1,5 @@
 import {
-  buildInstances, createMeta, documentToGrid, generate, gridToDocument, imageToGrid, parseDocument, parseMtl, restyle, summarizeMaterials,
+  buildInstances, createMeta, decodeLibrary, documentToGrid, generate, gridToDocument, imageToGrid, parseDocument, parseMtl, restyle, summarizeMaterials,
   toMcfunction, toStructure, voxelizeBlockbench, voxelizeObj, VoxelGrid,
   type BuildMeta, type Category, type GenerateSpec, type InstanceBatch, type MaterialCount, type PaletteEntry, type StructureFormat, type TextureSampler, type Vec3,
 } from '@blockforge/voxel-core';
@@ -7,6 +7,7 @@ import { gzipSync } from 'fflate';
 
 export type WorkerRequest =
   | { type: 'generate'; spec: GenerateSpec; style: string }
+  | { type: 'library'; bytes: Uint8Array; name: string; category: Category; style: string }
   | { type: 'load'; text: string; height: number; style: string }
   | { type: 'obj'; text: string; mtl?: string; height: number; name: string; style: string }
   | { type: 'image'; rgba: Uint8ClampedArray; w: number; h: number; flat: boolean; name: string; style: string }
@@ -77,6 +78,7 @@ async function handle(m: WorkerRequest): Promise<{ view?: View; text?: string; b
   if ('style' in m) style = m.style;
   switch (m.type) {
     case 'generate': { const g = generate(m.spec); return { view: replace(g.grid, g.name, g.category) }; }
+    case 'library': return { view: replace(decodeLibrary(m.bytes), m.name, m.category) };
     case 'load': {
       let json: any;
       try { json = JSON.parse(m.text); } catch { throw new Error('O arquivo não é um JSON válido.'); }
@@ -119,7 +121,7 @@ self.onmessage = (e: MessageEvent<{ id: number; request: WorkerRequest }>) => {
   queue = queue.then(async () => {
     try {
       const r = await handle(request);
-      const transfer: Transferable[] = r.view ? [r.view.data.buffer, ...r.view.batches.flatMap((b) => [b.matrices.buffer, b.prefix.buffer])] : [];
+      const transfer: Transferable[] = r.view ? [r.view.data.buffer, ...r.view.batches.flatMap((b) => [b.matrices.buffer, b.prefix.buffer, ...(b.ao ? [b.ao.buffer] : [])])] : [];
       self.postMessage({ id, ok: true, ...r } satisfies WorkerReply, { transfer });
     } catch (err) {
       self.postMessage({ id, ok: false, error: err instanceof Error ? err.message : String(err) } satisfies WorkerReply);

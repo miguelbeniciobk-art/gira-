@@ -1,38 +1,8 @@
 import * as THREE from 'three';
-import { blockInfo, hexToRgb, type Pattern } from '@blockforge/voxel-core';
+import { ATLAS_COLUMNS, ATLAS_INDEX, BIOME, blockInfo, faceTextures, hexToRgb, type FaceKind, type Pattern } from '@blockforge/voxel-core';
+import atlasUrl from './assets/textures.png?inline';
 
-export type FaceKind = 'side' | 'top' | 'bottom' | 'front';
 const S = 32;
-
-const BIOME: [RegExp, string][] = [[/^grass_block_top$|^short_grass$/, '#7cbd4b'], [/^spruce_leaves$/, '#619961'], [/^birch_leaves$/, '#80a755'], [/^(oak|jungle|acacia|dark_oak|mangrove)_leaves$/, '#5fae32'], [/^water_still$/, '#3f76e4']];
-
-/** Nomes de arquivo candidatos (sem .png) de uma face num resource pack. */
-export function textureNames(blockId: string, face: FaceKind): string[] {
-  const info = blockInfo(blockId), id = (info.base && !/_(door|trapdoor)$|iron_bars$/.test(blockId) ? info.base : blockId).replace(/^.*:/, '');
-  const top = face === 'top' || face === 'bottom';
-  if (/_(log|stem)$/.test(id) || id === 'quartz_pillar') return top ? [`${id}_top`] : [id];
-  if (id.endsWith('_door')) return [`${id}_bottom`];
-  switch (id) {
-    case 'grass_block': return face === 'bottom' ? ['dirt'] : top ? ['grass_block_top'] : ['grass_block_side'];
-    case 'dirt_path': return face === 'bottom' ? ['dirt'] : [top ? 'dirt_path_top' : 'dirt_path_side'];
-    case 'smooth_quartz': return ['quartz_block_bottom'];
-    case 'quartz_block': return [face === 'top' ? 'quartz_block_top' : face === 'bottom' ? 'quartz_block_bottom' : 'quartz_block_side'];
-    case 'smooth_sandstone': return ['sandstone_top'];
-    case 'sandstone': return [top ? `sandstone_${face}` : 'sandstone'];
-    case 'snow_block': return ['snow'];
-    case 'magma_block': return ['magma'];
-    case 'water': return ['water_still'];
-    case 'bookshelf': return top ? ['oak_planks'] : ['bookshelf'];
-    case 'crafting_table': return face === 'bottom' ? ['oak_planks'] : [top ? 'crafting_table_top' : 'crafting_table_side'];
-    case 'furnace': return [top ? 'furnace_top' : face === 'front' ? 'furnace_front' : 'furnace_side'];
-    case 'barrel': return [face === 'top' ? 'barrel_top' : face === 'bottom' ? 'barrel_bottom' : 'barrel_side'];
-    case 'carved_pumpkin': return [top ? 'pumpkin_top' : face === 'front' ? 'carved_pumpkin' : 'pumpkin_side'];
-    case 'pumpkin': return [top ? 'pumpkin_top' : 'pumpkin_side'];
-    case 'hay_block': case 'bone_block': return [top ? `${id}_top` : `${id}_side`];
-    case 'deepslate': case 'blackstone': return top ? [`${id}_top`, id] : [id];
-    default: return [id];
-  }
-}
 
 function rng(seed: string): () => number {
   let h = 2166136261;
@@ -117,12 +87,22 @@ interface Slot { canvas: HTMLCanvasElement; texture: THREE.CanvasTexture; blockI
 export class TextureLibrary {
   private slots = new Map<string, Slot>();
   private pack = new Map<string, ImageBitmap>();
+  private atlas?: ImageBitmap;
+
+  /** Carrega as texturas padrão; sem elas vale o desenho procedural. */
+  async loadDefaults(): Promise<void> {
+    const img = new Image();
+    img.src = atlasUrl;
+    await img.decode();
+    this.atlas = await createImageBitmap(img);
+    for (const s of this.slots.values()) this.draw(s);
+  }
 
   get packSize(): number { return this.pack.size; }
 
   texture(blockId: string, face: FaceKind): THREE.CanvasTexture { return this.slot(blockId, face).texture; }
   thumbnail(blockId: string): string {
-    return this.slot(blockId, 'side').canvas.toDataURL();
+    return this.slot(blockId, /_(bed|carpet|pressure_plate)$|rail$|chest$/.test(blockId) ? 'top' : /potted_/.test(blockId) ? 'front' : 'side').canvas.toDataURL();
   }
 
   private slot(blockId: string, face: FaceKind): Slot {
@@ -144,21 +124,23 @@ export class TextureLibrary {
   }
 
   private draw({ canvas, texture, blockId, face }: Slot): void {
-    const name = textureNames(blockId, face).find((n) => this.pack.has(n)), img = name ? this.pack.get(name)! : undefined;
+    const names = faceTextures(blockId, face), name = names.find((n) => this.pack.has(n)), tile = name || !this.atlas ? undefined : names.find((n) => ATLAS_INDEX.has(n));
     // Texturas animadas são tiras verticais: usa só o primeiro quadro.
-    const size = img ? Math.min(256, Math.max(S, img.width)) : S;
+    const img = name ? this.pack.get(name)! : tile ? this.atlas : undefined, edge = !img ? 0 : name ? Math.min(img.width, img.height) : 16;
+    const at = tile ? ATLAS_INDEX.get(tile)! : 0, sx = (at % ATLAS_COLUMNS) * 16, sy = Math.floor(at / ATLAS_COLUMNS) * 16;
+    const size = tile ? 16 : img ? Math.min(256, Math.max(S, img.width)) : S;
     if (canvas.width !== size) { canvas.width = canvas.height = size; texture.dispose(); }
     const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
     ctx.clearRect(0, 0, size, size);
-    if (!img || !name) paint(ctx, blockId, face);
+    if (!img) paint(ctx, blockId.replace(/#.*/, ''), face);
     else {
       ctx.imageSmoothingEnabled = false;
-      const edge = Math.min(img.width, img.height);
-      ctx.drawImage(img, 0, 0, edge, edge, 0, 0, size, size);
-      const tint = BIOME.find(([re]) => re.test(name))?.[1];
+      const copy = () => ctx.drawImage(img, sx, sy, edge, edge, 0, 0, size, size);
+      copy();
+      const tint = BIOME.find(([re]) => re.test((name ?? tile)!))?.[1];
       if (tint) {
         ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = tint; ctx.fillRect(0, 0, size, size);
-        ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(img, 0, 0, edge, edge, 0, 0, size, size);
+        ctx.globalCompositeOperation = 'destination-in'; copy();
         ctx.globalCompositeOperation = 'source-over';
       }
     }

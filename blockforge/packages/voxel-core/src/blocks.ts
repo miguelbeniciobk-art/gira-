@@ -1,5 +1,5 @@
 import { fullId } from './grid.ts';
-import type { PaletteEntry } from './types.ts';
+import { textureColor, textureNames, type FaceKind } from './textures.ts';
 
 export type Pattern =
   | 'noise' | 'planks' | 'bark' | 'log' | 'stone' | 'cobble' | 'bricks' | 'tiles' | 'smooth' | 'wool' | 'glass'
@@ -119,7 +119,7 @@ const SINGLES: [string, string, string, Pattern, Partial<BlockInfo>?][] = [
   ['copper_block', 'Bloco de cobre', 'c06b4f', 'metal', { matchable: true }], ['netherite_block', 'Bloco de netherita', '423d3f', 'metal', { matchable: true }],
   ['amethyst_block', 'Bloco de ametista', '8561bf', 'crystal', { matchable: true }],
   ['obsidian', 'Obsidiana', '0f0a18', 'crystal', { matchable: true }], ['crying_obsidian', 'Obsidiana chorona', '200a3c', 'crystal', { color2: '#8a2be8' }],
-  ['netherrack', 'Netherrack', '612626', 'noise', { matchable: true }], ['nether_wart_block', 'Bloco de fungo do Nether', '720202', 'wool', { matchable: true }],
+  ['netherrack', 'Rocha do Nether', '612626', 'noise', { matchable: true }], ['nether_wart_block', 'Bloco de fungo do Nether', '720202', 'wool', { matchable: true }],
   ['warped_wart_block', 'Bloco de fungo distorcido', '167779', 'wool', { matchable: true }], ['soul_sand', 'Areia das almas', '513e32', 'noise', { matchable: true }],
   ['bone_block', 'Bloco de osso', 'd1ceb3', 'noise', { matchable: true }], ['honeycomb_block', 'Bloco de favo', 'e5941d', 'tiles', { matchable: true }],
   ['slime_block', 'Bloco de slime', '6fc05b', 'glass', { transparent: true }], ['sculk', 'Sculk', '0c1d24', 'crystal', { matchable: true, color2: '#1fa3a8' }],
@@ -141,12 +141,62 @@ const SINGLES: [string, string, string, Pattern, Partial<BlockInfo>?][] = [
 ];
 for (const [id, name, color, pattern, extra] of SINGLES) add(id, name.replace('Cogulumelo', 'Cogumelo luminoso'), color, pattern, extra);
 
-export const BLOCKS: ReadonlyMap<string, BlockInfo> = catalog;
+// ------------------------------------------------- blocos descritos por regra
 
-/** Informações do bloco; blocos desconhecidos ganham nome e cor derivados do ID. */
-export function blockInfo(id: string): BlockInfo {
-  const known = catalog.get(id);
+const GENDERED = new Map(COLORS.map(([id, pt]) => [id, pt.toLowerCase()]));
+const WOOD_NAMES = new Map([...WOODS.map((w): [string, string] => [w[0], w[1].toLowerCase()]), ['bamboo', 'bambu']]);
+/** Nomes dos blocos que as regras de família não cobrem. */
+const NAMES = new Map(`allium:Alho-ornamental|amethyst_cluster:Cristal de ametista|anvil:Bigorna|azalea:Azaleia|azalea_leaves:Folhas de azaleia|flowering_azalea_leaves:Folhas de azaleia florida|big_dripleaf_stem:Caule de folha-gota|azure_bluet:Flor azurita|bamboo:Bambu|bamboo_sapling:Broto de bambu|basalt:Basalto|beacon:Sinalizador|beehive:Colmeia|beetroots:Beterrabas|bell:Sino|big_dripleaf:Folha-gota grande|blast_furnace:Alto-forno|blue_orchid:Orquídea azul|brewing_stand:Suporte de poções|brown_mushroom:Cogumelo marrom|cactus:Cacto|cake:Bolo|campfire:Fogueira|candle:Vela|carrots:Cenouras|cartography_table:Bancada de cartografia|cauldron:Caldeirão|cave_vines:Trepadeira luminosa|cave_vines_plant:Trepadeira luminosa|chain:Corrente|chest:Baú|chiseled_bookshelf:Estante talhada|chiseled_deepslate:Ardósia talhada|chiseled_nether_bricks:Tijolos do Nether talhados|chiseled_polished_blackstone:Pedra-negra talhada|chiseled_quartz_block:Quartzo talhado|chiseled_red_sandstone:Arenito vermelho talhado|chiseled_sandstone:Arenito talhado|chorus_flower:Flor do coro|chorus_plant:Planta do coro|clay:Argila|coal_block:Bloco de carvão|cobbled_deepslate:Pedregulho de ardósia|cobweb:Teia de aranha|cocoa:Cacau|comparator:Comparador|composter:Composteira|cracked_deepslate_bricks:Tijolos de ardósia rachados|cracked_deepslate_tiles:Ladrilhos de ardósia rachados|cracked_nether_bricks:Tijolos do Nether rachados|cracked_polished_blackstone_bricks:Tijolos de pedra-negra rachados|crimson_fungus:Fungo carmesim|crimson_nylium:Nílio carmesim|crimson_roots:Raízes carmesins|cut_red_sandstone:Arenito vermelho cortado|cut_sandstone:Arenito cortado|daylight_detector:Sensor de luz solar|dead_bush:Arbusto seco|decorated_pot:Vaso decorado|detector_rail:Trilho detector|activator_rail:Trilho ativador|dispenser:Ejetor|dragon_head:Cabeça de dragão|dragon_wall_head:Cabeça de dragão|dried_kelp_block:Bloco de alga seca|dripstone_block:Bloco de espeleotema|dropper:Liberador|enchanting_table:Mesa de encantamentos|end_rod:Vara do End|ender_chest:Baú do Ender|exposed_copper:Cobre exposto|farmland:Terra arada|fern:Samambaia|fletching_table:Bancada de arco e flecha|flower_pot:Vaso de flor|flowering_azalea:Azaleia florida|gilded_blackstone:Pedra-negra com ouro|glow_lichen:Líquen luminoso|gold_ore:Minério de ouro|grindstone:Rebolo|hanging_roots:Raízes suspensas|honey_block:Bloco de mel|hopper:Funil|iron_ore:Minério de ferro|jack_o_lantern:Abóbora iluminada|jukebox:Vitrola|kelp:Alga|kelp_plant:Alga|large_fern:Samambaia grande|lava:Lava|lectern:Atril|lever:Alavanca|lightning_rod:Para-raios|lilac:Lilás|lily_of_the_valley:Lírio-do-vale|lily_pad:Vitória-régia|loom:Tear|melon:Melancia|moss_carpet:Tapete de musgo|mud_bricks:Tijolos de lama|mycelium:Micélio|nether_gold_ore:Minério de ouro do Nether|nether_sprouts:Brotos do Nether|nether_wart:Fungo do Nether|note_block:Bloco musical|observer:Observador|ochre_froglight:Sapoluz ocre|orange_tulip:Tulipa laranja|oxidized_copper:Cobre oxidado|packed_mud:Lama compactada|pearlescent_froglight:Sapoluz perolada|peony:Peônia|pink_tulip:Tulipa rosa|piston:Pistão|podzol:Podzol|pointed_dripstone:Espeleotema pontudo|polished_basalt:Basalto polido|polished_blackstone:Pedra-negra polida|polished_deepslate:Ardósia polida|polished_granite:Granito polido|potatoes:Batatas|powered_rail:Trilho elétrico|purpur_pillar:Pilar de purpur|rail:Trilho|raw_gold_block:Bloco de ouro bruto|red_mushroom:Cogumelo vermelho|red_mushroom_block:Bloco de cogumelo vermelho|brown_mushroom_block:Bloco de cogumelo marrom|mushroom_stem:Caule de cogumelo|red_sand:Areia vermelha|red_sandstone:Arenito vermelho|red_tulip:Tulipa vermelha|redstone_lamp:Lâmpada de redstone|redstone_torch:Tocha de redstone|redstone_wall_torch:Tocha de redstone na parede|redstone_wire:Fio de redstone|repeater:Repetidor|rooted_dirt:Terra enraizada|rose_bush:Roseira|scaffolding:Andaime|sea_pickle:Pepino-do-mar|seagrass:Erva-marinha|skeleton_skull:Crânio de esqueleto|small_dripleaf:Folha-gota pequena|smithing_table:Bancada de ferraria|smoker:Defumador|smooth_basalt:Basalto liso|smooth_red_sandstone:Arenito vermelho liso|snow:Neve|soul_campfire:Fogueira das almas|soul_lantern:Lampião das almas|soul_soil:Solo das almas|soul_torch:Tocha das almas|soul_wall_torch:Tocha das almas na parede|sponge:Esponja|spore_blossom:Flor de esporos|sticky_piston:Pistão grudento|stonecutter:Cortador de pedra|sugar_cane:Cana-de-açúcar|sunflower:Girassol|sweet_berry_bush:Arbusto de bagas|tall_grass:Grama alta|tall_seagrass:Erva-marinha alta|target:Alvo|tnt:TNT|tripwire_hook:Gancho de armadilha|twisting_vines:Trepadeira retorcida|twisting_vines_plant:Trepadeira retorcida|verdant_froglight:Sapoluz verde|vine:Trepadeira|wall_torch:Tocha na parede|warped_fungus:Fungo distorcido|warped_nylium:Nílio distorcido|warped_roots:Raízes distorcidas|water_cauldron:Caldeirão com água|weathered_copper:Cobre desgastado|weeping_vines:Trepadeira lamuriosa|weeping_vines_plant:Trepadeira lamuriosa|wheat:Trigo|white_tulip:Tulipa branca|wither_rose:Rosa do Wither|wither_skeleton_skull:Crânio de esqueleto Wither|wall:Muro`.split('|').map((s) => s.split(':') as [string, string]));
+
+const FAMILY: [string, string][] = [['_pressure_plate', 'Placa de pressão'], ['_wall_hanging_sign', 'Placa suspensa'], ['_hanging_sign', 'Placa suspensa'], ['_wall_sign', 'Placa de parede'], ['_sign', 'Placa'], ['_fence_gate', 'Portão'], ['_fence', 'Cerca'], ['_stairs', 'Escada'], ['_slab', 'Laje'], ['_wall', 'Muro'], ['_button', 'Botão'], ['_trapdoor', 'Alçapão'], ['_door', 'Porta']];
+const COLORED: [string, string, string?][] = [['_wall_banner', 'Estandarte de parede', '_wool'], ['_banner', 'Estandarte', '_wool'], ['_bed', 'Cama'], ['_glazed_terracotta', 'Terracota vitrificada'], ['_concrete_powder', 'Cimento em pó'], ['_candle', 'Vela', '_wool'], ['_shulker_box', 'Caixa de shulker', '_concrete']];
+const CORAL: Record<string, string> = { brain: 'cérebro', bubble: 'bolha', fire: 'fogo', horn: 'chifre', tube: 'tubo' };
+const PLANTS = /sapling|flower|tulip|fungus|roots|mushroom$|bush$|coral|fan$|fern|orchid|allium|bluet|lily_of|lilac|peony|kelp|seagrass|vines|sprouts|wart$|carrots|potatoes|wheat|beetroots|cobweb|bamboo$|sugar_cane|sunflower|dripleaf|blossom|rose/;
+const GLOWS = /lantern|torch|campfire|froglight|end_rod|beacon|jack_o|sea_pickle/;
+
+function family(stem: string): string | undefined {
+  return [`${stem}_planks`, stem, `${stem}s`, `${stem}_block`].map(fullId).find((b) => catalog.has(b) || (textureColor(b) !== undefined && NAMES.has(b.slice(10))));
+}
+
+/** Descreve blocos fora do catálogo manual a partir do nome e da textura. */
+function derive(id: string): BlockInfo | undefined {
+  if (!id.startsWith('minecraft:')) return undefined;
+  const n = id.slice(10);
+  const done = (name: string, base?: string, extra: Partial<BlockInfo> = {}): BlockInfo | undefined => {
+    const color = textureColor(id, base) ?? (base && blockInfo(base).color);
+    return color ? { id, name, color, pattern: PLANTS.test(n) ? 'flower' : 'noise', color2: PLANTS.test(n) ? '#3c7a24' : undefined, ...(base ? { base } : {}), ...(GLOWS.test(n) ? { emissive: true } : {}), ...extra } : undefined;
+  };
+  if (NAMES.has(n)) return done(NAMES.get(n)!, undefined, n.endsWith('leaves') ? { pattern: 'leaves' } : {});
+  if (n.startsWith('potted_')) return done(`Vaso com ${blockInfo(`minecraft:${n.slice(7)}`).name.toLowerCase()}`);
+  if (n.startsWith('waxed_')) { const b = blockInfo(`minecraft:${n.slice(6)}`); return { ...b, id, name: `${b.name} (encerado)`, base: b.base ?? b.id }; }
+  for (const [suffix, name, tex] of COLORED) {
+    const c = n.endsWith(suffix) && GENDERED.get(n.slice(0, -suffix.length));
+    if (c) return done(`${name} (${c})`, tex && `minecraft:${n.slice(0, -suffix.length)}${tex}`);
+  }
+  const coral = /^(dead_)?(brain|bubble|fire|horn|tube)_coral(_block|_fan|_wall_fan)?$/.exec(n);
+  if (coral) return done(`${coral[3] === '_block' ? 'Bloco de coral' : coral[3] ? 'Gorgônia' : 'Coral'}-${CORAL[coral[2]]}${coral[1] ? ' morto' : ''}`);
+  const wood = /^(stripped_)?(\w+?)_(wood|hyphae|sapling|planks|door|trapdoor|leaves|log|stem)$/.exec(n), w = wood && WOOD_NAMES.get(wood[2]);
+  if (wood && w) return done(`${{ wood: 'Madeira', hyphae: 'Hifas', sapling: 'Muda', planks: 'Tábuas', door: 'Porta', trapdoor: 'Alçapão', leaves: 'Folhas' }[wood[3]] ?? 'Tronco'}${wood[1] ? ' descascada' : ''} de ${w}`, /door$/.test(n) ? `minecraft:${wood[2]}_planks` : undefined);
+  for (const [suffix, name] of FAMILY) {
+    if (!n.endsWith(suffix)) continue;
+    const stem = n.slice(0, -suffix.length), base = stem === 'iron' || stem === 'heavy_weighted' ? 'minecraft:iron_block' : stem === 'light_weighted' ? 'minecraft:gold_block' : family(stem);
+    if (!base) continue;
+    const material = WOOD_NAMES.get(stem);
+    return done(material ? `${name} de ${material}` : `${name}: ${blockInfo(base).name.toLowerCase()}`, base);
+  }
+  return undefined;
+}
+
+/** Informações do bloco (aceita chaves `id#variação`); desconhecidos ganham nome e cor derivados do ID. */
+export function blockInfo(key: string): BlockInfo {
+  const cut = key.indexOf('#'), id = cut < 0 ? key : key.slice(0, cut), known = catalog.get(id) ?? derived.get(id);
   if (known) return known;
+  const made = derive(id) ?? unknownBlock(id);
+  derived.set(id, made);
+  return made;
+}
+const derived = new Map<string, BlockInfo>();
+function unknownBlock(id: string): BlockInfo {
   let h = 7;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const hex = [0, 8, 16].map((s) => (70 + ((h >>> s) & 127)).toString(16).padStart(2, '0')).join('');
@@ -154,9 +204,27 @@ export function blockInfo(id: string): BlockInfo {
   return { id, name: words[0].toUpperCase() + words.slice(1), color: `#${hex}`, pattern: 'noise' };
 }
 
-export type Shape = 'stairs' | 'slab' | 'fence' | 'door' | 'trapdoor' | 'pane' | 'carpet' | 'full';
+/** Candidatos de textura de uma face, resolvendo a família (escadas usam a textura do bloco cheio). */
+export function faceTextures(key: string, face: FaceKind): string[] {
+  return textureNames(key, face, blockInfo(key).base);
+}
+
+// Entram no catálogo (autocompletar e troca de blocos) todos os blocos que as regras descrevem.
+for (const n of NAMES.keys()) if (n !== 'wall') register(n);
+for (const [w] of [...WOODS, ['bamboo']]) for (const s of ['planks', 'stairs', 'slab', 'fence', 'fence_gate', 'door', 'trapdoor', 'button', 'pressure_plate', 'sign', 'wall_sign', 'sapling', 'leaves', w === 'crimson' || w === 'warped' ? 'hyphae' : 'wood']) register(`${w}_${s}`);
+for (const [c] of COLORS) for (const s of ['bed', 'banner', 'wall_banner', 'glazed_terracotta', 'concrete_powder', 'candle']) register(`${c}_${s}`);
+for (const [id] of STONES) for (const s of ['wall']) register(`${SHAPED.get(fullId(id)) ?? id}_${s}`);
+for (const s of ['mud_brick', 'cobbled_deepslate', 'polished_deepslate', 'polished_blackstone', 'polished_granite', 'red_sandstone', 'smooth_red_sandstone']) for (const k of ['stairs', 'slab', 'wall']) register(`${s}_${k}`);
+function register(n: string): void {
+  const id = `minecraft:${n}`, info = catalog.has(id) ? undefined : derive(id);
+  if (info) catalog.set(id, info);
+}
+
+export const BLOCKS: ReadonlyMap<string, BlockInfo> = catalog;
+
+export type Shape = 'stairs' | 'slab' | 'wall' | 'fence' | 'fence_gate' | 'door' | 'trapdoor' | 'pane' | 'carpet' | 'full';
 export function shapeOf(id: string): Shape {
-  const m = /_(stairs|slab|fence|door|trapdoor|carpet)$/.exec(id);
+  const m = /_(stairs|slab|wall|fence|fence_gate|door|trapdoor|carpet)$/.exec(id);
   if (m) return m[1] as Shape;
   return /(glass_pane|iron_bars)$/.test(id) ? 'pane' : 'full';
 }
@@ -198,70 +266,4 @@ export function nearestBlock(r: number, g: number, b: number): string {
   }
   nearestCache.set(key, id);
   return id;
-}
-
-// ------------------------------------------------------------------- formas
-
-export type Box = [number, number, number, number, number, number];
-export interface BlockShape { boxes: Box[]; cross?: boolean; solid: boolean; small?: boolean }
-const FULL: BlockShape = { boxes: [[0, 0, 0, 1, 1, 1]], solid: true };
-const P = 1 / 16;
-
-/** Metade/fatia encostada em um lado (`t` = espessura). */
-function side(dir: string, t: number, y0 = 0, y1 = 1): Box {
-  switch (dir) {
-    case 'east': return [1 - t, y0, 0, 1, y1, 1];
-    case 'west': return [0, y0, 0, t, y1, 1];
-    case 'south': return [0, y0, 1 - t, 1, y1, 1];
-    default: return [0, y0, 0, 1, y1, t];
-  }
-}
-const OPP: Record<string, string> = { north: 'south', south: 'north', east: 'west', west: 'east' };
-
-/** Geometria do bloco em caixas dentro do cubo unitário. */
-export function blockShape(e: PaletteEntry): BlockShape {
-  const id = e.blockId.replace(/^.*:/, ''), p = e.properties ?? {};
-  if (id.endsWith('_stairs')) {
-    const top = p.half === 'top';
-    return { solid: true, boxes: [[0, top ? 0.5 : 0, 0, 1, top ? 1 : 0.5, 1], side(p.facing ?? 'north', 0.5, top ? 0 : 0.5, top ? 0.5 : 1)] };
-  }
-  if (id.endsWith('_slab')) {
-    if (p.type === 'double') return FULL;
-    return { solid: true, boxes: [p.type === 'top' ? [0, 0.5, 0, 1, 1, 1] : [0, 0, 0, 1, 0.5, 1]] };
-  }
-  if (id.endsWith('_fence')) {
-    const boxes: Box[] = [[6 * P, 0, 6 * P, 10 * P, 1, 10 * P]];
-    for (const [y0, y1] of [[6 * P, 9 * P], [12 * P, 15 * P]]) {
-      if (p.west === 'true') boxes.push([0, y0, 7 * P, 6 * P, y1, 9 * P]);
-      if (p.east === 'true') boxes.push([10 * P, y0, 7 * P, 1, y1, 9 * P]);
-      if (p.north === 'true') boxes.push([7 * P, y0, 0, 9 * P, y1, 6 * P]);
-      if (p.south === 'true') boxes.push([7 * P, y0, 10 * P, 9 * P, y1, 1]);
-    }
-    return { boxes, solid: true };
-  }
-  if (/(glass_pane|iron_bars)$/.test(id)) {
-    const boxes: Box[] = [[7 * P, 0, 7 * P, 9 * P, 1, 9 * P]];
-    if (p.west === 'true') boxes.push([0, 0, 7 * P, 7 * P, 1, 9 * P]);
-    if (p.east === 'true') boxes.push([9 * P, 0, 7 * P, 1, 1, 9 * P]);
-    if (p.north === 'true') boxes.push([7 * P, 0, 0, 9 * P, 1, 7 * P]);
-    if (p.south === 'true') boxes.push([7 * P, 0, 9 * P, 9 * P, 1, 1]);
-    return { boxes, solid: true };
-  }
-  if (id.endsWith('_trapdoor')) {
-    if (p.open === 'true') return { boxes: [side(OPP[p.facing ?? 'north'], 3 * P)], solid: false };
-    return { boxes: [p.half === 'top' ? [0, 13 * P, 0, 1, 1, 1] : [0, 0, 0, 1, 3 * P, 1]], solid: false };
-  }
-  if (id.endsWith('_door')) return { boxes: [side(OPP[p.facing ?? 'north'], 3 * P)], solid: false };
-  if (id === 'ladder') return { boxes: [side(OPP[p.facing ?? 'north'], P)], solid: false };
-  if (id.endsWith('_carpet')) return { boxes: [[0, 0, 0, 1, P, 1]], solid: false };
-  if (id === 'lantern' || id === 'soul_lantern') {
-    const y = p.hanging === 'true' ? 1 : 0;
-    const boxes: Box[] = [[5 * P, y * P, 5 * P, 11 * P, (7 + y) * P, 11 * P], [6 * P, (7 + y) * P, 6 * P, 10 * P, (9 + y) * P, 10 * P]];
-    if (y) boxes.push([7.5 * P, 10 * P, 7.5 * P, 8.5 * P, 1, 8.5 * P]);
-    return { boxes, solid: false, small: true };
-  }
-  if (id === 'torch') return { boxes: [[7 * P, 0, 7 * P, 9 * P, 10 * P, 9 * P]], solid: false, small: true };
-  if (blockInfo(e.blockId).pattern === 'flower') return { boxes: [], cross: true, solid: false, small: true };
-  if (id === 'water') return { boxes: [[0, 0, 0, 1, 1, 1]], solid: false };
-  return FULL;
 }

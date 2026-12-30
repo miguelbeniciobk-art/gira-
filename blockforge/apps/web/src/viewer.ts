@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { blockInfo, blockShape, type Box, type InstanceBatch, type PaletteEntry, type Vec3 } from '@blockforge/voxel-core';
+import { blockInfo, blockShape, faceTextures, textureKey, type BlockShape, type Box, type FaceKind, type InstanceBatch, type PaletteEntry, type Vec3 } from '@blockforge/voxel-core';
 import { PlayerMode } from './player.ts';
-import { TextureLibrary, textureNames, type FaceKind } from './textures.ts';
+import { TextureLibrary } from './textures.ts';
 import type { View } from './worker.ts';
 
 export type GhostMode = 'off' | 'glass' | 'wire';
@@ -15,16 +15,23 @@ interface Batch { data: InstanceBatch; mesh: THREE.InstancedMesh; ghost?: THREE.
 const isShared = (e: PaletteEntry) => blockInfo(e.blockId).transparent;
 
 /** Caixa com UV recortada da textura conforme sua posição no bloco. */
-function boxGeometry(b: Box, front: string | undefined): THREE.BufferGeometry {
+function boxGeometry(b: Box, front: string | undefined, shape: BlockShape, index: number): THREE.BufferGeometry {
   const g = new THREE.BoxGeometry(b[3] - b[0], b[4] - b[1], b[5] - b[2]);
   g.translate((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2);
-  const p = g.getAttribute('position'), n = g.getAttribute('normal'), uv = g.getAttribute('uv');
+  const p = g.getAttribute('position'), n = g.getAttribute('normal'), uv = g.getAttribute('uv'), own = shape.uvs?.[index];
+  const corner = new Float32Array(p.count).fill(-1);
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    if (n.getY(i) !== 0) uv.setXY(i, x, 1 - z);
-    else if (n.getX(i) !== 0) uv.setXY(i, n.getX(i) > 0 ? 1 - z : z, y);
+    if (shape.full) corner[i] = i;
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), flat = n.getY(i) !== 0;
+    if (own) { const r = flat ? own.top : own.side; uv.setXY(i, (r[0] + uv.getX(i) * (r[2] - r[0])) / 16, 1 - (r[3] - uv.getY(i) * (r[3] - r[1])) / 16); continue; }
+    if (flat) {
+      let u = x, v = 1 - z;
+      for (let k = shape.turns ?? 0; k > 0; k--) [u, v] = [1 - v, u];
+      uv.setXY(i, u, v);
+    } else if (n.getX(i) !== 0) uv.setXY(i, n.getX(i) > 0 ? 1 - z : z, y);
     else uv.setXY(i, n.getZ(i) > 0 ? x : 1 - x, y);
   }
+  g.setAttribute('corner', new THREE.BufferAttribute(corner, 1));
   g.clearGroups();
   // Faces na ordem +X −X +Y −Y +Z −Z, 6 índices cada.
   for (let f = 0; f < 6; f++) g.addGroup(f * 6, 6, DIRS[f] === front ? 3 : f === 2 ? 1 : f === 3 ? 2 : 0);
@@ -48,21 +55,56 @@ function merged(parts: THREE.BufferGeometry[], remap: number[]): THREE.BufferGeo
 }
 
 /** Faces com a mesma textura compartilham o material de menor índice. */
-function materialSlots(blockId: string): number[] {
-  const keys = FACES.map((f) => textureNames(blockId, f).join());
+function materialSlots(key: string): number[] {
+  const keys = FACES.map((f) => faceTextures(key, f).join());
   return keys.map((k) => keys.indexOf(k));
 }
 
 function geometryFor(e: PaletteEntry): THREE.BufferGeometry {
-  const s = blockShape(e), slots = materialSlots(e.blockId);
-  if (s.cross) {
-    return merged([Math.PI / 4, -Math.PI / 4].map((a) => { const g = new THREE.PlaneGeometry(1, 1); g.rotateY(a); g.translate(0.5, 0.5, 0.5); g.addGroup(0, 6, 0); return g; }), slots);
+  const s = blockShape(e), slots = materialSlots(textureKey(e)), parts = s.boxes.map((b, i) => boxGeometry(b, e.properties?.facing ?? (e.blockId.endsWith(':barrel') ? 'up' : undefined), s, i));
+  if (s.cross) for (const a of [Math.PI / 4, -Math.PI / 4]) {
+    const g = new THREE.PlaneGeometry(1, 1);
+    g.rotateY(a); g.translate(0.5, 0.5 + (e.blockId.includes('potted_') ? 0.3 : 0), 0.5);
+    g.setAttribute('corner', new THREE.BufferAttribute(new Float32Array(4).fill(-1), 1));
+    g.addGroup(0, 6, s.boxes.length ? 3 : 0);
+    parts.push(g);
   }
-  const g = merged(s.boxes.map((b) => boxGeometry(b, e.properties?.facing)), slots);
+  const g = merged(parts, slots);
   // Troncos deitados: gira o bloco inteiro.
   const axis = e.properties?.axis;
   if (axis === 'x' || axis === 'z') { g.translate(-0.5, -0.5, -0.5); if (axis === 'x') g.rotateZ(Math.PI / 2); else g.rotateX(Math.PI / 2); g.translate(0.5, 0.5, 0.5); }
   return g;
+}
+
+/** Camada de corte: o topo exposto por ela não recebe a sombra das camadas ocultas. */
+const cut = { value: 1e6 };
+/** Oclusão ambiente: escurece cantos entre cubos com os 2 bits por vértice calculados no worker. */
+function withOcclusion(shader: THREE.WebGLProgramParametersWithUniforms): void {
+  shader.uniforms.uCut = cut;
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>
+    attribute uvec2 ao; attribute float corner; uniform float uCut; varying float vAo;`).replace('#include <begin_vertex>', `#include <begin_vertex>
+    vAo = 1.0;
+    int c = int(corner + 0.5);
+    if (corner >= 0.0 && !(c >= 8 && c < 12 && instanceMatrix[3].y + 1.5 > uCut)) {
+      uint bits = c < 16 ? ao.x >> uint(c * 2) : ao.y >> uint((c - 16) * 2);
+      vAo = 1.0 - float(bits & 3u) * 0.17;
+    }`);
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAo;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= vAo;');
+}
+const backdrops = new Map<boolean, THREE.Texture>();
+function backdrop(sky: boolean): THREE.Texture {
+  let t = backdrops.get(sky);
+  if (!t) {
+    const c = document.createElement('canvas'), g = c.getContext('2d')!;
+    c.width = 4; c.height = 256;
+    const f = g.createLinearGradient(0, 0, 0, 256);
+    for (const [at, color] of sky ? [[0, '#5fa4dc'], [0.6, '#b4daf0'], [1, '#e6f2ee']] as const : [[0, '#15181c'], [0.55, '#262c33'], [1, '#1a1d20']] as const) f.addColorStop(at, color);
+    g.fillStyle = f; g.fillRect(0, 0, 4, 256);
+    t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    backdrops.set(sky, t);
+  }
+  return t;
 }
 
 export class Viewer {
@@ -129,7 +171,7 @@ export class Viewer {
     this.renderer.render(this.scene, this.camera);
   }
 
-  private resize(): void {
+  resize(): void {
     const { clientWidth: w, clientHeight: h } = this.canvas.parentElement!;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
@@ -140,9 +182,9 @@ export class Viewer {
 
   setTheme(sky: boolean): void {
     this.sky = sky;
-    this.scene.background = new THREE.Color(sky ? 0x9fcbea : 0x1b1f22);
-    this.hemi.intensity = sky ? 2.3 : 1.7;
-    this.sun.intensity = sky ? 3 : 2.4;
+    this.scene.background = backdrop(sky);
+    this.hemi.intensity = sky ? 2.4 : 2;
+    this.sun.intensity = sky ? 3.1 : 2.8;
     this.setGrid(this.gridMode);
   }
 
@@ -167,7 +209,9 @@ export class Viewer {
     const [sx, sy, sz] = view.size;
     this.root.position.set(-sx / 2, 0, -sz / 2);
     this.batches = view.batches.map((data) => {
-      const entry = view.palette[data.paletteIndex], mesh = new THREE.InstancedMesh(geometryFor(entry), this.materials(entry), 0);
+      const entry = view.palette[data.paletteIndex], geometry = geometryFor(entry);
+      if (data.ao) geometry.setAttribute('ao', new THREE.InstancedBufferAttribute(data.ao, 2));
+      const mesh = new THREE.InstancedMesh(geometry, this.materials(entry), 0);
       mesh.instanceMatrix = new THREE.InstancedBufferAttribute(data.matrices, 16);
       mesh.count = data.count;
       mesh.frustumCulled = false;
@@ -192,16 +236,18 @@ export class Viewer {
   }
 
   private materials(e: PaletteEntry): THREE.Material[] {
-    const info = blockInfo(e.blockId), cross = blockShape(e).cross;
+    const info = blockInfo(e.blockId), shape = blockShape(e), key = textureKey(e), thin = shape.cross || shape.small;
     const make = (face: FaceKind) => {
-      const map = this.textures.texture(e.blockId, face);
-      return new THREE.MeshLambertMaterial({
-        map, color: e.tint ?? 0xffffff, transparent: !!info.transparent, alphaTest: cross ? 0.5 : 0, depthWrite: e.blockId !== 'minecraft:water',
-        side: cross ? THREE.DoubleSide : THREE.FrontSide, ...(info.emissive ? { emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.55 } : {}),
+      const map = this.textures.texture(key, face);
+      const m = new THREE.MeshLambertMaterial({
+        map, color: e.tint ?? 0xffffff, transparent: !!info.transparent, alphaTest: info.transparent ? 0.02 : !shape.full || info.pattern === 'leaves' || /spawner|grate/.test(key) ? 0.4 : 0, depthWrite: e.blockId !== 'minecraft:water',
+        side: thin ? THREE.DoubleSide : THREE.FrontSide, ...(info.emissive ? { emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.55 } : {}),
       });
+      if (shape.full) m.onBeforeCompile = withOcclusion;
+      return m;
     };
     const made: THREE.Material[] = [];
-    return materialSlots(e.blockId).map((slot, i) => (made[i] = made[slot] ?? make(FACES[slot])));
+    return materialSlots(key).map((slot, i) => (made[i] = made[slot] ?? make(FACES[slot])));
   }
 
   private dispose(b: Batch): void {
@@ -215,6 +261,7 @@ export class Viewer {
 
   setLayer(layer: number): void {
     this.layer = layer;
+    cut.value = layer;
     for (const b of this.batches) { b.mesh.count = b.data.prefix[layer]; b.mesh.visible = b.mesh.count > 0; }
     this.updateGhost();
     this.renderer.shadowMap.needsUpdate = true;
@@ -268,6 +315,21 @@ export class Viewer {
     this.orbit.maxDistance = dist * 4;
     this.orbit.update();
     this.invalidate();
+  }
+
+  /** Imagem do modelo sem grade nem chão, usada por tools/make-thumbs.mjs. */
+  snapshot(w: number, h: number): string {
+    if (this.grid) this.grid.visible = false;
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.frame();
+    const [, sy] = this.view!.size;
+    this.orbit.target.y = sy / 2;
+    this.camera.position.sub(new THREE.Vector3(0, sy / 2, 0)).multiplyScalar(0.8).add(new THREE.Vector3(0, sy / 2, 0));
+    this.camera.lookAt(this.orbit.target);
+    this.renderer.render(this.scene, this.camera);
+    return this.canvas.toDataURL('image/webp', 0.72);
   }
 
   togglePlayer(): boolean {

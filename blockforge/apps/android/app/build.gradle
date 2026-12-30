@@ -14,8 +14,8 @@ android {
         applicationId 'app.blockforge.studio'
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName '1.0.0'
+        versionCode 2
+        versionName '2.0.0'
     }
     // Assinado com a chave de depuração da máquina que compila: serve para instalar direto, não para a Play Store.
     buildTypes { release { signingConfig signingConfigs.debug } }

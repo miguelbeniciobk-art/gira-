@@ -9,8 +9,9 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/src/style.css">
 </head>
-<body>
+<body class="at-home">
 <header class="bar">
+  <button id="back" class="back"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 2.5 4.5 8l5.5 5.5M5 8h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltar</button>
   <div class="brand"><img src="/icon.svg" alt="" width="26" height="26"><span>BlockForge <b>Studio</b></span></div>
   <div class="doc">
     <input id="name" aria-label="Nome da construção" maxlength="80">
@@ -23,27 +24,41 @@
   </div>
 </header>
 
-<aside id="left" class="panel" aria-label="Criar">
-  <nav class="tabs" role="tablist" data-tabs="create">
-    <button role="tab" data-tab="mobs" aria-selected="true">Mobs</button>
-    <button role="tab" data-tab="builds">Casas</button>
-    <button role="tab" data-tab="shapes">Formas</button>
-    <button role="tab" data-tab="ai">IA</button>
-    <button role="tab" data-tab="import">Abrir</button>
-  </nav>
-  <section data-pane="mobs">
-    <label class="field">Mob<input id="mob-search" type="search" placeholder="Buscar entre 43 mobs"></label>
-    <div id="mob-list" class="list"></div>
-    <div class="sticky">
-      <div class="field"><span>Pose</span><div id="poses" class="chips"></div></div>
-      <label class="field"><span>Altura <output id="height-out" class="mono"></output></span><input id="height" type="range" min="8" max="120" value="24"></label>
-      <div id="height-presets" class="chips even"></div>
-      <label class="switch"><input id="hollow" type="checkbox" checked>Oco por dentro <small>usa menos blocos</small></label>
+<section id="home" aria-label="Tela inicial">
+  <div class="intro">
+    <h1>O que vamos construir?</h1>
+    <div class="find">
+      <input id="search" type="search" aria-label="Buscar" placeholder="Golem, castelo, navio, casa oriental…" autocomplete="off">
+      <button id="new-shape">Criar forma</button><button id="new-file">Abrir arquivo</button>
     </div>
+    <div class="filters"><div id="cats" class="chips"></div><label id="style-filter">Estilo<select id="lib-style"><option value="">Todos</option></select></label></div>
+  </div>
+  <p id="found" class="note" role="status"></p>
+  <div id="gallery" class="gallery"></div>
+  <button id="more" class="more" hidden>Mostrar mais</button>
+  <footer class="note">Construções do MineColonies e texturas Pixel Perfection e Mineclonia. <button id="credits-open" class="link">Créditos e licenças</button></footer>
+</section>
+
+<aside id="left" class="panel" aria-label="Opções">
+  <section data-pane="mobs">
+    <div class="field"><span>Movimento</span><div id="poses" class="chips"></div></div>
+    <div class="field"><span>Tamanho <output id="height-out" class="mono"></output></span><div id="height-presets" class="chips even"></div><input id="height" type="range" min="8" max="120" value="24" aria-label="Altura em blocos"></div>
+    <p class="note">Em “Fiel”, cada pixel do personagem vira um bloco.</p>
+    <details id="joints"><summary>Ajustar posição à mão</summary>
+      <div class="stack">
+        <label class="field">Parte do corpo<select id="part"></select></label>
+        <label class="field"><span>Inclinar <output class="mono"></output></span><input type="range" data-axis="0" min="-180" max="180" step="5"></label>
+        <label class="field"><span>Girar <output class="mono"></output></span><input type="range" data-axis="1" min="-180" max="180" step="5"></label>
+        <label class="field"><span>Abrir <output class="mono"></output></span><input type="range" data-axis="2" min="-180" max="180" step="5"></label>
+        <div class="two"><button id="part-reset">Zerar parte</button><button id="pose-reset">Zerar tudo</button></div>
+      </div>
+    </details>
+    <label class="switch"><input id="hollow" type="checkbox" checked>Oco por dentro <small>usa menos blocos</small></label>
   </section>
   <section data-pane="builds" hidden>
-    <div id="build-list" class="cards"></div>
-    <div class="field"><span>Escala</span><div id="scales" class="chips even"></div></div>
+    <p id="build-info" class="note"></p>
+    <div id="scale-field" class="field"><span>Escala</span><div id="scales" class="chips even"></div></div>
+    <div class="field"><span id="siblings-title"></span><div id="siblings" class="gallery small"></div></div>
   </section>
   <section data-pane="shapes" hidden>
     <form id="shape-form">
@@ -58,23 +73,10 @@
       <button class="primary wide">Gerar forma</button>
     </form>
   </section>
-  <section data-pane="ai" hidden>
-    <form id="ai-form">
-      <label class="field">Descreva o que construir<textarea id="prompt" rows="5" maxlength="4000" placeholder="Golem de ferro ajoelhado com uma flor, 48 blocos"></textarea></label>
-      <label class="switch"><input id="use-ai" type="checkbox">Usar Claude <small id="ai-note"></small></label>
-      <button class="primary wide">Gerar</button>
-    </form>
-    <p id="ai-result" class="note" role="status"></p>
-    <div class="field"><span>Exemplos</span><div id="examples" class="stack"></div></div>
-  </section>
   <section data-pane="import" hidden>
     <button class="drop" id="open-file"><b>Abrir arquivo</b><span>BuildDocument .json, .obj (+ .mtl), .bbmodel, geometria Bedrock ou imagem</span></button>
     <label class="field"><span>Altura do modelo importado <output id="import-out" class="mono"></output></span><input id="import-height" type="range" min="8" max="120" value="48"></label>
     <label class="switch"><input id="image-flat" type="checkbox">Deitar imagens no chão</label>
-    <hr>
-    <div class="field"><span>Resource pack</span><p id="pack-state" class="note"></p></div>
-    <div class="two"><button id="open-pack">.zip ou PNGs</button><button id="open-pack-dir">Pasta</button></div>
-    <button id="clear-pack" class="wide" hidden>Voltar às texturas padrão</button>
     <p class="note">Você também pode soltar arquivos em qualquer lugar da janela.</p>
   </section>
 </aside>
@@ -113,7 +115,12 @@
     <ul id="materials" class="mats"></ul>
     <p class="note">Tempo estimado a 2 s por bloco. Portas ocupam 2 blocos, mas usam 1 item.</p>
   </section>
-  <section data-pane="palette" hidden><div id="styles" class="styles"></div></section>
+  <section data-pane="palette" hidden><div id="styles" class="styles"></div>
+    <hr>
+    <div class="field"><span>Texturas</span><p id="pack-state" class="note"></p></div>
+    <div class="two"><button id="open-pack">.zip ou PNGs</button><button id="open-pack-dir">Pasta</button></div>
+    <button id="clear-pack" class="wide" hidden>Voltar às texturas padrão</button>
+  </section>
   <section data-pane="slice" hidden><canvas id="slice" aria-label="Mapa da camada atual"></canvas><ul id="slice-mats" class="mats"></ul></section>
   <section data-pane="block" hidden>
     <p id="block-empty" class="note">Clique em um bloco na cena para ver detalhes e trocá-lo.</p>
@@ -127,7 +134,7 @@
   </section>
 </aside>
 
-<nav class="mobile" aria-label="Painéis"><button data-open="left">Criar</button><button data-open="">Cena</button><button data-open="right">Materiais</button></nav>
+<nav class="mobile" aria-label="Painéis"><button data-open="left">Opções</button><button data-open="">Cena</button><button data-open="right">Materiais</button></nav>
 
 <dialog id="export">
   <form method="dialog"><h2>Exportar</h2>
@@ -145,6 +152,15 @@
     <p class="note">Com o celular na mesma rede Wi-Fi, leia o QR Code ou abra o endereço e digite o código.</p>
     <img id="qr" alt="QR Code para abrir o controle no celular" hidden>
     <p id="code" class="mono code"></p><p id="urls" class="mono"></p><p id="remote-state" class="note" role="status"></p>
+    <button value="close" class="wide">Fechar</button>
+  </form>
+</dialog>
+<dialog id="credits">
+  <form method="dialog"><h2>Créditos e licenças</h2>
+    <p class="note"><b>Construções:</b> plantas do MineColonies (github.com/ldtteam/minecolonies), GPL-3.0, convertidas para blocos do jogo original. Autores por estilo:</p>
+    <ul id="authors" class="note"></ul>
+    <p class="note"><b>Texturas e skins:</b> Pixel Perfection, de XSSheep e colaboradores (github.com/Athemis/PixelPerfectionCE), e Mineclonia (codeberg.org/mineclonia/mineclonia), CC BY-SA 4.0, com recortes e ajustes.</p>
+    <p class="note">BlockForge Studio não é um produto oficial do Minecraft e não tem ligação com a Mojang ou a Microsoft.</p>
     <button value="close" class="wide">Fechar</button>
   </form>
 </dialog>

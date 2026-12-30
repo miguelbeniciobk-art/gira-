@@ -1,8 +1,9 @@
 import {
-  blockInfo, BLOCKS, BUILDINGS, createMeta, encodeRLE, fullId, GROUP_NAMES, interpretPrompt, MOBS, POSE_NAMES, SHAPES, slugify, STYLES, toMaterialCount,
-  type BuildMeta, type BuildPlan, type GenerateSpec, type MaterialCount, type MobGroup, type PaletteEntry, type PoseId, type ShapeId, type StructureFormat, type Vec3,
+  blockInfo, BLOCKS, BUILDINGS, createMeta, encodeRLE, fullId, GROUP_NAMES, interpretPrompt, LIBRARY_CATEGORIES, mobNaturalHeight, mobParts, MOBS, POSE_NAMES, SHAPES, slugify, STYLES, toMaterialCount,
+  type BuildMeta, type Category, type GenerateSpec, type LibraryItem, type MaterialCount, type PoseTweaks, type PaletteEntry, type PoseId, type ShapeId, type StructureFormat, type Vec3,
 } from '@blockforge/voxel-core';
 import { filesFromDrop, readPack, type NamedFile } from './pack.ts';
+import { libraryBytes, library, thumbUrl } from './library.ts';
 import { RemoteLink } from './remote.ts';
 import { Viewer, type GhostMode, type GridMode } from './viewer.ts';
 import { android, OFFLINE, saveFile } from './platform.ts';
@@ -66,7 +67,7 @@ async function drain(): Promise<void> {
 // ------------------------------------------------------------------ estado
 
 const viewer = new Viewer($<HTMLCanvasElement>('view'));
-const state = { mob: 'iron_golem', pose: 'kneel_flower' as PoseId, building: 'ravenwick', scale: 1, shape: 'sphere' as ShapeId, style: 'original' };
+const state = { mob: 'iron_golem', pose: 'stand' as PoseId, times: 1, tweaks: {} as PoseTweaks, building: 'ravenwick', scale: 1, shape: 'sphere' as ShapeId, style: 'original' };
 let current: View | undefined, meta: BuildMeta = createMeta({ name: 'Golem' }), selected: Vec3 | null = null, playing = 0;
 const thumbs = new Map<string, string>();
 const thumb = (id: string) => { let t = thumbs.get(id); if (!t) thumbs.set(id, (t = viewer.textures.thumbnail(id))); return t; };
@@ -197,6 +198,9 @@ viewer.setGhost('glass');
 
 // ----------------------------------------------------------------- abas
 
+function openPane(name: string): void {
+  for (const p of $('left').querySelectorAll<HTMLElement>('[data-pane]')) p.hidden = p.dataset.pane !== name;
+}
 function openTab(group: string, name: string): void {
   const nav = document.querySelector(`[data-tabs=${group}]`)!;
   for (const b of nav.querySelectorAll<HTMLElement>('[data-tab]')) {
@@ -217,34 +221,40 @@ for (const b of document.querySelectorAll<HTMLElement>('.mobile button')) b.oncl
 
 const run = (spec: GenerateSpec) => submit({ type: 'generate', spec, style: state.style });
 const chip = (text: string, on: boolean, click: () => void) => { const b = el('button', { type: 'button', textContent: text, onclick: click }); b.setAttribute('aria-pressed', String(on)); return b; };
-const makeMob = () => run({ kind: 'mob', mob: state.mob, height: Number(input('height').value), pose: state.pose, hollow: input('hollow').checked });
+const makeMob = () => run({ kind: 'mob', mob: state.mob, height: Number(input('height').value), pose: state.pose, hollow: input('hollow').checked, tweaks: state.tweaks });
 
-function renderMobs(): void {
-  const q = slugify(input('mob-search').value || ' ').replace('construcao', ''), out: Node[] = [];
-  for (const g of Object.keys(GROUP_NAMES) as MobGroup[]) {
-    const list = MOBS.filter((m) => m.group === g && (!q || slugify(m.name).includes(q) || m.id.includes(q)));
-    if (list.length) out.push(el('h3', { textContent: GROUP_NAMES[g] }), el('div', {}, ...list.map((m) => chip(m.name, m.id === state.mob, () => { state.mob = m.id; if (!m.poses.includes(state.pose)) state.pose = m.id === 'iron_golem' ? 'kneel_flower' : 'stand'; renderMobs(); void makeMob(); }))));
-  }
-  $('mob-list').replaceChildren(...(out.length ? out : [el('p', { className: 'note', textContent: 'Nenhum mob com esse nome.' })]));
-  $('poses').replaceChildren(...MOBS.find((m) => m.id === state.mob)!.poses.map((p) => chip(POSE_NAMES[p], p === state.pose, () => { state.pose = p; renderMobs(); void makeMob(); })));
+/** `times` ≥ 1 segue a proporção fiel (1 pixel = n blocos); 0 = altura escolhida à mão. */
+function fitHeight(): void {
+  if (state.times) input('height').value = String(Math.min(120, mobNaturalHeight(state.mob, state.pose, state.tweaks) * state.times));
 }
-function renderHeight(): void {
-  const h = Number(input('height').value);
+function renderMob(): void {
+  $('poses').replaceChildren(...MOBS.find((m) => m.id === state.mob)!.poses.map((p) => chip(POSE_NAMES[p], p === state.pose, () => { state.pose = p; fitHeight(); renderMob(); openPanel(''); void makeMob(); })));
+  const h = Number(input('height').value), size = (label: string, on: boolean, set: () => void) => chip(label, on, () => { set(); renderMob(); void makeMob(); }), natural = mobNaturalHeight(state.mob, state.pose, state.tweaks);
   $('height-out').textContent = `${h} blocos`;
-  $('height-presets').replaceChildren(...[12, 24, 48, 96].map((p) => chip(String(p), p === h, () => { input('height').value = String(p); renderHeight(); void makeMob(); })));
+  $('height-presets').replaceChildren(
+    ...[1, 2, 3].filter((k) => k === 1 || natural * k <= 120).map((k) => size(k === 1 ? 'Fiel' : `Fiel ${k}×`, state.times === k, () => { state.times = k; fitHeight(); })),
+    ...[12, 24, 48, 96].map((p) => size(String(p), !state.times && p === h, () => { state.times = 0; input('height').value = String(p); })),
+  );
+  const part = $<HTMLSelectElement>('part'), keep = part.value, parts = mobParts(state.mob, state.pose);
+  part.replaceChildren(...parts.map((p) => new Option(state.tweaks[p.id]?.some(Boolean) ? `${p.name} •` : p.name, p.id)));
+  part.value = parts.some((p) => p.id === keep) ? keep : (parts.find((p) => p.id === 'armR') ?? parts.find((p) => p.id === 'head') ?? parts[0]).id;
+  renderJoints();
 }
-input('mob-search').oninput = renderMobs;
-input('height').oninput = () => { renderHeight(); void makeMob(); };
+const axes = [...document.querySelectorAll<HTMLInputElement>('#joints [data-axis]')];
+function renderJoints(): void {
+  const t = state.tweaks[$<HTMLSelectElement>('part').value] ?? [0, 0, 0];
+  axes.forEach((a, i) => { a.value = String(t[i]); a.closest('label')!.querySelector('output')!.textContent = `${t[i]}°`; });
+}
+$('part').onchange = renderJoints;
+for (const a of axes) a.oninput = () => { state.tweaks[$<HTMLSelectElement>('part').value] = axes.map((x) => Number(x.value)) as Vec3; fitHeight(); renderMob(); void makeMob(); };
+$('part-reset').onclick = () => { delete state.tweaks[$<HTMLSelectElement>('part').value]; fitHeight(); renderMob(); void makeMob(); };
+$('pose-reset').onclick = () => { state.tweaks = {}; fitHeight(); renderMob(); void makeMob(); };
+input('height').oninput = () => { state.times = 0; renderMob(); void makeMob(); };
 input('hollow').onchange = () => void makeMob();
 
 const makeBuilding = () => run({ kind: 'building', id: state.building, scale: state.scale });
-function renderBuildings(): void {
-  $('build-list').replaceChildren(...BUILDINGS.map((b) => {
-    const c = chip('', b.id === state.building, () => { state.building = b.id; renderBuildings(); void makeBuilding(); });
-    c.append(el('span', { textContent: b.name }), el('small', { textContent: b.description }));
-    return c;
-  }));
-  $('scales').replaceChildren(...[1, 2, 3, 4].map((s) => chip(`${s}×`, s === state.scale, () => { state.scale = s; renderBuildings(); void makeBuilding(); })));
+function renderScales(): void {
+  $('scales').replaceChildren(...[1, 2, 3, 4].map((s) => chip(`${s}×`, s === state.scale, () => { state.scale = s; renderScales(); void makeBuilding(); })));
 }
 
 function renderShapes(): void {
@@ -267,35 +277,128 @@ function resolveBlock(text: string): string | undefined {
   return undefined;
 }
 
-// -------------------------------------------------------------------- IA
-
 async function api<T>(path: string, body?: unknown): Promise<T> {
   const r = await fetch(path, body === undefined ? undefined : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => { throw new Error('O servidor local não respondeu. Inicie com npm run dev.'); });
   if (!r.ok) throw new Error(j.error ?? 'Falha no servidor local.');
   return j as T;
 }
-$<HTMLFormElement>('ai-form').onsubmit = async (e) => {
-  e.preventDefault();
-  const text = $<HTMLTextAreaElement>('prompt').value.trim(), btn = (e.target as HTMLFormElement).querySelector('button')!, out = $('ai-result');
-  if (!text) { out.textContent = 'Escreva o que você quer construir.'; return; }
-  const local = interpretPrompt(text);
-  let spec = local.spec, note = `Interpretador local: ${local.explanation}`;
-  if (local.style) state.style = local.style;
-  // Mobs têm esqueleto próprio no catálogo; a IA é melhor em arquitetura livre.
-  if (input('use-ai').checked && local.spec.kind !== 'mob') {
-    btn.disabled = true; out.textContent = 'Claude está projetando. Pode levar alguns minutos…';
-    try { const { plan } = await api<{ plan: BuildPlan }>('/api/generate', { prompt: text }); spec = { kind: 'plan', plan }; note = `Claude: ${plan.name}, ${plan.steps.length} passos.`; } catch (err) { note = `${message(err)} Usei o interpretador local: ${local.explanation}`; } finally { btn.disabled = false; }
+
+// ------------------------------------------------------------ tela inicial
+
+interface Card { id: string; name: string; sub: string; cat: string; style?: string; words: string; open: () => Promise<unknown> }
+const OWN_STYLE = 'BlockForge';
+const CATS: Record<string, string> = { all: 'Tudo', mob: 'Personagens', ...LIBRARY_CATEGORIES, modern: 'Modernas' };
+const CAT_WORDS: Record<string, string> = { castle: 'castelo fortaleza palacio', house: 'casa', town: 'vila cidade', military: 'militar torre muralha', mystic: 'magia templo', ship: 'navio barco praca', modern: 'moderna futurista' };
+
+function openMob(id: string, pose: PoseId, height?: number): Promise<boolean> {
+  const m = MOBS.find((x) => x.id === id)!;
+  Object.assign(state, { mob: id, pose: m.poses.includes(pose) ? pose : 'stand', tweaks: {} });
+  // Mobs pequenos ganham definição em dobro.
+  state.times = height ? 0 : mobNaturalHeight(id) < 24 ? 2 : 1;
+  if (height) input('height').value = String(height);
+  fitHeight(); renderMob(); openPane('mobs');
+  return makeMob();
+}
+function openBuilding(id: string, scale = 1): Promise<boolean> {
+  const b = BUILDINGS.find((x) => x.id === id)!;
+  Object.assign(state, { building: id, scale });
+  $('build-info').textContent = b.description;
+  $('scale-field').hidden = false;
+  renderScales(); renderSiblings(OWN_STYLE, id); openPane('builds');
+  return makeBuilding();
+}
+const documentCategory = (m: LibraryItem): Category => (m.style === 'Futurista' ? 'modern' : m.cat === 'castle' || m.cat === 'military' ? 'castle' : m.cat === 'house' || m.cat === 'town' ? 'medieval' : 'custom');
+function openLibrary(m: LibraryItem): Promise<boolean> {
+  $('build-info').textContent = `${m.style}. Planta de ${library.authors[m.style]?.join(', ')} para o MineColonies, licença GPL-3.0.`;
+  $('scale-field').hidden = true;
+  renderSiblings(m.style, m.id); openPane('builds');
+  return submit({ type: 'library', bytes: libraryBytes(m.id), name: `${m.name} · ${m.style}`, category: documentCategory(m), style: state.style });
+}
+
+const cards: Card[] = [
+  ...MOBS.map((m): Card => ({ id: `mob-${m.id}`, name: m.name, sub: `${GROUP_NAMES[m.group]} · ${m.poses.length} movimentos`, cat: 'mob', words: `${m.id} mob personagem`, open: () => openMob(m.id, 'stand') })),
+  ...library.items.map((m): Card => ({ id: m.id, name: m.name, sub: `${m.style} · ${fmt.format(m.count)} blocos`, cat: m.cat, style: m.style, words: `${CAT_WORDS[m.cat]} ${m.style === 'Futurista' ? CAT_WORDS.modern : ''}`, open: () => openLibrary(m) })),
+  ...BUILDINGS.map((b): Card => ({ id: `own-${b.id}`, name: b.name, sub: b.description, cat: b.category === 'castle' ? 'castle' : 'house', style: OWN_STYLE, words: b.category === 'modern' ? CAT_WORDS.modern : CAT_WORDS.castle, open: () => openBuilding(b.id) })),
+];
+const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const haystack = new Map(cards.map((c) => [c, plain(`${c.name} ${c.sub} ${c.words} ${CATS[c.cat]}`)]));
+
+const filter = { cat: 'all', style: '', shown: 0 };
+const PAGE = 48;
+function cardView(c: Card): HTMLButtonElement {
+  const src = thumbUrl(c.id);
+  return el('button', { className: 'card', type: 'button', onclick: () => void enter(c.open) }, src ? el('img', { src, alt: '', loading: 'lazy', width: 240, height: 180 }) : el('i'), el('b', { textContent: c.name }), el('small', { textContent: c.sub }));
+}
+/** Alterna personagens e construções para que "Tudo" mostre a variedade logo de cara. */
+function matching(): Card[] {
+  const words = plain(input('search').value).split(/\s+/).filter((w) => w.length > 1 && !/^(de|do|da|com|um|uma|no|na|estilo)$/.test(w));
+  const list = cards.filter((c) => (filter.cat === 'all' || c.cat === filter.cat || (filter.cat === 'modern' && /futurista|moderna/.test(haystack.get(c)!))) && (!filter.style || c.style === filter.style) && words.every((w) => haystack.get(c)!.includes(w.length > 4 ? w.replace(/s$/, '') : w)));
+  if (filter.cat === 'mob' || words.length || filter.style) return list;
+  const groups = new Map<string, Card[]>();
+  for (const c of list) { const k = filter.cat === 'all' ? c.cat : c.style!; groups.set(k, [...(groups.get(k) ?? []), c]); }
+  const mixed: Card[] = [], lanes = [...groups.values()];
+  for (let i = 0; mixed.length < list.length; i++) for (const g of lanes) if (g[i]) mixed.push(g[i]);
+  return mixed;
+}
+function renderHome(): void {
+  const list = matching(), query = input('search').value.trim();
+  filter.shown = Math.min(list.length, Math.max(PAGE, filter.shown));
+  $('cats').replaceChildren(...Object.entries(CATS).map(([id, name]) => chip(name, id === filter.cat, () => { filter.cat = id; filter.shown = 0; renderHome(); })));
+  $('style-filter').hidden = filter.cat === 'mob';
+  const out: Node[] = list.slice(0, filter.shown).map(cardView);
+  if (query.length > 2) {
+    const made = interpretPrompt(query);
+    if (!made.explanation.includes('não reconheci')) out.unshift(el('button', { className: 'card make', type: 'button', onclick: () => void enter(() => openPrompt(made)) }, el('b', { textContent: `Gerar “${query}”` }), el('small', { textContent: made.explanation })));
   }
-  out.textContent = note;
-  await run(spec);
-};
-$('examples').append(...['Golem de ferro ajoelhado com uma flor, 48 blocos', 'Castelo com duas torres no estilo sakura', 'Casa de tijolo 13x17 com 2 andares', 'Cúpula oca de vidro 31'].map((t) => el('button', { type: 'button', textContent: t, onclick: () => { $<HTMLTextAreaElement>('prompt').value = t; $<HTMLFormElement>('ai-form').requestSubmit(); } })));
-if (OFFLINE) $('use-ai').closest('label')!.hidden = true;
-else api<{ ai: boolean }>('/api/status').then(({ ai }) => {
-  input('use-ai').disabled = !ai; input('use-ai').checked = ai;
-  $('ai-note').textContent = ai ? 'usa sua conta da API' : 'sem credencial';
-}, () => { input('use-ai').disabled = true; $('ai-note').textContent = 'modo local'; });
+  $('gallery').replaceChildren(...out);
+  $('found').textContent = list.length ? `${fmt.format(list.length)} ${list.length === 1 ? 'modelo' : 'modelos'}` : out.length ? '' : 'Nada com esse nome. Tente outra palavra ou outra categoria.';
+  $('more').hidden = filter.shown >= list.length;
+}
+function openPrompt(p: ReturnType<typeof interpretPrompt>): Promise<boolean> {
+  if (p.style) state.style = p.style;
+  const s = p.spec;
+  if (s.kind === 'mob') return openMob(s.mob, s.pose ?? 'stand', /\d/.test(input('search').value) ? s.height : undefined);
+  if (s.kind === 'building') return openBuilding(s.id, s.scale);
+  openPane('shapes');
+  return run(s);
+}
+function renderSiblings(style: string, id: string): void {
+  $('siblings-title').textContent = `Mais de ${style}`;
+  $('siblings').replaceChildren(...cards.filter((c) => c.style === style && c.id !== id && c.id !== `own-${id}`).map(cardView));
+  $('left').querySelector<HTMLElement>('[data-pane=builds]')!.scrollTop = 0;
+}
+input('search').oninput = () => { filter.shown = 0; renderHome(); };
+input('search').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) $('gallery').querySelector<HTMLButtonElement>('button')?.click(); };
+$('lib-style').append(...[...new Set(cards.flatMap((c) => c.style ?? []))].sort().map((s) => new Option(s, s)));
+$('lib-style').onchange = () => { filter.style = $<HTMLSelectElement>('lib-style').value; filter.shown = 0; renderHome(); };
+$('more').onclick = () => { filter.shown += PAGE; renderHome(); };
+new IntersectionObserver(([e]) => { if (e.isIntersecting && !$('more').hidden) $('more').click(); }, { root: $('home'), rootMargin: '600px' }).observe($('more'));
+$('authors').append(...Object.entries(library.authors).map(([style, who]) => el('li', { textContent: `${style}: ${who.join(', ')}` })));
+$('credits-open').onclick = () => $<HTMLDialogElement>('credits').showModal();
+
+const atHome = () => document.body.classList.contains('at-home');
+function showStudio(): void {
+  document.body.classList.remove('at-home');
+  openPanel('');
+  viewer.resize();
+}
+function showHome(): void {
+  stopPlay();
+  if (viewer.player.active) viewer.player.exit();
+  document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+  document.body.classList.add('at-home');
+}
+/** Abre algo no estúdio; o voltar do navegador e do Android retorna à tela inicial. */
+async function enter(open: () => Promise<unknown>): Promise<void> {
+  if (atHome()) { state.style = 'original'; history.pushState({ studio: true }, ''); showStudio(); } else openPanel('');
+  await open();
+}
+const goHome = () => { if (history.state?.studio) history.back(); else showHome(); };
+addEventListener('popstate', (e) => { if (e.state?.studio && current) showStudio(); else showHome(); });
+$('back').onclick = goHome;
+$('new-shape').onclick = () => void enter(async () => { openPane('shapes'); $<HTMLFormElement>('shape-form').requestSubmit(); });
+$('new-file').onclick = () => input('file').click();
 
 // ---------------------------------------------------------------- arquivos
 
@@ -324,7 +427,7 @@ function refreshTextures(): void {
   renderStyles();
   if (current) { renderMaterials(current.materials); if (selected) selectBlock(selected); showLayer(viewer.layer); }
   const n = viewer.textures.packSize;
-  $('pack-state').textContent = n ? `${n} texturas personalizadas em uso.` : 'Texturas originais do BlockForge (32×32).';
+  $('pack-state').textContent = n ? `${n} texturas personalizadas em uso.` : 'Pixel Perfection e Mineclonia (16×16).';
   $('clear-pack').hidden = !n;
 }
 async function applyPack(files: NamedFile[], quiet = false): Promise<void> {
@@ -337,7 +440,8 @@ async function applyPack(files: NamedFile[], quiet = false): Promise<void> {
 const guard = (p: Promise<unknown>) => void p.catch((e) => toast(message(e)));
 const picked = (i: HTMLInputElement): NamedFile[] => { const f = [...(i.files ?? [])].map((x) => ({ path: x.webkitRelativePath || x.name, data: x })); i.value = ''; return f; };
 $('open-file').onclick = () => input('file').click();
-input('file').onchange = () => guard(openFiles(picked(input('file'))));
+const openPicked = (files: NamedFile[]) => { if (files.length) guard(enter(async () => { openPane('import'); await openFiles(files); })); };
+input('file').onchange = () => openPicked(picked(input('file')));
 $('open-pack').onclick = () => input('pack-file').click();
 $('open-pack-dir').onclick = () => input('pack-dir').click();
 for (const id of ['pack-file', 'pack-dir']) input(id).onchange = () => guard(applyPack(picked(input(id))));
@@ -356,7 +460,8 @@ addEventListener('drop', (e) => {
     // Um PNG com nome de textura de bloco é resource pack; qualquer outro vira relevo.
     const isModel = files.some((f) => /\.(json|bbmodel|obj)$/i.test(f.path)) && !files.some((f) => /pack\.mcmeta$|textures\//i.test(f.path));
     const photo = files.length === 1 && (/\.(jpe?g|webp)$/i.test(files[0].path) || (/\.png$/i.test(files[0].path) && !BLOCKS.has(fullId(files[0].path.toLowerCase().replace(/(_top|_side|_front|_bottom)?\.png$/, '')))));
-    return isModel || photo ? openFiles(files) : applyPack(files);
+    if (isModel || photo) openPicked(files); else return applyPack(files);
+    return undefined;
   }));
 });
 
@@ -401,7 +506,7 @@ $<HTMLFormElement>('block-form').onsubmit = (e) => {
   if (!id || !selected || !current) return;
   const [sx, , sz] = current.size, old = current.palette[current.data[(selected[1] * sz + selected[2]) * sx + selected[0]]];
   // Mantém a orientação ao trocar por um bloco da mesma forma (escada por escada).
-  const kind = (x: string) => /_(stairs|slab|door|trapdoor|fence|log|stem)$|pane$/.exec(x)?.[0];
+  const kind = (x: string) => /_(stairs|slab|door|trapdoor|fence|fence_gate|wall|bed|log|stem)$|pane$/.exec(x)?.[0];
   const entry: PaletteEntry = { blockId: id };
   if (old.properties && kind(id) && kind(id) === kind(old.blockId)) entry.properties = old.properties;
   void submit({ type: 'edit', at: selected, all: (e.submitter as HTMLButtonElement | null)?.name === 'all', entry });
@@ -505,6 +610,7 @@ Object.assign(window, {
     if (dialog) dialog.close();
     else if (viewer.player.active) viewer.player.exit();
     else if (document.querySelector('.panel.open')) openPanel('');
+    else if (!atHome()) goHome();
     else return false;
     return true;
   },
@@ -516,7 +622,8 @@ if (android) $('open-pack-dir').hidden = true;
 $('block-ids').append(...[...BLOCKS.values()].map((b) => el('option', { value: b.id, label: b.name })));
 input('import-height').dispatchEvent(new Event('input'));
 setTheme(!!localStorage.getItem('blockforge:sky'));
-renderMobs(); renderHeight(); renderBuildings(); renderShapes(); refreshTextures(); openPanel('');
-void makeMob();
+renderShapes(); renderHome(); openPanel('');
+if (history.state?.studio) history.replaceState(null, '');
+viewer.textures.loadDefaults().catch(() => toast('Texturas padrão indisponíveis; usando as desenhadas.')).then(refreshTextures);
 if (!OFFLINE) void loadLocalPacks();
-if (import.meta.env.DEV) Object.assign(window, { __blockforge: { viewer, view: () => current } });
+if (import.meta.env.DEV) Object.assign(window, { __blockforge: { viewer, view: () => current, cards, enter, openMob } });

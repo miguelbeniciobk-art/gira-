@@ -1,7 +1,8 @@
 {
   "name": "blockforge-studio",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "license": "GPL-3.0-only",
   "type": "module",
   "engines": { "node": ">=22.18" },
   "workspaces": ["apps/web", "packages/voxel-core"],

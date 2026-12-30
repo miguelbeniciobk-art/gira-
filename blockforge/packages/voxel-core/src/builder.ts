@@ -1,4 +1,5 @@
-import { blockInfo, blockShape, shapeOf } from './blocks.ts';
+import { blockInfo, shapeOf } from './blocks.ts';
+import { blockShape } from './shapes.ts';
 import { VoxelGrid } from './grid.ts';
 import { MAX_SIZE, type Vec3 } from './types.ts';
 

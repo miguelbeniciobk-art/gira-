@@ -5,7 +5,6 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 import type { Plugin } from 'vite';
-import { aiAvailable, describeAiError, generatePlan } from './ai.ts';
 import { isLoopback, RemoteServer } from './remote.ts';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
@@ -67,7 +66,6 @@ export function blockforgeServer(): Plugin {
     if (req.method === 'POST' && req.headers['content-type'] !== 'application/json') throw new HttpError(415, 'Envie application/json.');
 
     const exp = /^\/api\/export\/(\w+)$/.exec(path);
-    if (path === '/api/status') return json({ ai: aiAvailable() });
     if (path === '/api/packs') {
       const files = existsSync(PACKS) ? await readdir(PACKS, { recursive: true }) : [];
       return json(files.map((f) => f.split(sep).join('/')).filter((f) => /\.(png|zip)$/i.test(f)));
@@ -81,12 +79,6 @@ export function blockforgeServer(): Plugin {
     if (req.method !== 'POST') throw new HttpError(404, 'Rota não encontrada.');
     if (exp) { const out = await exportWithPython(exp[1], await body(req)); res.writeHead(200, { 'content-type': 'application/octet-stream' }).end(out); return; }
     if (path === '/api/remote/start') return json(await remote.start());
-    if (path === '/api/generate') {
-      if (!aiAvailable()) throw new HttpError(503, 'Nenhuma credencial de IA configurada.');
-      const { prompt } = JSON.parse((await body(req)).toString()) as { prompt?: unknown };
-      if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 4000) throw new HttpError(400, 'Descreva a construção em até 4000 caracteres.');
-      try { return json({ plan: await generatePlan(prompt) }); } catch (e) { throw new HttpError(502, describeAiError(e)); }
-    }
     throw new HttpError(404, 'Rota não encontrada.');
   }
 
