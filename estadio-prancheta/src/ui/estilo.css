@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+@theme {
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-placar: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --color-campo: #0d4a30;
+  --color-campo-2: #12613f;
+  --color-campo-3: #08331f;
+  --color-tinta: #14201a;
+  --color-fosco: #55635b;
+  --color-linha: #d3d9d2;
+  --color-papel: #eef0ea;
+  --color-cartao: #ffd02e;
+  --color-perigo: #b3261e;
+  --color-bom: #0f7a43;
+}
+@layer base {
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--color-papel); color: var(--color-tinta); font-family: var(--font-sans); font-size: 16px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { font-family: var(--font-placar); font-weight: 700; line-height: 1.1; text-wrap: balance; }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.4rem; }
+  h3 { font-size: 1.15rem; }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid #1c6fd6; outline-offset: 2px; }
+  input:not([type='range']):not([type='checkbox']), select { min-height: 44px; width: 100%; border: 1px solid #98a59d; border-radius: 6px; background: #fff; padding: 0 10px; font-size: 16px; color: inherit; }
+  input[type='range'] { width: 100%; height: 44px; accent-color: var(--color-campo); }
+  input[type='checkbox'] { width: 22px; height: 22px; accent-color: var(--color-campo); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-weight: 500; color: var(--color-fosco); font-size: 0.8rem; padding: 6px; }
+  td { padding: 8px 6px; border-top: 1px solid var(--color-linha); }
+}
+.num { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

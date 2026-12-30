@@ -1,0 +1,6 @@
+{
+  "appId": "app.estadioprancheta.jogo",
+  "appName": "Estádio & Prancheta",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#08331f" }
+}
