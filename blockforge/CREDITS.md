@@ -1,6 +1,6 @@
 # Créditos e licenças
 
-O BlockForge Studio inclui material de projetos abertos. Por causa das plantas GPL, o aplicativo com elas embutidas (HTML e APK incluídos) é distribuído sob a **GPL-3.0** (veja `LICENSE`). A arte continua sob CC BY-SA 4.0.
+O MundocraftBK inclui material de projetos abertos. Por causa das plantas GPL, o aplicativo com elas embutidas (HTML e APK incluídos) é distribuído sob a **GPL-3.0** (veja `LICENSE`). A arte continua sob CC BY-SA 4.0.
 
 | Material | Origem | Licença | Onde está |
 |---|---|---|---|

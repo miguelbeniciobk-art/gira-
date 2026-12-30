@@ -238,7 +238,7 @@ export function toMcfunction(source: VoxelGrid, meta: BuildMeta, opts: FillOptio
 
   const total = solid.length + attached.length;
   const head = [
-    `# BlockForge Studio - ${meta.name.replace(/[\r\n]+/g, ' ')}`,
+    `# MundocraftBK - ${meta.name.replace(/[\r\n]+/g, ' ')}`,
     `# Tamanho ${sx}x${sy}x${sz} | ${total} comandos | Minecraft Java 1.13+`,
     '# Executa a partir da sua posicao: /function <namespace>:<nome>',
   ];

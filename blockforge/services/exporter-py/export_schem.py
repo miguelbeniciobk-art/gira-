@@ -31,7 +31,7 @@ def export(build: Build, output: Path) -> None:
     schematic = Compound({
         "Version": Int(3),
         "DataVersion": Int(build.data_version),
-        "Metadata": Compound({"Name": String(build.meta["name"]), "Author": String("BlockForge Studio"), "Date": Long(int(time.time() * 1000))}),
+        "Metadata": Compound({"Name": String(build.meta["name"]), "Author": String("MundocraftBK"), "Date": Long(int(time.time() * 1000))}),
         "Width": Short(sx), "Height": Short(sy), "Length": Short(sz),
         "Offset": IntArray([0, 0, 0]),
         "Blocks": Compound({

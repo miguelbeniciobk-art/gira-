@@ -51,7 +51,7 @@ def export(build: Build, output: Path) -> None:
     nbtlib.File({
         "MinecraftDataVersion": Int(build.data_version), "Version": Int(6), "SubVersion": Int(1),
         "Metadata": Compound({
-            "Name": String(name), "Author": String("BlockForge Studio"), "Description": String(""),
+            "Name": String(name), "Author": String("MundocraftBK"), "Description": String(""),
             "TimeCreated": now, "TimeModified": now, "RegionCount": Int(1),
             "TotalBlocks": Int(build.block_count), "TotalVolume": Int(sx * sy * sz), "EnclosingSize": vec(sx, sy, sz),
         }),

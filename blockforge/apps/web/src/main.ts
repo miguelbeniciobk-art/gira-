@@ -287,7 +287,7 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
 // ------------------------------------------------------------ tela inicial
 
 interface Card { id: string; name: string; sub: string; cat: string; style?: string; words: string; open: () => Promise<unknown> }
-const OWN_STYLE = 'BlockForge';
+const OWN_STYLE = 'MundocraftBK';
 const CATS: Record<string, string> = { all: 'Tudo', mob: 'Personagens', ...LIBRARY_CATEGORIES, modern: 'Modernas' };
 const CAT_WORDS: Record<string, string> = { castle: 'castelo fortaleza palacio', house: 'casa', town: 'vila cidade', military: 'militar torre muralha', mystic: 'magia templo', ship: 'navio barco praca', modern: 'moderna futurista' };
 

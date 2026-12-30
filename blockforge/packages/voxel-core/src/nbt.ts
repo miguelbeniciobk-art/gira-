@@ -93,7 +93,7 @@ function schem(grid: VoxelGrid, meta: BuildMeta): Uint8Array {
   return file({
     Schematic: compound({
       Version: int(3), DataVersion: int(dataVersion(meta)),
-      Metadata: compound({ Name: string(meta.name), Author: string('BlockForge Studio'), Date: long(Date.now()) }),
+      Metadata: compound({ Name: string(meta.name), Author: string('MundocraftBK'), Date: long(Date.now()) }),
       Width: short(sx), Height: short(sy), Length: short(sz), Offset: intArray([0, 0, 0]),
       Blocks: compound({ Palette: compound(Object.fromEntries([...states].map(([s, i]) => [s, int(i)]))), Data: byteArray(data.subarray(0, n)), BlockEntities: list(COMPOUND, []) }),
     }),
@@ -114,7 +114,7 @@ function litematic(grid: VoxelGrid, meta: BuildMeta): Uint8Array {
   return file({
     MinecraftDataVersion: int(dataVersion(meta)), Version: int(6), SubVersion: int(1),
     Metadata: compound({
-      Name: string(meta.name), Author: string('BlockForge Studio'), Description: string(''), TimeCreated: long(now), TimeModified: long(now),
+      Name: string(meta.name), Author: string('MundocraftBK'), Description: string(''), TimeCreated: long(now), TimeModified: long(now),
       RegionCount: int(1), TotalBlocks: int(grid.count()), TotalVolume: int(sx * sy * sz), EnclosingSize: vec(sx, sy, sz),
     }),
     Regions: compound({

@@ -23,7 +23,7 @@ describe('Phone Remote', () => {
   it('pareia, transmite estado e só repassa comandos conhecidos', async () => {
     const { port, code } = await server.start(0);
     const base = `ws://127.0.0.1:${port}`;
-    expect(await (await fetch(`http://127.0.0.1:${port}/`)).text()).toContain('BlockForge Remote');
+    expect(await (await fetch(`http://127.0.0.1:${port}/`)).text()).toContain('MundocraftBK Remote');
     expect(await closed(open(`${base}/host`, 'http://malicioso.example').ws)).toBe(-1);
     const host = open(`${base}/host`, 'http://localhost:5173');
     expect(await host.next()).toEqual({ type: 'phones', count: 0 });
