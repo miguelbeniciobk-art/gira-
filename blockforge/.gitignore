@@ -1,0 +1,10 @@
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.venv/
+*.tsbuildinfo
+.env
+.env.local
+assets/packs/*
+!assets/packs/LEIA-ME.md

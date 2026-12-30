@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16191c">
+<meta name="description" content="Gere, pose, fatie e exporte construções de Minecraft no seu computador.">
+<title>BlockForge Studio</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><img src="/icon.svg" alt="" width="26" height="26"><span>BlockForge <b>Studio</b></span></div>
+  <div class="doc">
+    <input id="name" aria-label="Nome da construção" maxlength="80">
+    <span id="dims" class="mono"></span>
+    <span id="check" class="check mono" title="Instâncias 3D comparadas com a lista de materiais"></span>
+  </div>
+  <div class="actions">
+    <button id="remote-open">Celular</button>
+    <button id="export-open" class="primary">Exportar</button>
+  </div>
+</header>
+
+<aside id="left" class="panel" aria-label="Criar">
+  <nav class="tabs" role="tablist" data-tabs="create">
+    <button role="tab" data-tab="mobs" aria-selected="true">Mobs</button>
+    <button role="tab" data-tab="builds">Casas</button>
+    <button role="tab" data-tab="shapes">Formas</button>
+    <button role="tab" data-tab="ai">IA</button>
+    <button role="tab" data-tab="import">Abrir</button>
+  </nav>
+  <section data-pane="mobs">
+    <label class="field">Mob<input id="mob-search" type="search" placeholder="Buscar entre 43 mobs"></label>
+    <div id="mob-list" class="list"></div>
+    <div class="sticky">
+      <div class="field"><span>Pose</span><div id="poses" class="chips"></div></div>
+      <label class="field"><span>Altura <output id="height-out" class="mono"></output></span><input id="height" type="range" min="8" max="120" value="24"></label>
+      <div id="height-presets" class="chips even"></div>
+      <label class="switch"><input id="hollow" type="checkbox" checked>Oco por dentro <small>usa menos blocos</small></label>
+    </div>
+  </section>
+  <section data-pane="builds" hidden>
+    <div id="build-list" class="cards"></div>
+    <div class="field"><span>Escala</span><div id="scales" class="chips even"></div></div>
+  </section>
+  <section data-pane="shapes" hidden>
+    <form id="shape-form">
+      <div class="field"><span>Forma</span><div id="shape-list" class="chips"></div></div>
+      <div class="three">
+        <label class="field">Largura<input name="x" type="number" min="1" max="192" value="21" required></label>
+        <label class="field">Altura<input name="y" type="number" min="1" max="192" value="21" required></label>
+        <label class="field">Profund.<input name="z" type="number" min="1" max="192" value="21" required></label>
+      </div>
+      <label class="field">Bloco<input name="block" list="block-ids" value="minecraft:stone_bricks" required spellcheck="false"></label>
+      <label class="switch"><input name="hollow" type="checkbox">Oca</label>
+      <button class="primary wide">Gerar forma</button>
+    </form>
+  </section>
+  <section data-pane="ai" hidden>
+    <form id="ai-form">
+      <label class="field">Descreva o que construir<textarea id="prompt" rows="5" maxlength="4000" placeholder="Golem de ferro ajoelhado com uma flor, 48 blocos"></textarea></label>
+      <label class="switch"><input id="use-ai" type="checkbox">Usar Claude <small id="ai-note"></small></label>
+      <button class="primary wide">Gerar</button>
+    </form>
+    <p id="ai-result" class="note" role="status"></p>
+    <div class="field"><span>Exemplos</span><div id="examples" class="stack"></div></div>
+  </section>
+  <section data-pane="import" hidden>
+    <button class="drop" id="open-file"><b>Abrir arquivo</b><span>BuildDocument .json, .obj (+ .mtl), .bbmodel, geometria Bedrock ou imagem</span></button>
+    <label class="field"><span>Altura do modelo importado <output id="import-out" class="mono"></output></span><input id="import-height" type="range" min="8" max="120" value="48"></label>
+    <label class="switch"><input id="image-flat" type="checkbox">Deitar imagens no chão</label>
+    <hr>
+    <div class="field"><span>Resource pack</span><p id="pack-state" class="note"></p></div>
+    <div class="two"><button id="open-pack">.zip ou PNGs</button><button id="open-pack-dir">Pasta</button></div>
+    <button id="clear-pack" class="wide" hidden>Voltar às texturas padrão</button>
+    <p class="note">Você também pode soltar arquivos em qualquer lugar da janela.</p>
+  </section>
+</aside>
+
+<main id="stage">
+  <canvas id="view" tabindex="0" aria-label="Visualização 3D"></canvas>
+  <div class="tools">
+    <button id="reframe" title="Reenquadrar">Centralizar</button>
+    <button id="player" aria-pressed="false" title="Andar em primeira pessoa">Player Mode</button>
+    <button id="theme" aria-pressed="false">Céu claro</button>
+    <label>Grade<select id="grid"><option value="off">Sem grade</option><option value="1" selected>1 bloco</option><option value="5">5 blocos</option><option value="16">Chunk (16)</option></select></label>
+  </div>
+  <div id="hint" hidden><b>WASD</b> andar · <b>mouse</b> olhar · <b>Espaço</b> pular · <b>Shift</b> correr · <b>Esc</b> sair</div>
+  <div id="pad" hidden><button data-key="f" aria-label="Frente">▲</button><button data-key="l" aria-label="Esquerda">◀</button><button data-key="b" aria-label="Trás">▼</button><button data-key="r" aria-label="Direita">▶</button><button data-key="jump">Pular</button></div>
+  <div id="busy" hidden role="status">Gerando…</div>
+  <div class="guide">
+    <button id="prev" aria-label="Camada anterior">Anterior</button>
+    <button id="play">Auto-Play</button>
+    <button id="next" class="primary" aria-label="Próxima camada">Próxima</button>
+    <label class="slide"><span>Camada <output id="layer-out" class="mono"></output></span><input id="layer" type="range" min="1" value="1"></label>
+    <label>Fantasma<select id="ghost"><option value="off">Desligado</option><option value="glass" selected>Transparente</option><option value="wire">Wireframe</option></select></label>
+    <label>Ritmo<select id="speed"><option value="2000">Lento</option><option value="900" selected>Normal</option><option value="300">Rápido</option></select></label>
+  </div>
+</main>
+
+<aside id="right" class="panel" aria-label="Materiais e paleta">
+  <nav class="tabs" role="tablist" data-tabs="inspect">
+    <button role="tab" data-tab="materials" aria-selected="true">Materiais</button>
+    <button role="tab" data-tab="palette">Paleta</button>
+    <button role="tab" data-tab="slice">Camada</button>
+    <button role="tab" data-tab="block">Bloco</button>
+  </nav>
+  <section data-pane="materials">
+    <div class="totals"><div><b id="total" class="mono"></b><span>blocos</span></div><div><b id="kinds" class="mono"></b><span>tipos</span></div><div><b id="time" class="mono"></b><span>estimado</span></div></div>
+    <button id="copy" class="wide">Copiar Lista</button>
+    <ul id="materials" class="mats"></ul>
+    <p class="note">Tempo estimado a 2 s por bloco. Portas ocupam 2 blocos, mas usam 1 item.</p>
+  </section>
+  <section data-pane="palette" hidden><div id="styles" class="styles"></div></section>
+  <section data-pane="slice" hidden><canvas id="slice" aria-label="Mapa da camada atual"></canvas><ul id="slice-mats" class="mats"></ul></section>
+  <section data-pane="block" hidden>
+    <p id="block-empty" class="note">Clique em um bloco na cena para ver detalhes e trocá-lo.</p>
+    <form id="block-form" hidden>
+      <div id="block-info" class="picked"></div>
+      <label class="field">Trocar por<input id="replace-id" list="block-ids" spellcheck="false" placeholder="minecraft:…" required></label>
+      <div class="two"><button name="one" class="primary">Só este</button><button name="all">Todos iguais</button></div>
+      <button name="remove" type="button" id="remove" class="wide">Remover bloco</button>
+    </form>
+    <button id="undo" class="wide" disabled>Desfazer edição</button>
+  </section>
+</aside>
+
+<nav class="mobile" aria-label="Painéis"><button data-open="left">Criar</button><button data-open="">Cena</button><button data-open="right">Materiais</button></nav>
+
+<dialog id="export">
+  <form method="dialog"><h2>Exportar</h2>
+    <div class="two">
+      <label class="field">Edição<select id="edition"><option value="java">Java</option><option value="bedrock">Bedrock</option></select></label>
+      <label class="field">Versão<select id="version"><option>1.21.8</option><option>1.21.5</option><option selected>1.21.4</option><option>1.21.1</option><option>1.20.4</option><option>1.20.1</option></select></label>
+    </div>
+    <div class="stack" id="formats"></div>
+    <p id="export-state" class="note" role="status"></p>
+    <button value="close" class="wide">Fechar</button>
+  </form>
+</dialog>
+<dialog id="remote">
+  <form method="dialog"><h2>Phone Remote</h2>
+    <p class="note">Com o celular na mesma rede Wi-Fi, leia o QR Code ou abra o endereço e digite o código.</p>
+    <img id="qr" alt="QR Code para abrir o controle no celular" hidden>
+    <p id="code" class="mono code"></p><p id="urls" class="mono"></p><p id="remote-state" class="note" role="status"></p>
+    <button value="close" class="wide">Fechar</button>
+  </form>
+</dialog>
+<div id="drop-veil" hidden><span>Solte para abrir</span></div>
+<div id="toast" role="alert" hidden></div>
+<datalist id="block-ids"></datalist>
+<input id="file" type="file" multiple hidden accept=".json,.obj,.mtl,.bbmodel,image/png,image/jpeg,image/webp">
+<input id="pack-file" type="file" multiple hidden accept=".zip,.png"><input id="pack-dir" type="file" webkitdirectory hidden>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

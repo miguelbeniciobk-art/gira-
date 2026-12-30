@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16191c">
+<title>BlockForge Remote</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { min-height: 100dvh; display: flex; flex-direction: column; gap: 14px; padding: 18px max(16px, env(safe-area-inset-left)) calc(18px + env(safe-area-inset-bottom)); background: #16191c; color: #e9e5de; font: 16px/1.4 system-ui, sans-serif }
+  h1 { font-size: 18px } small, .muted { color: #a29d94 }
+  form { margin: auto; width: min(320px, 100%); display: grid; gap: 14px; text-align: center }
+  input[type=text] { font: 600 34px/1 ui-monospace, monospace; letter-spacing: .25em; text-align: center; padding: 16px 0 16px .25em; width: 100%; border: 1px solid #454b50; border-radius: 10px; background: #202428; color: inherit }
+  button { font: 600 18px system-ui; padding: 18px; border: 0; border-radius: 12px; background: #2b3035; color: inherit; touch-action: manipulation }
+  button:active { filter: brightness(1.25) } .go { background: #dc8a5c; color: #1d1108 }
+  #app { flex: 1; display: none; flex-direction: column; gap: 14px } .on #app { display: flex } .on form { display: none }
+  .layer { font: 700 44px/1 ui-monospace, monospace } .layer span { color: #a29d94; font-size: 22px }
+  canvas { width: 100%; flex: 1; min-height: 180px; max-height: 46dvh; object-fit: contain; image-rendering: pixelated; background: #202428; border-radius: 10px }
+  ul { list-style: none; padding: 0; display: grid; gap: 6px; max-height: 20dvh; overflow: auto } li { display: flex; align-items: center; gap: 8px } li b { margin-left: auto; font-family: ui-monospace, monospace } li i { width: 16px; height: 16px; border-radius: 3px }
+  .row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px } input[type=range] { width: 100%; accent-color: #dc8a5c; height: 32px } #err { color: #ff9d8a; min-height: 1.4em }
+</style>
+</head>
+<body>
+<form id="f"><h1>BlockForge Remote</h1><label for="code">Digite o código mostrado no estúdio</label><input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="off"><button class="go">Conectar</button><p id="err" role="alert"></p></form>
+<main id="app">
+  <div><h1 id="name"></h1><small id="status">Conectado</small></div>
+  <div class="layer"><b id="cur">–</b> <span id="tot"></span></div>
+  <canvas id="map" width="1" height="1" aria-label="Mapa da camada"></canvas>
+  <ul id="mats"></ul>
+  <input id="range" type="range" min="1" value="1" aria-label="Camada">
+  <button id="play">Auto-Play</button>
+  <div class="row"><button id="prev">Anterior</button><button id="next" class="go">Próxima</button></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let ws, code = '', retry = 0;
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/phone?code=${encodeURIComponent(code)}`);
+  ws.onopen = () => { $('err').textContent = ''; };
+  ws.onmessage = (e) => { retry = 0; show(JSON.parse(e.data)); };
+  ws.onclose = (e) => {
+    if (e.code === 4401 || e.code === 4429) { document.body.className = ''; $('err').textContent = e.code === 4401 ? 'Código incorreto.' : 'Muitas tentativas. Aguarde um minuto.'; return; }
+    $('status').textContent = 'Reconectando…';
+    if (!document.body.className) $('err').textContent = 'Estúdio não encontrado. Tentando de novo…';
+    setTimeout(connect, Math.min(5000, 500 * 2 ** retry++));
+  };
+}
+function show(s) {
+  if (s.type !== 'state') return;
+  document.body.className = 'on';
+  $('status').textContent = 'Conectado'; $('name').textContent = s.name; $('cur').textContent = s.layer; $('tot').textContent = '/ ' + s.total;
+  $('range').max = s.total; $('range').value = s.layer; $('play').textContent = s.playing ? 'Pausar' : 'Auto-Play';
+  $('mats').replaceChildren(...s.materials.map((m) => { const li = document.createElement('li'), i = document.createElement('i'), b = document.createElement('b'); i.style.background = m.color; b.textContent = m.count; li.append(i, m.name, b); return li; }));
+  const c = $('map'), m = s.map; c.style.display = m ? '' : 'none'; if (!m) return;
+  const k = Math.max(1, Math.floor(480 / Math.max(m.w, m.h))); c.width = m.w * k; c.height = m.h * k; const g = c.getContext('2d'); let n = 0;
+  for (let i = 0; i < m.rle.length; i += 2) for (let r = 0; r < m.rle[i + 1]; r++, n++) if (m.rle[i]) { g.fillStyle = m.colors[m.rle[i]]; g.fillRect((n % m.w) * k, Math.floor(n / m.w) * k, k > 3 ? k - 1 : k, k > 3 ? k - 1 : k); }
+}
+const send = (cmd, layer) => ws?.readyState === 1 && ws.send(JSON.stringify({ cmd, layer }));
+$('f').onsubmit = (e) => { e.preventDefault(); code = $('code').value.trim(); retry = 0; connect(); };
+$('next').onclick = () => send('next'); $('prev').onclick = () => send('prev'); $('play').onclick = () => send('play'); $('range').oninput = (e) => send('goto', Number(e.target.value));
+if (/^#\d{6}$/.test(location.hash)) { code = location.hash.slice(1); $('code').value = code; history.replaceState(null, '', '/'); connect(); }
+</script>
+</body>
+</html>

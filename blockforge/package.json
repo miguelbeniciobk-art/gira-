@@ -1,0 +1,15 @@
+{
+  "name": "blockforge-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "workspaces": ["apps/web", "packages/voxel-core"],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/web",
+    "test": "npm test -w packages/voxel-core && npm test -w apps/web",
+    "typecheck": "npm run typecheck -w packages/voxel-core && npm run typecheck -w apps/web",
+    "examples": "node packages/voxel-core/scripts/make-examples.ts"
+  }
+}
