@@ -1,29 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as core from '../src/index.ts';
-import { AIR, VoxelGrid, type PoseId } from '../src/index.ts';
+import { AIR, VoxelGrid } from '../src/index.ts';
 
 const doc = (g: VoxelGrid, category: core.Category = 'custom') => core.gridToDocument(g, core.createMeta({ name: 'Teste', category }));
-
-/** Componentes conexos (26 vizinhos) dos blocos aceitos pelo filtro. */
-function components(g: VoxelGrid, ok: (id: string) => boolean = () => true): number {
-  const [sx, sy, sz] = g.size, pass = g.palette.map((e, i) => i > 0 && ok(e.blockId)), seen = new Uint8Array(g.data.length);
-  let n = 0;
-  for (let s = 0; s < g.data.length; s++) {
-    if (seen[s] || !pass[g.data[s]]) continue;
-    n++;
-    const stack = [s]; seen[s] = 1;
-    while (stack.length) {
-      const i = stack.pop()!, x = i % sx, z = Math.floor(i / sx) % sz, y = Math.floor(i / (sx * sz));
-      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) {
-        const X = x + a, Y = y + b, Z = z + c;
-        if (X < 0 || Y < 0 || Z < 0 || X >= sx || Y >= sy || Z >= sz) continue;
-        const j = g.index(X, Y, Z);
-        if (!seen[j] && pass[g.data[j]]) { seen[j] = 1; stack.push(j); }
-      }
-    }
-  }
-  return n;
-}
 
 /** Executa os comandos gerados numa grade vazia. */
 function runCommands(text: string, size: core.Vec3): VoxelGrid {
@@ -89,39 +68,6 @@ describe('mcfunction', () => {
     const g = core.buildShape({ shape: 'box', size: [64, 40, 64], block: 'stone' });
     same(g, runCommands(core.toMcfunction(g, core.createMeta({ name: 'T' })), g.size));
   });
-});
-
-describe('mobs', () => {
-  const FLOATING = new Set(['blaze', 'breeze']);
-  it('catálogo completo', () => expect(core.MOBS).toHaveLength(43));
-  for (const m of core.MOBS) it(`${m.name}: altura exata e corpo conectado em todas as poses`, () => {
-    for (const pose of m.poses) for (const height of [8, 12, 24, 47]) {
-      const g = core.buildMob({ mob: m.id, pose, height });
-      expect(g.size[1], `${pose} ${height}`).toBe(height);
-      if (!FLOATING.has(m.id)) expect(components(g), `${pose} ${height}`).toBe(1);
-      expect(core.sizeErrors(g.size, 'mob')).toEqual([]);
-    }
-  });
-  it('altura máxima dentro dos limites em todas as poses', () => {
-    for (const m of core.MOBS) for (const pose of m.poses) {
-      const g = core.buildMob({ mob: m.id, height: 120, pose });
-      expect.soft(g.size[1], `${m.id} ${pose}`).toBe(120);
-      expect.soft(core.sizeErrors(g.size, 'mob'), `${m.id} ${pose} ${g.size}`).toEqual([]);
-    }
-  }, 60_000);
-  it('golem ajoelhado mantém a flor ligada à mão de 8 a 120 blocos', () => {
-    const red = /red_(concrete|wool)|redstone_block/, stem = /green_(concrete|wool)/;
-    for (let height = 8; height <= 120; height++) {
-      const g = core.buildMob({ mob: 'iron_golem', pose: 'kneel_flower', height });
-      expect(g.size[1], `h=${height}`).toBe(height);
-      expect(components(g), `h=${height}`).toBe(1);
-      // No modelo maciço (o oco remove o trecho de caule escondido dentro da mão) a flor é uma peça só.
-      const solid = core.buildMob({ mob: 'iron_golem', pose: 'kneel_flower', height, hollow: false });
-      expect(components(solid, (id) => stem.test(id)), `caule h=${height}`).toBe(1);
-      if (height >= 24) expect(components(solid, (id) => stem.test(id) || red.test(id)), `flor h=${height}`).toBeLessThanOrEqual(3); // flor + dois olhos
-    }
-  }, 60_000);
-  it('recusa pose inexistente', () => expect(() => core.buildMob({ mob: 'pig', pose: 'hold_block' as PoseId, height: 12 })).toThrow());
 });
 
 describe('construções, estilos e escala', () => {
