@@ -40,7 +40,7 @@ Duas versões que dispensam servidor, Node e Python para usar. Tudo roda no apar
 cd blockforge
 npm install
 npm run build:html     # apps/web/dist-standalone/blockforge-studio.html
-npm run build:apk      # release/blockforge-studio.html e release/blockforge-studio.apk
+npm run build:apk      # release/MundocraftBK.html e release/MundocraftBK.apk
 ```
 
 O APK precisa de JDK 17+ e do Android SDK 35 (`ANDROID_HOME` definido) para compilar, e de Android 8.0+ com WebView atualizado para rodar. A pasta `apps/android` também abre no Android Studio. O APK é assinado com a chave de depuração da máquina que compilou: instala direto, mas não serve para a Play Store, e uma versão compilada em outra máquina exige desinstalar a anterior.

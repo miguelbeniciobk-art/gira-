@@ -8,6 +8,6 @@ const here = dirname(fileURLToPath(import.meta.url)), out = join(here, '../../re
 const r = spawnSync(win ? 'gradlew.bat' : './gradlew', ['assembleRelease', '--console=plain'], { cwd: here, stdio: 'inherit', shell: win });
 if (r.status !== 0) process.exit(r.status ?? 1);
 mkdirSync(out, { recursive: true });
-copyFileSync(join(here, 'app/build/outputs/apk/release/app-release.apk'), join(out, 'blockforge-studio.apk'));
-copyFileSync(join(here, '../web/dist-standalone/blockforge-studio.html'), join(out, 'blockforge-studio.html'));
+copyFileSync(join(here, 'app/build/outputs/apk/release/app-release.apk'), join(out, 'MundocraftBK.apk'));
+copyFileSync(join(here, '../web/dist-standalone/blockforge-studio.html'), join(out, 'MundocraftBK.html'));
 console.log('Prontos em blockforge/release/');
