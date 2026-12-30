@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">BlockForge Studio</string>
+    <string name="crash">O estúdio parou duas vezes seguidas. Feche outros apps, atualize o "Android System WebView" na Play Store e tente de novo, com uma construção menor se possível.</string>
+    <string name="retry">Tentar de novo</string>
+    <string name="close">Fechar</string>
     <color name="bar">#1F2326</color>
     <color name="icon_background">#1F2326</color>
     <style name="Theme.BlockForge" parent="android:Theme.Material.NoActionBar">

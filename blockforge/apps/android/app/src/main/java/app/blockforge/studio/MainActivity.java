@@ -1,6 +1,7 @@
 package app.blockforge.studio;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -9,6 +10,7 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.Base64;
 import android.view.View;
 import android.view.WindowInsets;
@@ -32,6 +34,10 @@ public class MainActivity extends Activity {
     private static final String HOST = "blockforge.localhost";
     private static final int OPEN = 1, SAVE = 2;
 
+    /** Sobrevive ao recreate(): evita reabrir em laço uma página que sempre cai. */
+    private static long lastCrash;
+
+    private FrameLayout root;
     private WebView web;
     private ValueCallback<Uri[]> chooser;
     private byte[] pending;
@@ -39,7 +45,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.bar));
         root.setOnApplyWindowInsetsListener((v, insets) -> { applyInsets(v, insets); return insets; });
         web = new WebView(this);
@@ -89,10 +95,25 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-            // Falta de memória derruba só a página; reabre em vez de fechar o app.
-            recreate();
+            // Falta de memória derruba só a página; reabre uma vez em vez de fechar o app.
+            long now = SystemClock.elapsedRealtime();
+            boolean again = lastCrash != 0 && now - lastCrash < 5 * 60_000;
+            lastCrash = now;
+            if (again) showCrash(); else recreate();
             return true;
         }
+    }
+
+    private void showCrash() {
+        root.removeAllViews();
+        web.destroy();
+        web = null;
+        new AlertDialog.Builder(this)
+            .setMessage(R.string.crash)
+            .setPositiveButton(R.string.retry, (d, w) -> recreate())
+            .setNegativeButton(R.string.close, (d, w) -> finish())
+            .setCancelable(false)
+            .show();
     }
 
     private class Chrome extends WebChromeClient {
@@ -139,7 +160,7 @@ public class MainActivity extends Activity {
 
     private void saved(boolean ok) {
         pending = null;
-        web.evaluateJavascript("window.blockforgeSaved && blockforgeSaved(" + ok + ")", null);
+        if (web != null) web.evaluateJavascript("window.blockforgeSaved && blockforgeSaved(" + ok + ")", null);
     }
 
     @Override
@@ -174,6 +195,10 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation") // o substituto exige API 33
     public void onBackPressed() {
+        if (web == null) {
+            finish();
+            return;
+        }
         web.evaluateJavascript("window.blockforgeBack ? blockforgeBack() : false", (handled) -> {
             if (!"true".equals(handled)) moveTaskToBack(true);
         });
@@ -181,7 +206,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        web.destroy();
+        root.removeAllViews();
+        if (web != null) web.destroy();
         super.onDestroy();
     }
 }
