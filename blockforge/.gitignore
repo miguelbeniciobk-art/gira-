@@ -1,5 +1,12 @@
 node_modules/
 dist/
+dist-standalone/
+release/
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/local.properties
+*.keystore
 __pycache__/
 .pytest_cache/
 .venv/

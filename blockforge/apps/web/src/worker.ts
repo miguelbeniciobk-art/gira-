@@ -1,8 +1,9 @@
 import {
   buildInstances, createMeta, documentToGrid, generate, gridToDocument, imageToGrid, parseDocument, parseMtl, restyle, summarizeMaterials,
-  toMcfunction, voxelizeBlockbench, voxelizeObj, VoxelGrid,
-  type BuildMeta, type Category, type GenerateSpec, type InstanceBatch, type MaterialCount, type PaletteEntry, type TextureSampler, type Vec3,
+  toMcfunction, toStructure, voxelizeBlockbench, voxelizeObj, VoxelGrid,
+  type BuildMeta, type Category, type GenerateSpec, type InstanceBatch, type MaterialCount, type PaletteEntry, type StructureFormat, type TextureSampler, type Vec3,
 } from '@blockforge/voxel-core';
+import { gzipSync } from 'fflate';
 
 export type WorkerRequest =
   | { type: 'generate'; spec: GenerateSpec; style: string }
@@ -12,7 +13,7 @@ export type WorkerRequest =
   | { type: 'style'; style: string }
   | { type: 'edit'; at: Vec3; all: boolean; entry: PaletteEntry | null }
   | { type: 'undo' }
-  | { type: 'export'; format: 'json' | 'mcfunction'; meta: BuildMeta };
+  | { type: 'export'; format: 'json' | 'mcfunction' | StructureFormat; meta: BuildMeta };
 
 export interface View {
   size: Vec3;
@@ -24,7 +25,7 @@ export interface View {
   /** Presente quando a construção mudou (não só estilo ou edição). */
   source?: { name: string; category: Category; meta?: BuildMeta };
 }
-export type WorkerReply = { id: number } & ({ ok: true; view?: View; text?: string } | { ok: false; error: string });
+export type WorkerReply = { id: number } & ({ ok: true; view?: View; text?: string; bytes?: Uint8Array<ArrayBuffer> } | { ok: false; error: string });
 
 let base = new VoxelGrid([1, 1, 1]), category: Category = 'custom', style = 'original', shown = base;
 /** Edições manuais ficam por cima do estilo: trocar a paleta não as desfaz. */
@@ -72,7 +73,7 @@ async function textureSampler(json: any): Promise<TextureSampler> {
   };
 }
 
-async function handle(m: WorkerRequest): Promise<{ view?: View; text?: string }> {
+async function handle(m: WorkerRequest): Promise<{ view?: View; text?: string; bytes?: Uint8Array<ArrayBuffer> }> {
   if ('style' in m) style = m.style;
   switch (m.type) {
     case 'generate': { const g = generate(m.spec); return { view: replace(g.grid, g.name, g.category) }; }
@@ -103,7 +104,12 @@ async function handle(m: WorkerRequest): Promise<{ view?: View; text?: string }>
       h?.cells.forEach((c, k) => { const b = h.before[k]; if (b === undefined) edits.delete(c); else edits.set(c, b); });
       return { view: view() };
     }
-    case 'export': return { text: m.format === 'json' ? JSON.stringify(parseDocument(gridToDocument(shown, createMeta(m.meta)))) : toMcfunction(shown, m.meta) };
+    case 'export': {
+      if (m.format === 'json') return { text: JSON.stringify(parseDocument(gridToDocument(shown, createMeta(m.meta)))) };
+      if (m.format === 'mcfunction') return { text: toMcfunction(shown, m.meta) };
+      const nbt = toStructure(shown, m.meta, m.format);
+      return { bytes: new Uint8Array(m.format === 'mcstructure' ? nbt : gzipSync(nbt)) };
+    }
   }
 }
 

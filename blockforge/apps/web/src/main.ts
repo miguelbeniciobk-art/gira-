@@ -1,11 +1,13 @@
 import {
   blockInfo, BLOCKS, BUILDINGS, createMeta, encodeRLE, fullId, GROUP_NAMES, interpretPrompt, MOBS, POSE_NAMES, SHAPES, slugify, STYLES, toMaterialCount,
-  type BuildMeta, type BuildPlan, type GenerateSpec, type MaterialCount, type MobGroup, type PaletteEntry, type PoseId, type ShapeId, type Vec3,
+  type BuildMeta, type BuildPlan, type GenerateSpec, type MaterialCount, type MobGroup, type PaletteEntry, type PoseId, type ShapeId, type StructureFormat, type Vec3,
 } from '@blockforge/voxel-core';
 import { filesFromDrop, readPack, type NamedFile } from './pack.ts';
 import { RemoteLink } from './remote.ts';
 import { Viewer, type GhostMode, type GridMode } from './viewer.ts';
+import { android, OFFLINE, saveFile } from './platform.ts';
 import type { View, WorkerReply, WorkerRequest } from './worker.ts';
+import BuildWorker from './worker.ts?worker&inline';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = (id: string) => $<HTMLInputElement>(id);
@@ -27,12 +29,12 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 // ------------------------------------------------------------------ worker
 
-const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+const worker = new BuildWorker();
 const waiting = new Map<number, (r: WorkerReply) => void>();
 let serial = 0;
 worker.onmessage = (e: MessageEvent<WorkerReply>) => { waiting.get(e.data.id)?.(e.data); waiting.delete(e.data.id); };
 worker.onerror = () => toast('O processamento falhou. Recarregue a página.');
-async function call(request: WorkerRequest): Promise<{ view?: View; text?: string }> {
+async function call(request: WorkerRequest): Promise<Extract<WorkerReply, { ok: true }>> {
   const id = ++serial;
   const r = await new Promise<WorkerReply>((ok) => { waiting.set(id, ok); worker.postMessage({ id, request }); });
   if (!r.ok) throw new Error(r.error);
@@ -289,7 +291,8 @@ $<HTMLFormElement>('ai-form').onsubmit = async (e) => {
   await run(spec);
 };
 $('examples').append(...['Golem de ferro ajoelhado com uma flor, 48 blocos', 'Castelo com duas torres no estilo sakura', 'Casa de tijolo 13x17 com 2 andares', 'Cúpula oca de vidro 31'].map((t) => el('button', { type: 'button', textContent: t, onclick: () => { $<HTMLTextAreaElement>('prompt').value = t; $<HTMLFormElement>('ai-form').requestSubmit(); } })));
-api<{ ai: boolean }>('/api/status').then(({ ai }) => {
+if (OFFLINE) $('use-ai').closest('label')!.hidden = true;
+else api<{ ai: boolean }>('/api/status').then(({ ai }) => {
   input('use-ai').disabled = !ai; input('use-ai').checked = ai;
   $('ai-note').textContent = ai ? 'usa sua conta da API' : 'sem credencial';
 }, () => { input('use-ai').disabled = true; $('ai-note').textContent = 'modo local'; });
@@ -432,11 +435,6 @@ input('name').onchange = () => { meta.name = input('name').value.trim() || meta.
 $('edition').onchange = () => { meta.editionTarget = $<HTMLSelectElement>('edition').value as BuildMeta['editionTarget']; };
 $('version').onchange = () => { meta.minecraftVersion = $<HTMLSelectElement>('version').value; };
 
-function download(data: BlobPart, name: string): void {
-  const url = URL.createObjectURL(new Blob([data]));
-  el('a', { href: url, download: name }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
 const FORMATS: [string, string][] = [['json', 'BuildDocument, reabre aqui'], ['mcfunction', 'Java 1.13+, /fill otimizado'], ['schem', 'WorldEdit, Sponge v3'], ['litematic', 'mod Litematica'], ['mcstructure', 'Bedrock'], ['md', 'guia de camadas para imprimir']];
 $('formats').append(...FORMATS.map(([f, d]) => el('button', { type: 'button', onclick: () => void exportAs(f) }, el('b', { textContent: `.${f}` }), el('small', { textContent: d }))));
 
@@ -446,19 +444,20 @@ async function exportAs(format: string): Promise<void> {
   buttons.forEach((b) => { b.disabled = true; });
   out.textContent = 'Preparando…';
   try {
-    if (format === 'md') download(layerGuide(current), `${name}.md`);
-    else if (format === 'mcfunction') download((await call({ type: 'export', format, meta })).text!, `${name}.mcfunction`);
-    else {
-      const json = (await call({ type: 'export', format: 'json', meta })).text!;
-      if (format === 'json') download(json, `${name}.json`);
-      else {
-        const r = await fetch(`/api/export/${format}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: json });
-        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? `Servidor local indisponível. Baixe o .json e rode export_${format}.py.`);
-        download(await r.blob(), `${name}.${format}`);
-      }
-    }
-    out.textContent = `${name}.${format} baixado.`;
+    let data: BlobPart;
+    if (format === 'md') data = layerGuide(current);
+    else if (format === 'json' || format === 'mcfunction') data = (await call({ type: 'export', format, meta })).text!;
+    else data = (await exportWithPython(format)) ?? (await call({ type: 'export', format: format as StructureFormat, meta })).bytes!;
+    out.textContent = (await saveFile(data, `${name}.${format}`)) ? `${name}.${format} ${android ? 'salvo' : 'baixado'}.` : 'Exportação cancelada.';
   } catch (e) { out.textContent = message(e); } finally { buttons.forEach((b) => { b.disabled = false; }); }
+}
+
+/** Conversor Python do servidor local; sem ele (ou sem Python), o navegador gera o mesmo arquivo. */
+async function exportWithPython(format: string): Promise<Blob | undefined> {
+  if (OFFLINE) return undefined;
+  const body = (await call({ type: 'export', format: 'json', meta })).text!;
+  const r = await fetch(`/api/export/${format}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body }).catch(() => undefined);
+  return r?.ok ? r.blob() : undefined;
 }
 
 /** Guia em texto: legenda, materiais e mapa de cada camada. */
@@ -477,9 +476,11 @@ function layerGuide(v: View): string {
 $('copy').onclick = () => {
   if (!current) return;
   const text = [`${meta.name} (${current.size.join('×')})`, ...current.materials.map((m) => `${m.count}\t${blockInfo(m.blockId).name}\t${m.blockId}\t${stackText(m)}`)].join('\n');
+  if (android) { android.copy(text); toast('Lista copiada.'); return; }
   navigator.clipboard.writeText(text).then(() => toast('Lista copiada.'), () => toast('O navegador bloqueou a cópia.'));
 };
 $('export-open').onclick = () => { $('export-state').textContent = ''; $<HTMLDialogElement>('export').showModal(); };
+$('remote-open').hidden = OFFLINE;
 $('remote-open').onclick = async () => {
   $<HTMLDialogElement>('remote').showModal();
   const s = $('remote-state');
@@ -497,6 +498,19 @@ $('remote-open').onclick = async () => {
   } catch (e) { s.textContent = message(e); }
 };
 
+// Botão voltar do Android: fecha o que estiver aberto; `false` deixa o app sair.
+Object.assign(window, {
+  blockforgeBack: (): boolean => {
+    const dialog = document.querySelector<HTMLDialogElement>('dialog[open]');
+    if (dialog) dialog.close();
+    else if (viewer.player.active) viewer.player.exit();
+    else if (document.querySelector('.panel.open')) openPanel('');
+    else return false;
+    return true;
+  },
+});
+if (android) $('open-pack-dir').hidden = true;
+
 // ------------------------------------------------------------------ início
 
 $('block-ids').append(...[...BLOCKS.values()].map((b) => el('option', { value: b.id, label: b.name })));
@@ -504,5 +518,5 @@ input('import-height').dispatchEvent(new Event('input'));
 setTheme(!!localStorage.getItem('blockforge:sky'));
 renderMobs(); renderHeight(); renderBuildings(); renderShapes(); refreshTextures(); openPanel('');
 void makeMob();
-void loadLocalPacks();
+if (!OFFLINE) void loadLocalPacks();
 if (import.meta.env.DEV) Object.assign(window, { __blockforge: { viewer, view: () => current } });

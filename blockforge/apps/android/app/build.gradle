@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+
+def pageDir = layout.buildDirectory.dir('generated/page')
+def copyPage = tasks.register('copyPage', Copy) {
+    from('../../web/dist-standalone/blockforge-studio.html') { rename { 'index.html' } }
+    into pageDir
+    doFirst { if (source.empty) throw new GradleException('Rode "npm run build:html" na pasta blockforge antes.') }
+}
+
+android {
+    namespace 'app.blockforge.studio'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.blockforge.studio'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    // Assinado com a chave de depuração da máquina que compila: serve para instalar direto, não para a Play Store.
+    buildTypes { release { signingConfig signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDir(pageDir)
+}
+tasks.named('preBuild') { dependsOn copyPage }

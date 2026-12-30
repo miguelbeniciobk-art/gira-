@@ -11,3 +11,4 @@ export * from './plan.ts';
 export * from './generate.ts';
 export * from './importers.ts';
 export * from './instances.ts';
+export * from './nbt.ts';

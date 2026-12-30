@@ -32,6 +32,21 @@ python export_litematic.py   ../../examples/casa_ravenwick.json -o casa.litemati
 python export_mcstructure.py ../../examples/casa_ravenwick.json -o casa.mcstructure
 ```
 
+## HTML único e APK Android
+
+Duas versões que dispensam servidor, Node e Python para usar. Tudo roda no aparelho, sem internet:
+
+```bash
+cd blockforge
+npm install
+npm run build:html     # apps/web/dist-standalone/blockforge-studio.html
+npm run build:apk      # release/blockforge-studio.html e release/blockforge-studio.apk
+```
+
+O APK precisa de JDK 17+ e do Android SDK 35 (`ANDROID_HOME` definido) para compilar, e de Android 8.0+ com WebView atualizado para rodar. A pasta `apps/android` também abre no Android Studio. O APK é assinado com a chave de depuração da máquina que compilou: instala direto, mas não serve para a Play Store, e uma versão compilada em outra máquina exige desinstalar a anterior.
+
+Nelas não há Phone Remote, IA com Claude (a aba usa o interpretador local) nem a pasta `assets/packs/`. Os seis formatos de exportação funcionam.
+
 ## O que há no estúdio
 
 | Área | Recursos |
@@ -69,6 +84,7 @@ A chave também pode ficar em `apps/web/.env` (veja `.env.example`). Ela é usad
 
 ```
 apps/web/               interface (Vite, TypeScript, Three.js) e servidor local
+apps/android/           app Android que embute o HTML único
 packages/voxel-core/    BuildDocument, mobs, construções, paletas, importadores, /fill
 services/exporter-py/   conversores Python (nbtlib)
 assets/packs/           resource packs locais
@@ -92,7 +108,7 @@ cd services/exporter-py && pip install pytest && python -m pytest
 - Construções vão até 192 blocos por eixo. Mobs compridos altos (dragão, phantom) podem passar disso na largura.
 - Mobs com altura baixa perdem detalhes do rosto; a partir de 24 ficam mais fiéis.
 - No Bedrock, blocos com nome ou estado diferente do Java são convertidos por tabela; um bloco digitado à mão fora dela segue com o ID original.
-- `npm run build` gera só a interface. Exportação Python, IA e celular dependem do servidor de `npm run dev`.
+- IA com Claude e controle pelo celular dependem do servidor de `npm run dev`. Sem Python, o estúdio gera `.schem`, `.litematic` e `.mcstructure` no próprio navegador, com o mesmo conteúdo.
 
 ## Créditos
 
